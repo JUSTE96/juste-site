@@ -1,0 +1,10 @@
+/* JusteCV — couche « film » : les cinq séquences animées de la page d'accueil. */
+.film-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.6rem, 1.4vw, 1.1rem); margin-top: clamp(1.6rem, 4vw, 3rem); }
+.film-case { position: relative; margin: 0; aspect-ratio: 16 / 9; border-radius: clamp(14px, 1.6vw, 22px); overflow: hidden; background: #f4f2ef; box-shadow: 0 1px 0 rgba(28,32,64,.06), 0 18px 40px -24px rgba(28,32,64,.35); }
+.film-case.large { grid-column: 1 / -1; }
+.film-case video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.film-case figcaption { position: absolute; left: .8rem; bottom: .8rem; padding: .32rem .7rem; border-radius: 999px; background: rgba(16,18,32,.78); color: #fff; font-size: .78rem; letter-spacing: .01em; pointer-events: none; }
+.film-mention { margin-top: 1rem; font-size: .82rem; color: #6b655d; }
+html[data-nuit] .film-case { background: #14172c; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+html[data-nuit] .film-mention { color: #a9a6b8; }
+@media (max-width: 640px) { .film-grille { grid-template-columns: 1fr; } }

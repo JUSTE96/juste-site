@@ -20,7 +20,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="juste.css?v=5">
+<link rel="stylesheet" href="juste.css?v=6">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ne pas simplement générer le CV parfait ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai."}}, {"@type": "Question", "name": "Mon CV est-il envoyé quelque part ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page."}}, {"@type": "Question", "name": "Comment le score est-il calculé ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %."}}, {"@type": "Question", "name": "Et si l'offre est mal écrite ?", "acceptedAnswer": {"@type": "Answer", "text": "JusteCV signale ce qui mérite d'être vérifié : argent demandé au candidat, contact par messagerie privée, promesses de gains anormales. Ce sont des points à vérifier, pas des accusations."}}]}</script>
 <link rel="stylesheet" href="nuit.css?v=3">
@@ -236,6 +236,21 @@
   </div>
 </section>
 
+<section class="bloc sequences" id="sequences" aria-labelledby="titre-film">
+  <div class="cadre">
+    <h2 class="grand apparait" id="titre-film">JusteCV, en cinq séquences.</h2>
+    <p class="chapo apparait">Mesurer l'écart entre une offre et un CV, ligne par ligne. Sans rien inventer.</p>
+    <div class="film-grille apparait">
+      <figure class="film-case large"><video muted loop playsinline preload="none" poster="assets/film/film-1.jpg" data-src="assets/film/film-1.mp4" aria-label="Séquence animée : L'atelier, à l'écran"></video><figcaption>L'atelier, à l'écran</figcaption></figure>
+      <figure class="film-case"><video muted loop playsinline preload="none" poster="assets/film/film-2.jpg" data-src="assets/film/film-2.mp4" aria-label="Séquence animée : Rien n'est inventé"></video><figcaption>Rien n'est inventé</figcaption></figure>
+      <figure class="film-case"><video muted loop playsinline preload="none" poster="assets/film/film-3.jpg" data-src="assets/film/film-3.mp4" aria-label="Séquence animée : Voir ce que l'offre cherche"></video><figcaption>Voir ce que l'offre cherche</figcaption></figure>
+      <figure class="film-case"><video muted loop playsinline preload="none" poster="assets/film/film-4.jpg" data-src="assets/film/film-4.mp4" aria-label="Séquence animée : Les affiches"></video><figcaption>Les affiches</figcaption></figure>
+      <figure class="film-case"><video muted loop playsinline preload="none" poster="assets/film/film-5.jpg" data-src="assets/film/film-5.mp4" aria-label="Séquence animée : Ligne par ligne"></video><figcaption>Ligne par ligne</figcaption></figure>
+    </div>
+    <p class="film-mention">Séquences d'animation sans son. Les visuels et les personnes sont générés par IA.</p>
+  </div>
+</section>
+
 <section class="bloc regle" aria-labelledby="titre-regle">
   <div class="cadre">
     <h2 class="grand apparait" id="titre-regle">Le profil cible reste à l'atelier.</h2>
@@ -381,5 +396,6 @@
 <script type="module" src="demo.js?v=4"></script>
 <script type="module" src="elan.js?v=3"></script>
 <script src="passage.js?v=5" defer></script>
+<script src="film.js?v=1" defer></script>
 </body>
 </html>
