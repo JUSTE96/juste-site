@@ -60,7 +60,7 @@
 /* 4. plan : ce qui est couvert s'efface, les écarts restent (opacité --o posée par elan.js, une exigence après l'autre) */
 .cadran .seg { transition: opacity .3s ease; }
 /* la scène est plus courte : plus de long palier immobile après le dernier temps */
-@media (prefers-reduced-motion: no-preference) { .js .scene { height: 380vh; } }
+@media (prefers-reduced-motion: no-preference) { .js .scene { height: 280vh; } }
 /* le centre */
 .cadran .valeur span { max-width: 15ch; }
 .cadran .valeur [class^="niv-"] { white-space: nowrap; }

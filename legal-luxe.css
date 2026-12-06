@@ -5,5 +5,6 @@ body { background: var(--bg); color: var(--fg); }
 h1, h2 { font-weight: 500; }
 main a { color: var(--fg); text-decoration-color: var(--corail, #ff6b4a); }
 .eyebrow { color: var(--mark-ink); }
-main .wrap { max-width: 46rem; margin-left: max(0px, calc((100% - 72rem) / 2)); }
-footer .wrap { max-width: 72rem; }
+/* Même grille que le reste du site : la colonne de texte part du bord gauche du logo, le pied prend la largeur du contenu. */
+main .wrap, footer .wrap { max-width: var(--large, 1360px); margin-inline: auto; padding-left: max(var(--marge, 20px), env(safe-area-inset-left, 0px)); padding-right: max(var(--marge, 20px), env(safe-area-inset-right, 0px)); }
+main .wrap > * { max-width: 46rem; }

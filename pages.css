@@ -403,8 +403,9 @@ html[data-nuit] select.statut option { color: #f7f1e8; background: #1f2550; }
 #table tr { scroll-margin: 6.5rem 0 5rem; }
 /* la cellule d'actions reste une cellule : son filet s'aligne sur ceux de la ligne */
 @media (min-width: 701px) {
-  #table td.row-actions { display: table-cell; text-align: right; white-space: normal; }
-  #table td.row-actions button { margin: 0 0 .35rem .35rem; }
+  #table td.row-actions { display: table-cell; text-align: right; white-space: nowrap; vertical-align: top; }
+  #table td.row-actions button { margin: 0 0 0 .35rem; border: 0; background: none; padding: .35rem .5rem; font-weight: 600; color: var(--muted); }
+  #table td.row-actions button:hover, #table td.row-actions button:focus-visible { color: var(--fg); text-decoration: underline; text-decoration-color: var(--corail); }
 }
 #table tr:focus { outline: none; }
 #table tr:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -520,6 +521,8 @@ html:not(.js) #form { display: none; }
 select:not(.statut) { appearance: none; -webkit-appearance: none; padding-right: 2.4rem; background-repeat: no-repeat; background-position: right .8rem center; background-size: 1rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c2040' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 html[data-nuit] body select:not(.statut) { background-repeat: no-repeat; background-position: right .8rem center; background-size: 1rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f7f1e8' stroke-opacity='.75' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+/* conseil sous le tableau : sur téléphone, la pastille passe au-dessus du texte */
+@media (max-width: 640px) { .tip-line { display: block; } .tip-line .pill { display: inline-block; margin: 0 0 .4rem; } }
 /* JusteCV — couche « navigation » des pages de contenu (pages.css) : lune dans l'en-tête, menu mobile, pied de page.
    Vient après pages-elan.css. Elle vaut aussi pour les 94 fiches, qu'on ne régénère pas. */
 
@@ -682,7 +685,7 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
 .feuille [data-k]:hover { background: #fff5d9; }
 .feuille [data-k]:focus { background: #fffbea; box-shadow: 0 0 0 2px #3b4fd8; }
 .feuille [data-k]:empty::before { content: attr(data-ph); color: #8a5300; font-style: italic; font-weight: 400; opacity: .85; }
-.feuille h1 { font: 700 2.4em/1.1 var(--fonte); margin: 0; letter-spacing: -.01em; color: var(--encre); }
+.feuille :is(h1, .cv-nom) { font: 700 2.4em/1.1 var(--fonte); margin: 0; letter-spacing: -.01em; color: var(--encre); text-wrap: balance; }   /* le nom est un paragraphe : la page garde un seul h1 */
 .cv-tete { margin-bottom: var(--gap); }
 .cv-titre { font-size: 1.25em; font-weight: 600; margin: .25em 0 .15em; color: var(--accent); }
 .cv-contact { margin: 0; color: var(--doux); font-size: .95em; }
@@ -728,17 +731,17 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
 /* Modèles */
 .feuille[data-modele="classique"] .cv-tete { padding-bottom: .9em; border-bottom: 2px solid var(--encre); }
 .feuille[data-modele="moderne"] { padding-left: calc(var(--marge) + 4mm); background: linear-gradient(90deg, var(--accent) 0 3.2mm, #fff 3.2mm); }
-.feuille[data-modele="moderne"] h1 { font-weight: 800; letter-spacing: -.02em; }
+.feuille[data-modele="moderne"] :is(h1, .cv-nom) { font-weight: 800; letter-spacing: -.02em; }
 .feuille[data-modele="moderne"] .cv-rub h2 { border-bottom: 0; letter-spacing: .08em; padding-bottom: 0; }
 .feuille[data-modele="elegant"] .cv-tete { text-align: center; padding-bottom: .8em; border-bottom: 1px solid var(--accent); }
-.feuille[data-modele="elegant"] h1 { font-weight: 500; letter-spacing: .02em; font-size: 2.6em; }
+.feuille[data-modele="elegant"] :is(h1, .cv-nom) { font-weight: 500; letter-spacing: .02em; font-size: 2.6em; }
 .feuille[data-modele="elegant"] .cv-rub h2 { text-align: center; border-bottom: 0; font-weight: 600; letter-spacing: .2em; }
 .feuille[data-modele="elegant"] .cv-rub h2::after { content: ""; display: block; width: 2.5em; margin: .45em auto 0; border-top: 1px solid var(--accent); }
 .feuille[data-modele="marge"] .cv-tete { padding-bottom: .8em; border-bottom: 1px solid var(--filet); }
 .feuille[data-modele="marge"] .cv-rub { display: grid; grid-template-columns: 27% 1fr; column-gap: 5%; }
 .feuille[data-modele="marge"] .cv-rub h2 { border-bottom: 0; padding: .15em 0 0; margin: 0; letter-spacing: .08em; line-height: 1.35; }
 .feuille[data-modele="marge"] .cv-rub > :not(h2) { grid-column: 2; }
-.feuille[data-modele="compact"] h1 { font-size: 2em; }
+.feuille[data-modele="compact"] :is(h1, .cv-nom) { font-size: 2em; }
 .feuille[data-modele="compact"] .cv-tete { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 1em; padding-bottom: .5em; border-bottom: 1.5px solid var(--encre); }
 .feuille[data-modele="compact"] .cv-titre { grid-column: 1; margin-bottom: 0; }
 .feuille[data-modele="compact"] .cv-contact { grid-column: 2; grid-row: 1 / span 2; text-align: right; max-width: 22em; }
@@ -753,6 +756,11 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
 .modele-regles p { margin: 0; color: var(--muted); }
 .modele-eviter h3 { margin-top: 0; }
 .modele-eviter ul { margin: .4rem 0 1rem; }
+@media (min-width: 900px) {
+  .modele-regles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modele-eviter ul { columns: 2; column-gap: 2.5rem; }
+  .modele-eviter li { break-inside: avoid; margin: 0; padding: .3rem 0; }
+}
 
 @media (max-width: 960px) {
   .studio { grid-template-columns: minmax(0, 1fr); }
@@ -774,3 +782,36 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
   .feuille li[data-k]:empty { display: none !important; }
   .feuille [data-k] { background: none !important; box-shadow: none !important; }
 }
+/* JusteCV, couche pro des pages de contenu : même en-tête, mêmes boutons, même pied que l'accueil. Dernière couche de pages.css. */
+
+/* ---------- en-tête : la capsule à la largeur du contenu ---------- */
+@media (min-width: 901px) { .nav .wrap { max-width: calc(min(var(--large), 100% + 24px) - 2 * var(--marge) + 48px); } }
+
+/* ---------- pied : marque, devise, trois colonnes, ligne de bas ---------- */
+footer.pied-site { background: var(--bg); border-top: 1px solid var(--line); margin-top: 3rem; padding-block: clamp(48px, 6vw, 88px) 28px; color: var(--muted); font-size: .95rem; }
+footer.pied-site .wrap.pied-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(2rem, 5vw, 4rem) clamp(2rem, 6vw, 6rem); align-items: start; }
+footer.pied-site .pied-marque { display: inline-flex; align-items: center; min-height: 44px; font: 500 2rem/1 var(--display); letter-spacing: -.01em; color: var(--fg); text-decoration: none; }
+footer.pied-site .pied-marque span { color: #c63a18; margin-left: .06em; letter-spacing: .02em; }
+html[data-nuit] footer.pied-site .pied-marque span { color: #ff8f73; }
+footer.pied-site .pied-devise { font: 400 1.3rem/1.4 var(--display); color: var(--fg); max-width: 23rem; margin: .8rem 0 0; }
+footer.pied-site nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.6rem; align-items: start; }
+footer.pied-site nav h2 { margin: 0 0 .35rem; padding: 0; border: 0; font: 600 .78rem/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+footer.pied-site nav a { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--fg); text-decoration: none; }
+footer.pied-site nav a:hover, footer.pied-site nav a:focus-visible { text-decoration: underline; text-decoration-color: var(--corail); text-underline-offset: .3em; }
+footer.pied-site .pied-bas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; margin: 0; max-width: none; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: .85rem; }
+footer.pied-site .wrap + .wrap { margin-top: 1.4rem; }
+@media (max-width: 860px) { footer.pied-site .wrap.pied-grille { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { footer.pied-site nav { grid-template-columns: 1fr 1fr; } }
+
+/* ============ Lot 4 : mêmes boutons et même graisse de titre que l'accueil ============ */
+.btn:not(.btn-sm) { min-height: 52px; padding-inline: 1.5rem; font-size: .98rem; letter-spacing: .01em; }
+.btn-primary, .btn-primary:hover { color: #2a0f06; border-color: rgba(255,255,255,.55); }
+.btn-primary { background: linear-gradient(180deg, rgba(255,150,122,.95), rgba(255,107,74,.9) 55%, rgba(242,88,52,.92)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 6px rgba(160,40,10,.18), 0 12px 28px -10px rgba(255,107,74,.65), 0 0 0 1px rgba(200,60,30,.25); }
+.btn-primary:hover { background: linear-gradient(180deg, rgba(255,165,140,.98), rgba(255,117,86,.95) 55%, rgba(245,96,60,.95)); }
+.btn-ghost { background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.42)); border-color: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 8px 24px -10px rgba(28,32,64,.28), 0 0 0 1px rgba(28,32,64,.08); }
+/* nuit : valeurs relevées sur « .btn.plein » et « .btn » de l'accueil en mode nuit (nuit.css remettrait un aplat) */
+html[data-nuit] .btn-primary, html[data-nuit] .btn-primary:hover { color: #2a0f06; border-color: rgba(247,241,232,.14); }
+html[data-nuit] .btn-primary { background: linear-gradient(180deg, rgba(255,150,122,.95), rgba(255,107,74,.9) 55%, rgba(242,88,52,.92)); box-shadow: inset 0 1px 0 rgba(247,241,232,.1), inset 0 -2px 6px rgba(160,40,10,.18), 0 12px 28px -10px rgba(255,107,74,.65), 0 0 0 1px rgba(200,60,30,.25); }
+html[data-nuit] .btn-primary:hover { background: linear-gradient(180deg, rgba(255,165,140,.98), rgba(255,117,86,.95) 55%, rgba(245,96,60,.95)); }
+html[data-nuit] .btn-ghost { background: linear-gradient(180deg, rgba(38,45,94,.78), rgba(38,45,94,.42)); border-color: rgba(247,241,232,.14); box-shadow: inset 0 1px 0 rgba(247,241,232,.1), inset 0 -1px 0 rgba(0,0,0,.06), 0 8px 24px -10px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); }
+main h1, main h2, .cta h2 { font-weight: 400; }

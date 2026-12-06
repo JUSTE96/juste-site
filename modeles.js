@@ -107,7 +107,7 @@ function rubrique(id) {
 function rendre(focus) {
   const cv = etat.cv;
   feuille.innerHTML = `<header class="cv-tete">
-      ${champ("nom", cv.nom, "Prénom Nom", "h1")}
+      ${champ("nom", cv.nom, "Prénom Nom", "p", "cv-nom")}
       ${champ("titre", cv.titre, "Le métier visé, écrit comme dans l'offre", "p", "cv-titre")}
       ${champ("contact", cv.contact, "Ville · téléphone · e-mail", "p", "cv-contact")}
     </header>${etat.ordre.filter((id) => !etat.caches.includes(id)).map(rubrique).join("")}<div class="sauts ecran" aria-hidden="true"></div>`;

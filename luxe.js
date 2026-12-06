@@ -5,37 +5,6 @@
   // Réfraction du verre : seulement là où backdrop-filter accepte un filtre SVG (navigateurs Chromium).
   if (navigator.userAgentData) racine.classList.add("verre-liquide");
 
-  /* ---------- clips : la liste de clips.js fait foi (aucune requête pour un clip qui n'y est pas) ---------- */
-  const CLIPS = window.JUSTE_CLIPS || {};
-  const charger = (v, nom) => new Promise((ok) => {
-    if (!CLIPS[nom]) return ok(false);
-    v.onloadeddata = () => { v.classList.add("pret"); v.closest("figure")?.classList.add("charge"); ok(true); };
-    v.onerror = () => ok(false);
-    v.src = CLIPS[nom]; v.load();
-  });
-  // Section « À propos » : sans clip, le texte prend toute la largeur.
-  if (!CLIPS.podcast) document.querySelector(".apropos-grille")?.classList.add("sans-clip");
-  // Économie de données ou animations réduites : aucune vidéo n'est chargée, le décor reste.
-  const sobre = calme || navigator.connection?.saveData === true;
-  const film = document.getElementById("film"), pauseFilm = document.getElementById("pause-film");
-  if (!sobre) {
-    // Hors écran : rien n'est téléchargé. À l'écran : lecture. Sorti de l'écran : pause.
-    const vue = new IntersectionObserver((es) => es.forEach(async (e) => {
-      const v = e.target;
-      if (e.isIntersecting) { if (!v.dataset.vu) { v.dataset.vu = 1; await charger(v, v.dataset.clip); } if (v.classList.contains("pret") && !v.dataset.arret) v.play().catch(() => {}); }
-      else v.pause();
-    }), { rootMargin: "200px" });
-    document.querySelectorAll("video.clip").forEach((v) => vue.observe(v));
-    if (film) {
-      film.addEventListener("loadeddata", () => { pauseFilm.hidden = false; }, { once: true });
-      pauseFilm.addEventListener("click", () => {
-        const arret = !film.paused; if (arret) { film.dataset.arret = 1; film.pause(); } else { delete film.dataset.arret; film.play(); }
-        pauseFilm.setAttribute("aria-pressed", arret);
-        pauseFilm.setAttribute("aria-label", arret ? "Relancer la vidéo" : "Mettre la vidéo en pause");
-      });
-    }
-  }
-
   /* ---------- ouverture ----------
      Plus de rideau ni de compteur : l'entrée du héros (titre, cadre, lecture) est l'ouverture.
      La classe est posée à l'image suivante pour que les transitions d'entrée se jouent. */

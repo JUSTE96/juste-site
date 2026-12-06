@@ -26,7 +26,7 @@ if (lecture) {
 
   if (!calme) {
     let affiche = 0, image = 0, ratio = 0, parti = false, presse = false, reveil = null;
-    const DUREE = { attente: 300, lue: 420, jugee: 520, presse: 70 };
+    const DUREE = { attente: 200, lue: 260, jugee: 300, presse: 70 };
     const monter = (vers, duree = 600) => {
       cancelAnimationFrame(image);
       const de = affiche, t0 = performance.now();
@@ -88,26 +88,6 @@ if (lecture) {
     }, { threshold: [0, .35, .6] }).observe(lecture);
     if (!document.body.classList.contains("pret-page")) new MutationObserver((_, o) => { if (document.body.classList.contains("pret-page")) { o.disconnect(); essayer(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
-}
-
-/* ---------- héros : un seul bouton pause pour tout ce qui bouge (vidéo, lecture, fond) ----------
-   Caché sous animations réduites : rien n'y bouge. Une vidéo qui arrive après une pause ne démarre pas (film.dataset.arret). */
-const pauseFilm = $("#pause-film"), film = $("#film");
-if (heros && pauseFilm && !calme) {
-  pauseFilm.hidden = false;
-  const basculer = () => {
-    const arret = pauseFilm.getAttribute("aria-pressed") !== "true";
-    pauseFilm.setAttribute("aria-pressed", arret);
-    heros.classList.toggle("en-pause", arret);
-    $(".defile")?.classList.toggle("en-pause", arret);   // le bandeau défilant s'arrête aussi (WCAG 2.2.2)
-    if (arret) figerLecture();
-    if (film) {
-      if (arret) { film.dataset.arret = 1; film.pause(); }
-      else { delete film.dataset.arret; if (film.classList.contains("pret")) film.play().catch(() => {}); }
-    }
-  };
-  // Pris en phase de capture : ce bouton commande désormais l'ensemble, plus seulement la vidéo.
-  heros.addEventListener("click", (e) => { if (e.target.closest?.("#pause-film")) { e.stopPropagation(); basculer(); } }, true);
 }
 
 /* ---------- titres : les mots montent un à un ---------- */
@@ -208,7 +188,7 @@ const dessinerCadran = (() => {
     const temps = Math.min(3, Math.floor(p * 4));
     if (svg.dataset.temps !== String(temps)) svg.dataset.temps = temps;
     // 1. lecture : un segment par exigence lue
-    const lus = donnees.reduce((k, _, i) => k + (p >= .02 + i * (.19 / N) ? 1 : 0), 0);
+    const lus = donnees.reduce((k, _, i) => k + (p >= i * (.2 / N) ? 1 : 0), 0);
     // 2. profil cible : des largeurs égales aux largeurs pondérées, la bande s'épaissit
     const k2 = doux(borne((p - .27) / .15));
     // 3. écart : chaque segment se remplit à son crédit, l'un après l'autre
@@ -252,7 +232,7 @@ if (scene) {
     // Où s'arrête chaque lien : la fin de chaque temps, quand son dessin est complet.
     const CIBLES = [.215, .44, .735, .9];
     const rail = document.createElement("nav");
-    rail.className = "scene-rail"; rail.setAttribute("aria-label", "Les quatre temps de la méthode");
+    rail.className = "scene-rail"; rail.setAttribute("aria-label", "Les quatre étapes de la méthode");
     temps.forEach((li, i) => {
       const ancre = document.createElement("span");
       ancre.className = "scene-ancre"; ancre.id = `temps-${i + 1}`; ancre.style.setProperty("--p", CIBLES[i]);
@@ -323,25 +303,8 @@ if (piste && !calme) {
   }
 }
 
-/* ---------- pointeur : profondeur du héros, reflet des cartes, boutons aimantés ---------- */
+/* ---------- pointeur : boutons aimantés ---------- */
 if (pointeurFin && !calme) {
-  const heros = $(".heros.plein"), media = $(".heros-media");
-  if (heros && media) {
-    heros.addEventListener("pointermove", (e) => {
-      const r = heros.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
-      media.style.setProperty("--rx", `${(-y * 2.2).toFixed(2)}deg`); media.style.setProperty("--ry", `${(x * 3).toFixed(2)}deg`);
-      media.style.setProperty("--mx", x.toFixed(3)); media.style.setProperty("--my", y.toFixed(3));
-    });
-    heros.addEventListener("pointerleave", () => ["--rx", "--ry", "--mx", "--my"].forEach((p) => media.style.removeProperty(p)));
-  }
-  $$(".galerie figure").forEach((f) => {
-    f.addEventListener("pointermove", (e) => {
-      const r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      f.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`); f.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
-      f.style.setProperty("--tx", `${((.5 - y) * 4).toFixed(2)}deg`); f.style.setProperty("--ty", `${((x - .5) * 5).toFixed(2)}deg`);
-    });
-    f.addEventListener("pointerleave", () => ["--tx", "--ty"].forEach((p) => f.style.removeProperty(p)));
-  });
   $$(".heros .btn.plein, .fin .btn.plein, .pied .btn.plein").forEach((b) => {
     b.classList.add("aimant");
     b.addEventListener("pointermove", (e) => {

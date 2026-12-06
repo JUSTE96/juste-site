@@ -357,7 +357,7 @@ html:not(.js) .mot > span { transform: none; }
 /* 4. plan : ce qui est couvert s'efface, les écarts restent (opacité --o posée par elan.js, une exigence après l'autre) */
 .cadran .seg { transition: opacity .3s ease; }
 /* la scène est plus courte : plus de long palier immobile après le dernier temps */
-@media (prefers-reduced-motion: no-preference) { .js .scene { height: 380vh; } }
+@media (prefers-reduced-motion: no-preference) { .js .scene { height: 280vh; } }
 /* le centre */
 .cadran .valeur span { max-width: 15ch; }
 .cadran .valeur [class^="niv-"] { white-space: nowrap; }
@@ -952,3 +952,179 @@ section.etape { scroll-margin-top: 120px; }
 html[data-nuit] .film-case { background: #14172c; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
 html[data-nuit] .film-mention { color: #a9a6b8; }
 @media (max-width: 640px) { .film-grille { grid-template-columns: 1fr; } }
+/* JusteCV, couche pro de l'accueil et de l'atelier : sobriété, cohérence. Dernière couche de juste.css. */
+
+/* ---------- héros : un panneau marine, la carte de lecture nette au centre (plus de photo ni de vidéo) ---------- */
+.heros.plein { background: var(--carbone); }
+.heros.plein::before { animation: none; opacity: .7; background: radial-gradient(38% 44% at 14% 20%, var(--peche), transparent 72%); }
+.heros.plein .heros-media { background: #1c2040; box-shadow: 0 30px 60px -34px rgba(28,32,64,.55); transform: none !important; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 28px; }
+.heros.plein .heros-media .lecture { position: static; translate: none; width: min(460px, 100%); padding: 1.3rem 1.4rem 1.35rem; font-size: .98rem; background: #fff; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 30px 60px -30px rgba(0,0,0,.55); }
+.heros-media .lecture-fenetre { --n: 6; --h: 2.9rem; }
+.heros-media .lecture li b { font-size: .84rem; }
+.heros-media .lecture-score strong { font-size: 2.6rem; }
+.lecture.vive li { filter: none; }
+.heros-exemple { position: absolute; left: 28px; top: 24px; margin: 0; max-width: none; font: 600 .72rem/1 var(--texte); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,250,244,.72); }
+html[data-nuit] .heros.plein .heros-media { background: #0f1330; box-shadow: inset 0 0 0 1px #f7f1e81f, 0 30px 60px -34px #000000b3; }
+html[data-nuit] .heros.plein .heros-media .lecture { background: #232a5c; border-color: #f7f1e824; box-shadow: 0 26px 50px -24px #000000a6; }
+@media (max-width: 900px) {
+  .heros.plein .heros-media { height: auto; padding: 44px 12px 12px; margin-bottom: 24px; }
+  .heros.plein .heros-media .lecture { width: 100%; padding: .9rem 1rem 1rem; font-size: .9rem; }
+  .heros-media .lecture-fenetre { --n: 2; --h: 2.3rem; }
+  .heros-media .lecture-score strong { font-size: 1.8rem; }
+  .heros-exemple { left: 16px; top: 16px; }
+}
+@media (max-width: 400px) {
+  .heros-media .lecture li { gap: .5rem; }
+  .heros-media .lecture li span { font-size: .8rem; letter-spacing: -.005em; }
+  .heros-media .lecture li b { font-size: .8rem; }
+}
+/* très petits écrans : un libellé long passe sur deux lignes plutôt que d'être coupé */
+@media (max-width: 340px) { .heros-media .lecture li span { white-space: normal; line-height: 1.15; } }
+
+/* ---------- métiers : quatre cartes de texte, les vraies lignes d'une offre d'exemple ---------- */
+.galerie .carte-metier { position: relative; display: flex; flex-direction: column; gap: .45rem; margin: 0; padding: 1.6rem 1.5rem 1.3rem; background: #fff; border: 1px solid var(--trait); border-radius: 22px; scroll-snap-align: start; }
+.carte-metier h3 { margin: 0; font: 400 1.5rem/1.15 var(--titre); color: var(--os); }
+.carte-metier p { margin: 0; max-width: none; }
+.carte-metiers { color: var(--acier); font-size: .95rem; }
+.carte-ref { margin-top: .9rem !important; font: 600 .72rem/1.2 var(--texte); letter-spacing: .12em; text-transform: uppercase; color: var(--acier); }
+.carte-metier ul { list-style: none; margin: .5rem 0 1rem; padding: 0; }
+.carte-metier li { display: grid; gap: .3rem; padding: .7rem 0; border-top: 1px solid var(--trait); font-size: .95rem; font-weight: 500; color: var(--os); }
+.carte-metier li .poids { font-size: .8rem; justify-self: start; }
+.carte-metier .lien { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-weight: 600; }
+.carte-metier .lien::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.carte-metier .lien::after { content: "→"; content: "→" / ""; transition: transform .45s var(--elan); }
+@media (hover: hover) {
+  .carte-metier { transition: border-color .25s, box-shadow .35s; }
+  .carte-metier:hover { border-color: var(--os); box-shadow: 0 24px 44px -32px rgba(28,32,64,.45); }
+  .carte-metier:hover .lien::after { transform: translateX(5px); }
+}
+@media (max-width: 1099px) { .galerie { grid-auto-columns: min(78vw, 320px); } }
+html[data-nuit] .galerie .carte-metier { background: #232a5c; border-color: #f7f1e824; }
+
+/* ---------- fin : une seule colonne, plus de vignette ---------- */
+.fin-grille { grid-template-columns: minmax(0, 1fr); }
+
+/* ============ Lot 2 : rythme vertical, hiérarchie des titres, palette tenue ============ */
+/* ---------- rythme vertical ---------- */
+.bloc { padding-block: clamp(56px, 7vw, 112px); }
+.bloc.metiers { padding-block: clamp(56px, 7vw, 112px) clamp(40px, 5vw, 80px); }
+.bloc.faq { padding-top: 0; }
+.bloc-tete { margin-bottom: clamp(32px, 4vw, 48px); }
+
+/* ---------- une seule taille de titre de section, sous le h1 ---------- */
+main h2.moyen, main h2.grand { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.08; }
+.fin .geant { font-size: clamp(2.2rem, 4vw, 3.6rem); }
+.regle .grand { max-width: 20ch; }
+
+/* ---------- scène : plus courte sur téléphone, une seule teinte, numéros en corail ---------- */
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) { .js .scene { height: 250vh; } }
+/* écrans bas (téléphones de 640 px de haut) : le fil d'étapes reste entier à l'écran, sous le texte */
+@media (max-width: 860px) and (max-height: 700px) {
+  .scene .cadran { max-width: min(300px, 25svh); }
+  .scene .temps { margin-top: .4rem; }
+  .scene .temps .num { font-size: 2rem; margin-bottom: .3rem; }
+  .scene-barre, .scene-rail { margin-top: .9rem; }
+}
+.scene, .scene[data-pas] { --teinte: var(--peche); }
+.scene .temps li:nth-child(n) .num { color: var(--corail-texte); }
+.scene-rail a:nth-child(n) { --c: var(--corail-texte); }
+
+/* ---------- garanties : trois faits, sans chiffres clés ---------- */
+.garanties { background: #f6efe6; padding-block: clamp(2rem, 4vw, 3rem); }
+.garanties-liste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); margin: 0; }
+.garanties-liste > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .45rem; padding: .3rem clamp(1rem, 3vw, 2.4rem); border-left: 1px solid rgba(28,32,64,.12); }
+.garanties-liste > div:first-child { padding-left: 0; border-left: 0; }
+.garanties-liste dd { margin: 0; font: 400 clamp(1.4rem, 2.3vw, 1.75rem)/1.15 var(--titre); color: var(--os); }
+.garanties-liste dt { font-size: 1rem; line-height: 1.4; color: var(--acier); }
+@media (max-width: 760px) {
+  .garanties-liste { grid-template-columns: 1fr; }
+  .garanties-liste > div { padding: .9rem 0; border-left: 0; border-top: 1px solid rgba(28,32,64,.12); }
+  .garanties-liste > div:first-child { border-top: 0; padding-top: 0; }
+}
+html[data-nuit] .garanties { background: rgba(31,37,80,.6); }
+html[data-nuit] .garanties-liste > div { border-color: #f7f1e824; }
+
+/* ---------- « ne fait jamais » : plus de texte barré, une croix corail répond aux coches vertes ---------- */
+.regle .deux .non li span { background: none; }
+.regle .non li { color: #e6e8f2; position: relative; padding-left: 1.7rem; }
+.regle .non li::before, .regle .non li::after { content: ""; position: absolute; left: 1px; top: 1.27rem; width: 12px; height: 2px; border-radius: 2px; background: var(--corail); }
+.regle .non li::before { transform: rotate(45deg); }
+.regle .non li::after { transform: rotate(-45deg); }
+html[data-nuit] .bloc.regle .non li { color: #e6e8f2; }   /* nuit.css finit par une règle de même poids : il en faut un de plus */
+
+/* ---------- prix : trois cartes égales, les deux formules à venir sans pointillés ---------- */
+@media (min-width: 1001px) { .prix { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.prix > div:nth-child(n+2) { background: #fff !important; border: 1px solid var(--trait) !important; }
+.prix .prix-note { margin: auto 0 0; max-width: none; padding-top: 1rem; border-top: 1px solid var(--trait); font-size: .9rem; color: var(--acier); }
+html[data-nuit] .prix > div:nth-child(n+2) { background: transparent !important; border: 1px solid #f7f1e824 !important; }
+@media (max-width: 640px) {
+  .prix > div:nth-child(n+2) { padding: 1.3rem 1.25rem 1.2rem !important; }
+  .prix > div:nth-child(n+2) .montant { margin-block: .4rem .6rem; }
+  .prix > div:nth-child(n+2) ul { margin-bottom: 1rem; }
+  .prix > div:first-child { padding: 1.5rem 1.25rem !important; }
+  .prix > div:first-child .montant { font-size: 2.6rem; margin-block: .6rem .2rem; }
+  .prix > div:first-child ul { margin-bottom: 1.2rem; }
+  .prix .etat-prix { margin-bottom: .9rem; }
+  .prix ul { margin-top: .9rem; }
+  .prix .prix-note { padding-top: .8rem; }
+}
+
+/* ---------- fonds : plus de blanc pur collé au crème, plus de halos vert et jaune ---------- */
+.apropos, .pied { background: var(--carbone); }
+.apropos { border-top: 1px solid var(--trait); }
+.bloc.fin { background: var(--carbone); }
+html[data-nuit] .bloc.fin { background: transparent; }
+
+/* ---------- pied : marque et devise, sans bouton ni mot géant ---------- */
+.pied.ample { padding-block: clamp(48px, 6vw, 88px) 28px; }
+.pied-devise { margin-bottom: 0; }
+@media (max-width: 860px) { .pied.ample { padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
+
+/* ---------- démo sur téléphone : en mode rapide, la référence de l'offre sert de sous-titre ---------- */
+@media (max-width: 860px) {
+  #demo[data-mode="rapide"] > section:first-child .petit-titre { display: none; }
+  #demo[data-mode="rapide"] > section:first-child { padding-bottom: 0; border-bottom: 0; background: #fdfbff; }
+  #demo[data-mode="rapide"] > section:first-child .ref { line-height: 1.4; }
+  #demo[data-mode="rapide"] > section + section { border-top: 0; padding-top: .9rem; }
+  html[data-nuit] #demo[data-mode="rapide"] > section:first-child { background: transparent; }
+}
+
+/* ---------- lisibilité et zones tactiles ---------- */
+.domaines-liste label { display: inline-flex; }
+.domaines-liste span { min-height: 46px; }
+.domaines .lien { display: inline-flex; align-items: center; min-height: 46px; }
+.pied-marque { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 860px) {
+  .pied.ample nav h2 { font-size: .78rem; letter-spacing: .1em; }
+  .vitrine .ref { font-size: .8rem; letter-spacing: .08em; }
+  .etat-prix { font-size: .82rem; }
+}
+
+/* ============ Lot 3 : une seule navigation ============ */
+/* Sur ordinateur les six liens visibles suffisent : le bouton Menu ne reste que là où ils sont masqués. */
+@media (min-width: 1100px) { .tete .menu-btn { display: none; } }
+/* La capsule de l'en-tête prend la largeur du contenu : le logo ne saute plus au défilement, rien ne dépasse de chaque côté. */
+@media (min-width: 861px) { .tete.fond .cadre { max-width: calc(min(var(--large), 100%) - 2 * var(--marge) + 48px); } }
+
+/* ============ Lot 4 : atelier ============ */
+/* en-tête de page : surtitre en pastille, chapô, surlignage posé d'emblée (l'atelier ne charge pas luxe.js, qui pose .pret-page) */
+.atelier-tete .ref { display: inline-block; margin-bottom: 1.2rem; padding: .5rem .8rem; border-radius: 999px; background: #ffe27a; color: #1c2040; }
+.atelier-tete .chapo { margin-top: 1.2rem; max-width: 40rem; }
+.page-atelier .surligne { background-size: 100% 100%; }
+/* barre d'étapes collante : un voile sous la capsule, le contenu ne dépasse plus de chaque côté */
+.fil::before { content: ""; position: absolute; z-index: -1; inset: -12px calc(-1 * var(--marge)) -14px; pointer-events: none; background: linear-gradient(#fffaf4 72%, rgba(255,250,244,0)); }
+/* nuit : le ciel est un dégradé. Le voile reprend ses teintes à cette hauteur (bleu nuit à gauche, prune à droite) et ses bords sont fondus, pour ne pas se voir comme une bande. */
+html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,.95), rgba(18,25,63,.95) 55%, rgba(38,32,86,.95) 80%, rgba(36,31,82,.95));
+  -webkit-mask-image: linear-gradient(#000 62%, transparent), linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 62%, transparent), linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+@supports (animation-timeline: scroll()) {
+  .fil::before { opacity: 0; animation: voile-fil linear both; animation-timeline: scroll(root); animation-range: 120px 260px; }
+  @keyframes voile-fil { to { opacity: 1; } }
+}
+/* fin de l'étape 4 : deux boutons, puis trois actions secondaires en liens */
+.actions-outils { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.4rem; margin: 1rem 0 0; max-width: none; }
+.actions-outils .bouton-lien { min-height: 44px; font-size: .95rem; }
+@media print { .actions-outils { display: none !important; } }
+
+/* ============ Lot 5 : dernier titre, la troisième ligne peut passer à la ligne ============ */
+.fin .geant .l:last-child { white-space: normal; }

@@ -21,8 +21,9 @@ html[data-nuit] select.statut option { color: #f7f1e8; background: #1f2550; }
 #table tr { scroll-margin: 6.5rem 0 5rem; }
 /* la cellule d'actions reste une cellule : son filet s'aligne sur ceux de la ligne */
 @media (min-width: 701px) {
-  #table td.row-actions { display: table-cell; text-align: right; white-space: normal; }
-  #table td.row-actions button { margin: 0 0 .35rem .35rem; }
+  #table td.row-actions { display: table-cell; text-align: right; white-space: nowrap; vertical-align: top; }
+  #table td.row-actions button { margin: 0 0 0 .35rem; border: 0; background: none; padding: .35rem .5rem; font-weight: 600; color: var(--muted); }
+  #table td.row-actions button:hover, #table td.row-actions button:focus-visible { color: var(--fg); text-decoration: underline; text-decoration-color: var(--corail); }
 }
 #table tr:focus { outline: none; }
 #table tr:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
@@ -138,3 +139,5 @@ html:not(.js) #form { display: none; }
 select:not(.statut) { appearance: none; -webkit-appearance: none; padding-right: 2.4rem; background-repeat: no-repeat; background-position: right .8rem center; background-size: 1rem;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c2040' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 html[data-nuit] body select:not(.statut) { background-repeat: no-repeat; background-position: right .8rem center; background-size: 1rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f7f1e8' stroke-opacity='.75' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+/* conseil sous le tableau : sur téléphone, la pastille passe au-dessus du texte */
+@media (max-width: 640px) { .tip-line { display: block; } .tip-line .pill { display: inline-block; margin: 0 0 .4rem; } }
