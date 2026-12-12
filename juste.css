@@ -1128,3 +1128,26 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 
 /* ============ Lot 5 : dernier titre, la troisième ligne peut passer à la ligne ============ */
 .fin .geant .l:last-child { white-space: normal; }
+/* JusteCV, couche « jeu » : la scène interactive de l'accueil (les exigences d'une offre qu'on touche du doigt). */
+.jeu { position: relative; padding: clamp(3rem, 7vw, 6rem) 0; }
+.jeu-scene { position: relative; height: clamp(520px, 78vh, 760px); border-radius: clamp(18px, 2vw, 28px); overflow: hidden; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; color: #fbf6ef;
+  background: linear-gradient(180deg, #11153a 0%, #1f2054 34%, #3b3380 62%, #9884c9 86%, #c9aee6 100%); box-shadow: 0 30px 60px -36px rgba(17,21,58,.6); }
+.jeu-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.jeu-grain { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.jeu-marque { position: absolute; left: clamp(18px, 3vw, 40px); top: clamp(16px, 2.6vw, 34px); z-index: 2; font: 500 .72rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(251,246,239,.8); pointer-events: none; }
+.jeu-titre { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; pointer-events: none; z-index: 1; color: #fbf6ef; }
+.jeu-titre { transition: opacity .6s ease, scale .6s ease; }
+.jeu-scene.pose .jeu-titre { opacity: .12; scale: .96; }
+.jeu-titre small { display: block; font: 400 clamp(1.1rem, 2vw, 1.6rem)/1 var(--titre); font-style: italic; color: rgba(251,246,239,.75); margin-bottom: .4rem; }
+.jeu-titre strong { display: block; font: 400 clamp(3rem, 9vw, 8.4rem)/.9 var(--titre); letter-spacing: -.03em; color: #fbf6ef; }
+.jeu-titre strong i { font-style: normal; color: #ff6b4a; }
+.jeu-titre span { display: block; margin-top: 1rem; font: 500 clamp(.9rem, 1.4vw, 1.05rem)/1.4 var(--texte); color: rgba(251,246,239,.82); }
+.jeu-aide { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; z-index: 2; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); }
+.jeu-aide span, .jeu-aide button { font: 600 .78rem/1 var(--texte); padding: .55rem .85rem; border-radius: 999px; background: rgba(255,255,255,.82); color: var(--os); border: 1px solid rgba(28,32,64,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.jeu-aide button { cursor: pointer; min-height: 36px; background: var(--os); color: #fffaf4; border-color: transparent; }
+.jeu-compte { position: absolute; right: 18px; top: 16px; z-index: 2; font: 600 .8rem/1.2 var(--texte); text-align: right; color: var(--os); background: rgba(255,255,255,.82); border-radius: 14px; padding: .6rem .8rem; border: 1px solid rgba(28,32,64,.1); }
+.jeu-compte b { display: block; font: 400 1.7rem/1 var(--titre); }
+.jeu-mention { margin-top: .9rem; font-size: .85rem; color: #6b655d; }
+html[data-nuit] .jeu-mention { color: #a9a6b8; }
+@media (max-width: 640px) { .jeu-scene { height: 560px; } .jeu-compte { top: 10px; right: 10px; padding: .45rem .6rem; } .jeu-compte b { font-size: 1.3rem; } .jeu-marque { display: none; } .jeu-titre { top: 46%; } }

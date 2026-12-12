@@ -22,7 +22,7 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="juste.css?v=8">
+<link rel="stylesheet" href="juste.css?v=9">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ne pas simplement générer le CV parfait ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai."}}, {"@type": "Question", "name": "Mon CV est-il envoyé quelque part ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page."}}, {"@type": "Question", "name": "Comment le score est-il calculé ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %."}}, {"@type": "Question", "name": "Et si l'offre est mal écrite ?", "acceptedAnswer": {"@type": "Answer", "text": "JusteCV signale ce qui mérite d'être vérifié : argent demandé au candidat, contact par messagerie privée, promesses de gains anormales. Ce sont des points à vérifier, pas des accusations."}}]}</script>
 <link rel="stylesheet" href="nuit.css?v=3">
@@ -107,6 +107,19 @@
     <article class="carte-metier"><h3>Bâtiment</h3><p class="carte-metiers">Maçon, électricien, peintre</p><p class="carte-ref">Offre d'exemple · Maçon</p><ul><li>CAP ou BEP maçonnerie exigé<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Lecture de plans et implantation d'ouvrages<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>CACES ou permis B serait un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="batiment">Voir ce qu'une offre demande<span class="sr"> dans le bâtiment</span></a></article>
     <article class="carte-metier"><h3>Restauration</h3><p class="carte-metiers">Cuisinier, serveur, boulanger</p><p class="carte-ref">Offre d'exemple · Cuisinier</p><ul><li>1 an d'expérience en cuisine indispensable<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Connaissance des règles d'hygiène HACCP<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>Expérience en restauration traditionnelle : un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="restauration">Voir ce qu'une offre demande<span class="sr"> en restauration</span></a></article>
     <article class="carte-metier"><h3>Logistique</h3><p class="carte-metiers">Cariste, préparateur, chauffeur</p><p class="carte-ref">Offre d'exemple · Préparateur de commandes</p><ul><li>CACES 1 exigé<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Préparation de commandes avec un terminal de scan<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>Permis B serait un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="logistique">Voir ce qu'une offre demande<span class="sr"> en logistique</span></a></article>
+  </div>
+</section>
+
+<section class="jeu" id="jeu" aria-labelledby="titre-jeu">
+  <div class="cadre">
+    <div class="jeu-scene" id="jeu-scene">
+      <canvas aria-hidden="true"></canvas><div class="jeu-grain"></div>
+      <p class="jeu-marque" aria-hidden="true">JusteCV<br>Avant de postuler</p>
+      <div class="jeu-titre"><small>Une offre, ce sont des exigences.</small><strong id="titre-jeu">Touchez-les<i>.</i></strong><span>Survolez : elles s'écartent. Cliquez : posez votre CV, elles viennent s'y lire.</span></div>
+      <div class="jeu-compte" aria-live="polite"><b id="jeu-score">–</b><span id="jeu-detail">Posez votre CV</span></div>
+      <div class="jeu-aide"><span>Offre d'exemple · Aide-soignant</span><button type="button" id="jeu-reset">Recommencer</button></div>
+    </div>
+    <p class="jeu-mention">Démonstration avec une offre et un CV d'exemple : rien n'est envoyé. Le vrai calcul se fait sur votre CV, dans l'outil.</p>
   </div>
 </section>
 
@@ -369,5 +382,6 @@
 <script type="module" src="elan.js?v=4"></script>
 <script src="passage.js?v=5" defer></script>
 <script src="film.js?v=2" defer></script>
+<script src="jeu.js?v=1" defer></script>
 </body>
 </html>
