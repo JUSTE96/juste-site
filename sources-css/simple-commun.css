@@ -1,0 +1,78 @@
+/* JusteCV, couche « simple » commune : le même en-tête et le même pied que l'accueil, sur toutes les pages.
+   Dernière couche de pages.css (pages de contenu, fiches métiers) et de juste.css (atelier).
+   Une ligne fine, la marque au centre, pas de capsule ni de bouton dans l'en-tête ; un pied centré, trois colonnes.
+   « #s_ » n'existe dans aucune page : glissé dans :is(), il donne à ces règles le poids d'un identifiant,
+   pour passer devant les couches précédentes et devant nuit.css (chargé après) sans !important. */
+:root { --s-encre: #15172b; --s-papier: #f7f4ef; --s-doux: #5d6072; --s-fil: #15172b1f; --s-ombre: #15172b33;
+  --s-titre: Lora, Georgia, serif; --s-texte: "Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --s-marge: var(--marge, clamp(20px, 5vw, 72px)); }
+html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --s-fil: #f7f1e826; --s-ombre: #000000a6; }
+
+/* ---------- en-tête ---------- */
+:is(header.nav, header.tete, #s_) { padding: 0; border: 0; border-bottom: 1px solid var(--s-fil); color: var(--s-encre);
+  background: color-mix(in srgb, var(--s-papier) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+:is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) { position: relative; display: flex; align-items: center; gap: .4rem; max-width: none; min-height: 68px; margin: 0;
+  padding: 0 max(var(--s-marge), env(safe-area-inset-right, 0px)) 0 max(var(--s-marge), env(safe-area-inset-left, 0px));
+  border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(header.nav, header.tete, #s_) :is(.logo, .marque) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: 0; margin: 0; padding: 11px 0;
+  font: 500 1.45rem/1 var(--s-titre); letter-spacing: .01em; color: inherit; text-decoration: none; }
+:is(header.nav, header.tete, #s_) :is(.logo, .marque) .cv { color: inherit; margin: 0; letter-spacing: inherit; }
+:is(header.nav, header.tete, #s_) :is(.logo, .marque)::after { content: "."; color: #ff6b4a; }
+:is(header.nav, header.tete, #s_) .nav-cta { display: none; }
+:is(header.nav, header.tete, #s_) .ciel-btn.dans-barre { width: 44px; height: 44px; flex: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; }
+
+@media (min-width: 901px) {
+  :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav { display: flex; flex: 1; align-items: center; gap: clamp(1.2rem, 2.4vw, 2.4rem); margin: 0; }
+  :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; color: inherit; text-decoration: none;
+    font: 500 .7rem/1 var(--s-texte); letter-spacing: .2em; text-transform: uppercase;
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(50% + 1em) / 0 1px; transition: background-size .35s; }
+  :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav a:is(:hover, :focus-visible, [aria-current]) { color: inherit; background-size: 100% 1px; }
+  :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav a:nth-child(4) { margin-left: auto; }
+  :is(header.nav, header.tete, #s_) .nav-menu { display: none; }
+  :is(header.nav, header.tete, #s_) .ciel-btn.dans-barre { margin: 0 -.7rem 0 .6rem; }
+}
+
+/* téléphone : « Menu » à gauche, la marque au centre, la lune à droite (comme l'accueil) */
+@media (max-width: 900px) {
+  :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) { min-height: 60px; }
+  :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav { display: none; }
+  :is(header.nav, header.tete, #s_) .ciel-btn.dans-barre { order: 1; margin: 0 -.7rem 0 auto; }
+  :is(header.nav, header.tete, #s_) .nav-menu { display: block; position: static; flex: none; order: -1; margin: 0 auto 0 0; }
+  :is(header.nav, header.tete, #s_) .nav-menu summary { display: flex; align-items: center; position: relative; width: auto; height: 44px; border: 0; border-radius: 0; background: none; list-style: none; cursor: pointer;
+    font: 500 .7rem/1 var(--s-texte); letter-spacing: .2em; text-transform: uppercase; color: inherit; }
+  :is(header.nav, header.tete, #s_) .nav-menu summary span { display: none; }
+  :is(header.nav, header.tete, #s_) .nav-menu summary::before { content: "Menu"; }
+  :is(header.nav, header.tete, #s_) .nav-menu[open] summary::before { content: "Fermer"; }
+  :is(header.nav, header.tete, #s_) .nav-menu summary::after { content: none; }
+  :is(header.nav, header.tete, #s_) .nav-menu nav { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: 0; min-width: 0; margin: 0; padding: .4rem var(--s-marge) 1.2rem;
+    max-height: calc(100dvh - 61px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--s-papier); border: 0; border-bottom: 1px solid var(--s-fil); border-radius: 0; box-shadow: 0 30px 44px -30px var(--s-ombre); }
+  :is(header.nav, header.tete, #s_) .nav-menu nav a { display: flex; align-items: center; gap: .7rem; min-height: 54px; padding: 0; border-radius: 0; background: none; color: var(--s-encre);
+    font: 400 1.3rem/1.2 var(--s-titre); text-decoration: none; }
+  :is(header.nav, header.tete, #s_) .nav-menu nav a + a { box-shadow: 0 -1px 0 var(--s-fil); }
+  :is(header.nav, header.tete, #s_) .nav-menu nav a:hover { background: none; }
+  :is(header.nav, header.tete, #s_) .nav-menu nav a[aria-current] { font-weight: 400; }
+  :is(header.nav, header.tete, #s_) .nav-menu nav a[aria-current]::before { width: 6px; height: 6px; background: #ff6b4a; }
+}
+@media (prefers-reduced-transparency: reduce) { :is(header.nav, header.tete, #s_) { background: var(--s-papier); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---------- pied ---------- */
+:is(footer.pied-site, footer.pied, #s_) { overflow: visible; background: none; border: 0; border-top: 1px solid var(--s-fil); margin-top: clamp(64px, 9vw, 120px);
+  padding: clamp(56px, 8vw, 100px) 0 40px; color: var(--s-encre); font-size: .92rem; }
+:is(footer.pied-site, footer.pied, #s_) > :is(.wrap, .cadre) { display: block; max-width: 1240px; margin-inline: auto; padding-inline: var(--s-marge); }
+:is(footer.pied-site, footer.pied, #s_) .pied-tete { display: grid; justify-items: center; text-align: center; gap: 1rem; margin: 0 0 clamp(40px, 6vw, 72px); }
+:is(footer.pied-site, footer.pied, #s_) .pied-marque { display: inline-flex; align-items: center; min-height: 44px; font: 500 1.6rem/1 var(--s-titre); letter-spacing: .01em; color: var(--s-encre) !important; text-decoration: none; }
+:is(footer.pied-site, footer.pied, #s_) .pied-marque span { color: inherit; margin: 0; letter-spacing: inherit; }
+:is(footer.pied-site, footer.pied, #s_) .pied-marque::after { content: "."; color: #ff6b4a; }
+:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
+:is(footer.pied-site, footer.pied, #s_) nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; align-items: start; margin: 0; padding-top: 2.4rem; border-top: 1px solid var(--s-fil); }
+:is(footer.pied-site, footer.pied, #s_) nav h2 { margin: 0 0 .6rem; padding: 0; border: 0; font: 500 .72rem/1.4 var(--s-texte); letter-spacing: .2em; text-transform: uppercase; color: var(--s-doux); }
+:is(footer.pied-site, footer.pied, #s_) nav a { display: flex; align-items: center; width: fit-content; min-height: 36px; padding: 0; background: none; color: inherit; font-size: inherit; text-decoration: none; }
+:is(footer.pied-site, footer.pied, #s_) nav a:is(:hover, :focus-visible) { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor; text-underline-offset: .3em; }
+:is(footer.pied-site, footer.pied, #s_) .pied-bas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; max-width: none; margin: 3rem 0 0; padding-top: 1.4rem;
+  border-top: 1px solid var(--s-fil); color: var(--s-doux); font-size: .82rem; }
+:is(footer.pied-site, footer.pied, #s_) > .wrap + .wrap { margin-top: 1.2rem; }
+:is(footer.pied-site, footer.pied, #s_) .src { margin: 0; max-width: none; color: var(--s-doux); font-size: .82rem; }
+@media (max-width: 860px) { :is(footer.pied-site, footer.pied, #s_) nav a { min-height: 44px; } :is(footer.pied-site, footer.pied, #s_) { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 520px) { :is(footer.pied-site, footer.pied, #s_) nav { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav a { transition: none; } }

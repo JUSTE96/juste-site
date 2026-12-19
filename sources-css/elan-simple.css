@@ -1,0 +1,17 @@
+/* JusteCV, couche « simple » de l'atelier : le papier, l'encre et les boutons de l'accueil.
+   Avant-dernière couche de juste.css (qui ne sert plus qu'à atelier.html) ; l'en-tête et le pied sont dans simple-commun.css.
+   « #s_ » : voir simple-commun.css. */
+html:not([data-nuit]) body.page-atelier { background: #f7f4ef; }
+:is(.page-atelier, #s_) .atelier-tete .ref { padding: 0; border-radius: 0; background: none; color: var(--s-doux); font: 500 .72rem/1.4 var(--s-texte); letter-spacing: .2em; text-transform: uppercase; }
+:is(.page-atelier, #s_) .surligne { padding: 0; margin: 0; background: none; }
+
+/* boutons : un rectangle, un trait fin */
+:is(.page-atelier, #s_) .btn { min-height: 50px; padding: 0 1.8rem; border: 1px solid var(--s-encre); border-radius: 0; background: none; box-shadow: none; color: var(--s-encre);
+  translate: none; transform: none; font: 500 .74rem/1.2 var(--s-texte); letter-spacing: .16em; text-transform: uppercase; transition: background .3s, color .3s, border-color .3s; }
+:is(.page-atelier, #s_) .btn::before, :is(.page-atelier, #s_) .btn::after { content: none; }
+:is(.page-atelier, #s_) .btn:hover { background: var(--s-encre); color: var(--s-papier); border-color: var(--s-encre); box-shadow: none; transform: none; }
+:is(.page-atelier, #s_) .btn.plein { background: var(--s-encre); color: var(--s-papier); }
+:is(.page-atelier, #s_) .btn.plein:hover { background: none; color: var(--s-encre); }
+
+/* le fil d'étapes : son voile prend la couleur du papier */
+html:not([data-nuit]) .page-atelier .fil::before { background: linear-gradient(#f7f4ef 72%, #f7f4ef00); }

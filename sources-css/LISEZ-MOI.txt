@@ -1,24 +1,26 @@
-juste.css et pages.css (à la racine du site) sont ASSEMBLÉS : ne jamais les modifier à la main.
+juste.css, pages.css et accueil.css (à la racine du site) sont ASSEMBLÉS : ne jamais les modifier à la main.
 Pour les reconstruire après une modification, depuis la racine du site :
   python3 sources-css/assembler.py
 
-juste.css (accueil et atelier)
+juste.css (atelier ; l'accueil a sa propre feuille, accueil.css)
   Tête, gardée telle quelle par assembler.py : l'assemblage minifié d'origine de
     luxe.css, motion.css, typo.css, clair.css, plus.css
   (ces fichiers sont les originaux : on ne les modifie pas).
   Puis les couches, recollées dans cet ordre :
-    elan.css, elan-heros.css, elan-demo.css, elan-nav.css, elan-atelier.css, elan-pro.css
-  elan-film.css a été supprimée avec les vidéos de l'accueil (clips.js, film.js, assets/film, assets/cine).
+    elan.css, elan-heros.css, elan-demo.css, elan-nav.css, elan-atelier.css, elan-film.css, elan-pro.css, elan-jeu.css,
+    elan-simple.css, simple-commun.css
 
 pages.css (pages de contenu : modèles, suivi, guides, métiers, fiches, pages légales, 404, merci)
   Tête, gardée telle quelle : l'assemblage d'origine de pages-base.css et pages-luxe.css (on ne les modifie pas).
   Puis les couches, dans cet ordre :
-    pages-elan.css, pages-outils.css, pages-nav.css, pages-modeles.css, pages-pro.css
+    pages-elan.css, pages-outils.css, pages-nav.css, pages-modeles.css, pages-simple.css, simple-commun.css
 
 Où écrire
   Un style ne se change que dans une couche de ces deux listes, ou dans une nouvelle couche ajoutée aux listes
-  JUSTE ou PAGES de assembler.py. Les dernières couches (elan-pro.css, pages-pro.css) l'emportent sur les autres :
-  elles portent la sobriété et la cohérence (même en-tête, mêmes boutons, même pied sur toutes les pages).
+  JUSTE ou PAGES de assembler.py. Les dernières couches l'emportent sur les autres : elan-simple.css (atelier),
+  pages-simple.css (pages de contenu) et simple-commun.css (les deux). Elles portent le style « simple » de l'accueil :
+  même en-tête (une ligne fine, la marque au centre), mêmes boutons (rectangle, trait fin), même pied sur toutes les pages.
+  L'accueil a sa propre feuille, accueil.css (simple.css puis elan-jeu.css).
 
 La couche « élan » (elan.css, pages-elan.css, et le script ../elan.js) porte le motion design :
 lecture en direct dans le héros, titres mot à mot, fil d'étapes du cadran, retour visuel de la démo et de l'atelier.
@@ -29,7 +31,7 @@ Mode nuit
   aussi des règles html[data-nuit] écrites à la main (nuit-fin.css) : une règle de couche doit parfois être plus précise.
 
 Numéros de version
-  Les pages appellent juste.css?v=7 et pages.css?v=10. Après toute modification de style, augmenter ce numéro dans
+  Les pages appellent juste.css?v=10 (atelier seulement), accueil.css?v=1 et pages.css?v=11. Après toute modification de style, augmenter ce numéro dans
   TOUTES les pages qui chargent la feuille et dans le tableau SOCLE de ../sw.js (et changer le nom du cache de sw.js).
-  Penser à reporter pages.css?v=10 dans le générateur des fiches métiers, avec la liste de navigation
+  Penser à reporter pages.css?v=11 dans le générateur des fiches métiers, avec la liste de navigation
   (Métiers, Modèles, Guides, Suivi, Atelier, Prix) et le pied de page « pied-site ».

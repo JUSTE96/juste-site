@@ -5,9 +5,9 @@ minifié d'origine. Puis on recolle, dans l'ordre, les couches élan présentes 
 Usage, depuis la racine du site : python3 sources-css/assembler.py"""
 import os
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JUSTE = ['elan.css', 'elan-heros.css', 'elan-demo.css', 'elan-nav.css', 'elan-atelier.css', 'elan-film.css', 'elan-pro.css', 'elan-jeu.css']
+JUSTE = ['elan.css', 'elan-heros.css', 'elan-demo.css', 'elan-nav.css', 'elan-atelier.css', 'elan-film.css', 'elan-pro.css', 'elan-jeu.css', 'elan-simple.css', 'simple-commun.css']
 ACCUEIL = ['simple.css', 'elan-jeu.css']
-PAGES = ['pages-elan.css', 'pages-outils.css', 'pages-nav.css', 'pages-modeles.css', 'pages-pro.css']
+PAGES = ['pages-elan.css', 'pages-outils.css', 'pages-nav.css', 'pages-modeles.css', 'pages-simple.css', 'simple-commun.css']
 def refaire(cible, marque, couches):
     p = os.path.join(RACINE, cible); s = open(p, encoding='utf-8').read()
     i = s.find(marque); assert i > 0, (cible, 'marque introuvable')

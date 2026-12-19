@@ -1,0 +1,27 @@
+/* JusteCV, couche « simple » des pages de contenu : le papier, l'encre et les boutons de l'accueil.
+   Avant-dernière couche de pages.css ; l'en-tête et le pied sont dans simple-commun.css. */
+html:not([data-nuit]) { --bg: #f7f4ef; --fg: #15172b; }
+:root { --r: 2px; }
+html { scroll-padding-top: 5.5rem; }
+main h1, main h2, .cta h2 { font-weight: 400; }
+
+/* ---------- repères au-dessus des titres : du texte, plus de pastille ---------- */
+body .eyebrow { display: inline-block; padding: 0; border-radius: 0; background: none; color: var(--muted); font: 500 .72rem/1.4 var(--body); letter-spacing: .2em; text-transform: uppercase; }
+
+/* ---------- titres : plus de surlignage ---------- */
+body :is(h1, h2) .hl, html[data-nuit] body :is(h1, h2) .hl { background: none; animation: none; }
+
+/* ---------- boutons : un rectangle, un trait fin ---------- */
+body .btn { min-height: 50px; padding: 0 1.8rem; border: 1px solid var(--fg); border-radius: 0; background: none; box-shadow: none; color: var(--fg); transform: none;
+  font: 500 .74rem/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; transition: background .3s, color .3s, border-color .3s; }
+body .btn:hover { transform: none; box-shadow: none; background: var(--fg); color: var(--bg); border-color: var(--fg); }
+body .btn.btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); box-shadow: none; }
+body .btn.btn-primary:hover { background: none; color: var(--fg); border-color: var(--fg); box-shadow: none; transform: none; }
+body .btn.btn-ghost { background: none; color: var(--fg); border-color: var(--fg); box-shadow: none; }
+body .btn.btn-ghost:hover { background: var(--fg); color: var(--bg); }
+body .btn.btn-sm { min-height: 44px; padding: 0 1.1rem; font-size: .7rem; letter-spacing: .12em; }
+
+/* ---------- bloc d'appel en bas de page : deux traits, du blanc ---------- */
+body .cta { justify-items: center; text-align: center; gap: 1.2rem; margin-top: clamp(64px, 9vw, 120px); padding: clamp(56px, 8vw, 96px) 0; background: none; border: 0; border-top: 1px solid var(--s-fil); border-radius: 0; }
+body .cta > * { margin-inline: auto; }
+body .cta p { max-width: 44rem; }
