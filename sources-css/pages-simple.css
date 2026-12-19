@@ -25,3 +25,10 @@ body .btn.btn-sm { min-height: 44px; padding: 0 1.1rem; font-size: .7rem; letter
 body .cta { justify-items: center; text-align: center; gap: 1.2rem; margin-top: clamp(64px, 9vw, 120px); padding: clamp(56px, 8vw, 96px) 0; background: none; border: 0; border-top: 1px solid var(--s-fil); border-radius: 0; }
 body .cta > * { margin-inline: auto; }
 body .cta p { max-width: 44rem; }
+
+/* bureau : seule la ligne du menu reste collée (45 px) : les éléments collants remontent d'autant */
+@media (min-width: 901px) {
+  html { scroll-padding-top: 4.5rem; }
+  body .layout .side, body .guides-corps > .toc, body .studio-reglages { top: 68px; }
+  body .studio-reglages { max-height: calc(100dvh - 86px); }
+}

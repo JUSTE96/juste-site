@@ -15,3 +15,9 @@ html:not([data-nuit]) body.page-atelier { background: #f7f4ef; }
 
 /* le fil d'étapes : son voile prend la couleur du papier */
 html:not([data-nuit]) .page-atelier .fil::before { background: linear-gradient(#f7f4ef 72%, #f7f4ef00); }
+
+/* bureau : l'en-tête n'est plus fixe (il est collant, dans le flux) : le contenu n'a plus à lui laisser sa place */
+@media (min-width: 901px) {
+  :is(.page-atelier, #s_) main.atelier { padding-top: 72px; }
+  :is(.page-atelier, #s_) .fil { top: 58px; }
+}

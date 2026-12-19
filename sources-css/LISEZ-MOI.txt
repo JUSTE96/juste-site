@@ -19,7 +19,7 @@ Où écrire
   Un style ne se change que dans une couche de ces deux listes, ou dans une nouvelle couche ajoutée aux listes
   JUSTE ou PAGES de assembler.py. Les dernières couches l'emportent sur les autres : elan-simple.css (atelier),
   pages-simple.css (pages de contenu) et simple-commun.css (les deux). Elles portent le style « simple » de l'accueil :
-  même en-tête (une ligne fine, la marque au centre), mêmes boutons (rectangle, trait fin), même pied sur toutes les pages.
+  même en-tête (la marque au centre, le menu centré dessous), mêmes boutons (rectangle, trait fin), même pied sur toutes les pages.
   L'accueil a sa propre feuille, accueil.css (simple.css puis elan-jeu.css).
 
 La couche « élan » (elan.css, pages-elan.css, et le script ../elan.js) porte le motion design :
@@ -31,7 +31,7 @@ Mode nuit
   aussi des règles html[data-nuit] écrites à la main (nuit-fin.css) : une règle de couche doit parfois être plus précise.
 
 Numéros de version
-  Les pages appellent juste.css?v=10 (atelier seulement), accueil.css?v=1 et pages.css?v=11. Après toute modification de style, augmenter ce numéro dans
+  Les pages appellent juste.css?v=11 (atelier seulement), accueil.css?v=2 et pages.css?v=12. Après toute modification de style, augmenter ce numéro dans
   TOUTES les pages qui chargent la feuille et dans le tableau SOCLE de ../sw.js (et changer le nom du cache de sw.js).
-  Penser à reporter pages.css?v=11 dans le générateur des fiches métiers, avec la liste de navigation
+  Penser à reporter pages.css?v=12 dans le générateur des fiches métiers, avec la liste de navigation
   (Métiers, Modèles, Guides, Suivi, Atelier, Prix) et le pied de page « pied-site ».

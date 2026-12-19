@@ -22,7 +22,7 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="accueil.css?v=1">
+<link rel="stylesheet" href="accueil.css?v=2">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ne pas simplement générer le CV parfait ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai."}}, {"@type": "Question", "name": "Mon CV est-il envoyé quelque part ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page."}}, {"@type": "Question", "name": "Comment le score est-il calculé ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %."}}, {"@type": "Question", "name": "Et si l'offre est mal écrite ?", "acceptedAnswer": {"@type": "Answer", "text": "JusteCV signale ce qui mérite d'être vérifié : argent demandé au candidat, contact par messagerie privée, promesses de gains anormales. Ce sont des points à vérifier, pas des accusations."}}]}</script>
 <link rel="stylesheet" href="nuit.css?v=3">
@@ -39,9 +39,9 @@
 <header class="entete" id="entete">
   <div class="cadre">
     <button class="volet-btn" id="volet-btn" type="button" aria-expanded="false" aria-controls="volet">Menu</button>
-    <nav aria-label="Navigation principale"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a></nav>
     <a class="marque" href="./" aria-label="JusteCV, accueil">JusteCV<i>.</i></a>
-    <nav aria-label="Navigation secondaire"><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="#prix">Prix</a></nav>
+    <a class="entete-lien" href="atelier.html">Mesurer une offre</a>
+    <nav aria-label="Navigation principale"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="#prix">Prix</a></nav>
   </div>
 </header>
 
@@ -79,6 +79,50 @@
   </div>
 </section>
 
+<section class="bloc" aria-labelledby="titre-pieces">
+  <div class="cadre">
+    <div class="bloc-tete vient"><p class="cap">À découvrir</p><h2 id="titre-pieces">Tout JusteCV, en six pages.</h2></div>
+    <ul class="pieces">
+      <li class="vient"><a class="piece" href="atelier.html">
+        <span class="piece-image p-ecart" aria-hidden="true"><i class="f f1"></i><i class="f f2"></i><span class="grain"></span><b>Écart<i>.</i></b></span>
+        <span class="cap">L'atelier</span>
+        <span class="piece-texte">Mesurez l'écart entre l'offre et votre CV.</span>
+        <span class="piece-aller">Ouvrir l'atelier</span>
+      </a></li>
+      <li class="vient"><a class="piece" href="metiers.html">
+        <span class="piece-image p-lu" aria-hidden="true"><i class="f f1"></i><i class="f f2"></i><span class="grain"></span><b>Lu<i>.</i></b></span>
+        <span class="cap">Les métiers</span>
+        <span class="piece-texte">Ce que les recruteurs attendent, pour 94 métiers.</span>
+        <span class="piece-aller">Voir les métiers</span>
+      </a></li>
+      <li class="vient"><a class="piece" href="modeles.html">
+        <span class="piece-image p-preuve" aria-hidden="true"><i class="f f1"></i><span class="grain"></span><b>Preuve<i>.</i></b></span>
+        <span class="cap">Les modèles de CV</span>
+        <span class="piece-texte">Un CV net, où chaque ligne est vraie.</span>
+        <span class="piece-aller">Voir les modèles</span>
+      </a></li>
+      <li class="vient"><a class="piece" href="guides.html">
+        <span class="piece-image p-ligne" aria-hidden="true"><i class="f f1"></i><i class="f f2"></i><i class="f f3"></i><span class="grain"></span><b>Ligne à ligne<i>.</i></b></span>
+        <span class="cap">Les guides</span>
+        <span class="piece-texte">Sept guides courts, chaque chiffre a sa source.</span>
+        <span class="piece-aller">Lire les guides</span>
+      </a></li>
+      <li class="vient"><a class="piece" href="suivi.html">
+        <span class="piece-image p-pret" aria-hidden="true"><i class="f f1"></i><i class="f f2"></i><span class="grain"></span><b>Prêt<i>.</i></b></span>
+        <span class="cap">Le suivi</span>
+        <span class="piece-texte">Vos candidatures et vos relances, sans compte.</span>
+        <span class="piece-aller">Ouvrir le suivi</span>
+      </a></li>
+      <li class="vient"><a class="piece" href="#prix">
+        <span class="piece-image p-gratuit" aria-hidden="true"><i class="f f1"></i><span class="grain"></span><b>Gratuit<i>.</i></b></span>
+        <span class="cap">Les prix</span>
+        <span class="piece-texte">Gratuit pendant la bêta.</span>
+        <span class="piece-aller">Voir les prix</span>
+      </a></li>
+    </ul>
+  </div>
+</section>
+
 <section class="bloc" id="methode" aria-labelledby="titre-methode">
   <div class="cadre">
     <div class="bloc-tete vient"><p class="cap">La méthode</p><h2 id="titre-methode">Quatre étapes, dans cet ordre.</h2></div>
@@ -107,7 +151,8 @@
 <section class="bloc" aria-labelledby="titre-regle">
   <div class="cadre">
     <div class="bloc-tete vient"><p class="cap">La règle</p><h2 id="titre-regle">Le profil cible reste à l'atelier.</h2><p>Il sert de gabarit, comme une pièce étalon. Il ne remplace jamais votre CV, et rien de ce qu'il contient n'est copié dans le vôtre.</p></div>
-    <div class="deux vient">
+    <div class="deux avec-image vient">
+      <figure class="piece-image p-juste" aria-hidden="true"><i class="f f1"></i><span class="grain"></span><b>Juste<i>.</i></b></figure>
       <div>
         <h3>Ce que JusteCV fait</h3>
         <ul>
@@ -226,7 +271,7 @@
 </footer>
 
 <script src="passage.js?v=5" defer></script>
-<script src="accueil.js?v=1" defer></script>
+<script src="accueil.js?v=2" defer></script>
 <script src="jeu.js?v=2" defer></script>
 </body>
 </html>

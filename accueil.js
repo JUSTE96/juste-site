@@ -1,4 +1,4 @@
-// Accueil « simple » : en-tête qui se pose après l'image, menu sur téléphone, lueur qui suit doucement le pointeur, apparitions.
+// Accueil « simple » : menu sur téléphone, lueur et images qui suivent doucement le pointeur, images qui s'éveillent, apparitions.
 (() => {
   const html = document.documentElement, tete = document.getElementById("entete"), heros = document.getElementById("affiche");
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -18,6 +18,18 @@
     let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     const pas = () => { x += (cx - x) * .06; y += (cy - y) * .06; lueur.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; raf = Math.abs(cx - x) + Math.abs(cy - y) > .2 ? requestAnimationFrame(pas) : 0; };
     heros.addEventListener("pointermove", (e) => { cx = (e.clientX / innerWidth - .5) * 60; cy = (e.clientY / innerHeight - .5) * 40; if (!raf) raf = requestAnimationFrame(pas); });
+  }
+  // images vivantes : les formes suivent le pointeur ; sans survol (téléphone), l'image qui passe au milieu de l'écran s'éveille
+  const images = [...document.querySelectorAll(".piece-image")];
+  if (!calme && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    images.forEach((im) => {
+      const zone = im.closest(".piece") || im;
+      zone.addEventListener("pointermove", (e) => { const r = im.getBoundingClientRect(); im.style.setProperty("--px", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(2)); im.style.setProperty("--py", Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1)).toFixed(2)); });
+      zone.addEventListener("pointerleave", () => { im.style.removeProperty("--px"); im.style.removeProperty("--py"); });
+    });
+  } else if (!calme && "IntersectionObserver" in window) {
+    const oeil = new IntersectionObserver((es) => es.forEach((e) => (e.target.closest(".piece") || e.target).classList.toggle("eveil", e.isIntersecting)), { rootMargin: "-38% 0px -38% 0px" });
+    images.forEach((im) => oeil.observe(im));
   }
   // apparitions : tout ce qui est entré dans l'écran (ou a été dépassé) se montre
   let vus = [...document.querySelectorAll(".vient")], att = 0;
