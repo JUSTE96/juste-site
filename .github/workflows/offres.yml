@@ -1,0 +1,43 @@
+# Offres du moment : toutes les 6 heures, les annonces récentes de chaque métier (API France Travail)
+# sont publiées en JSON sur la branche « offres-direct », que les fiches métiers et l'atelier lisent.
+# Il suffit d'ajouter deux secrets au dépôt (Settings > Secrets and variables > Actions) :
+#   FT_CLIENT_ID et FT_CLIENT_SECRET, obtenus gratuitement sur francetravail.io (API « Offres d'emploi v2 »).
+# Sans ces secrets, le travail s'arrête sans erreur et le site garde ses liens de recherche en direct.
+name: Offres en direct
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: offres-direct
+  cancel-in-progress: false
+
+jobs:
+  offres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lire les offres
+        env:
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+        run: node outils/offres-direct.mjs _sortie/offres
+      - name: Publier sur la branche offres-direct
+        if: hashFiles('_sortie/offres/index.json') != ''
+        run: |
+          cd _sortie
+          git init -q -b offres-direct
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Offres du $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" offres-direct
