@@ -1,0 +1,16 @@
+{
+  "metriques": {
+    "rappel extraction (%)": 100,
+    "précision extraction (%)": 100,
+    "niveau juste (%)": 100,
+    "éliminatoire juste (%)": 100,
+    "statut CV juste (%)": 96,
+    "écart moyen au score de référence (points)": 6.8,
+    "fort > faible de 20 points (%)": 100,
+    "critère éliminatoire manquant juste (%)": 100
+  },
+  "erreurs": [
+    "agent-securite/faible : statut partielle au lieu de absente (« Une première expérience en centre commercial serait un plus »)",
+    "boulanger/partiel : statut presente au lieu de partielle (« Ponctualité et sens du travail bien fait »)"
+  ]
+}

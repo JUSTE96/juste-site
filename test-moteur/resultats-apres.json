@@ -1,0 +1,15 @@
+{
+  "metriques": {
+    "rappel extraction (%)": 100,
+    "précision extraction (%)": 100,
+    "niveau juste (%)": 100,
+    "éliminatoire juste (%)": 100,
+    "statut CV juste (%)": 99.4,
+    "écart moyen au score de référence (points)": 2.8,
+    "fort > faible de 20 points (%)": 100,
+    "critère éliminatoire manquant juste (%)": 100
+  },
+  "erreurs": [
+    "auxiliaire-de-vie/faible : statut presente au lieu de partielle|absente (« Une expérience auprès de personnes âgées dépendantes est souhaitée »)"
+  ]
+}

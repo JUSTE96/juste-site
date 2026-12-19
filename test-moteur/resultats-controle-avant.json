@@ -1,0 +1,31 @@
+{
+  "metriques": {
+    "rappel extraction (%)": 100,
+    "précision extraction (%)": 100,
+    "niveau juste (%)": 96,
+    "éliminatoire juste (%)": 96,
+    "statut CV juste (%)": 80,
+    "écart moyen au score de référence (points)": 24.6,
+    "fort > faible de 20 points (%)": 83.3,
+    "critère éliminatoire manquant juste (%)": 66.7
+  },
+  "erreurs": [
+    "agent-securite/fort : statut partielle au lieu de presente (« SSIAP 1 à jour obligatoire »)",
+    "agent-securite/faible : statut partielle au lieu de absente (« Une première expérience en centre commercial serait un plus »)",
+    "boulanger/partiel : statut presente au lieu de absente (« CAP boulanger indispensable »)",
+    "boulanger/partiel : statut presente au lieu de partielle (« Ponctualité et sens du travail bien fait »)",
+    "boulanger/partiel : plafond false au lieu de true (score 75)",
+    "secretaire-medicale/fort : statut absente au lieu de presente (« Vous êtes titulaire d'un titre de secrétaire médicale ou d'un Bac pro ASSP »)",
+    "secretaire-medicale/fort : statut partielle au lieu de presente (« Une expérience sur le logiciel Doctolib serait appréciée »)",
+    "secretaire-medicale/fort : plafond true au lieu de false (score 49)",
+    "secretaire-medicale/faible : statut presente au lieu de absente (« Vous êtes titulaire d'un titre de secrétaire médicale ou d'un Bac pro ASSP »)",
+    "secretaire-medicale/faible : plafond false au lieu de true (score 43)",
+    "secretaire-medicale : fort 49 contre faible 43 (écart < 20)",
+    "magasinier/partiel : statut presente au lieu de partielle (« CACES R489 catégorie 3 exigé »)",
+    "atsem : niveau atout au lieu de obligatoire (« CAP AEPE obligatoire, concours d'ATSEM apprécié »)",
+    "atsem : éliminatoire false au lieu de true (« CAP AEPE obligatoire, concours d'ATSEM apprécié »)",
+    "atsem/fort : statut presente au lieu de absente (« CAP AEPE obligatoire, concours d'ATSEM apprécié »)",
+    "atsem/faible : statut presente au lieu de absente (« Expérience auprès d'enfants de 3 à 6 ans souhaitée »)",
+    "atsem/faible : plafond false au lieu de true (score 40)"
+  ]
+}
