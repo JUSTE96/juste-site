@@ -5,6 +5,9 @@ import { joinPdfItems } from "./moteur/pdf-text.mjs";
 import { repereMetier, reperesDansCv, ficheMetier } from "./moteur/reperes.mjs";
 import { DOMAINES, domaine } from "./moteur/exemples.mjs";
 import { compter } from "./moteur/compte.mjs";
+import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/approfondir.mjs";
+import { METIERS } from "./moteur/metiers.mjs";
+import { chargerOffres, ilya } from "./offres.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -174,6 +177,43 @@ function afficherProfil(p, signaux) {
   $("p-signaux").innerHTML = items.length ? `<span class="ref">À vérifier dans cette offre</span>` + items.map((i) => `<p><b>${esc(i.titre)}.</b> ${esc(i.detail)}</p>`).join("") : "";
 }
 
+/* ---------- une offre du moment, choisie par métier, ou arrivée d'une fiche métier (?offre=CODE~ID) ---------- */
+const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const titreMetier = (m) => m.nom.charAt(0).toUpperCase() + m.nom.slice(1);
+$("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(titreMetier(m))}"></option>`).join("");
+function prendreOffre(o, code) {
+  $("offre").value = o.texte; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
+  $("aide-offre").textContent = `Offre chargée : ${o.titre}${o.entreprise ? `, ${o.entreprise}` : ""}${o.lieu ? `, ${o.lieu}` : ""} (France Travail).`;
+  $("assembler").focus({ preventScroll: true });
+}
+async function offresDuMetier() {
+  const q = fold($("metier-direct").value), boite = $("offres-atelier");
+  const m = METIERS.find((x) => fold(x.nom) === q) || (q.length >= 3 ? METIERS.find((x) => fold(x.nom).startsWith(q)) : null);
+  if (!m) { boite.innerHTML = ""; return; }
+  boite.innerHTML = `<p class="aide">Lecture des offres du moment…</p>`;
+  const d = await chargerOffres(m.rome);
+  if (fold($("metier-direct").value) !== q) return;
+  const recherche = encodeURIComponent(titreMetier(m));
+  if (!d || !d.offres.length) {
+    boite.innerHTML = `<p class="aide">Cherchez une annonce récente, copiez son texte, puis collez-le ici : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
+    return;
+  }
+  boite.innerHTML = `<p class="aide">${d.total ? `${d.total.toLocaleString("fr-FR")} offres ouvertes` : "Offres récentes"} · mises à jour ${esc(ilya(d.maj))}</p><ul class="offres-mini">${d.offres.slice(0, 6).map((o, i) =>
+    `<li><button type="button" class="bouton-lien" data-prendre="${i}"><b>${esc(o.titre)}</b><span>${esc([o.entreprise, o.lieu, o.contrat === "MIS" ? "Intérim" : o.contrat].filter(Boolean).join(" · "))}${o.date ? ` · ${esc(ilya(o.date))}` : ""}</span></button></li>`).join("")}</ul>`;
+  boite.querySelectorAll("[data-prendre]").forEach((b) => b.addEventListener("click", () => prendreOffre(d.offres[+b.dataset.prendre], m.rome)));
+}
+let attenteMetier;
+$("metier-direct").addEventListener("input", () => { clearTimeout(attenteMetier); attenteMetier = setTimeout(offresDuMetier, 250); });
+(async () => {
+  const p = new URLSearchParams(location.search).get("offre"); if (!p) return;
+  const [code, id] = p.split("~");
+  history.replaceState(null, "", location.pathname + location.hash);
+  const d = await chargerOffres(code), o = d?.offres.find((x) => String(x.id) === id);
+  if (!o) { $("aide-offre").textContent = "Cette offre n'est plus dans la liste du moment : copiez son texte depuis le site d'emploi."; return; }
+  prendreOffre(o, code);
+  assembler($("assembler"));
+})();
+
 /* ---------- import du CV ---------- */
 // #aide-fichier est une zone role="status" : chaque message y est annoncé, sans déplacer le curseur ;
 // les échecs prennent en plus la couleur des erreurs.
@@ -300,11 +340,42 @@ function afficherEcart(r, avant = null) {
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
   $("e-jalons").innerHTML = r.correspondances.map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
   $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}</li>`).join("");
-  const commune = phraseCommune(r.plan);
+  const commune = phraseCommune(r.plan), g = gains(r);
+  r.gains = g;
+  const gainDe = (p) => { const x = g.get(p.id); if (!x) return "";
+    return x.gain > 0 ? `<span class="gain">+${x.gain} point${x.gain > 1 ? "s" : ""} si c'est vrai et écrit</span>`
+      : x.plafond ? `<span class="gain nul">Sans effet tant qu'un critère éliminatoire manque</span>` : ""; };
   $("e-plan").innerHTML = r.plan.length
     ? `<p class="plan-commun"><b>Déjà fait ?</b> ${esc(commune)}</p><ol class="plan">${r.plan.map((p, i) =>
-        `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span></h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}</li>`).join("")}</ol>`
+        `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}</li>`).join("")}</ol>`
     : `<ol class="plan"><li><h4>Votre CV couvre tout le profil cible.</h4><p>Vérifiez que chaque ligne est appuyée par un exemple concret, puis postulez.</p></li></ol>`;
+  approfondir(r);
+}
+
+/* ---------- analyse approfondie : lisibilité, mots de l'offre, marché, entretien ---------- */
+function approfondir(r) {
+  const cv = $("cv").value, offre = $("offre").value;
+  r.lisibilite = lisibilite(cv, profil);
+  $("e-lisibilite").innerHTML = r.lisibilite.map((x) => `<li class="${x.ok ? "ok" : "a-revoir"}"><b>${esc(x.titre)}</b><span>${esc(x.detail)}</span></li>`).join("");
+  const mo = motsOffre(offre, cv); r.mots = mo;
+  $("e-mots-resume").textContent = mo.mots.length < 3 ? "L'offre répète peu de mots : rien de plus à compter ici."
+    : `${mo.mots.filter((m) => m.vu).length} des ${mo.mots.length} mots qui reviennent le plus dans l'offre sont déjà dans votre CV. Ceux qui manquent ne s'ajoutent que s'ils décrivent ce que vous avez fait.`;
+  $("e-mots").innerHTML = mo.mots.length < 3 ? "" : mo.mots.map((m) => `<span class="${m.vu ? "vu" : "absent"}" title="${m.n} fois dans l'offre">${esc(m.mot)}<small>${m.vu ? "dans le CV" : "absent"}</small></span>`).join("");
+  r.questions = questions(profil, r);
+  $("e-questions").innerHTML = r.questions.map((x) => `<li><b>${esc(x.q)}</b>${x.aide ? `<span>${esc(x.aide)}</span>` : ""}</li>`).join("");
+  const boite = $("e-marche"); boite.hidden = true;
+  if (!metier?.rome) return;
+  const pour = metier;
+  chargerOffres(metier.rome).then((d) => {
+    const m = marcheCv(d, cv);
+    if (!m || metier !== pour || dernier !== r) return;
+    const s = m.salaires || {};
+    boite.innerHTML = `<h3 class="petit-titre">Ce que demandent les offres du moment</h3>
+      <p class="aide">${m.n} annonces récentes de France Travail pour « ${esc(metier.nom)} »${m.total ? `, sur ${m.total.toLocaleString("fr-FR")} ouvertes en France` : ""}, mises à jour ${esc(ilya(m.maj))}.${s.median ? ` Salaire indiqué : médiane ${s.median.toLocaleString("fr-FR")} € brut par mois.` : ""}</p>
+      <ul class="marche-liste">${m.competences.map((c) => `<li class="${c.vu ? "vu" : "absent"}"><span>${esc(c.t)}</span><b>${c.part} % des offres</b><small>${c.vu ? "Visible dans votre CV" : "Pas visible dans votre CV"}</small></li>`).join("")}</ul>
+      <p class="aide"><a class="lien" href="metiers/${esc(ficheMetier(metier))}.html#direct">Voir les offres du moment</a></p>`;
+    boite.hidden = false;
+  });
 }
 
 /* ---------- le plan : une seule liste, dans l'ordre du moteur (éliminatoire, obligatoire, souhaitée, atout) ---------- */
@@ -431,8 +502,10 @@ function texteDuPlan() {
   if (dernier.plan.length) {
     const commune = phraseCommune(dernier.plan);
     l.push("", "Le plan", `Déjà fait ? ${commune}`);
-    dernier.plan.forEach((p, i) => l.push(`${i + 1}. ${p.texte} (${NIVEAU[p.niveau]}${p.eliminatoire ? ", éliminatoire" : ""})`, ...(p.siDejaFait !== commune ? [`   Déjà fait ? ${p.siDejaFait}`] : []), ...(p.sinon ? [`   Sinon : ${p.sinon}`] : [])));
+    dernier.plan.forEach((p, i) => l.push(`${i + 1}. ${p.texte} (${NIVEAU[p.niveau]}${p.eliminatoire ? ", éliminatoire" : ""}${dernier.gains?.get(p.id)?.gain > 0 ? `, +${dernier.gains.get(p.id).gain} points si c'est vrai et écrit` : ""})`, ...(p.siDejaFait !== commune ? [`   Déjà fait ? ${p.siDejaFait}`] : []), ...(p.sinon ? [`   Sinon : ${p.sinon}`] : [])));
   }
+  if (dernier.lisibilite) l.push("", "Ce qu'un recruteur voit d'abord", ...dernier.lisibilite.map((x) => `[${x.ok ? "OK" : "À revoir"}] ${x.titre} : ${x.detail}`));
+  if (dernier.questions) l.push("", "Questions probables en entretien", ...dernier.questions.map((x, i) => `${i + 1}. ${x.q}`));
   return l.join("\n");
 }
 $("copier").addEventListener("click", async () => {

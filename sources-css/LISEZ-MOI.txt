@@ -8,12 +8,12 @@ juste.css (atelier ; l'accueil a sa propre feuille, accueil.css)
   (ces fichiers sont les originaux : on ne les modifie pas).
   Puis les couches, recollées dans cet ordre :
     elan.css, elan-heros.css, elan-demo.css, elan-nav.css, elan-atelier.css, elan-film.css, elan-pro.css, elan-jeu.css,
-    elan-simple.css, simple-commun.css
+    elan-approfondi.css (analyse approfondie et offres du moment dans l'atelier), elan-simple.css, simple-commun.css
 
 pages.css (pages de contenu : modèles, suivi, guides, métiers, fiches, pages légales, 404, merci)
   Tête, gardée telle quelle : l'assemblage d'origine de pages-base.css et pages-luxe.css (on ne les modifie pas).
   Puis les couches, dans cet ordre :
-    pages-elan.css, pages-outils.css, pages-nav.css, pages-modeles.css, pages-simple.css, simple-commun.css
+    pages-elan.css, pages-outils.css, pages-nav.css, pages-modeles.css, pages-offres.css (offres du moment, marché, entretien sur les fiches métiers), pages-simple.css, simple-commun.css
 
 Où écrire
   Un style ne se change que dans une couche de ces deux listes, ou dans une nouvelle couche ajoutée aux listes
@@ -31,7 +31,20 @@ Mode nuit
   aussi des règles html[data-nuit] écrites à la main (nuit-fin.css) : une règle de couche doit parfois être plus précise.
 
 Numéros de version
-  Les pages appellent juste.css?v=11 (atelier seulement), accueil.css?v=2 et pages.css?v=12. Après toute modification de style, augmenter ce numéro dans
+  Les pages appellent juste.css?v=12 (atelier seulement), accueil.css?v=2 et pages.css?v=13. Après toute modification de style, augmenter ce numéro dans
   TOUTES les pages qui chargent la feuille et dans le tableau SOCLE de ../sw.js (et changer le nom du cache de sw.js).
-  Penser à reporter pages.css?v=12 dans le générateur des fiches métiers, avec la liste de navigation
+  Penser à reporter pages.css?v=13 dans le générateur des fiches métiers (V_PAGES dans ../outils/fiches-metiers.py), avec la liste de navigation
   (Métiers, Modèles, Guides, Suivi, Atelier, Prix) et le pied de page « pied-site ».
+
+Fiches métiers (302)
+  Données : ../donnees/rome-metiers.json, extrait du référentiel ROME 4.0 de France Travail (Licence Ouverte)
+  par ../outils/rome-extraire.py. ../donnees/existants.json garde le nom, l'adresse et la famille des 94 fiches d'origine.
+  Générer : python3 outils/fiches-metiers.py (depuis la racine). Les fiches d'origine ne sont pas réécrites :
+  le générateur y ajoute seulement les blocs « offres du moment », « marché » et « entretien » s'ils manquent.
+  Il réécrit aussi metiers.html, sitemap.xml et ../moteur/metiers.mjs.
+
+Offres du moment
+  ../outils/offres-direct.mjs interroge l'API « Offres d'emploi v2 » de France Travail ; l'action
+  .github/workflows/offres.yml le lance toutes les 6 heures et pousse les fichiers JSON sur la branche offres-direct.
+  Il faut les secrets GitHub FT_CLIENT_ID et FT_CLIENT_SECRET (Settings > Secrets and variables > Actions).
+  ../offres.js (?v=1) lit ces fichiers ; sans données, les fiches gardent les liens de recherche en direct.

@@ -8,7 +8,7 @@ const mots = (s) => fold(s).split(" ").filter((w) => w.length > 2 && !VIDE.has(w
 const GENERIQUE = new Set("responsabl conseiller chef agent assistant charg technicien employ ouvrier operateur directeur gestionnair vendeur aid animateur ingenieur auxiliair employe".split(" "));
 
 /** Nom de fichier de la fiche du métier sur le site : metiers/<nom>.html */
-export const ficheMetier = (m) => fold(m.nom).replace(/ /g, "-");
+export const ficheMetier = (m) => m.fiche || fold(m.nom).replace(/ /g, "-");
 
 /** Fiche métier la plus proche de l'intitulé, ou null si rien de convaincant. */
 export function repereMetier(intitule) {

@@ -18,7 +18,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="juste.css?v=11">
+<link rel="stylesheet" href="juste.css?v=12">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="nuit.css?v=3">
 <script src="nuit.js?v=3"></script>
@@ -69,6 +69,10 @@
         <p>Copiez le texte complet de l'annonce, rubriques comprises (missions, profil, avantages).</p>
         <label for="exemple" class="etiquette">Pas d'offre sous la main ?</label>
         <select id="exemple"><option value="">Choisir une offre d'exemple…</option></select>
+        <label for="metier-direct" class="etiquette">Ou une offre du moment</label>
+        <input id="metier-direct" class="champ-direct" type="search" list="metiers-liste" placeholder="Un métier : cariste, développeur web…" autocomplete="off">
+        <datalist id="metiers-liste"></datalist>
+        <div class="offres-atelier" id="offres-atelier" aria-live="polite"></div>
       </div>
       <div class="etape-droite">
         <p class="note-accueil" id="note-accueil" hidden><span id="note-accueil-texte" role="status"></span> <button class="bouton-lien lien" id="retirer-cv" type="button">Retirer ce CV</button></p>
@@ -144,6 +148,18 @@
         <ul class="lignes correspondances" id="e-lignes"></ul>
         <h3 class="petit-titre plan-titre">Le plan</h3>
         <div class="plan-bloc" id="e-plan"></div>
+        <div class="approfondi" id="e-approfondi">
+          <h3 class="petit-titre">Ce qu'un recruteur voit d'abord</h3>
+          <p class="aide">Six points comptés sur votre CV, sans rien deviner.</p>
+          <ul class="lisibilite" id="e-lisibilite"></ul>
+          <h3 class="petit-titre">Les mots de l'offre</h3>
+          <p class="aide" id="e-mots-resume"></p>
+          <p class="mots-offre" id="e-mots"></p>
+          <div class="marche-cv" id="e-marche" hidden></div>
+          <h3 class="petit-titre">Questions probables en entretien</h3>
+          <p class="aide">Tirées de l'offre et de votre écart. Préparez pour chacune un exemple vrai : la situation, ce que vous avez fait, le résultat.</p>
+          <ol class="questions-entretien" id="e-questions"></ol>
+        </div>
         <div class="actions-resultat">
           <button class="btn plein" id="corriger" type="button">Corriger mon CV et re-mesurer</button>
           <a class="btn" href="modeles.html">Mettre mon CV en page</a>
@@ -195,7 +211,7 @@
     <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
   </div>
 </footer>
-<script type="module" src="atelier.js?v=4"></script>
+<script type="module" src="atelier.js?v=5"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

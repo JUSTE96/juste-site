@@ -782,6 +782,56 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
   .feuille li[data-k]:empty { display: none !important; }
   .feuille [data-k] { background: none !important; box-shadow: none !important; }
 }
+/* JusteCV, couche « offres » des fiches métiers : offres du moment, ce que demande le marché, tout le référentiel,
+   préparer l'entretien. Couche placée avant pages-simple.css et simple-commun.css. */
+
+/* raccourcis sous le chapeau */
+.saut { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: .4rem 0 1.6rem; }
+.saut a { color: var(--fg); text-decoration: none; font: 500 .7rem/1.6 var(--body); letter-spacing: .16em; text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s; }
+.saut a:hover, .saut a:focus-visible { background-size: 100% 1px; }
+
+/* offres du moment */
+.offres-direct .liens-direct { margin-top: .9rem; }
+.offres-direct .liens-direct .btn { min-height: 40px; }
+.offres { list-style: none; margin: .6rem 0 .8rem; padding: 0; border-top: 1px solid var(--line); }
+.offre { display: grid; grid-template-columns: 1fr auto; gap: .6rem 1.2rem; align-items: center; padding: .95rem 0; border-bottom: 1px solid var(--line); }
+.offre-corps { display: grid; gap: .2rem; min-width: 0; }
+.offre-corps strong { font: 500 1.02rem/1.35 var(--body); overflow-wrap: anywhere; }
+.offre-corps span { color: var(--muted); font-size: .9rem; }
+.offre-meta { font-size: .82rem !important; }
+.offre-actions { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: flex-end; }
+.offre-actions .btn { min-height: 40px; white-space: nowrap; }
+.offres-filtre { display: grid; gap: .3rem; max-width: 22rem; margin: .4rem 0 .2rem; }
+.offres-filtre span { font: 500 .7rem/1.4 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.offres-filtre input { min-height: 44px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--fg); font: inherit; }
+.offres-filtre input:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.offres-attente { animation: offres-pouls 1.4s ease-in-out infinite; }
+@keyframes offres-pouls { 50% { opacity: .45; } }
+@media (max-width: 640px) {
+  .offre { grid-template-columns: 1fr; }
+  .offre-actions { justify-content: flex-start; }
+}
+
+/* ce que demandent les offres */
+.marche-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 2rem; }
+.barres { display: grid; gap: .45rem; margin: .5rem 0 .8rem; }
+.barre { display: grid; grid-template-columns: minmax(7rem, 15rem) 1fr 3.2rem; gap: .7rem; align-items: center; font-size: .88rem; }
+.barre span { overflow-wrap: anywhere; }
+.barre i { height: 6px; background: linear-gradient(var(--fg), var(--fg)) 0 0 / var(--p, 0%) 100% no-repeat, var(--line); }
+.barre b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .barre { grid-template-columns: 1fr 3rem; } .barre i { grid-column: 1 / -1; grid-row: 2; } }
+
+/* tout le référentiel, rubrique par rubrique */
+.tout-rome { margin-top: 1.2rem; border-top: 1px solid var(--line); }
+.tout-rome summary { cursor: pointer; padding: .9rem 0 .2rem; font: 500 .74rem/1.5 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.tout-rome h4 { margin: 1rem 0 .3rem; font: 500 .95rem/1.3 var(--body); }
+.tout-rome .enjeu { margin: 0; }
+.tout-rome .enjeu li { padding: .18rem 0; }
+.tout-rome .enjeu li.core::before { content: "★ "; color: var(--mark, currentColor); }
+
+/* préparer l'entretien */
+.questions li { margin-bottom: .55rem; }
 /* JusteCV, couche « simple » des pages de contenu : le papier, l'encre et les boutons de l'accueil.
    Avant-dernière couche de pages.css ; l'en-tête et le pied sont dans simple-commun.css. */
 html:not([data-nuit]) { --bg: #f7f4ef; --fg: #15172b; }

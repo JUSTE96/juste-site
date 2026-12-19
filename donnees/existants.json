@@ -1,0 +1,566 @@
+{
+"K1306": {
+"slug": "accompagnant-educatif-et-social",
+"nom": "Accompagnant Éducatif et Social",
+"famille": "sante",
+"regle": false
+},
+"M1101": {
+"slug": "acheteur",
+"nom": "Acheteur",
+"famille": "administratif",
+"regle": false
+},
+"M1801": {
+"slug": "administrateur-de-systemes-d-information",
+"nom": "Administrateur de systèmes d'information",
+"famille": "numerique",
+"regle": false
+},
+"A1203": {
+"slug": "agent-d-entretien-des-espaces-verts",
+"nom": "Agent d'entretien des espaces verts",
+"famille": "services",
+"regle": false
+},
+"H3302": {
+"slug": "agent-de-conditionnement",
+"nom": "Agent de conditionnement",
+"famille": "industrie",
+"regle": false
+},
+"K2204": {
+"slug": "agent-de-nettoyage-industriel",
+"nom": "Agent de nettoyage industriel",
+"famille": "services",
+"regle": false
+},
+"K2503": {
+"slug": "agent-de-prevention-et-de-securite",
+"nom": "Agent de prévention et de sécurité",
+"famille": "services",
+"regle": true
+},
+"H2105": {
+"slug": "agent-de-production-en-industrie-alimentaire",
+"nom": "Agent de production en industrie alimentaire",
+"famille": "industrie",
+"regle": false
+},
+"K2205": {
+"slug": "agent-de-proprete-de-locaux",
+"nom": "Agent de propreté de locaux",
+"famille": "services",
+"regle": false
+},
+"J1301": {
+"slug": "agent-de-service-hospitalier",
+"nom": "Agent de service hospitalier",
+"famille": "sante",
+"regle": false
+},
+"K2304": {
+"slug": "agent-de-tri-des-dechets",
+"nom": "Agent de tri des déchets",
+"famille": "services",
+"regle": false
+},
+"J1501": {
+"slug": "aide-soignant",
+"nom": "Aide-soignant",
+"famille": "sante",
+"regle": true
+},
+"J1305": {
+"slug": "ambulancier",
+"nom": "Ambulancier",
+"famille": "sante",
+"regle": true
+},
+"G1203": {
+"slug": "animateur-jeunesse",
+"nom": "Animateur jeunesse",
+"famille": "sante",
+"regle": false
+},
+"M1607": {
+"slug": "assistant-administratif",
+"nom": "Assistant administratif",
+"famille": "administratif",
+"regle": false
+},
+"D1401": {
+"slug": "assistant-commercial",
+"nom": "Assistant commercial",
+"famille": "commerce",
+"regle": false
+},
+"M1213": {
+"slug": "assistant-comptable",
+"nom": "Assistant comptable",
+"famille": "administratif",
+"regle": false
+},
+"M1604": {
+"slug": "assistant-de-direction",
+"nom": "Assistant de direction",
+"famille": "administratif",
+"regle": false
+},
+"K1310": {
+"slug": "assistant-maternel",
+"nom": "Assistant maternel",
+"famille": "sante",
+"regle": true
+},
+"M1501": {
+"slug": "assistant-ressources-humaines",
+"nom": "Assistant Ressources Humaines",
+"famille": "administratif",
+"regle": false
+},
+"J1304": {
+"slug": "auxiliaire-de-puericulture",
+"nom": "Auxiliaire de puériculture",
+"famille": "sante",
+"regle": true
+},
+"G1801": {
+"slug": "barman",
+"nom": "Barman",
+"famille": "restauration",
+"regle": false
+},
+"D1101": {
+"slug": "boucher",
+"nom": "Boucher",
+"famille": "commerce",
+"regle": false
+},
+"D1102": {
+"slug": "boulanger",
+"nom": "Boulanger",
+"famille": "commerce",
+"regle": false
+},
+"N1101": {
+"slug": "cariste",
+"nom": "Cariste",
+"famille": "logistique",
+"regle": false
+},
+"F1608": {
+"slug": "carreleur",
+"nom": "Carreleur",
+"famille": "batiment",
+"regle": false
+},
+"I1606": {
+"slug": "carrossier-peintre",
+"nom": "Carrossier-peintre",
+"famille": "industrie",
+"regle": false
+},
+"M1601": {
+"slug": "charge-d-accueil",
+"nom": "Chargé d'accueil",
+"famille": "administratif",
+"regle": false
+},
+"E1112": {
+"slug": "charge-de-communication",
+"nom": "Chargé de communication",
+"famille": "numerique",
+"regle": false
+},
+"M1502": {
+"slug": "charge-de-recrutement",
+"nom": "Chargé de recrutement",
+"famille": "administratif",
+"regle": false
+},
+"F1503": {
+"slug": "charpentier",
+"nom": "Charpentier",
+"famille": "batiment",
+"regle": false
+},
+"I1308": {
+"slug": "chauffagiste",
+"nom": "Chauffagiste",
+"famille": "batiment",
+"regle": false
+},
+"N4120": {
+"slug": "chauffeur-livreur-preparateur-de-commandes",
+"nom": "Chauffeur-livreur préparateur de commandes",
+"famille": "logistique",
+"regle": false
+},
+"N1112": {
+"slug": "chef-d-equipe-logistique",
+"nom": "Chef d'équipe logistique",
+"famille": "logistique",
+"regle": false
+},
+"F1202": {
+"slug": "chef-de-chantier-batiment",
+"nom": "Chef de chantier bâtiment",
+"famille": "batiment",
+"regle": false
+},
+"G1601": {
+"slug": "chef-de-cuisine",
+"nom": "Chef de cuisine",
+"famille": "restauration",
+"regle": false
+},
+"M1828": {
+"slug": "chef-de-projet",
+"nom": "Chef de projet",
+"famille": "numerique",
+"regle": false
+},
+"D1502": {
+"slug": "chef-de-rayon-produits-alimentaires",
+"nom": "Chef de rayon produits alimentaires",
+"famille": "commerce",
+"regle": false
+},
+"D1202": {
+"slug": "coiffeur",
+"nom": "Coiffeur",
+"famille": "services",
+"regle": true
+},
+"D1402": {
+"slug": "commercial-grands-comptes-et-entreprises",
+"nom": "Commercial grands comptes et entreprises",
+"famille": "commerce",
+"regle": false
+},
+"G1602": {
+"slug": "commis-de-cuisine",
+"nom": "Commis de cuisine",
+"famille": "restauration",
+"regle": false
+},
+"E1101": {
+"slug": "community-manager",
+"nom": "Community manager",
+"famille": "numerique",
+"regle": false
+},
+"M1203": {
+"slug": "comptable",
+"nom": "Comptable",
+"famille": "administratif",
+"regle": false
+},
+"F1302": {
+"slug": "conducteur-d-engins-de-chantier",
+"nom": "Conducteur d'engins de chantier",
+"famille": "batiment",
+"regle": true
+},
+"N4103": {
+"slug": "conducteur-de-bus",
+"nom": "Conducteur de bus",
+"famille": "logistique",
+"regle": true
+},
+"F1201": {
+"slug": "conducteur-de-travaux-du-batiment",
+"nom": "Conducteur de travaux du bâtiment",
+"famille": "batiment",
+"regle": false
+},
+"N4105": {
+"slug": "conducteur-livreur",
+"nom": "Conducteur-livreur",
+"famille": "logistique",
+"regle": true
+},
+"D1408": {
+"slug": "conseiller-clientele-a-distance",
+"nom": "Conseiller clientèle à distance",
+"famille": "commerce",
+"regle": false
+},
+"K1801": {
+"slug": "conseiller-en-insertion-professionnelle",
+"nom": "Conseiller en insertion professionnelle",
+"famille": "sante",
+"regle": false
+},
+"C1504": {
+"slug": "conseiller-immobilier",
+"nom": "Conseiller immobilier",
+"famille": "commerce",
+"regle": true
+},
+"M1204": {
+"slug": "controleur-de-gestion",
+"nom": "Contrôleur de gestion",
+"famille": "administratif",
+"regle": false
+},
+"N4104": {
+"slug": "coursier",
+"nom": "Coursier",
+"famille": "logistique",
+"regle": false
+},
+"F1619": {
+"slug": "couvreur",
+"nom": "Couvreur",
+"famille": "batiment",
+"regle": false
+},
+"G1606": {
+"slug": "cuisinier-de-collectivite",
+"nom": "Cuisinier de collectivité",
+"famille": "restauration",
+"regle": false
+},
+"G1609": {
+"slug": "cuisinier",
+"nom": "Cuisinier",
+"famille": "restauration",
+"regle": false
+},
+"M1419": {
+"slug": "data-analyst",
+"nom": "Data analyst",
+"famille": "numerique",
+"regle": false
+},
+"M1805": {
+"slug": "developpeur-informatique",
+"nom": "Développeur informatique",
+"famille": "numerique",
+"regle": false
+},
+"K1207": {
+"slug": "educateur-specialise",
+"nom": "Éducateur spécialisé",
+"famille": "sante",
+"regle": false
+},
+"F1602": {
+"slug": "electricien-du-batiment",
+"nom": "Électricien du bâtiment",
+"famille": "batiment",
+"regle": false
+},
+"G1501": {
+"slug": "employe-d-etage",
+"nom": "Employé d'étage",
+"famille": "restauration",
+"regle": false
+},
+"D1507": {
+"slug": "employe-de-rayon-libre-service",
+"nom": "Employé de rayon libre-service",
+"famille": "commerce",
+"regle": false
+},
+"G1603": {
+"slug": "equipier-polyvalent-de-restauration-rapide",
+"nom": "Équipier polyvalent de restauration rapide",
+"famille": "restauration",
+"regle": false
+},
+"D1208": {
+"slug": "estheticien",
+"nom": "Esthéticien",
+"famille": "services",
+"regle": false
+},
+"M1603": {
+"slug": "facteur",
+"nom": "Facteur",
+"famille": "logistique",
+"regle": false
+},
+"D1209": {
+"slug": "fleuriste",
+"nom": "Fleuriste",
+"famille": "commerce",
+"regle": false
+},
+"K2111": {
+"slug": "formateur",
+"nom": "Formateur",
+"famille": "sante",
+"regle": false
+},
+"I1306": {
+"slug": "frigoriste",
+"nom": "Frigoriste",
+"famille": "industrie",
+"regle": false
+},
+"K2501": {
+"slug": "gardien-d-immeuble",
+"nom": "Gardien d'immeuble",
+"famille": "services",
+"regle": false
+},
+"M1507": {
+"slug": "gestionnaire-paie",
+"nom": "Gestionnaire paie",
+"famille": "administratif",
+"regle": false
+},
+"D1505": {
+"slug": "hote-de-caisse",
+"nom": "Hôte de caisse",
+"famille": "commerce",
+"regle": false
+},
+"J1506": {
+"slug": "infirmier-en-soins-generaux",
+"nom": "Infirmier en soins généraux",
+"famille": "sante",
+"regle": true
+},
+"A1208": {
+"slug": "jardinier-paysagiste",
+"nom": "Jardinier paysagiste",
+"famille": "services",
+"regle": false
+},
+"K1903": {
+"slug": "juriste",
+"nom": "Juriste",
+"famille": "administratif",
+"regle": false
+},
+"F1703": {
+"slug": "macon",
+"nom": "Maçon",
+"famille": "batiment",
+"regle": false
+},
+"N1110": {
+"slug": "magasinier",
+"nom": "Magasinier",
+"famille": "logistique",
+"regle": false
+},
+"N1105": {
+"slug": "manutentionnaire",
+"nom": "Manutentionnaire",
+"famille": "logistique",
+"regle": false
+},
+"I1604": {
+"slug": "mecanicien-automobile",
+"nom": "Mécanicien automobile",
+"famille": "industrie",
+"regle": false
+},
+"H2206": {
+"slug": "menuisier",
+"nom": "Menuisier",
+"famille": "batiment",
+"regle": false
+},
+"K1208": {
+"slug": "moniteur-educateur",
+"nom": "Moniteur éducateur",
+"famille": "sante",
+"regle": false
+},
+"A1419": {
+"slug": "ouvrier-agricole-polyvalent",
+"nom": "Ouvrier agricole polyvalent",
+"famille": "services",
+"regle": false
+},
+"D1104": {
+"slug": "patissier",
+"nom": "Pâtissier",
+"famille": "commerce",
+"regle": false
+},
+"F1606": {
+"slug": "peintre-en-batiment",
+"nom": "Peintre en bâtiment",
+"famille": "batiment",
+"regle": false
+},
+"F1603": {
+"slug": "plombier-sanitaire",
+"nom": "Plombier sanitaire",
+"famille": "batiment",
+"regle": false
+},
+"N1103": {
+"slug": "preparateur-de-commandes",
+"nom": "Préparateur de commandes",
+"famille": "logistique",
+"regle": false
+},
+"J1307": {
+"slug": "preparateur-en-pharmacie",
+"nom": "Préparateur en pharmacie",
+"famille": "sante",
+"regle": true
+},
+"K2106": {
+"slug": "professeur-des-ecoles",
+"nom": "Professeur des écoles",
+"famille": "sante",
+"regle": false
+},
+"G1703": {
+"slug": "receptionniste",
+"nom": "Réceptionniste",
+"famille": "restauration",
+"regle": false
+},
+"M1609": {
+"slug": "secretaire-medical",
+"nom": "Secrétaire médical",
+"famille": "administratif",
+"regle": false
+},
+"G1803": {
+"slug": "serveur-en-restauration",
+"nom": "Serveur en restauration",
+"famille": "restauration",
+"regle": false
+},
+"H2913": {
+"slug": "soudeur",
+"nom": "Soudeur",
+"famille": "industrie",
+"regle": false
+},
+"K2104": {
+"slug": "surveillant-en-milieu-scolaire",
+"nom": "Surveillant en milieu scolaire",
+"famille": "sante",
+"regle": false
+},
+"I1304": {
+"slug": "technicien-de-maintenance-industrielle",
+"nom": "Technicien de maintenance industrielle",
+"famille": "industrie",
+"regle": false
+},
+"D1407": {
+"slug": "technico-commercial",
+"nom": "Technico-commercial",
+"famille": "commerce",
+"regle": false
+},
+"D1214": {
+"slug": "vendeur-en-pret-a-porter",
+"nom": "Vendeur en prêt-à-porter",
+"famille": "commerce",
+"regle": false
+}
+}

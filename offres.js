@@ -1,0 +1,114 @@
+// Offres du moment : annonces publiques récentes, métier par métier (France Travail), et ce qu'elles demandent.
+// Les fichiers JSON sont produits toutes les 6 heures par outils/offres-direct.mjs (GitHub Actions) et publiés sur
+// la branche « offres-direct ». S'ils manquent, la fiche garde ses liens de recherche en direct : rien ne casse.
+
+const BASE = document.documentElement.dataset.offres || "https://raw.githubusercontent.com/JUSTE96/juste-site/offres-direct/offres/";
+const cache = new Map();
+
+// Tant que les offres ne sont pas publiées (branche absente), une seule tentative par demi-heure et par onglet.
+const ABSENT = "juste.offres.absent";
+const absentes = () => { try { return Date.now() - Number(sessionStorage.getItem(ABSENT) || 0) < 18e5; } catch { return false; } };
+
+export function chargerOffres(code) {
+  if (!/^[A-N]\d{4}$/.test(code || "") || absentes()) return Promise.resolve(null);
+  if (!cache.has(code)) {
+    cache.set(code, fetch(BASE + code + ".json", { cache: "no-cache" })
+      .then((r) => { if (r.status === 404) { try { sessionStorage.setItem(ABSENT, String(Date.now())); } catch {} } return r.ok ? r.json() : null; })
+      .then((d) => (d && Array.isArray(d.offres) ? d : null))
+      .catch(() => null));
+  }
+  return cache.get(code);
+}
+
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nb = (n) => Number(n).toLocaleString("fr-FR");
+const pc = (n, t) => (t ? Math.round((100 * n) / t) : 0);
+
+export function ilya(iso) {
+  const t = Date.parse(iso); if (!t) return "";
+  const h = Math.max(0, (Date.now() - t) / 36e5);
+  if (h < 1) return "il y a moins d'une heure";
+  if (h < 24) return `il y a ${Math.round(h)} h`;
+  const j = Math.round(h / 24);
+  return j === 1 ? "hier" : j < 31 ? `il y a ${j} jours` : `le ${new Date(t).toLocaleDateString("fr-FR")}`;
+}
+
+// « Mensuel de 1955.00 Euros à 2202.00 Euros sur 12 mois » -> « 1 955 à 2 202 € brut par mois »
+export function salaireCourt(lib) {
+  const m = String(lib || "").replace(/,/g, ".").match(/(Mensuel|Annuel|Horaire)\s+de\s+([\d.]+)\s*Euros(?:\s+à\s+([\d.]+)\s*Euros)?/i);
+  if (!m) return "";
+  const f = (x) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: /horaire/i.test(m[1]) ? 2 : 0 });
+  const unite = /annuel/i.test(m[1]) ? "par an" : /horaire/i.test(m[1]) ? "de l'heure" : "par mois";
+  return `${f(m[2])}${m[3] && m[3] !== m[2] ? ` à ${f(m[3])}` : ""} € brut ${unite}`;
+}
+// « 2 An(s) » -> « 2 ans d'expérience » ; « 6 Mois » -> « 6 mois d'expérience »
+export function experienceCourte(lib) {
+  const t = String(lib || "").trim(), m = t.match(/^(\d+)\s*(An|Mois)/i);
+  if (!m) return t;
+  const n = +m[1];
+  return /an/i.test(m[2]) ? `${n} an${n > 1 ? "s" : ""} d'expérience` : `${n} mois d'expérience`;
+}
+
+function ligneOffre(o, code, versAtelier) {
+  const meta = [o.contrat === "MIS" ? "Intérim" : o.contrat, o.duree, experienceCourte(o.experience), salaireCourt(o.salaire)].filter(Boolean);
+  return `<li class="offre">
+    <div class="offre-corps"><strong>${esc(o.titre)}</strong>
+      <span>${esc([o.entreprise, o.lieu + (o.dep ? ` (${o.dep})` : "")].filter(Boolean).join(" · "))}</span>
+      <span class="offre-meta">${esc(meta.join(" · "))}${o.date ? ` · <time datetime="${esc(o.date)}">${esc(ilya(o.date))}</time>` : ""}</span></div>
+    <div class="offre-actions"><a class="btn btn-primary btn-sm" href="${versAtelier}?offre=${code}~${encodeURIComponent(o.id)}">Mesurer avec mon CV</a><a class="btn btn-ghost btn-sm" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce</a></div>
+  </li>`;
+}
+
+function barres(liste, total, max = 6) {
+  return `<div class="barres">${liste.slice(0, max).map(([l, n]) =>
+    `<div class="barre"><span>${esc(l)}</span><i style="--p:${pc(n, total)}%"></i><b>${pc(n, total)} %</b></div>`).join("")}</div>`;
+}
+
+export function htmlMarche(d, { titre = true } = {}) {
+  const m = d.marche; if (!m || !m.n) return "";
+  const s = m.salaires || {};
+  const contrats = m.contrats.map(([c, n]) => [({ CDI: "CDI", CDD: "CDD", "Intérim": "Intérim", Saisonnier: "Saisonnier", LIB: "Libéral", FRA: "Franchise", CCE: "Création d'entreprise", DIN: "CDI intérimaire", TTI: "Travail temporaire" })[c] || c, n]);
+  return `${titre ? "<h2>Ce que demandent les offres du moment</h2>" : ""}
+    <p class="muted small">Mesuré sur les ${nb(m.n)} annonces les plus récentes de France Travail${d.total ? `, parmi ${nb(d.total)} offres ouvertes en France` : ""}. Mis à jour ${esc(ilya(d.maj))}.</p>
+    <div class="marche-grille">
+      <div><h3>Contrats</h3>${barres(contrats, m.n)}
+        <p class="small muted">${pc(m.tempsPlein, m.n)} % à temps plein${m.alternance ? `, ${pc(m.alternance, m.n)} % en alternance` : ""}.</p></div>
+      <div><h3>Expérience demandée</h3>${barres(m.experience, m.n)}</div>
+    </div>
+    ${m.competences.length ? `<h3>Compétences les plus citées</h3>${barres(m.competences, m.n, 10)}` : ""}
+    ${m.qualites.length ? `<h3>Savoir-être les plus cités</h3><div class="chips">${m.qualites.slice(0, 6).map(([q, n]) => `<span>${esc(q)} · ${pc(n, m.n)} %</span>`).join("")}</div>` : ""}
+    ${s.median ? `<h3>Salaire indiqué</h3><p class="small">Quand il est indiqué (${s.n} offres sur ${m.n}) : la moitié des offres entre <b>${nb(s.bas)} €</b> et <b>${nb(s.haut)} €</b> brut par mois, médiane <b>${nb(s.median)} €</b>.</p>` : ""}
+    ${m.permis.length ? `<p class="small"><b>Permis demandés :</b> ${m.permis.map(([p, n]) => `${esc(p)} (${pc(n, m.n)} %)`).join(", ")}.</p>` : ""}
+    ${m.villes.length ? `<h3>Où ça recrute</h3><div class="chips">${m.villes.slice(0, 8).map(([v, n]) => `<span>${esc(v)} · ${n}</span>`).join("")}</div>` : ""}`;
+}
+
+/* ---------- fiche métier ---------- */
+async function fiche(sec) {
+  const code = sec.dataset.rome, liste = sec.querySelector(".offres-liste"), etat = sec.querySelector("[data-etat]");
+  liste.innerHTML = `<p class="muted small offres-attente">Lecture des offres du moment…</p>`;
+  const d = await chargerOffres(code);
+  if (!d || !d.offres.length) {
+    liste.innerHTML = "";
+    etat.textContent = "Les annonces les plus récentes pour ce métier, triées par date, sur les grands sites d'emploi. Choisissez-en une, copiez son texte, et mesurez l'écart avec votre CV dans l'atelier.";
+    return;
+  }
+  etat.innerHTML = `<b>${nb(d.total || d.offres.length)} offre${(d.total || 0) > 1 ? "s" : ""} ouverte${(d.total || 0) > 1 ? "s" : ""}</b> en France sur France Travail. Les plus récentes ci-dessous : un clic les envoie dans l'atelier, face à votre CV.`;
+  const tout = d.offres;
+  liste.innerHTML = `<label class="offres-filtre"><span>Ville ou département</span><input type="search" placeholder="Lyon, 33, Nantes…" autocomplete="off"></label>
+    <ul class="offres"></ul><p class="offres-vide muted small" hidden>Aucune offre récente à cet endroit. Essayez les recherches ci-dessous.</p>
+    <p class="src">Source : France Travail (API Offres d'emploi). Mis à jour ${esc(ilya(d.maj))}. Chercher aussi sur :</p>`;
+  const ul = liste.querySelector("ul"), vide = liste.querySelector(".offres-vide"), champ = liste.querySelector("input");
+  const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const montrer = () => {
+    const q = fold(champ.value.trim());
+    const l = tout.filter((o) => !q || fold(o.lieu).includes(q) || o.dep === q || o.dep === q.padStart(2, "0"));
+    ul.innerHTML = l.slice(0, 12).map((o) => ligneOffre(o, code, "../atelier.html")).join("");
+    vide.hidden = l.length > 0;
+  };
+  champ.addEventListener("input", montrer); montrer();
+  sec.append(sec.querySelector(".liens-direct"));      // les recherches en direct passent sous la liste
+  const marche = document.getElementById("marche");
+  if (marche && d.marche?.n) { marche.innerHTML = htmlMarche(d); marche.hidden = false; }
+}
+
+document.querySelectorAll(".offres-direct[data-rome]").forEach(fiche);
