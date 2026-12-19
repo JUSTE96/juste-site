@@ -51,7 +51,7 @@
   }
   // Où chaque exigence vient se ranger : en couronne autour du CV, en colonne sur téléphone.
   function cible(i, t) {
-    if (W < 560) return [W / 2 + Math.sin(i * 1.3 + t / 2000) * 14, 84 + i * ((H - 204) / (items.length - 1))];
+    if (W < 560) return [W / 2 + Math.sin(i * 1.3 + t / 2000) * 14, 96 + i * ((H - 216) / (items.length - 1))];
     const ang = (i / items.length) * Math.PI * 2 + t / 6000;
     return [pose.x + Math.cos(ang) * Math.min(W * .37, 420), pose.y + Math.sin(ang) * Math.min(H * .34, 230)];
   }
@@ -67,7 +67,7 @@
   }
   function frame(t) {
     if (!vu) { raf = 0; return; }
-    const dt = Math.min(32, t - (t0 || t)) / 16.7; t0 = t;
+    const dt = Math.min(64, t - (t0 || t)) / 16.7; t0 = t;
     dessiner(t, dt);
     raf = requestAnimationFrame(frame);
   }
@@ -88,7 +88,7 @@
       g.beginPath(); g.ellipse(o.x, o.y, o.r, o.r * .62, 0, 0, Math.PI * 2); g.stroke();
     });
     // les pastilles ne se chevauchent pas : elles se poussent doucement
-    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    if (!(pose && W < 560)) for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
       const a = items[i], b = items[j], dx = b.x - a.x, dy = b.y - a.y, mx = (a.w + b.w) / 2 + 10 - Math.abs(dx), my = (fs < 14 ? 36 : 46) - Math.abs(dy);
       if (mx > 0 && my > 0) { const f = Math.min(mx, my) * .5, sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
         if (my < mx) { a.y -= sy * f; b.y += sy * f; } else { a.x -= sx * f; b.x += sx * f; } }
@@ -108,7 +108,7 @@
         const m = 70; if (it.x < m) it.vx += .08 * dt; if (it.x > W - m) it.vx -= .08 * dt; if (it.y < m) it.vy += .08 * dt; if (it.y > H - m) it.vy -= .08 * dt;
       }
       // la souris les chasse
-      if (souris.actif) { const dx = it.x - souris.x, dy = it.y - souris.y, d = Math.hypot(dx, dy);
+      if (souris.actif && !(pose && W < 560)) { const dx = it.x - souris.x, dy = it.y - souris.y, d = Math.hypot(dx, dy);
         if (d < 150 && d > 0) { const f = (150 - d) / 150 * .9 * dt; it.vx += dx / d * f; it.vy += dy / d * f; } }
       it.vx *= .94; it.vy *= .94; it.x += it.vx * dt; it.y += it.vy * dt;
       const sp = Math.hypot(it.vx, it.vy), rot = Math.max(-.18, Math.min(.18, it.vx * .03));

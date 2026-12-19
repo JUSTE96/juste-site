@@ -1144,9 +1144,9 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .jeu-titre strong i { font-style: normal; color: #ff6b4a; }
 .jeu-titre span { display: block; margin-top: 1rem; font: 500 clamp(.9rem, 1.4vw, 1.05rem)/1.4 var(--texte); color: rgba(251,246,239,.82); }
 .jeu-aide { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; z-index: 2; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); }
-.jeu-aide span, .jeu-aide button { font: 600 .78rem/1 var(--texte); padding: .55rem .85rem; border-radius: 999px; background: rgba(255,255,255,.82); color: var(--os); border: 1px solid rgba(28,32,64,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.jeu-aide button { cursor: pointer; min-height: 36px; background: var(--os); color: #fffaf4; border-color: transparent; }
-.jeu-compte { position: absolute; right: 18px; top: 16px; z-index: 2; font: 600 .8rem/1.2 var(--texte); text-align: right; color: var(--os); background: rgba(255,255,255,.82); border-radius: 14px; padding: .6rem .8rem; border: 1px solid rgba(28,32,64,.1); }
+.jeu-aide span, .jeu-aide button { font: 600 .78rem/1 var(--texte); padding: .55rem .85rem; border-radius: 999px; background: rgba(255,255,255,.82); color: #15172b; border: 1px solid rgba(28,32,64,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.jeu-aide button { cursor: pointer; min-height: 36px; background: #15172b; color: #fffaf4; border-color: transparent; }
+.jeu-compte { position: absolute; right: 18px; top: 16px; z-index: 2; font: 600 .8rem/1.2 var(--texte); text-align: right; color: #15172b; background: rgba(255,255,255,.82); border-radius: 14px; padding: .6rem .8rem; border: 1px solid rgba(28,32,64,.1); }
 .jeu-compte b { display: block; font: 400 1.7rem/1 var(--titre); }
 .jeu-mention { margin-top: .9rem; font-size: .85rem; color: #6b655d; }
 html[data-nuit] .jeu-mention { color: #a9a6b8; }

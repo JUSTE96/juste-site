@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JusteCV : comparez votre CV à une offre d'emploi, sans rien inventer</title>
 <meta name="description" content="Soignant, maçon, comptable ou cuisinier : collez une offre d'emploi, JusteCV montre le profil attendu et mesure l'écart avec votre vrai CV. Gratuit, sans compte, sans rien inventer.">
-<meta name="theme-color" content="#fffaf4">
+<meta name="theme-color" content="#0e1130">
 <link rel="canonical" href="https://justecv.fr/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -22,7 +22,7 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="juste.css?v=9">
+<link rel="stylesheet" href="accueil.css?v=1">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ne pas simplement générer le CV parfait ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai."}}, {"@type": "Question", "name": "Mon CV est-il envoyé quelque part ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page."}}, {"@type": "Question", "name": "Comment le score est-il calculé ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %."}}, {"@type": "Question", "name": "Et si l'offre est mal écrite ?", "acceptedAnswer": {"@type": "Answer", "text": "JusteCV signale ce qui mérite d'être vérifié : argent demandé au candidat, contact par messagerie privée, promesses de gains anormales. Ce sont des points à vérifier, pas des accusations."}}]}</script>
 <link rel="stylesheet" href="nuit.css?v=3">
@@ -35,84 +35,65 @@
 </head>
 <body>
 <a class="sr" href="#contenu">Aller au contenu</a>
-<div class="progression" aria-hidden="true"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="verre" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="bruit"/><feGaussianBlur in="bruit" stdDeviation="3" result="doux"/><feDisplacementMap in="SourceGraphic" in2="doux" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
-<header class="tete" id="tete">
+<header class="entete" id="entete">
   <div class="cadre">
-    <a class="marque" href="./" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
-    <nav class="tete-liens" aria-label="Navigation principale"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="#prix">Prix</a></nav>
-    <a class="btn" href="atelier.html">Mesurer une offre</a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
+    <button class="volet-btn" id="volet-btn" type="button" aria-expanded="false" aria-controls="volet">Menu</button>
+    <nav aria-label="Navigation principale"><a href="atelier.html">Atelier</a><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a></nav>
+    <a class="marque" href="./" aria-label="JusteCV, accueil">JusteCV<i>.</i></a>
+    <nav aria-label="Navigation secondaire"><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="#prix">Prix</a></nav>
   </div>
 </header>
 
-<div class="menu" id="menu" hidden>
+<div class="volet" id="volet" hidden>
   <nav aria-label="Menu principal">
-    <a href="#metiers"><small>01</small>Les métiers</a>
-    <a href="#mouvement"><small>02</small>La méthode</a>
-    <a href="#vitrine"><small>03</small>Me situer</a>
-    <a href="atelier.html"><small>04</small>L'atelier</a>
-    <a href="#apropos"><small>05</small>À propos</a>
-    <a href="#prix"><small>06</small>Les prix</a>
-    <a href="#faq"><small>07</small>Questions</a>
+    <a href="atelier.html">L'atelier</a>
+    <a href="metiers.html">Les métiers</a>
+    <a href="modeles.html">Les modèles de CV</a>
+    <a href="guides.html">Les guides</a>
+    <a href="suivi.html">Le suivi</a>
+    <a href="#prix">Les prix</a>
   </nav>
-  <p class="menu-plus"><a href="metiers.html">Fiches métiers</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi des candidatures</a><a href="app/">Analyse complète</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></p>
-  <p class="menu-pied"><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></p>
+  <p><a href="app/">Analyse complète</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></p>
 </div>
 
 <main id="contenu">
 
-<section class="heros plein" aria-labelledby="titre-heros">
-  <div class="heros-media">
-    <p class="heros-exemple" aria-hidden="true">Offre d'exemple · Aide-soignant</p>
-    <div class="lecture" id="lecture" aria-hidden="true">
-      <p class="lecture-tete"><i></i>Lecture de l'offre<span id="lecture-compte">6 / 6</span></p>
-      <div class="lecture-fenetre"><ol id="lecture-lignes">
-        <li data-n="obligatoire" data-s="presente"><span>Diplôme d'État d'aide-soignant</span><b>Présent</b></li>
-        <li data-n="obligatoire" data-s="partielle"><span>2 ans d'expérience en EHPAD</span><b>En partie</b></li>
-        <li data-n="souhaitee" data-s="presente"><span>Soins d'hygiène et de confort</span><b>Présent</b></li>
-        <li data-n="souhaitee" data-s="presente"><span>Transmissions écrites et orales</span><b>Présent</b></li>
-        <li data-n="souhaitee" data-s="partielle"><span>Écoute et travail en équipe</span><b>En partie</b></li>
-        <li data-n="souhaitee" data-s="absente"><span>Permis B</span><b>Absent</b></li>
-      </ol></div>
-      <p class="lecture-score"><strong id="lecture-score">68</strong><span>% du profil déjà couvert</span></p>
-      <div class="lecture-jauge"><i id="lecture-jauge"></i></div>
-    </div>
+<section class="affiche" id="affiche" aria-labelledby="titre-heros">
+  <div class="affiche-image" aria-hidden="true">
+    <div class="lueur" id="lueur"><i class="etoile"><i></i></i><i class="coeur"></i></div>
+    <div class="grain"></div>
   </div>
-  <div class="cadre heros-texte">
-    <span class="ref">Lecture d'offre</span>
-    <h1 class="geant" id="titre-heros"><span class="ligne"><span>Voyez qui l'offre</span></span> <span class="ligne"><span>cherche <em class="surligne">vraiment.</em></span></span></h1>
-    <div class="heros-bas">
-      <p class="chapo">Soignant, maçon, comptable ou cuisinier : JusteCV lit l'annonce, vous montre le profil attendu et mesure l'écart avec votre vrai CV. Sans rien inventer.</p>
-      <div class="actions">
-        <a class="btn plein" href="atelier.html">Mesurer une offre</a>
-        <a class="btn" href="#mouvement">Voir la méthode</a>
-      </div>
-    </div>
-    <p class="sr">Exemple affiché : une offre d'aide-soignant, 6 exigences lues, 68 % du profil déjà couvert.</p>
+  <div class="affiche-texte">
+    <p class="cap">Avant de postuler</p>
+    <h1 id="titre-heros">Voyez qui l'offre cherche vraiment<i>.</i></h1>
+    <p>JusteCV lit l'annonce et mesure l'écart avec votre vrai CV. Sans rien inventer.</p>
+    <a class="bouton" href="atelier.html">Mesurer une offre</a>
   </div>
 </section>
 
-<section class="bloc metiers" id="metiers" aria-labelledby="titre-metiers">
-  <div class="cadre">
-    <div class="bloc-tete apparait">
-      <h2 class="moyen" id="titre-metiers">Pensé pour tous les métiers.</h2>
-      <p>À l'hôpital, sur un chantier, en cuisine ou dans un entrepôt : chaque offre décrit quelqu'un. JusteCV vous aide à montrer que c'est vous.</p>
-      <p class="suite-metiers"><a class="lien" href="metiers.html">Voir les 94 fiches métiers</a></p>
-    </div>
-  </div>
-  <div class="galerie elan" id="galerie">
-    <article class="carte-metier"><h3>Soin</h3><p class="carte-metiers">Infirmier, aide-soignant, brancardier</p><p class="carte-ref">Offre d'exemple · Aide-soignant</p><ul><li>Diplôme d'État d'aide-soignant (DEAS) exigé<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Soins d'hygiène et de confort<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>Permis B serait un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="soin">Voir ce qu'une offre demande<span class="sr"> en soin</span></a></article>
-    <article class="carte-metier"><h3>Bâtiment</h3><p class="carte-metiers">Maçon, électricien, peintre</p><p class="carte-ref">Offre d'exemple · Maçon</p><ul><li>CAP ou BEP maçonnerie exigé<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Lecture de plans et implantation d'ouvrages<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>CACES ou permis B serait un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="batiment">Voir ce qu'une offre demande<span class="sr"> dans le bâtiment</span></a></article>
-    <article class="carte-metier"><h3>Restauration</h3><p class="carte-metiers">Cuisinier, serveur, boulanger</p><p class="carte-ref">Offre d'exemple · Cuisinier</p><ul><li>1 an d'expérience en cuisine indispensable<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Connaissance des règles d'hygiène HACCP<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>Expérience en restauration traditionnelle : un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="restauration">Voir ce qu'une offre demande<span class="sr"> en restauration</span></a></article>
-    <article class="carte-metier"><h3>Logistique</h3><p class="carte-metiers">Cariste, préparateur, chauffeur</p><p class="carte-ref">Offre d'exemple · Préparateur de commandes</p><ul><li>CACES 1 exigé<span class="poids" data-niveau="obligatoire">Obligatoire</span></li><li>Préparation de commandes avec un terminal de scan<span class="poids" data-niveau="souhaitee">Souhaitée</span></li><li>Permis B serait un plus<span class="poids" data-niveau="atout">Atout</span></li></ul><a class="lien" href="#vitrine" data-domaine="logistique">Voir ce qu'une offre demande<span class="sr"> en logistique</span></a></article>
+<section class="bloc principe" aria-labelledby="titre-principe">
+  <div class="cadre vient">
+    <p class="cap" id="titre-principe">Le principe</p>
+    <blockquote>Votre CV dit la vérité. Nous vous aidons à mieux la dire, <i>jamais à l'arranger.</i></blockquote>
   </div>
 </section>
 
-<section class="jeu" id="jeu" aria-labelledby="titre-jeu">
+<section class="bloc" id="methode" aria-labelledby="titre-methode">
   <div class="cadre">
-    <div class="jeu-scene" id="jeu-scene">
+    <div class="bloc-tete vient"><p class="cap">La méthode</p><h2 id="titre-methode">Quatre étapes, dans cet ordre.</h2></div>
+    <ol class="etapes vient">
+      <li><span>01</span><h3>Lecture</h3><p>Vous collez l'annonce. JusteCV sépare les missions des attentes et repère ce qui est exigé, souhaité ou simplement apprécié.</p></li>
+      <li><span>02</span><h3>Profil cible</h3><p>Diplôme, années d'expérience, outils, langues, habilitations, savoir-être : le candidat que l'offre décrit, ligne par ligne.</p></li>
+      <li><span>03</span><h3>Écart</h3><p>Votre vrai CV est comparé au profil cible. Chaque exigence est présente, en partie ou absente, avec la ligne de votre CV qui le prouve.</p></li>
+      <li><span>04</span><h3>Plan</h3><p>Pour chaque écart : comment le montrer si vous l'avez déjà fait, et comment l'acquérir si ce n'est pas le cas.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="bloc essai" id="jeu" aria-labelledby="titre-jeu">
+  <div class="cadre">
+    <div class="jeu-scene vient" id="jeu-scene">
       <canvas aria-hidden="true"></canvas><div class="jeu-grain"></div>
       <p class="jeu-marque" aria-hidden="true">JusteCV<br>Avant de postuler</p>
       <div class="jeu-titre"><small>Une offre, ce sont des exigences.</small><strong id="titre-jeu">Touchez-les<i>.</i></strong><span>Survolez : elles s'écartent. Cliquez : posez votre CV, elles viennent s'y lire.</span></div>
@@ -123,134 +104,12 @@
   </div>
 </section>
 
-<section class="scene" id="mouvement" aria-labelledby="titre-mouvement">
-  <div class="scene-fixe">
-    <div class="cadre scene-grille">
-      <div class="scene-texte">
-        <h2 class="moyen" id="titre-mouvement">La méthode, en quatre étapes.</h2>
-        <ol class="temps" id="temps">
-          <li data-pas="0"><span class="num">01</span><h3 class="petit-titre">Lecture</h3><p>Vous collez l'annonce. JusteCV sépare les missions des attentes et repère ce qui est exigé, souhaité ou simplement apprécié.</p></li>
-          <li data-pas="1"><span class="num">02</span><h3 class="petit-titre">Profil cible</h3><p>Diplôme, années d'expérience, outils, langues, habilitations, savoir-être : le candidat que l'offre décrit, ligne par ligne.</p></li>
-          <li data-pas="2"><span class="num">03</span><h3 class="petit-titre">Écart</h3><p>Votre vrai CV est comparé au profil cible. Chaque exigence est présente, en partie ou absente, avec la ligne de votre CV qui le prouve.</p></li>
-          <li data-pas="3"><span class="num">04</span><h3 class="petit-titre">Plan</h3><p>Pour chaque écart : comment le montrer si vous l'avez déjà fait, et comment l'acquérir si ce n'est pas le cas.</p></li>
-        </ol>
-        <div class="scene-barre" aria-hidden="true"><span id="scene-barre"></span></div>
-      </div>
-      <div class="cadran" id="cadran">
-        <svg viewBox="0 0 600 600" role="img" aria-labelledby="cadran-desc" data-temps="2">
-          <desc id="cadran-desc">Cadran calculé sur l'offre lue plus haut : 6 exigences, qui pèsent 3 si elles sont obligatoires, 2 si elles sont souhaitées, 1 si c'est un atout. 3 présentes, 2 en partie, 1 absente : le CV couvre 68 % du profil cible. 3 écarts forment le plan.</desc>
-          <circle class="anneau" cx="300" cy="300" r="286"/>
-          <g id="segments">
-            <g class="seg lu juge" data-n="obligatoire" data-s="presente"><path class="seg-fond" d="M308.93 44.16A256 256 0 0 1 546.08 229.44L517.25 237.71A226 226 0 0 0 307.89 74.14Z"/><path class="seg-plein" d="M308.93 44.16A256 256 0 0 1 546.08 229.44L517.25 237.71A226 226 0 0 0 307.89 74.14Z"/></g>
-            <g class="seg lu juge" data-n="obligatoire" data-s="partielle"><path class="seg-fond" d="M550.41 246.77A256 256 0 0 1 428.00 521.70L413.00 495.72A226 226 0 0 0 521.06 253.01Z"/><path class="seg-plein" d="M550.41 246.77A256 256 0 0 1 533.87 404.12L506.46 391.92A226 226 0 0 0 521.06 253.01Z"/></g>
-            <g class="seg lu juge" data-n="souhaitee" data-s="presente"><path class="seg-fond" d="M412.22 530.09A256 256 0 0 1 204.10 537.36L215.34 509.54A226 226 0 0 0 399.07 503.13Z"/><path class="seg-plein" d="M412.22 530.09A256 256 0 0 1 204.10 537.36L215.34 509.54A226 226 0 0 0 399.07 503.13Z"/></g>
-            <g class="seg lu juge" data-n="souhaitee" data-s="presente"><path class="seg-fond" d="M187.78 530.09A256 256 0 0 1 53.92 370.56L82.75 362.29A226 226 0 0 0 200.93 503.13Z"/><path class="seg-plein" d="M187.78 530.09A256 256 0 0 1 53.92 370.56L82.75 362.29A226 226 0 0 0 200.93 503.13Z"/></g>
-            <g class="seg lu juge" data-n="souhaitee" data-s="partielle"><path class="seg-fond" d="M49.59 353.23A256 256 0 0 1 92.89 149.53L117.16 167.16A226 226 0 0 0 78.94 346.99Z"/><path class="seg-plein" d="M49.59 353.23A256 256 0 0 1 49.59 246.77L78.94 253.01A226 226 0 0 0 78.94 346.99Z"/></g>
-            <g class="seg lu juge" data-n="souhaitee" data-s="absente"><path class="seg-fond" d="M103.89 135.45A256 256 0 0 1 291.07 44.16L292.11 74.14A226 226 0 0 0 126.87 154.73Z"/><path class="seg-plein" d=""/></g>
-          </g>
-        </svg>
-        <div class="valeur" aria-hidden="true"><strong id="valeur">68</strong><span id="valeur-label">% du profil cible</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="garanties" aria-labelledby="titre-garanties">
-  <h2 class="sr" id="titre-garanties">Les garanties</h2>
+<section class="bloc" aria-labelledby="titre-regle">
   <div class="cadre">
-    <dl class="garanties-liste elan">
-      <div><dt>ligne inventée dans votre CV</dt><dd>0</dd></div>
-      <div><dt>compte à créer pour l'atelier</dt><dd>Aucun</dd></div>
-      <div><dt>c'est là que l'atelier lit l'offre et le CV</dt><dd>Dans votre navigateur</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="bloc" id="vitrine" aria-labelledby="titre-vitrine">
-  <div class="cadre">
-    <div class="bloc-tete apparait">
-      <h2 class="moyen" id="titre-vitrine">Le profil cible d'un côté. Vous de l'autre.</h2>
-      <p>Choisissez votre domaine. Pour chaque ligne qu'une offre type demande, dites où vous en êtes : en trente secondes sans rien écrire, ou en collant votre CV pour le détail.</p>
-    </div>
-    <fieldset class="domaines" id="demo-domaines" hidden>
-      <legend>Votre domaine</legend>
-      <div class="domaines-liste" id="demo-domaines-liste"></div>
-      <a class="lien" href="atelier.html">Autre domaine : coller une offre</a>
-    </fieldset>
-    <p class="sr" role="status" id="demo-annonce"></p>
-    <div class="vitrine cascade" id="demo">
-      <section aria-labelledby="v-cible">
-        <h3 class="petit-titre" id="v-cible">Profil cible</h3>
-        <span class="ref" id="demo-ref">Offre d'exemple · Conseiller clientèle bancaire · CDI · Lyon</span>
-        <ul class="lignes" id="demo-cible">
-          <li>Bac +2 minimum (BTS NDRC, Banque) exigé<span class="poids">Obligatoire · éliminatoire</span></li>
-          <li>2 ans d'expérience en relation client indispensable<span class="poids">Obligatoire</span></li>
-          <li>Maîtrise du pack Office et d'un CRM<span class="poids">Obligatoire</span></li>
-          <li>Anglais courant serait un plus<span class="poids">Atout</span></li>
-          <li>Sens du relationnel, rigueur et esprit d'équipe<span class="poids">Souhaitée</span></li>
-          <li>Certification AMF souhaitée<span class="poids">Souhaitée</span></li>
-        </ul>
-        <p class="aide" id="demo-reste" hidden></p>
-      </section>
-      <section aria-labelledby="v-cv">
-        <h3 class="petit-titre" id="v-cv">Votre CV</h3>
-        <span class="ref" id="demo-etat">Deux façons de vous situer</span>
-        <noscript><p class="aide">La démo a besoin de JavaScript. Le profil cible reste lisible.</p></noscript>
-        <div class="choix" role="group" aria-label="Façon de répondre">
-          <button type="button" id="mode-rapide" aria-pressed="true">En 30 secondes</button>
-          <button type="button" id="mode-cv" aria-pressed="false">Coller mon CV</button>
-        </div>
-        <div id="demo-rapide">
-          <p class="aide">Pour chaque ligne du profil, dites si vous l'avez. Rien à écrire.</p>
-          <div id="demo-questions"></div>
-          <div class="demo-suivi" id="demo-suivi" aria-hidden="true"><div class="jalons" id="demo-jalons"></div><span class="demo-compte" id="rapide-compte"></span></div>
-          <p class="demo-score" id="rapide-score" hidden><strong id="rapide-chiffre">–</strong><span>% du profil cible</span></p>
-          <p class="aide" id="rapide-suite" role="status" aria-live="polite">0 réponse sur 6</p>
-          <ul class="lignes" id="rapide-manques" hidden></ul>
-          <div class="barre" id="rapide-actions" hidden><a class="btn plein" href="atelier.html">Mesurer ma propre offre</a></div>
-        </div>
-        <div id="demo-saisie" hidden>
-          <label class="sr" for="demo-cv">Texte de votre CV</label>
-          <textarea id="demo-cv" rows="9" aria-describedby="demo-aide" placeholder="Collez ici le texte de votre CV : expériences, formation, compétences…"></textarea>
-          <p class="aide" id="demo-aide">Votre CV reste dans votre navigateur. Rien n'est envoyé.</p>
-          <div class="barre">
-            <button class="btn plein" id="demo-comparer" type="button">Comparer</button>
-            <button class="lien bouton-lien" id="demo-exemple" type="button">Voir avec un CV d'exemple</button>
-          </div>
-        </div>
-        <div id="demo-resultat" hidden tabindex="-1" role="region" aria-label="Résultat de la comparaison">
-          <p class="demo-score"><strong id="demo-score">–</strong><span>% du profil cible</span></p>
-          <ul class="lignes" id="demo-lignes"></ul>
-          <div class="barre">
-            <a class="btn plein" href="atelier.html">Mesurer ma propre offre</a>
-            <button class="lien bouton-lien" id="demo-retour" type="button">Modifier mon CV</button>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-</section>
-
-<section class="bloc sequences" id="sequences" aria-labelledby="titre-film">
-  <div class="cadre">
-    <h2 class="grand apparait" id="titre-film">JusteCV, en trois séquences.</h2>
-    <p class="chapo apparait">Mesurer l'écart entre une offre et un CV, ligne par ligne. Sans rien inventer.</p>
-    <div class="film-grille apparait">
-      <figure class="film-case large"><video muted loop playsinline preload="none" poster="assets/film/film-1.jpg?v=2" data-src="assets/film/film-1.mp4?v=2" aria-label="Séquence animée : L'atelier, à l'écran"></video><figcaption>L'atelier, à l'écran</figcaption></figure>
-      <figure class="film-case"><video muted loop playsinline preload="none" poster="assets/film/film-3.jpg?v=2" data-src="assets/film/film-3.mp4?v=2" aria-label="Séquence animée : Voir ce que l'offre cherche"></video><figcaption>Voir ce que l'offre cherche</figcaption></figure>
-      <figure class="film-case"><video muted loop playsinline preload="none" poster="assets/film/film-5.jpg?v=2" data-src="assets/film/film-5.mp4?v=2" aria-label="Séquence animée : Ligne par ligne"></video><figcaption>Ligne par ligne</figcaption></figure>
-    </div>
-    <p class="film-mention">Séquences d'animation sans son. Décors et matières générés par IA.</p>
-  </div>
-</section>
-
-<section class="bloc regle" aria-labelledby="titre-regle">
-  <div class="cadre">
-    <h2 class="grand apparait" id="titre-regle">Le profil cible reste à l'atelier.</h2>
-    <p class="chapo apparait">Il sert de gabarit, comme une pièce étalon. Il ne remplace jamais votre CV, et rien de ce qu'il contient n'est copié dans le vôtre.</p>
-    <div class="deux apparait">
+    <div class="bloc-tete vient"><p class="cap">La règle</p><h2 id="titre-regle">Le profil cible reste à l'atelier.</h2><p>Il sert de gabarit, comme une pièce étalon. Il ne remplace jamais votre CV, et rien de ce qu'il contient n'est copié dans le vôtre.</p></div>
+    <div class="deux vient">
       <div>
-        <h3 class="petit-titre">Ce que JusteCV fait</h3>
+        <h3>Ce que JusteCV fait</h3>
         <ul>
           <li>Montre exactement ce que l'employeur attend</li>
           <li>Retrouve dans votre CV ce qui y répond déjà</li>
@@ -259,7 +118,7 @@
         </ul>
       </div>
       <div class="non">
-        <h3 class="petit-titre">Ce que JusteCV ne fait jamais</h3>
+        <h3>Ce que JusteCV ne fait jamais</h3>
         <ul>
           <li><span>Ajouter un diplôme que vous n'avez pas</span></li>
           <li><span>Allonger une durée d'expérience</span></li>
@@ -271,47 +130,30 @@
   </div>
 </section>
 
-<section class="bloc apropos" id="apropos" aria-labelledby="titre-apropos">
-  <div class="cadre apropos-grille sans-clip">
-    <div>
-      <h2 class="moyen apparait" id="titre-apropos">À propos de JusteCV</h2>
-      <p class="chapo apparait">Un outil fait pour celles et ceux qui cherchent un emploi, quel que soit le métier.</p>
-      <dl class="apropos-faits elan">
-        <div><dt>Qui</dt><dd>JusteCV est édité par Namson Nguyen, à titre non professionnel pendant la bêta gratuite.</dd></div>
-        <div><dt>Vos données</dt><dd>Nous ne les vendons pas et nous ne les utilisons pas pour de la publicité.</dd></div>
-        <div><dt>Nous écrire</dt><dd><a class="lien" href="mailto:contact@justecv.fr">contact@justecv.fr</a></dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
-
 <section class="bloc" id="prix" aria-labelledby="titre-prix">
   <div class="cadre">
-    <div class="bloc-tete apparait">
-      <h2 class="moyen" id="titre-prix">Gratuit pendant la bêta.</h2>
-      <p>Aujourd'hui, JusteCV est gratuit. Deux formules payantes sont prévues à la fin de la bêta : leurs prix sont déjà fixés. <a class="lien" href="cgv.html">Conditions détaillées</a></p>
-    </div>
-    <div class="prix elan">
+    <div class="bloc-tete vient"><p class="cap">Les prix</p><h2 id="titre-prix">Gratuit pendant la bêta.</h2><p>Aujourd'hui, JusteCV est gratuit. Deux formules payantes sont prévues à la fin de la bêta : leurs prix sont déjà fixés. <a class="lien" href="cgv.html">Conditions détaillées</a></p></div>
+    <div class="tarifs vient">
       <div>
-        <span class="etat-prix ouvert">Disponible</span>
-        <h3 class="petit-titre">Gratuit</h3>
+        <p class="cap">Disponible</p>
+        <h3>Gratuit</h3>
         <p class="montant">0 €</p>
         <ul><li>Atelier sans compte : profil cible, écart, plan</li><li>Suivi des candidatures et modèles de CV</li><li>Analyse complète par IA : 3 par période de 7 jours</li></ul>
-        <a class="btn plein" href="atelier.html">Mesurer une offre</a>
+        <a class="bouton" href="atelier.html">Mesurer une offre</a>
       </div>
       <div>
-        <span class="etat-prix">À la fin de la bêta</span>
-        <h3 class="petit-titre">Premium</h3>
+        <p class="cap">À la fin de la bêta</p>
+        <h3>Premium</h3>
         <p class="montant">7,99 € <small>TTC / mois</small></p>
         <ul><li>Jusqu'à 50 analyses complètes par période de 30 jours</li><li>Modèle d'IA plus avancé</li><li>Jury complet de 7 lecteurs</li></ul>
-        <p class="prix-note">Pas encore en vente. Gratuit pendant la bêta.</p>
+        <p class="tarifs-note">Pas encore en vente. Gratuit pendant la bêta.</p>
       </div>
       <div>
-        <span class="etat-prix">À la fin de la bêta</span>
-        <h3 class="petit-titre">Pass recherche</h3>
+        <p class="cap">À la fin de la bêta</p>
+        <h3>Pass recherche</h3>
         <p class="montant">19,99 € <small>TTC / 3 mois</small></p>
         <ul><li>Tout Premium, pendant 3 mois</li><li>Paiement unique</li><li>Sans renouvellement automatique</li></ul>
-        <p class="prix-note">Pas encore en vente. Gratuit pendant la bêta.</p>
+        <p class="tarifs-note">Pas encore en vente. Gratuit pendant la bêta.</p>
       </div>
     </div>
   </div>
@@ -319,7 +161,7 @@
 
 <section class="bloc faq" id="faq" aria-labelledby="titre-faq">
   <div class="cadre">
-    <div class="bloc-tete apparait"><h2 class="moyen" id="titre-faq">Questions.</h2><p>Une autre question ? <a class="lien" href="mailto:contact@justecv.fr">contact@justecv.fr</a></p></div>
+    <div class="bloc-tete vient"><p class="cap">Questions</p><h2 id="titre-faq">Ce qu'on nous demande.</h2></div>
     <details><summary>Pourquoi ne pas simplement générer le CV parfait ?</summary><p>Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai.</p></details>
     <details><summary>Mon CV est-il envoyé quelque part ?</summary><p>Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page.</p></details>
     <details><summary>Comment le score est-il calculé ?</summary><p>Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %.</p></details>
@@ -327,26 +169,33 @@
   </div>
 </section>
 
+<section class="bloc" id="apropos" aria-labelledby="titre-apropos">
+  <div class="cadre">
+    <div class="bloc-tete vient"><p class="cap">À propos</p><h2 id="titre-apropos">Un outil pour celles et ceux qui cherchent un emploi.</h2></div>
+    <dl class="faits vient">
+      <div><dt>Qui</dt><dd>JusteCV est édité par Namson Nguyen, à titre non professionnel pendant la bêta gratuite.</dd></div>
+      <div><dt>Vos données</dt><dd>Nous ne les vendons pas et nous ne les utilisons pas pour de la publicité.</dd></div>
+      <div><dt>Nous écrire</dt><dd><a class="lien" href="mailto:contact@justecv.fr">contact@justecv.fr</a></dd></div>
+    </dl>
+  </div>
+</section>
+
 <section class="bloc fin" aria-labelledby="titre-fin">
-  <div class="cadre fin-grille">
-    <div>
-      <h2 class="geant apparait" id="titre-fin"><span class="l">Une offre.</span> <span class="l">Votre CV.</span> <span class="l">L'écart, ligne par ligne.</span></h2>
-      <p class="chapo apparait">Gratuit, sans compte. Dans l'atelier, votre CV ne quitte pas votre navigateur.</p>
-      <div class="actions apparait"><a class="btn plein" href="atelier.html">Mesurer une offre</a><a class="btn" href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Ajouter à Chrome</a></div>
-      <p class="fin-note apparait">L'extension lit l'offre là où vous la consultez : Indeed, HelloWork, France Travail, Welcome to the Jungle.</p>
-    </div>
+  <div class="cadre vient">
+    <p class="cap">Gratuit, sans compte</p>
+    <h2 id="titre-fin"><span>Une offre. Votre CV.</span> <span>L'écart, ligne par ligne.</span></h2>
+    <a class="bouton" href="atelier.html">Mesurer une offre</a>
+    <p class="fin-note">Dans l'atelier, votre CV ne quitte pas votre navigateur. <a class="lien" href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">L'extension Chrome</a> lit l'offre là où vous la consultez : Indeed, HelloWork, France Travail, Welcome to the Jungle.</p>
   </div>
 </section>
 
 </main>
 
-<div class="barre-mobile" id="barre-mobile"><span>Une offre à lire ?</span><a class="btn plein" href="atelier.html" tabindex="-1">Mesurer une offre</a></div>
-
-<footer class="pied ample">
+<footer class="bas">
   <div class="cadre">
-    <div class="pied-tete">
-      <a class="pied-marque" href="./" aria-label="JusteCV, accueil">Juste<span>CV</span></a>
-      <p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p>
+    <div class="bas-tete">
+      <a class="bas-marque" href="./" aria-label="JusteCV, accueil">JusteCV<span>.</span></a>
+      <p class="bas-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p>
     </div>
     <nav aria-label="Pied de page">
       <div>
@@ -372,16 +221,12 @@
         <a href="mailto:contact@justecv.fr">contact@justecv.fr</a>
       </div>
     </nav>
-    <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+    <p class="bas-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
   </div>
 </footer>
 
-<script src="vendor/lenis.min.js" defer></script>
-<script src="luxe.js?v=3" defer onerror="document.documentElement.classList.remove('js')"></script>
-<script type="module" src="demo.js?v=4"></script>
-<script type="module" src="elan.js?v=4"></script>
 <script src="passage.js?v=5" defer></script>
-<script src="film.js?v=2" defer></script>
-<script src="jeu.js?v=1" defer></script>
+<script src="accueil.js?v=1" defer></script>
+<script src="jeu.js?v=2" defer></script>
 </body>
 </html>

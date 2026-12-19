@@ -6,6 +6,7 @@ Usage, depuis la racine du site : python3 sources-css/assembler.py"""
 import os
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUSTE = ['elan.css', 'elan-heros.css', 'elan-demo.css', 'elan-nav.css', 'elan-atelier.css', 'elan-film.css', 'elan-pro.css', 'elan-jeu.css']
+ACCUEIL = ['simple.css', 'elan-jeu.css']
 PAGES = ['pages-elan.css', 'pages-outils.css', 'pages-nav.css', 'pages-modeles.css', 'pages-pro.css']
 def refaire(cible, marque, couches):
     p = os.path.join(RACINE, cible); s = open(p, encoding='utf-8').read()
@@ -18,3 +19,6 @@ def refaire(cible, marque, couches):
     print(cible, 'tête', i, 'octets + couches', len(corps), 'octets')
 refaire('juste.css', '/* JusteCV — couche « élan » : le produit en mouvement.', JUSTE)
 refaire('pages.css', '/* JusteCV — couche « élan » des pages de contenu', PAGES)
+# L'accueil a sa propre feuille, courte : la base « simple » puis la scène interactive.
+corps = ''.join(open(os.path.join(RACINE, 'sources-css', c), encoding='utf-8').read().rstrip('\n') + '\n' for c in ACCUEIL)
+open(os.path.join(RACINE, 'accueil.css'), 'w', encoding='utf-8').write(corps); print('accueil.css', len(corps), 'octets')
