@@ -4,6 +4,9 @@
 // « Et si c'était vrai et écrit ? » montre ce que gagnerait le score, avec la même règle que l'atelier
 // (obligatoire ×3, souhaitée ×2, atout ×1 ; « en partie » compte pour moitié ; un critère éliminatoire absent plafonne à 49 %).
 // On peut aussi attraper une exigence et la lancer. Rien n'est envoyé : offres et CV d'exemple, tout reste dans la page.
+// Quand le navigateur le permet, la scène s'affiche en vraie 3D (jeu3d.min.mjs, matières faites dans Blender : sources-3d/) :
+// chaque exigence devient une sphère, d'autant plus grande qu'elle pèse, et le CV est la lumière qui éclaire ce qu'il prouve.
+// Toute la logique reste ici, et chaque exigence reste un vrai bouton : son texte, à côté de sa sphère. Sinon, la version à plat suffit.
 (() => {
   const scene = document.getElementById("jeu-scene"); if (!scene) return;
   const $ = (id) => document.getElementById(id);
@@ -60,19 +63,44 @@
 
   // Ce que le score, la fiche et la barre du bas occupent : les exigences s'en écartent pour rester visibles et touchables.
   let obstacles = [], basLibre = 0;
+  let vue = null;                                              // la vue 3D, quand elle est montée
+  // En 3D sur petit écran, pas de place pour flotter autour du titre : les exigences se rangent en liste, les plus lourdes en haut.
+  const liste = () => !!vue && etroit; let hautListe = 150;
+  const ranger = () => [...items].sort((a, b) => POIDS[b.niveau] - POIDS[a.niveau]).forEach((it, r) => { it.rang = r; });
+  // En 3D, une exigence proche paraît plus grande qu'une lointaine : on compte avec sa taille à l'écran.
+  const lw = (it) => it.w * (it.e || 1), lh = (it) => it.h * (it.e || 1);
   function zones() {
     const s = scene.getBoundingClientRect(), a = scene.querySelector(".jeu-aide").getBoundingClientRect(), c = scene.querySelector(".jeu-compte").getBoundingClientRect();
     basLibre = a.top - s.top - 8;
     obstacles = [{ x0: c.left - s.left - 12, y0: -999, x1: 9999, y1: c.bottom - s.top + 12 }];                     // le score, en haut à droite
     if (!fiche.hidden && !etroit) { const f = fiche.getBoundingClientRect(); obstacles.push({ x0: -999, y0: f.top - s.top - 14, x1: f.right - s.left + 14, y1: 9999 }); }   // la fiche, en bas à gauche
+    // En 3D, le texte des exigences n'a pas de fond : tant que le titre est là, elles en font le tour au lieu de passer dessus.
+    if (vue) { const z = document.createRange(); z.selectNodeContents(scene.querySelector(".jeu-titre")); const r = z.getBoundingClientRect();
+      if (r.width && etroit) hautListe = r.bottom - s.top + 34;
+      else if (r.width && !pose) obstacles.push({ x0: r.left - s.left - 16, y0: r.top - s.top - 4, x1: r.right - s.left + 16, y1: r.bottom - s.top + 10 }); }
+    const mq = scene.querySelector(".jeu-marque"), m = mq && mq.getBoundingClientRect();
+    if (m && m.width) obstacles.push({ x0: -999, y0: -999, x1: m.right - s.left + 10, y1: m.bottom - s.top + 8 });                                                          // la signature, en haut à gauche
+    places = null;
   }
   // Une exigence qui recouvre un obstacle en sort par le côté le plus proche.
   function ecarter(it, o, pas) {
-    const l = it.x - it.w / 2, r = it.x + it.w / 2, t = it.y - it.h / 2, b = it.y + it.h / 2;
+    const l = it.x - lw(it) / 2, r = it.x + lw(it) / 2, t = it.y - lh(it) / 2, b = it.y + lh(it) / 2;
     if (r <= o.x0 || l >= o.x1 || b <= o.y0 || t >= o.y1) return;
     const d = [r - o.x0, o.x1 - l, b - o.y0, o.y1 - t], k = d.indexOf(Math.min(...d)), m = Math.max(Math.min(d[k], 1.5), d[k] * pas);
     if (k === 0) { it.x -= m; it.vx = Math.min(it.vx, 0); } else if (k === 1) { it.x += m; it.vx = Math.max(it.vx, 0); }
     else if (k === 2) { it.y -= m; it.vy = Math.min(it.vy, 0); } else { it.y += m; it.vy = Math.max(it.vy, 0); }
+  }
+  // La place qu'une exigence vise ne tombe jamais sous le score ou la fiche : elle glisse au bord le plus proche.
+  // (Sans cela l'exigence tire vers une place cachée, et sur un appareil lent elle finit en partie dessous.)
+  function degager(it, x, y) {
+    const mw = lw(it) / 2, mh = lh(it) / 2;
+    obstacles.forEach((o) => {
+      const d = [x + mw - o.x0, o.x1 - (x - mw), y + mh - o.y0, o.y1 - (y - mh)], m = Math.min(...d);
+      if (m <= 0) return;
+      const k = d.indexOf(m); if (k === 0) x -= m; else if (k === 1) x += m; else if (k === 2) y -= m; else y += m;
+    });
+    const bord = mw + (vue ? 26 : 6);                          // ni hors du cadre : sinon elle tire sans fin vers une place qu'elle ne peut pas atteindre
+    return [Math.max(bord, Math.min(W - bord, x)), y];
   }
 
   /* ---------- le score, avec la règle de l'atelier ---------- */
@@ -138,6 +166,7 @@
     it.el.dataset.statut = it.statut || ""; if (!it.statut) delete it.el.dataset.statut;
     it.el.classList.toggle("si", !!it.si);
     it.tag.textContent = it.si ? "si c'était vrai" : it.statut ? ETAT[it.statut] : "";
+    if (vue && it.w) { const avant = it.ox; mesurer1(it); it.x += (avant - it.ox) * (it.e || 1); }   // le mot ajouté change la largeur : la sphère ne doit pas bouger
     it.el.setAttribute("aria-label", `${it.texte}, ${NIVEAU[it.niveau].split(" · ")[0].toLowerCase()}${it.statut ? ", " + (it.si ? "simulé présent" : ETAT[it.statut]) : ""}`);
   }
   function lire(it) { it.statut = statutDe(it); it.flip = 1; marquer(it); compte(); if (choisie === it) majFiche(); }
@@ -147,16 +176,24 @@
     const r = scene.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     etroit = W < 560; scene.classList.toggle("etroit", etroit);
-    if (!items.length) charger(offre); else { mesurer(); items.forEach((it) => { it.x = Math.min(W - 20, it.x); it.y = Math.min(H - 20, it.y); }); }
+    if (!items.length) charger(offre);
+    else {
+      const avant = cotes(); mesurer(); items.forEach((it) => { it.x = Math.min(W - 20, it.x); it.y = Math.min(H - 20, it.y); });
+      if (vue) { vue.taille(W, H); if (cotes() !== avant) vue.charger(items); }
+    }
     zones();
   }
-  const mesurer = () => items.forEach((it) => { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; });
+  // w, h : la taille du bouton · d : le diamètre de sa pastille (sa sphère, en 3D) · ox, oy : où elle se trouve par rapport au centre du bouton
+  const mesurer1 = (it) => { const el = it.el, i = el.firstElementChild; it.w = el.offsetWidth; it.h = el.offsetHeight;
+    it.d = i.offsetWidth; it.ox = i.offsetLeft + i.offsetWidth / 2 - it.w / 2; it.oy = i.offsetTop + i.offsetHeight / 2 - it.h / 2; };
+  const mesurer = () => items.forEach(mesurer1);
+  const cotes = () => items.map((it) => it.w + "x" + it.h).join();
   function charger(k) {
     offre = k; pose = null; choisie = null; ondes = []; scene.classList.remove("pose");
     boite.textContent = "";
     items = OFFRES[k].exig.map((x, i) => {
       const el = document.createElement("button"), tag = document.createElement("small");
-      el.type = "button"; el.className = "exi"; el.dataset.niveau = x.n;
+      el.type = "button"; el.className = "exi"; el.dataset.niveau = x.n; if (x.elim) el.dataset.elim = "";
       el.append(document.createElement("i"), document.createTextNode(x.t), tag); boite.append(el);
       const a = (i / OFFRES[k].exig.length) * Math.PI * 2;
       const it = { texte: x.t, niveau: x.n, dans: x.d, elim: !!x.elim, o: x.o, cv: x.cv || "", m: x.m || "", el, tag, x: W / 2 + Math.cos(a) * W * .38, y: H / 2 + Math.sin(a) * H * .36,
@@ -164,6 +201,8 @@
       brancher(it); marquer(it); return it;
     });
     mesurer();
+    if (vue) { vue.taille(W, H); vue.charger(items); }
+    ranger();
     document.querySelectorAll("#jeu-offres button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
     $("jeu-poser").hidden = false; $("jeu-reset").hidden = true;
     majFiche(); compte(); redessiner();
@@ -174,19 +213,41 @@
     ondes.push({ x, y, r: 0, a: .7, fort: true });
     items.forEach((it) => { it.attire = true; });
     const angle = (it) => (Math.atan2(it.y - y, it.x - x) + Math.PI * 2) % (Math.PI * 2);
-    [...items].sort(etroit ? (a, b) => a.y - b.y : (a, b) => angle(a) - angle(b)).forEach((it, r) => { it.rang = r; });
+    if (vue) ranger(); else [...items].sort(etroit ? (a, b) => a.y - b.y : (a, b) => angle(a) - angle(b)).forEach((it, r) => { it.rang = r; });
     if (choisie) majFiche();
-    redessiner();
+    zones(); redessiner();
   }
   // Où chaque exigence vient se ranger : en couronne autour du CV, en colonne sur téléphone.
-  function cible(i, t) {
+  // En 3D, une fois le CV posé, chaque exigence a sa place autour de lui : les plus lourdes d'abord, dans le sens des aiguilles d'une montre,
+  // sur la part de l'ovale que ni le score ni la fiche ne couvrent. Les places ne tournent pas : ce qu'on vise ne bouge plus sous le doigt.
+  let places = null;
+  function placer() {
+    const rx = Math.min(W * .37, 420), ry = Math.min(H * .34, 230), mw = Math.max(...items.map(lw)) / 2 + 8, mh = 30, N = 360, libres = [];
+    // Deux libellés côte à côte demandent plus de place que deux libellés l'un sous l'autre :
+    // on compte la place en largeurs en haut et en bas de l'ovale, en hauteurs sur ses côtés.
+    const LX = items.reduce((a, it) => a + lw(it), 0) / items.length + 16, LY = Math.max(...items.map(lh)) + 14;
+    let cumul = 0, avant = null, kAvant = -1;
+    for (let k = 0; k < N; k++) {
+      const a = -Math.PI / 2 + (k / N) * Math.PI * 2, x = pose.x + Math.cos(a) * rx, y = pose.y + Math.sin(a) * ry;
+      if (obstacles.some((o) => x + mw > o.x0 && x - mw < o.x1 && y + mh > o.y0 && y - mh < o.y1)) continue;
+      // (par-dessus le score ou la fiche, deux voisines sont déjà séparées : ce saut ne compte que pour une place)
+      if (avant) { const pas = Math.max(Math.abs(x - avant[0]) / LX, Math.abs(y - avant[1]) / LY); cumul += k - kAvant > 1 ? Math.min(pas, 1) : pas; }
+      libres.push([x, y, cumul]); avant = [x, y]; kAvant = k;
+    }
+    places = libres.length >= items.length ? items.map((_, r) => { const c = ((r + .5) / items.length) * cumul, j = libres.findIndex((l) => l[2] >= c);
+      return j < 0 ? libres[libres.length - 1] : j && c - libres[j - 1][2] < libres[j][2] - c ? libres[j - 1] : libres[j]; }) : [];   // la place libre la plus proche, d'un côté ou de l'autre d'un obstacle
+  }
+  function cible(it, t) {
+    const i = it.rang;
+    if (liste()) { const bas = (basLibre || H - 120) - 22; return [40 - it.ox * (it.e || 1), hautListe + i * ((bas - hautListe) / (items.length - 1))]; }
     if (etroit) { const haut = 128, bas = (basLibre || H - 120) - 22; return [W / 2 + Math.sin(i * 1.3 + t / 2000) * 14, haut + i * ((bas - haut) / (items.length - 1))]; }
-    const ang = (i / items.length) * Math.PI * 2 + t / 6000;
+    if (vue) { if (!places) placer(); if (places[i]) return places[i]; }
+    const ang = (i / items.length) * Math.PI * 2 + (vue ? 0 : t / 6000);
     return [pose.x + Math.cos(ang) * Math.min(W * .37, 420), pose.y + Math.sin(ang) * Math.min(H * .34, 230)];
   }
 
   /* ---------- toucher, attraper, lancer ---------- */
-  const pos = (e) => { const r = scene.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const pos = (e, it) => { const r = scene.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return vue ? vue.repos(x, y, items.indexOf(it)) : { x, y }; };
   function brancher(it) {
     const el = it.el; let depart = null;
     el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") it.survol = true; });
@@ -196,7 +257,7 @@
       if (!depart) return;
       if (!it.glissee && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 7) { it.glissee = true; it.tenue = true; el.classList.add("tenue"); }
       if (!it.glissee) return;
-      const p = pos(e); it.vx = Math.max(-18, Math.min(18, (p.x - it.x) * .6)); it.vy = Math.max(-18, Math.min(18, (p.y - it.y) * .6)); it.x = p.x; it.y = p.y;
+      const p = pos(e, it); it.vx = Math.max(-18, Math.min(18, (p.x - it.x) * .6)); it.vy = Math.max(-18, Math.min(18, (p.y - it.y) * .6)); it.x = p.x; it.y = p.y;
       if (calme) redessiner();
     });
     const fin = () => { if (!depart) return; depart = null; if (it.tenue) { it.tenue = false; el.classList.remove("tenue"); ondes.push({ x: it.x, y: it.y, r: 4, a: .45 }); } };
@@ -223,44 +284,53 @@
     raf = requestAnimationFrame(frame);
   }
   function dessiner(t, dt) {
-    g.clearRect(0, 0, W, H);
+    const tri = !!vue;                                       // en 3D, on ne peint rien ici : on calcule, la vue affiche
+    if (!tri) g.clearRect(0, 0, W, H);
     // la lueur floue suit la souris, puis se pose sur le CV
-    const cx = pose ? pose.x : souris.actif ? souris.x : W / 2, cy = pose ? pose.y : souris.actif ? souris.y : H * .46;
+    // (en 3D sur petit écran, les exigences se rangent en colonne : la lumière du CV se place au-dessus d'elles)
+    const enListe = liste(), cx = enListe ? (pose ? W * .25 : W / 2) : pose ? pose.x : souris.actif ? souris.x : W / 2, cy = enListe ? hautListe - (pose ? 84 : 92) : pose ? pose.y : souris.actif ? souris.y : H * .46;
     if (!lueur.ok || !dt) { lueur.x = cx; lueur.y = cy; lueur.ok = true; } else { lueur.x += (cx - lueur.x) * .06 * dt; lueur.y += (cy - lueur.y) * .06 * dt; }
-    const R = Math.min(W, H) * (pose ? .5 : .42) * (1 + Math.sin(t / 1300) * .04), lg = g.createRadialGradient(lueur.x, lueur.y, 0, lueur.x, lueur.y, R);
-    lg.addColorStop(0, "rgba(255,228,184,.95)"); lg.addColorStop(.22, "rgba(255,160,112,.8)"); lg.addColorStop(.48, "rgba(226,92,168,.45)");
-    lg.addColorStop(.74, "rgba(132,82,206,.2)"); lg.addColorStop(1, "rgba(132,82,206,0)");
-    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    if (!tri) {
+      const R = Math.min(W, H) * (pose ? .5 : .42) * (1 + Math.sin(t / 1300) * .04), lg = g.createRadialGradient(lueur.x, lueur.y, 0, lueur.x, lueur.y, R);
+      lg.addColorStop(0, "rgba(255,228,184,.95)"); lg.addColorStop(.22, "rgba(255,160,112,.8)"); lg.addColorStop(.48, "rgba(226,92,168,.45)");
+      lg.addColorStop(.74, "rgba(132,82,206,.2)"); lg.addColorStop(1, "rgba(132,82,206,0)");
+      g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    }
     // ondes
     ondes = ondes.filter((o) => o.a > .01);
     ondes.forEach((o) => {
       o.r += (o.fort ? 5 : 2.2) * dt; o.a *= o.fort ? .975 : .94;
+      if (tri) return;
       g.strokeStyle = `rgba(255,246,236,${o.a * .7})`; g.lineWidth = o.fort ? 2 : 1.2;
       g.beginPath(); g.ellipse(o.x, o.y, o.r, o.r * .62, 0, 0, Math.PI * 2); g.stroke();
     });
     // les pastilles ne se chevauchent pas : elles se poussent doucement
-    if (!(pose && etroit)) for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
-      const a = items[i], b = items[j], dx = b.x - a.x, dy = b.y - a.y, mx = (a.w + b.w) / 2 + 10 - Math.abs(dx), my = a.h + 12 - Math.abs(dy);
+    if (!(pose && etroit) && !enListe) for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j], dx = b.x - a.x, dy = b.y - a.y, mx = (lw(a) + lw(b)) / 2 + 10 - Math.abs(dx), my = (lh(a) + lh(b)) / 2 + 12 - Math.abs(dy);
       if (mx > 0 && my > 0) { const f = Math.min(mx, my) * .5, sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1, fa = a.tenue ? 0 : b.tenue ? 2 : 1, fb = b.tenue ? 0 : a.tenue ? 2 : 1;
         if (my < mx) { a.y -= sy * f * fa; b.y += sy * f * fb; } else { a.x -= sx * f * fa; b.x += sx * f * fb; } }
     }
     items.forEach((it) => {
-      const m = it.w / 2 + 6; it.x = Math.max(m, Math.min(W - m, it.x)); it.y = Math.max(30, Math.min((basLibre || H - 62) - it.h / 2, it.y));
-      if (!it.tenue && !(pose && etroit)) obstacles.forEach((o) => ecarter(it, o, calme ? 1 : .2));
+      const m = lw(it) / 2 + (tri ? 26 : 6); it.x = Math.max(m, Math.min(W - m, it.x)); it.y = Math.max(30, Math.min((basLibre || H - 62) - lh(it) / 2, it.y));
+      if (!it.tenue && !(pose && etroit) && !enListe) obstacles.forEach((o) => ecarter(it, o, calme ? 1 : .2));
     });
     // le fil entre l'exigence ouverte et le CV
-    if (pose && !etroit && choisie && choisie.statut) {
+    if (!tri && pose && !etroit && choisie && choisie.statut) {
       g.save(); g.setLineDash([3, 6]); g.lineWidth = 1.4; g.strokeStyle = "rgba(255,246,236,.75)"; g.beginPath(); g.moveTo(pose.x, pose.y); g.lineTo(choisie.x, choisie.y); g.stroke(); g.restore();
     }
-    if (pose && !etroit) dessinerPapier(pose.x, pose.y, t);
+    if (!tri && pose && !etroit) dessinerPapier(pose.x, pose.y, t);
     // exigences
     items.forEach((it) => {
       if (!it.tenue) {
         if (it.attire && pose) {
-          const [tx, ty] = cible(it.rang, t);
+          const [tx, ty] = etroit || enListe ? cible(it, t) : degager(it, ...cible(it, t));
           // Une exigence pas encore lue ne s'arrête pas sous la souris : elle va jusqu'au CV (3 s au plus).
           if (!it.survol || !it.statut) { const k = etroit ? .006 : .0035; it.vx += (tx - it.x) * k * dt; it.vy += (ty - it.y) * k * dt; }
-          if (!it.statut && (Math.hypot(tx - it.x, ty - it.y) < 40 || calme || t - pose.t > 3000)) { lire(it); ondes.push({ x: it.x, y: it.y, r: 0, a: .5 }); }
+          // (en liste, elles sont déjà en place : la lumière les lit l'une après l'autre, de haut en bas)
+          const lisible = enListe ? t - pose.t > 400 + it.rang * 230 : Math.hypot(tx - it.x, ty - it.y) < 40 || t - pose.t > 3000;
+          if (!it.statut && (lisible || calme)) { lire(it); ondes.push({ x: it.x, y: it.y, r: 0, a: .5 }); }
+        } else if (enListe) {
+          const [tx, ty] = cible(it, t); it.vx += (tx - it.x) * .01 * dt; it.vy += (ty - it.y) * .01 * dt;
         } else if (!it.survol) {
           it.cap += (Math.sin(t / 1400 + it.seed) * .012) * dt;
           it.vx += Math.cos(it.cap) * .028 * dt; it.vy += Math.sin(it.cap) * .028 * dt;
@@ -268,20 +338,29 @@
           const m = 70; if (it.x < m) it.vx += .08 * dt; if (it.x > W - m) it.vx -= .08 * dt; if (it.y < m) it.vy += .08 * dt; if (it.y > H - m) it.vy -= .08 * dt;
         }
         // la souris fait un peu de houle : l'exigence s'écarte à peine, et s'arrête dès qu'on la survole
-        if (souris.actif && !it.survol && !(pose && etroit)) { const dx = it.x - souris.x, dy = it.y - souris.y, d = Math.hypot(dx, dy);
+        if (souris.actif && !it.survol && !(pose && etroit) && !enListe) { const dx = it.x - souris.x, dy = it.y - souris.y, d = Math.hypot(dx, dy);
           if (d < 120 && d > 0) { const f = (120 - d) / 120 * .2 * dt; it.vx += dx / d * f; it.vy += dy / d * f; } }
         const frein = it.survol && !(it.attire && pose && !it.statut) ? .7 : .94; it.vx *= frein; it.vy *= frein; it.x += it.vx * dt; it.y += it.vy * dt;
         if (Math.hypot(it.vx, it.vy) > 1.4 && Math.random() < .05 * dt) ondes.push({ x: it.x, y: it.y + 14, r: 4, a: .35 });
       }
       it.flip = Math.max(0, it.flip - .03 * dt);
+      if (tri) return;
       const rot = it.tenue ? 0 : Math.max(-.18, Math.min(.18, it.vx * .03)) + (dt ? Math.sin(t / 800 + it.seed) * .03 : 0), ech = 1 + it.flip * .12 + (it.tenue ? .06 : 0);
       it.el.style.transform = `translate3d(${(it.x - it.w / 2).toFixed(1)}px,${(it.y - it.h / 2).toFixed(1)}px,0) rotate(${rot.toFixed(3)}rad) scale(${ech.toFixed(3)})`;
     });
+    if (!tri) return;
+    // La vue affiche, et dit où chaque sphère se trouve à l'écran : le bouton (son texte) se pose à côté, à la même taille.
+    if (!vue.rendre({ t, items, pose, ondes, choisie, lueur, souris, etroit, plat: enListe })) { demonter3d(); return; }
+    items.forEach((it) => {
+      it.el.style.transform = `translate3d(${(it.sx - it.w / 2).toFixed(1)}px,${(it.sy - it.h / 2).toFixed(1)}px,0) scale(${(it.e || 1).toFixed(3)})`;
+      it.el.style.opacity = (.74 + .26 * it.net).toFixed(2);                       // ce qui est loin s'efface un peu, sans cesser d'être lisible
+    });
+    if (pose) motCV.style.transform = `translate3d(${lueur.sx.toFixed(1)}px,${lueur.sy.toFixed(1)}px,0) translate(-50%,-50%)`;
   }
   const lancer = () => { if (!raf && vu && !calme) { t0 = 0; raf = requestAnimationFrame(frame); } };
   // Animations réduites : pas de mouvement, on dessine l'état (avant ou après le CV posé) d'un coup.
   function statique() {
-    if (pose) items.forEach((it, i) => { if (!it.tenue) [it.x, it.y] = cible(it.rang ?? i, 0); if (!it.statut) lire(it); });
+    if (pose) items.forEach((it) => { if (!it.tenue) [it.x, it.y] = cible(it, 0); if (!it.statut) lire(it); });
     ondes = []; dessiner(0, 0);
   }
   function redessiner() { if (calme) statique(); else { if (!raf) dessiner(performance.now(), 0); lancer(); } }
@@ -302,6 +381,26 @@
   $("jeu-reset").addEventListener("click", () => { charger(offre); $("jeu-poser").focus(); });
   const choix = $("jeu-offres");
   OFFRES.forEach((o, k) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.nom; b.setAttribute("aria-pressed", String(k === 0)); b.addEventListener("click", () => charger(k)); choix.append(b); });
+
+  /* ---------- la 3D ---------- */
+  // Montée à l'approche de la scène, si le navigateur sait faire et si l'on n'a demandé ni calme ni économie de données.
+  const motCV = $("jeu-cv"); let demandee = false;
+  function monter3d() {
+    if (demandee || calme || navigator.connection?.saveData) return; demandee = true;
+    // On vérifie que la carte graphique répond vraiment avant de télécharger la 3D : sinon on garde la version à plat, sans rien charger.
+    try { const gl = window.WebGL2RenderingContext && document.createElement("canvas").getContext("webgl2"); if (!gl) return; gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch { return; }
+    import("./jeu3d.min.mjs?v=1").then((m) => m.creer({ version: "1" })).then((v) => {
+      scene.prepend(v.toile); vue = v; scene.classList.add("tri");
+      const pret = () => { mesurer(); v.taille(W, H); v.charger(items); zones(); if (liste()) { ranger(); items.forEach((it) => { [it.x, it.y] = cible(it, 0); it.vx = it.vy = 0; }); } };   // en 3D les boutons changent de forme : on remesure
+      pret(); dessiner(performance.now(), 0); lancer();
+      document.fonts?.ready.then(() => { if (vue === v) pret(); });
+    }).catch(() => {});                                       // pas de 3D possible : la version à plat reste en place
+  }
+  function demonter3d() {
+    if (!vue) return; vue.detruire(); vue = null; scene.classList.remove("tri");
+    items.forEach((it) => { it.e = 1; it.el.style.opacity = ""; }); mesurer(); redessiner();
+  }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); monter3d(); } }, { rootMargin: "700px" }).observe(scene);
 
   new ResizeObserver(() => { taille(); if (calme) statique(); }).observe(scene);
   new IntersectionObserver((es) => { vu = es[0].isIntersecting; if (vu) redessiner(); }, { threshold: .05 }).observe(scene);

@@ -1221,6 +1221,36 @@ html[data-nuit] .exi.touchee i { box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
 #jf-si[aria-pressed="true"] { background: #18804d; border-color: #18804d; color: #fff; }
 .jf-gain { font: 700 .84rem/1.3 var(--texte); color: #0f5c36; }
 .jf-gain.nul { color: #6b655d; font-weight: 500; }
+/* La scène en vraie 3D (jeu3d) : chaque exigence est une sphère, que le CV éclaire. Le bouton reste là : sa pastille
+   devient la place de la sphère, son texte se lit à côté, sans fond, dans la typo du site. */
+.jeu-cv { display: none; }
+.jeu-scene.tri.pose .jeu-titre { opacity: 0; }
+.jeu-scene.tri > canvas:not(.jeu-3d) { display: none; }
+.jeu-scene.tri .exi, html[data-nuit] .jeu-scene.tri .exi { --d: 27px; display: inline-grid; grid-template-columns: var(--d) auto; column-gap: 11px; row-gap: 3px; align-content: center; align-items: center; justify-items: start;
+  height: auto; min-height: max(var(--d), 30px); padding: 0 4px 0 0; border-radius: 999px; background: none; box-shadow: none; color: #fbf6ef; font: 500 14px/1.15 var(--texte); text-align: left;
+  text-shadow: 0 1px 12px rgba(10,12,40,.7), 0 0 2px rgba(10,12,40,.5); transition: none; }
+.jeu-scene.tri .exi[data-niveau="souhaitee"] { --d: 38px; }
+.jeu-scene.tri .exi[data-niveau="obligatoire"] { --d: 46px; }
+.jeu-scene.tri .exi i { grid-row: 1 / span 2; width: var(--d); height: var(--d); background: none; box-shadow: none; transition: box-shadow .3s ease; }
+.jeu-scene.tri .exi small { position: static; padding: 0; background: none; color: rgba(251,246,239,.74); font: 500 .58rem/1 var(--texte); letter-spacing: .17em; text-transform: uppercase; }
+.jeu-scene.tri .exi[data-statut="present"] small, .jeu-scene.tri .exi.si small { color: #ffd9a8; }
+.jeu-scene.tri .exi:hover i { box-shadow: 0 0 0 1px rgba(251,246,239,.45); }
+.jeu-scene.tri .exi.choisie i { box-shadow: 0 0 0 1.5px rgba(251,246,239,.95), 0 0 0 7px rgba(251,246,239,.12); }
+.jeu-scene.tri .exi.si { outline: 0; }
+.jeu-scene.tri .exi.si i { box-shadow: none; outline: 1.5px dashed #ffd9a8; outline-offset: 4px; }
+.jeu-scene.tri .exi[data-elim][data-statut="absent"]:not(.si) i { box-shadow: 0 0 0 1.5px #ff6b4a; }      /* le critère éliminatoire qui manque : c'est lui qui plafonne */
+/* Petit écran : le titre monte, les exigences se rangent en liste sous lui (les plus lourdes en haut). */
+.jeu-scene.tri.etroit .jeu-titre { top: 70px; translate: 0 0; }
+.jeu-scene.tri.etroit .jeu-titre span { display: none; }
+.jeu-scene.tri.etroit .exi { font-size: 12.5px; column-gap: 10px; row-gap: 2px; --d: 17px; min-height: 26px; grid-template-columns: 30px auto auto; }
+.jeu-scene.tri.etroit .exi i { justify-self: center; grid-row: 1; }
+.jeu-scene.tri.etroit .exi small { grid-column: 3; grid-row: 1; margin-left: 2px; font-size: .54rem; letter-spacing: .14em; }      /* l'état se lit au bout de la ligne */
+.jeu-scene.tri.etroit .exi[data-niveau="souhaitee"] { --d: 24px; }
+.jeu-scene.tri.etroit .exi[data-niveau="obligatoire"] { --d: 30px; }
+.jeu-scene.tri.pose .jeu-cv { display: block; position: absolute; left: 0; top: 0; z-index: 1; margin: 0; pointer-events: none; font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1 var(--titre); letter-spacing: -.01em; color: #1c2040; animation: jf-in .6s cubic-bezier(.2,.7,.2,1); }
+.jeu-cv i { font-style: normal; color: #ff6b4a; }
+.jeu-mention-3d { display: none; }
+.jeu-scene.tri ~ .jeu-mention .jeu-mention-3d { display: inline; }
 @media (prefers-reduced-motion: reduce) { .jeu-fiche, .jeu-suite { animation: none; } .exi { transition: none; } }
 .jeu-mention { margin-top: .9rem; font-size: .85rem; color: #6b655d; }
 html[data-nuit] .jeu-mention { color: #a9a6b8; }

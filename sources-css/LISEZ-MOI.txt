@@ -31,7 +31,7 @@ Mode nuit
   aussi des règles html[data-nuit] écrites à la main (nuit-fin.css) : une règle de couche doit parfois être plus précise.
 
 Numéros de version
-  Les pages appellent juste.css?v=12 (atelier seulement), accueil.css?v=2 et pages.css?v=13. Après toute modification de style, augmenter ce numéro dans
+  Les pages appellent juste.css?v=13 (atelier seulement), accueil.css?v=3 et pages.css?v=13. Après toute modification de style, augmenter ce numéro dans
   TOUTES les pages qui chargent la feuille et dans le tableau SOCLE de ../sw.js (et changer le nom du cache de sw.js).
   Penser à reporter pages.css?v=13 dans le générateur des fiches métiers (V_PAGES dans ../outils/fiches-metiers.py), avec la liste de navigation
   (Métiers, Modèles, Guides, Suivi, Atelier, Prix) et le pied de page « pied-site ».
@@ -63,3 +63,29 @@ Sécurité
   Studio (../app/) : après une modification de app.mjs, reconstruire appli.min.mjs (esbuild, voir assembler_appli.sh
   du dépôt justecv) et augmenter son numéro dans app/index.html. En local, le studio ne peut pas joindre localhost:3000
   (la politique ne l'autorise pas) : retirer la balise de app/index.html le temps de l'essai, puis relancer securite.py.
+
+Scène de l'accueil « Touchez-les » (../jeu.js, elan-jeu.css)
+  Ce que chaque chose veut dire (rien n'est là pour décorer) :
+    une sphère          = une exigence de l'offre ; plus elle est grande, plus elle pèse (obligatoire, souhaitée, atout)
+    la lumière          = le CV ; avant qu'il soit posé, elle suit le pointeur et n'éclaire qu'un croissant
+    sphère pleine       = le CV le prouve ; à moitié éclairée, du côté du CV = en partie ; dans l'ombre = à combler
+    le trait de lumière = du CV à l'exigence ouverte (plein si présent, en tirets si en partie, absent si rien)
+    l'anneau en tirets  = « et si c'était vrai » (simulation) ; l'anneau corail = critère éliminatoire qui manque
+    l'ordre             = du plus lourd au plus léger : en liste sur téléphone, dans le sens des aiguilles d'une montre sur grand écran
+  Deux versions du même jeu, mêmes boutons, même calcul :
+    à plat (canvas 2D)  toujours chargée ; elle reste seule si l'appareil n'a pas de WebGL 2, si « réduire les animations »
+                        ou « économie de données » est activé, ou si la 3D échoue en route.
+    en 3D               ../jeu3d.min.mjs, chargé seulement quand la scène approche de l'écran. Les libellés restent du vrai
+                        texte HTML (lisibles, au clavier, par un lecteur d'écran) ; la 3D ne dessine que le fond, les sphères,
+                        leurs halos et le trait. Sur petit écran les exigences se rangent en liste sous le titre.
+  Fabriquer la 3D (sources dans ../sources-3d/) :
+    fabriquer.py   script Blender (Cycles) : rend les deux matières de sphère, ../assets/3d/perle-ombre.webp et perle-lumiere.webp
+                   (256 px). La vue 3D mélange les deux selon la part éclairée.
+                     blender -b --factory-startup -P sources-3d/fabriquer.py
+    jeu3d.mjs      la vue (three.js). Après modification, refaire le fichier servi, three.js compris, sans rien charger d'ailleurs :
+                     npm install three@0.187.0 esbuild      (dans un dossier de travail, hors du dépôt)
+                     esbuild sources-3d/jeu3d.mjs --bundle --format=esm --minify --target=es2022 --outfile=jeu3d.min.mjs
+                   puis augmenter le numéro dans jeu.js : import("./jeu3d.min.mjs?v=1") et creer({ version: "1" })
+                   (le second sert aussi aux deux images), et celui de jeu.js?v=3 dans index.html.
+  Essais à refaire après un changement : PC et téléphone, clavier, « Poser le CV », simulation (aide-soignant 75 % puis 84 %),
+  plafond de l'offre cariste (49 % puis 90 %), mode nuit, animations réduites, et navigateur sans WebGL (la version à plat doit rester).
