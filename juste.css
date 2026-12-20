@@ -1143,14 +1143,90 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .jeu-titre strong { display: block; font: 400 clamp(3rem, 9vw, 8.4rem)/.9 var(--titre); letter-spacing: -.03em; color: #fbf6ef; }
 .jeu-titre strong i { font-style: normal; color: #ff6b4a; }
 .jeu-titre span { display: block; margin-top: 1rem; font: 500 clamp(.9rem, 1.4vw, 1.05rem)/1.4 var(--texte); color: rgba(251,246,239,.82); }
-.jeu-aide { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; z-index: 2; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); }
-.jeu-aide span, .jeu-aide button { font: 600 .78rem/1 var(--texte); padding: .55rem .85rem; border-radius: 999px; background: rgba(255,255,255,.82); color: #15172b; border: 1px solid rgba(28,32,64,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.jeu-aide button { cursor: pointer; min-height: 36px; background: #15172b; color: #fffaf4; border-color: transparent; }
-.jeu-compte { position: absolute; right: 18px; top: 16px; z-index: 2; font: 600 .8rem/1.2 var(--texte); text-align: right; color: #15172b; background: rgba(255,255,255,.82); border-radius: 14px; padding: .6rem .8rem; border: 1px solid rgba(28,32,64,.1); }
+.jeu-bas { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .6rem; pointer-events: none; }
+.jeu-bas > * { pointer-events: auto; }
+.jeu-aide { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%; cursor: auto; }
+.jeu-aide > button { font: 600 .78rem/1 var(--texte); padding: .55rem .95rem; min-height: 38px; border-radius: 999px; background: #15172b; color: #fffaf4; border: 1px solid transparent; cursor: pointer; }
+.jeu-aide > button[hidden] { display: none; }
+.jeu-aide > button:hover { background: #2a2d52; }
+.jeu-offres { display: flex; gap: .15rem; padding: .2rem; border-radius: 999px; background: rgba(255,255,255,.84); border: 1px solid rgba(28,32,64,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.jeu-offres button { font: 600 .78rem/1 var(--texte); padding: .5rem .75rem; min-height: 34px; border: 0; border-radius: 999px; background: transparent; color: #15172b; cursor: pointer; white-space: nowrap; }
+.jeu-offres button:hover { background: rgba(21,23,43,.08); }
+.jeu-offres button[aria-pressed="true"] { background: #15172b; color: #fffaf4; }
+.jeu-scene button:focus-visible, .jeu-scene a:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
+.jeu-compte { position: absolute; right: 18px; top: 16px; z-index: 4; max-width: 15rem; cursor: auto; font: 600 .8rem/1.2 var(--texte); text-align: right; color: #15172b; background: rgba(255,255,255,.82); border-radius: 14px; padding: .6rem .8rem; border: 1px solid rgba(28,32,64,.1); }
 .jeu-compte b { display: block; font: 400 1.7rem/1 var(--titre); }
+.jeu-compte span { display: block; }
+.jeu-suite { display: inline-block; white-space: nowrap; margin-top: .5rem; padding: .5rem .75rem; border-radius: 999px; background: #ff6b4a; color: #1c0d08; font: 700 .78rem/1 var(--texte); text-decoration: none; animation: jf-in .4s cubic-bezier(.2,.7,.2,1); }
+.jeu-suite[hidden] { display: none; }
+.jeu-suite:hover { background: #ff8366; }
+.jeu-scene.ouverte .jeu-titre { opacity: .22; }
+
+/* Les exigences : de vrais boutons, posés sur l'eau par jeu.js (transform), qu'on touche, attrape et lance. */
+.jeu-exis { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.exi { --c: #7a4fd6; pointer-events: auto; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: .55rem; height: 34px; padding: 0 .9rem 0 .75rem; border: 0; border-radius: 17px;
+  background: #fff; color: #1c2040; font: 600 14px/1 var(--texte); white-space: nowrap; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; will-change: transform;
+  box-shadow: 0 6px 14px rgba(28,32,64,.16); transition: background-color .35s ease, box-shadow .25s ease; }
+.exi::before { content: ""; position: absolute; inset: -7px -3px; border-radius: 24px; }   /* zone de toucher plus large que la pastille */
+.exi[data-niveau="obligatoire"] { --c: #c63a18; }
+.exi[data-niveau="souhaitee"] { --c: #2a5bd7; }
+.exi i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); transition: background-color .35s ease, box-shadow .25s ease; }
+.exi small { position: absolute; right: -6px; top: -11px; padding: 0 7px; border-radius: 9px; background: var(--c); color: #fff; font: 700 10px/18px var(--texte); }
+.exi small:empty { display: none; }
+.exi[data-statut="present"] { background: #e3f3ea; --c: #18804d; }
+.exi[data-statut="partiel"] { background: #fff1d1; --c: #a8670a; }
+.exi[data-statut="absent"] { background: #ffe3db; --c: #c63a18; }
+.exi.si { background: #eef8f2; --c: #18804d; outline: 2px dashed #18804d; outline-offset: 2px; }
+.exi.touchee i { box-shadow: 0 0 0 3px rgba(28,32,64,.14); }
+.exi:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 12px 24px rgba(17,21,58,.38); }
+.exi.choisie { box-shadow: 0 0 0 3px #ffd9a8, 0 12px 24px rgba(17,21,58,.42); z-index: 1; }
+.exi.tenue { cursor: grabbing; z-index: 2; box-shadow: 0 18px 30px rgba(17,21,58,.45); }
+.jeu-scene.etroit .exi { height: 30px; font-size: 12px; padding: 0 .7rem 0 .6rem; gap: .45rem; border-radius: 15px; }
+html[data-nuit] .exi { background: #232a5c; color: #f7f1e8; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+html[data-nuit] .exi[data-statut="present"], html[data-nuit] .exi.si { background: #1f5c42; }
+html[data-nuit] .exi[data-statut="partiel"] { background: #5c4a1a; }
+html[data-nuit] .exi[data-statut="absent"] { background: #5c2418; }
+html[data-nuit] .exi.touchee i { box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
+
+/* La fiche d'une exigence : d'où elle vient, ce qu'elle pèse, ce que le CV en prouve, ce que le score y gagnerait. */
+.jeu-fiche { --c: #7a4fd6; align-self: flex-start; position: relative; width: min(23.5rem, 100%); padding: 1rem 1.1rem 1.05rem; border-radius: 14px; background: rgba(255,253,249,.96); color: #15172b;
+  border: 1px solid rgba(28,32,64,.1); box-shadow: 0 24px 50px -20px rgba(8,10,34,.75); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: auto; text-align: left;
+  -webkit-user-select: text; user-select: text; animation: jf-in .35s cubic-bezier(.2,.7,.2,1); }
+.jeu-fiche[hidden] { display: none; }
+.jeu-fiche:focus { outline: none; }
+.jeu-fiche[data-niveau="obligatoire"] { --c: #c63a18; }
+.jeu-fiche[data-niveau="souhaitee"] { --c: #2a5bd7; }
+@keyframes jf-in { from { opacity: 0; translate: 0 10px; } }
+.jf-fermer { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: #6b655d; font: 400 1.5rem/1 var(--texte); cursor: pointer; }
+.jf-fermer:hover { background: rgba(21,23,43,.07); color: #15172b; }
+.jf-niveau { display: flex; align-items: center; gap: .45rem; margin: 0 2.4rem .4rem 0; font: 700 .7rem/1.3 var(--texte); letter-spacing: .05em; text-transform: uppercase; color: var(--c); }
+.jf-niveau::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.jf-titre { margin: 0 0 .7rem; font: 400 1.4rem/1.15 var(--titre); color: #15172b; }
+.jf-cite { margin: 0 0 .55rem; font: 400 .9rem/1.45 var(--texte); color: #15172b; }
+.jf-cite[hidden] { display: none; }
+.jf-cite span { display: block; font: 700 .66rem/1.5 var(--texte); letter-spacing: .07em; text-transform: uppercase; color: #6b655d; }
+.jf-cite em { font-style: italic; }
+.jf-verdict { margin: .15rem 0 0; padding: .5rem .65rem; border-radius: 8px; background: #f1ece4; color: #3d3a35; font: 600 .86rem/1.4 var(--texte); }
+.jeu-fiche[data-statut="present"] .jf-verdict { background: #e3f3ea; color: #0f5c36; }
+.jeu-fiche[data-statut="partiel"] .jf-verdict { background: #fff1d1; color: #7a4a05; }
+.jeu-fiche[data-statut="absent"] .jf-verdict { background: #ffe3db; color: #8f2a10; }
+.jf-regle { margin: .55rem 0 0; font: 400 .84rem/1.45 var(--texte); color: #4a4640; }
+.jf-regle[hidden] { display: none; }
+.jf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; margin-top: .75rem; }
+.jf-actions:not(:has(> :not([hidden]))) { display: none; }
+.jf-actions button { min-height: 38px; padding: .5rem .9rem; border-radius: 999px; border: 1px solid #15172b; background: #15172b; color: #fffaf4; font: 600 .8rem/1 var(--texte); cursor: pointer; }
+.jf-actions button[hidden], .jf-gain[hidden] { display: none; }
+#jf-si { background: transparent; color: #15172b; }
+#jf-si:hover { background: rgba(21,23,43,.07); }
+#jf-si[aria-pressed="true"] { background: #18804d; border-color: #18804d; color: #fff; }
+.jf-gain { font: 700 .84rem/1.3 var(--texte); color: #0f5c36; }
+.jf-gain.nul { color: #6b655d; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .jeu-fiche, .jeu-suite { animation: none; } .exi { transition: none; } }
 .jeu-mention { margin-top: .9rem; font-size: .85rem; color: #6b655d; }
 html[data-nuit] .jeu-mention { color: #a9a6b8; }
-@media (max-width: 640px) { .jeu-scene { height: 560px; } .jeu-compte { top: 10px; right: 10px; padding: .45rem .6rem; } .jeu-compte b { font-size: 1.3rem; } .jeu-marque { display: none; } .jeu-titre { top: 46%; } }
+@media (max-width: 640px) { .jeu-scene { height: 600px; } .jeu-compte { top: 10px; right: 10px; padding: .45rem .6rem; max-width: 12.5rem; font-size: .74rem; } .jeu-suite { font-size: .72rem; padding: .5rem .65rem; } .jeu-compte b { font-size: 1.3rem; } .jeu-marque { display: none; } .jeu-titre { top: 44%; padding: 0 14px; }
+  .jeu-bas { left: 8px; right: 8px; bottom: 10px; gap: .45rem; } .jeu-aide { gap: .35rem; } .jeu-offres button { padding: .5rem .6rem; font-size: .74rem; }
+  .jeu-fiche { width: 100%; max-height: 430px; overflow-y: auto; padding: .85rem .95rem .9rem; } .jf-titre { font-size: 1.2rem; margin-bottom: .55rem; } .jf-cite { font-size: .86rem; } }
 /* JusteCV, couche « approfondi » de l'atelier : gain de chaque point du plan, lisibilité du CV, mots de l'offre,
    marché du métier, questions d'entretien, offres du moment à l'étape 1. Placée avant elan-simple.css. */
 

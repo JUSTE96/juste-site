@@ -1,60 +1,211 @@
 // Scène interactive de l'accueil : les exigences d'une offre d'exemple flottent comme sur l'eau.
-// Survoler les fait s'écarter ; cliquer (ou toucher) pose « votre CV » : les exigences proches viennent s'y lire.
-// Rien n'est envoyé : tout se passe dans la page, avec un CV d'exemple.
+// On les touche (clic, doigt ou clavier) : chacune s'ouvre et dit d'où elle vient dans l'offre et ce qu'elle pèse.
+// On pose le CV : elles viennent s'y lire, et chacune dit alors ce que le CV en prouve.
+// « Et si c'était vrai et écrit ? » montre ce que gagnerait le score, avec la même règle que l'atelier
+// (obligatoire ×3, souhaitée ×2, atout ×1 ; « en partie » compte pour moitié ; un critère éliminatoire absent plafonne à 49 %).
+// On peut aussi attraper une exigence et la lancer. Rien n'est envoyé : offres et CV d'exemple, tout reste dans la page.
 (() => {
   const scene = document.getElementById("jeu-scene"); if (!scene) return;
-  const cv = scene.querySelector("canvas"), g = cv.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const cv = scene.querySelector("canvas"), g = cv.getContext("2d"), boite = $("jeu-exis"), fiche = $("jeu-fiche");
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const nuit = () => document.documentElement.hasAttribute("data-nuit");
-  // Offre d'exemple (aide-soignant) et ce que le CV d'exemple contient.
-  const EXIG = [
-    ["Diplôme d'aide-soignant (DEAS)", "obligatoire", 1], ["Soins d'hygiène et de confort", "obligatoire", 1],
-    ["Transmissions écrites et orales", "obligatoire", 1], ["Aide à la prise des repas", "obligatoire", 1],
-    ["Expérience en EHPAD", "souhaitee", 1], ["Formation à l'humanitude", "souhaitee", 0],
-    ["Travail en équipe", "souhaitee", .5], ["Accompagnement de fin de vie", "souhaitee", 0],
-    ["Permis B", "atout", 1], ["Logiciel de soins", "atout", .5]
+
+  // t : l'exigence · n : son niveau · d : ce que le CV d'exemple en montre (1, 0.5 ou 0) · o : la phrase de l'offre
+  // cv : la ligne du CV qui le prouve · m : ce qui manque quand c'est « en partie » · elim : critère éliminatoire
+  const OFFRES = [
+    { nom: "Aide-soignant", exig: [
+      { t: "Diplôme d'aide-soignant (DEAS)", n: "obligatoire", d: 1, elim: true, o: "Diplôme d'État d'aide-soignant exigé.", cv: "Diplôme d'État d'aide-soignant, 2021" },
+      { t: "Soins d'hygiène et de confort", n: "obligatoire", d: 1, o: "Vous assurez les soins d'hygiène et de confort des résidents.", cv: "Soins d'hygiène et de confort pour 24 résidents" },
+      { t: "Transmissions écrites et orales", n: "obligatoire", d: 1, o: "Vous réalisez les transmissions écrites et orales à l'équipe.", cv: "Transmissions ciblées à chaque relève" },
+      { t: "Aide à la prise des repas", n: "obligatoire", d: 1, o: "Vous aidez à la prise des repas et veillez à l'hydratation.", cv: "Aide aux repas, suivi de l'hydratation" },
+      { t: "Expérience en EHPAD", n: "souhaitee", d: 1, o: "Une première expérience en EHPAD est souhaitée.", cv: "2021 à 2025 : aide-soignante en EHPAD (80 lits)" },
+      { t: "Formation à l'humanitude", n: "souhaitee", d: 0, o: "La formation Humanitude serait appréciée." },
+      { t: "Travail en équipe", n: "souhaitee", d: .5, o: "Vous travaillez en équipe pluridisciplinaire.", cv: "Travail en binôme avec l'infirmière", m: "Le CV parle d'un binôme, pas de l'équipe pluridisciplinaire." },
+      { t: "Accompagnement de fin de vie", n: "souhaitee", d: 0, o: "Vous accompagnez les résidents en fin de vie et leurs proches." },
+      { t: "Permis B", n: "atout", d: 1, o: "Permis B apprécié.", cv: "Permis B" },
+      { t: "Logiciel de soins", n: "atout", d: .5, o: "La connaissance d'un logiciel de soins est un plus.", cv: "Saisie des soins sur tablette", m: "Le CV ne nomme pas le logiciel." },
+    ] },
+    { nom: "Développeur web", exig: [
+      { t: "JavaScript et TypeScript", n: "obligatoire", d: 1, o: "Vous maîtrisez JavaScript et TypeScript.", cv: "Applications en TypeScript depuis 3 ans" },
+      { t: "React", n: "obligatoire", d: 1, o: "Vous développez nos interfaces en React.", cv: "Refonte du tunnel de commande en React" },
+      { t: "API REST", n: "obligatoire", d: .5, o: "Vous concevez et consommez des API REST.", cv: "Branchement du site sur l'API de paiement", m: "Le CV montre l'usage d'une API, pas sa conception." },
+      { t: "Tests automatisés", n: "obligatoire", d: 0, o: "Vous écrivez des tests automatisés." },
+      { t: "Git et revue de code", n: "souhaitee", d: 1, o: "Git et la revue de code font partie du quotidien.", cv: "Revues de code chaque semaine, Git" },
+      { t: "Node.js", n: "souhaitee", d: .5, o: "Une pratique de Node.js est souhaitée.", cv: "Scripts Node pour l'intégration continue", m: "Des scripts, pas un service en production." },
+      { t: "Méthode agile", n: "souhaitee", d: 1, o: "Vous travaillez en sprints de deux semaines.", cv: "Équipe Scrum de 6 personnes" },
+      { t: "Accessibilité (RGAA)", n: "souhaitee", d: 0, o: "Une sensibilité à l'accessibilité (RGAA) est souhaitée." },
+      { t: "Anglais technique", n: "atout", d: 1, o: "L'anglais technique est un plus.", cv: "Anglais : lecture de documentation, niveau B2" },
+      { t: "Docker", n: "atout", d: 0, o: "Docker est un plus." },
+    ] },
+    { nom: "Cariste", exig: [
+      { t: "CACES R489 catégorie 3", n: "obligatoire", d: 0, elim: true, o: "CACES R489 catégorie 3 exigé, en cours de validité." },
+      { t: "Chargement des camions", n: "obligatoire", d: 1, o: "Vous chargez et déchargez les camions.", cv: "Chargement et déchargement de 15 camions par jour" },
+      { t: "Préparation de commandes", n: "obligatoire", d: 1, o: "Vous préparez les commandes.", cv: "Préparation de commandes au scanner" },
+      { t: "Règles de sécurité", n: "obligatoire", d: 1, o: "Vous respectez les règles de sécurité de l'entrepôt.", cv: "Port des protections, aucun accident en 3 ans" },
+      { t: "Logiciel d'entrepôt", n: "souhaitee", d: .5, o: "La pratique d'un logiciel de gestion d'entrepôt est souhaitée.", cv: "Saisie des mouvements de stock", m: "Le CV ne nomme pas le logiciel." },
+      { t: "Expérience en logistique", n: "souhaitee", d: 1, o: "Une expérience de 2 ans en logistique est souhaitée.", cv: "2022 à 2025 : préparateur de commandes en entrepôt" },
+      { t: "Horaires en 2x8", n: "souhaitee", d: 1, o: "Poste en 2x8.", cv: "Trois ans en horaires 2x8" },
+      { t: "CACES R489 catégorie 5", n: "atout", d: 0, o: "Le CACES catégorie 5 est un plus." },
+      { t: "Inventaires", n: "atout", d: 1, o: "Vous participez aux inventaires.", cv: "Inventaires tournants chaque mois" },
+      { t: "Permis B", n: "atout", d: 1, o: "Permis B apprécié.", cv: "Permis B" },
+    ] },
   ];
   const POIDS = { obligatoire: 3, souhaitee: 2, atout: 1 };
-  const COUL = { obligatoire: "#c63a18", souhaitee: "#2a5bd7", atout: "#7a4fd6" };
-  let fs = 14;
-  let lueur = { x: 0, y: 0, ok: false };
-  let W = 0, H = 0, dpr = 1, items = [], ondes = [], pose = null, souris = { x: -999, y: -999, actif: false }, vu = false, t0 = 0;
-  const etat = { lues: 0 };
+  const NIVEAU = { obligatoire: "Obligatoire · compte triple", souhaitee: "Souhaitée · compte double", atout: "Atout · compte simple" };
+  const ETAT = { present: "présent", partiel: "en partie", absent: "à combler" };
+  const statutDe = (it) => (it.dans === 1 ? "present" : it.dans ? "partiel" : "absent");
+
+  let W = 0, H = 0, dpr = 1, etroit = false, items = [], ondes = [], pose = null, choisie = null, offre = 0, vu = false, t0 = 0, raf = 0;
+  const lueur = { x: 0, y: 0, ok: false }, souris = { x: -999, y: -999, actif: false };
+
+  // Ce que le score, la fiche et la barre du bas occupent : les exigences s'en écartent pour rester visibles et touchables.
+  let obstacles = [], basLibre = 0;
+  function zones() {
+    const s = scene.getBoundingClientRect(), a = scene.querySelector(".jeu-aide").getBoundingClientRect(), c = scene.querySelector(".jeu-compte").getBoundingClientRect();
+    basLibre = a.top - s.top - 8;
+    obstacles = [{ x0: c.left - s.left - 12, y0: -999, x1: 9999, y1: c.bottom - s.top + 12 }];                     // le score, en haut à droite
+    if (!fiche.hidden && !etroit) { const f = fiche.getBoundingClientRect(); obstacles.push({ x0: -999, y0: f.top - s.top - 14, x1: f.right - s.left + 14, y1: 9999 }); }   // la fiche, en bas à gauche
+  }
+  // Une exigence qui recouvre un obstacle en sort par le côté le plus proche.
+  function ecarter(it, o, pas) {
+    const l = it.x - it.w / 2, r = it.x + it.w / 2, t = it.y - it.h / 2, b = it.y + it.h / 2;
+    if (r <= o.x0 || l >= o.x1 || b <= o.y0 || t >= o.y1) return;
+    const d = [r - o.x0, o.x1 - l, b - o.y0, o.y1 - t], k = d.indexOf(Math.min(...d)), m = Math.max(Math.min(d[k], 1.5), d[k] * pas);
+    if (k === 0) { it.x -= m; it.vx = Math.min(it.vx, 0); } else if (k === 1) { it.x += m; it.vx = Math.max(it.vx, 0); }
+    else if (k === 2) { it.y -= m; it.vy = Math.min(it.vy, 0); } else { it.y += m; it.vy = Math.max(it.vy, 0); }
+  }
+
+  /* ---------- le score, avec la règle de l'atelier ---------- */
+  const couv = (it) => (it.si ? 1 : it.dans);
+  function calc(lu, f = couv) {
+    let gagne = 0, possible = 0, elim = false;
+    for (const it of items) { possible += POIDS[it.niveau]; if (!lu(it)) continue; gagne += POIDS[it.niveau] * f(it); if (it.elim && f(it) === 0) elim = true; }
+    const s = Math.round((gagne / possible) * 100);
+    return { s: elim ? Math.min(s, 49) : s, plafond: elim };
+  }
+  const tous = () => true;
+  // Ce que gagnerait le score si cette exigence seule devenait « présente ».
+  const gain = (it) => calc(tous, (i) => (i === it ? 1 : couv(i))).s - calc(tous, (i) => (i === it ? it.dans : couv(i))).s;
+
+  function compte() {
+    const lues = items.filter((i) => i.statut), touchees = items.filter((i) => i.touchee).length, score = $("jeu-score"), detail = $("jeu-detail"), suite = $("jeu-suite");
+    suite.hidden = !(pose && lues.length === items.length);
+    if (!lues.length) {
+      score.textContent = "–";
+      detail.textContent = touchees ? `${touchees} / ${items.length} touchées · posez le CV` : "Posez le CV";
+      zones(); return;
+    }
+    const r = calc((i) => !!i.statut);
+    score.textContent = r.s + " %";
+    if (lues.length < items.length) detail.textContent = `${lues.length} / ${items.length} exigences lues`;
+    else if (items.some((i) => i.si)) detail.textContent = "Simulation : si c'était vrai et écrit";
+    else if (r.plafond) detail.textContent = "Plafonné à 49 % : un critère éliminatoire manque";
+    else { const n = (s) => items.filter((i) => i.statut === s).length; detail.textContent = `${n("present")} présentes, ${n("partiel")} en partie, ${n("absent")} à combler`; }
+    zones();
+  }
+
+  /* ---------- la fiche d'une exigence ---------- */
+  function majFiche() {
+    const it = choisie; items.forEach((i) => { i.el.classList.toggle("choisie", i === it); i.el.setAttribute("aria-expanded", String(i === it)); });
+    if (!it) { fiche.hidden = true; scene.classList.remove("ouverte"); zones(); return; }
+    fiche.hidden = false; scene.classList.add("ouverte");
+    fiche.dataset.niveau = it.niveau; fiche.dataset.statut = it.statut || "";
+    $("jf-niveau").textContent = NIVEAU[it.niveau] + (it.elim ? " · éliminatoire" : "");
+    $("jf-titre").textContent = it.texte;
+    $("jf-offre").textContent = `« ${it.o} »`;
+    const bloc = $("jf-cv-bloc"), verdict = $("jf-verdict"), regle = $("jf-regle"), si = $("jf-si"), gainEl = $("jf-gain"), poserB = $("jf-poser");
+    bloc.hidden = !(it.statut && it.cv); if (it.cv) $("jf-cv").textContent = `« ${it.cv} »`;
+    poserB.hidden = !!pose;
+    const manque = it.statut === "partiel" || it.statut === "absent";
+    regle.hidden = si.hidden = gainEl.hidden = !manque;
+    if (!it.statut) verdict.textContent = pose ? "Le CV arrive : lecture en cours." : "Le CV n'est pas encore posé : on ne sait pas s'il le prouve.";
+    else if (it.statut === "present") verdict.textContent = "Présent : compte en entier.";
+    else if (it.statut === "partiel") verdict.textContent = "En partie : compte pour moitié. " + (it.m || "");
+    else verdict.textContent = it.elim ? "Absent du CV, et éliminatoire : tant qu'il manque, le score reste plafonné à 49 %." : "Absent du CV : rien n'y correspond.";
+    if (!manque) { zones(); return; }
+    const gn = gain(it), apres = calc(tous, (i) => (i === it ? 1 : couv(i))).s;
+    si.setAttribute("aria-pressed", String(!!it.si));
+    si.textContent = it.si ? "Retirer la simulation" : "Et si c'était vrai et écrit ?";
+    gainEl.classList.toggle("nul", gn <= 0);
+    gainEl.textContent = gn > 0 ? `+${gn} point${gn > 1 ? "s" : ""} : ${apres - gn} % → ${apres} %`
+      : calc(tous, (i) => (i === it ? 1 : couv(i))).plafond ? "Sans effet tant qu'un critère éliminatoire manque." : "Sans effet sur le score arrondi.";
+    zones();
+  }
+  // Au clavier, on passe dans la fiche (Échap ou « Fermer » ramène à l'exigence) ; à la souris ou au doigt, on reste sur l'eau.
+  function ouvrir(it, clavier) { choisie = it; it.touchee = true; it.el.classList.add("touchee"); ondes.push({ x: it.x, y: it.y, r: 6, a: .5 }); majFiche(); compte(); redessiner(); if (clavier) fiche.focus(); }
+  function fermer() { if (!choisie) return; choisie = null; majFiche(); redessiner(); }
+  function marquer(it) {
+    it.el.dataset.statut = it.statut || ""; if (!it.statut) delete it.el.dataset.statut;
+    it.el.classList.toggle("si", !!it.si);
+    it.tag.textContent = it.si ? "si c'était vrai" : it.statut ? ETAT[it.statut] : "";
+    it.el.setAttribute("aria-label", `${it.texte}, ${NIVEAU[it.niveau].split(" · ")[0].toLowerCase()}${it.statut ? ", " + (it.si ? "simulé présent" : ETAT[it.statut]) : ""}`);
+  }
+  function lire(it) { it.statut = statutDe(it); it.flip = 1; marquer(it); compte(); if (choisie === it) majFiche(); }
+
+  /* ---------- mise en place ---------- */
   function taille() {
     const r = scene.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    fs = W < 560 ? 12 : 14; g.font = `600 ${fs}px 'Schibsted Grotesk', sans-serif`;
-    if (!items.length) init(); else items.forEach((it) => { it.x = Math.min(W - 20, it.x); it.y = Math.min(H - 20, it.y); });
+    etroit = W < 560; scene.classList.toggle("etroit", etroit);
+    if (!items.length) charger(offre); else { mesurer(); items.forEach((it) => { it.x = Math.min(W - 20, it.x); it.y = Math.min(H - 20, it.y); }); }
+    zones();
   }
-  function init() {
-    items = EXIG.map(([texte, niveau, dans], i) => {
-      const a = (i / EXIG.length) * Math.PI * 2, rx = W * .38, ry = H * .36;
-      return { texte, niveau, dans, x: W / 2 + Math.cos(a) * rx, y: H / 2 + Math.sin(a) * ry, vx: 0, vy: 0, cap: a + Math.PI / 2,
-        w: g.measureText(texte).width + (fs < 14 ? 32 : 38), statut: null, flip: 0, seed: i * 1.7 };
+  const mesurer = () => items.forEach((it) => { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; });
+  function charger(k) {
+    offre = k; pose = null; choisie = null; ondes = []; scene.classList.remove("pose");
+    boite.textContent = "";
+    items = OFFRES[k].exig.map((x, i) => {
+      const el = document.createElement("button"), tag = document.createElement("small");
+      el.type = "button"; el.className = "exi"; el.dataset.niveau = x.n;
+      el.append(document.createElement("i"), document.createTextNode(x.t), tag); boite.append(el);
+      const a = (i / OFFRES[k].exig.length) * Math.PI * 2;
+      const it = { texte: x.t, niveau: x.n, dans: x.d, elim: !!x.elim, o: x.o, cv: x.cv || "", m: x.m || "", el, tag, x: W / 2 + Math.cos(a) * W * .38, y: H / 2 + Math.sin(a) * H * .36,
+        vx: 0, vy: 0, cap: a + Math.PI / 2, statut: null, flip: 0, seed: i * 1.7, w: 0, h: 0 };
+      brancher(it); marquer(it); return it;
     });
-    etat.lues = 0; compte();
-  }
-  function compte() {
-    const lues = items.filter((i) => i.statut);
-    const el = document.getElementById("jeu-score");
-    if (!lues.length) { el.textContent = "–"; document.getElementById("jeu-detail").textContent = "Posez votre CV"; return; }
-    let gagne = 0, possible = 0; items.forEach((i) => { possible += POIDS[i.niveau]; if (i.statut) gagne += POIDS[i.niveau] * i.dans; });
-    el.textContent = Math.round(gagne / possible * 100) + " %";
-    document.getElementById("jeu-detail").textContent = `${lues.length} / ${items.length} exigences lues`;
+    mesurer();
+    document.querySelectorAll("#jeu-offres button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
+    $("jeu-poser").hidden = false; $("jeu-reset").hidden = true;
+    majFiche(); compte(); redessiner();
   }
   function poser(x, y) {
     pose = { x, y, t: performance.now() }; scene.classList.add("pose");
+    $("jeu-poser").hidden = true; $("jeu-reset").hidden = false;
     ondes.push({ x, y, r: 0, a: .7, fort: true });
     items.forEach((it) => { it.attire = true; });
     const angle = (it) => (Math.atan2(it.y - y, it.x - x) + Math.PI * 2) % (Math.PI * 2);
-    [...items].sort(W < 560 ? (a, b) => a.y - b.y : (a, b) => angle(a) - angle(b)).forEach((it, r) => { it.rang = r; });
+    [...items].sort(etroit ? (a, b) => a.y - b.y : (a, b) => angle(a) - angle(b)).forEach((it, r) => { it.rang = r; });
+    if (choisie) majFiche();
+    redessiner();
   }
   // Où chaque exigence vient se ranger : en couronne autour du CV, en colonne sur téléphone.
   function cible(i, t) {
-    if (W < 560) return [W / 2 + Math.sin(i * 1.3 + t / 2000) * 14, 96 + i * ((H - 216) / (items.length - 1))];
+    if (etroit) { const haut = 128, bas = (basLibre || H - 120) - 22; return [W / 2 + Math.sin(i * 1.3 + t / 2000) * 14, haut + i * ((bas - haut) / (items.length - 1))]; }
     const ang = (i / items.length) * Math.PI * 2 + t / 6000;
     return [pose.x + Math.cos(ang) * Math.min(W * .37, 420), pose.y + Math.sin(ang) * Math.min(H * .34, 230)];
   }
+
+  /* ---------- toucher, attraper, lancer ---------- */
+  const pos = (e) => { const r = scene.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  function brancher(it) {
+    const el = it.el; let depart = null;
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") it.survol = true; });
+    el.addEventListener("pointerleave", () => { it.survol = false; });
+    el.addEventListener("pointerdown", (e) => { if (e.button) return; depart = { x: e.clientX, y: e.clientY }; it.glissee = false; try { el.setPointerCapture(e.pointerId); } catch {} });
+    el.addEventListener("pointermove", (e) => {
+      if (!depart) return;
+      if (!it.glissee && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) > 7) { it.glissee = true; it.tenue = true; el.classList.add("tenue"); }
+      if (!it.glissee) return;
+      const p = pos(e); it.vx = Math.max(-18, Math.min(18, (p.x - it.x) * .6)); it.vy = Math.max(-18, Math.min(18, (p.y - it.y) * .6)); it.x = p.x; it.y = p.y;
+      if (calme) redessiner();
+    });
+    const fin = () => { if (!depart) return; depart = null; if (it.tenue) { it.tenue = false; el.classList.remove("tenue"); ondes.push({ x: it.x, y: it.y, r: 4, a: .45 }); } };
+    el.addEventListener("pointerup", fin); el.addEventListener("pointercancel", fin);
+    el.setAttribute("aria-controls", "jeu-fiche");
+    el.addEventListener("click", (e) => { if (it.glissee) { it.glissee = false; return; } if (choisie === it) fermer(); else ouvrir(it, e.detail === 0); });
+  }
+
+  /* ---------- dessin ---------- */
   function rect(x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
   function dessinerPapier(x, y, t) {
     g.save(); g.translate(x, y); g.rotate(Math.sin(t / 900) * .05 - .04);
@@ -88,60 +239,72 @@
       g.beginPath(); g.ellipse(o.x, o.y, o.r, o.r * .62, 0, 0, Math.PI * 2); g.stroke();
     });
     // les pastilles ne se chevauchent pas : elles se poussent doucement
-    if (!(pose && W < 560)) for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
-      const a = items[i], b = items[j], dx = b.x - a.x, dy = b.y - a.y, mx = (a.w + b.w) / 2 + 10 - Math.abs(dx), my = (fs < 14 ? 36 : 46) - Math.abs(dy);
-      if (mx > 0 && my > 0) { const f = Math.min(mx, my) * .5, sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;
-        if (my < mx) { a.y -= sy * f; b.y += sy * f; } else { a.x -= sx * f; b.x += sx * f; } }
+    if (!(pose && etroit)) for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const a = items[i], b = items[j], dx = b.x - a.x, dy = b.y - a.y, mx = (a.w + b.w) / 2 + 10 - Math.abs(dx), my = a.h + 12 - Math.abs(dy);
+      if (mx > 0 && my > 0) { const f = Math.min(mx, my) * .5, sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1, fa = a.tenue ? 0 : b.tenue ? 2 : 1, fb = b.tenue ? 0 : a.tenue ? 2 : 1;
+        if (my < mx) { a.y -= sy * f * fa; b.y += sy * f * fb; } else { a.x -= sx * f * fa; b.x += sx * f * fb; } }
     }
-    items.forEach((it) => { const m = it.w / 2 + 6; it.x = Math.max(m, Math.min(W - m, it.x)); it.y = Math.max(30, Math.min(H - 70, it.y)); });
-    if (pose && W >= 560) dessinerPapier(pose.x, pose.y, t);
+    items.forEach((it) => {
+      const m = it.w / 2 + 6; it.x = Math.max(m, Math.min(W - m, it.x)); it.y = Math.max(30, Math.min((basLibre || H - 62) - it.h / 2, it.y));
+      if (!it.tenue && !(pose && etroit)) obstacles.forEach((o) => ecarter(it, o, calme ? 1 : .2));
+    });
+    // le fil entre l'exigence ouverte et le CV
+    if (pose && !etroit && choisie && choisie.statut) {
+      g.save(); g.setLineDash([3, 6]); g.lineWidth = 1.4; g.strokeStyle = "rgba(255,246,236,.75)"; g.beginPath(); g.moveTo(pose.x, pose.y); g.lineTo(choisie.x, choisie.y); g.stroke(); g.restore();
+    }
+    if (pose && !etroit) dessinerPapier(pose.x, pose.y, t);
     // exigences
-    items.forEach((it, i) => {
-      if (it.attire && pose) {
-        const [tx, ty] = cible(it.rang, t);
-        const k = W < 560 ? .006 : .0035; it.vx += (tx - it.x) * k * dt; it.vy += (ty - it.y) * k * dt;
-        if (!it.statut && Math.hypot(tx - it.x, ty - it.y) < 40) { it.statut = it.dans === 1 ? "present" : it.dans ? "partiel" : "absent"; it.flip = 1; compte(); ondes.push({ x: it.x, y: it.y, r: 0, a: .5 }); }
-      } else {
-        it.cap += (Math.sin(t / 1400 + it.seed) * .012) * dt;
-        it.vx += Math.cos(it.cap) * .028 * dt; it.vy += Math.sin(it.cap) * .028 * dt;
-        // rester dans le cadre
-        const m = 70; if (it.x < m) it.vx += .08 * dt; if (it.x > W - m) it.vx -= .08 * dt; if (it.y < m) it.vy += .08 * dt; if (it.y > H - m) it.vy -= .08 * dt;
+    items.forEach((it) => {
+      if (!it.tenue) {
+        if (it.attire && pose) {
+          const [tx, ty] = cible(it.rang, t);
+          // Une exigence pas encore lue ne s'arrête pas sous la souris : elle va jusqu'au CV (3 s au plus).
+          if (!it.survol || !it.statut) { const k = etroit ? .006 : .0035; it.vx += (tx - it.x) * k * dt; it.vy += (ty - it.y) * k * dt; }
+          if (!it.statut && (Math.hypot(tx - it.x, ty - it.y) < 40 || calme || t - pose.t > 3000)) { lire(it); ondes.push({ x: it.x, y: it.y, r: 0, a: .5 }); }
+        } else if (!it.survol) {
+          it.cap += (Math.sin(t / 1400 + it.seed) * .012) * dt;
+          it.vx += Math.cos(it.cap) * .028 * dt; it.vy += Math.sin(it.cap) * .028 * dt;
+          // rester dans le cadre
+          const m = 70; if (it.x < m) it.vx += .08 * dt; if (it.x > W - m) it.vx -= .08 * dt; if (it.y < m) it.vy += .08 * dt; if (it.y > H - m) it.vy -= .08 * dt;
+        }
+        // la souris fait un peu de houle : l'exigence s'écarte à peine, et s'arrête dès qu'on la survole
+        if (souris.actif && !it.survol && !(pose && etroit)) { const dx = it.x - souris.x, dy = it.y - souris.y, d = Math.hypot(dx, dy);
+          if (d < 120 && d > 0) { const f = (120 - d) / 120 * .2 * dt; it.vx += dx / d * f; it.vy += dy / d * f; } }
+        const frein = it.survol && !(it.attire && pose && !it.statut) ? .7 : .94; it.vx *= frein; it.vy *= frein; it.x += it.vx * dt; it.y += it.vy * dt;
+        if (Math.hypot(it.vx, it.vy) > 1.4 && Math.random() < .05 * dt) ondes.push({ x: it.x, y: it.y + 14, r: 4, a: .35 });
       }
-      // la souris les chasse
-      if (souris.actif && !(pose && W < 560)) { const dx = it.x - souris.x, dy = it.y - souris.y, d = Math.hypot(dx, dy);
-        if (d < 150 && d > 0) { const f = (150 - d) / 150 * .9 * dt; it.vx += dx / d * f; it.vy += dy / d * f; } }
-      it.vx *= .94; it.vy *= .94; it.x += it.vx * dt; it.y += it.vy * dt;
-      const sp = Math.hypot(it.vx, it.vy), rot = Math.max(-.18, Math.min(.18, it.vx * .03));
-      if (sp > 1.4 && Math.random() < .05 * dt) ondes.push({ x: it.x, y: it.y + 14, r: 4, a: .35 });
       it.flip = Math.max(0, it.flip - .03 * dt);
-      // pastille
-      const w = it.w, h = fs < 14 ? 30 : 34, n = nuit();
-      g.save(); g.translate(it.x, it.y); g.rotate(rot + Math.sin(t / 800 + it.seed) * .03); g.scale(1 + it.flip * .12, 1 + it.flip * .12);
-      g.shadowColor = n ? "rgba(0,0,0,.45)" : "rgba(28,32,64,.16)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
-      const fond = it.statut === "present" ? (n ? "#1f5c42" : "#e3f3ea") : it.statut === "partiel" ? (n ? "#5c4a1a" : "#fff1d1") : it.statut === "absent" ? (n ? "#5c2418" : "#ffe3db") : (n ? "#232a5c" : "#ffffff");
-      g.fillStyle = fond; rect(-w / 2, -h / 2, w, h, 17); g.fill(); g.shadowColor = "transparent";
-      const point = it.statut === "present" ? "#18804d" : it.statut === "partiel" ? "#a8670a" : it.statut === "absent" ? "#c63a18" : COUL[it.niveau];
-      g.fillStyle = point; g.beginPath(); g.arc(-w / 2 + 16, 0, 5, 0, Math.PI * 2); g.fill();
-      g.fillStyle = n ? "#f7f1e8" : "#1c2040"; g.font = `600 ${fs}px 'Schibsted Grotesk', sans-serif`; g.textBaseline = "middle"; g.fillText(it.texte, -w / 2 + 28, 1);
-      if (it.statut) { const lab = it.statut === "present" ? "présent" : it.statut === "partiel" ? "en partie" : "à combler";
-        g.font = "700 10px 'Schibsted Grotesk', sans-serif"; const lw = g.measureText(lab).width + 14;
-        g.fillStyle = point; rect(w / 2 - lw + 6, -h / 2 - 12, lw, 18, 9); g.fill(); g.fillStyle = "#fff"; g.fillText(lab, w / 2 - lw + 13, -h / 2 - 3); }
-      g.restore();
+      const rot = it.tenue ? 0 : Math.max(-.18, Math.min(.18, it.vx * .03)) + (dt ? Math.sin(t / 800 + it.seed) * .03 : 0), ech = 1 + it.flip * .12 + (it.tenue ? .06 : 0);
+      it.el.style.transform = `translate3d(${(it.x - it.w / 2).toFixed(1)}px,${(it.y - it.h / 2).toFixed(1)}px,0) rotate(${rot.toFixed(3)}rad) scale(${ech.toFixed(3)})`;
     });
   }
-  let raf = 0;
   const lancer = () => { if (!raf && vu && !calme) { t0 = 0; raf = requestAnimationFrame(frame); } };
   // Animations réduites : pas de mouvement, on dessine l'état (avant ou après le CV posé) d'un coup.
   function statique() {
-    if (pose) items.forEach((it, i) => { [it.x, it.y] = cible(it.rang ?? i, 0); it.statut = it.dans === 1 ? "present" : it.dans ? "partiel" : "absent"; });
-    ondes = []; compte(); dessiner(0, 0);
+    if (pose) items.forEach((it, i) => { if (!it.tenue) [it.x, it.y] = cible(it.rang ?? i, 0); if (!it.statut) lire(it); });
+    ondes = []; dessiner(0, 0);
   }
-  const pos = (e) => { const r = scene.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  function redessiner() { if (calme) statique(); else { if (!raf) dessiner(performance.now(), 0); lancer(); } }
+
+  /* ---------- la scène ---------- */
   scene.addEventListener("pointermove", (e) => { const p = pos(e); if (souris.actif && Math.hypot(p.x - souris.x, p.y - souris.y) > 26) ondes.push({ x: p.x, y: p.y, r: 2, a: .32 }); Object.assign(souris, p, { actif: e.pointerType === "mouse" }); });
   scene.addEventListener("pointerleave", () => { souris.actif = false; });
-  scene.addEventListener("click", (e) => { if (e.target.closest("button")) return; const p = pos(e); poser(p.x, p.y); if (calme) statique(); });
-  document.getElementById("jeu-reset").addEventListener("click", () => { pose = null; ondes = []; scene.classList.remove("pose"); items.forEach((it) => { it.attire = false; it.statut = null; }); compte(); if (calme) { items = []; taille(); statique(); } });
+  scene.addEventListener("click", (e) => {
+    if (e.target.closest("button, a, .jeu-fiche, .jeu-compte, .jeu-aide")) return;
+    if (choisie) { fermer(); return; }              // un clic à côté referme d'abord la fiche
+    const p = pos(e); poser(p.x, p.y);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && choisie) { const el = choisie.el, dedans = scene.contains(document.activeElement) || document.activeElement === document.body; fermer(); if (dedans) el.focus(); } });
+  $("jf-fermer").addEventListener("click", () => { const el = choisie?.el; fermer(); el?.focus(); });
+  $("jf-poser").addEventListener("click", () => { poser(W / 2, etroit ? H / 2 : H * .46); fiche.focus(); });
+  $("jeu-poser").addEventListener("click", () => { poser(W / 2, etroit ? H / 2 : H * .46); $("jeu-reset").focus(); });
+  $("jf-si").addEventListener("click", () => { const it = choisie; if (!it) return; it.si = !it.si; it.flip = 1; marquer(it); compte(); majFiche(); redessiner(); });
+  $("jeu-reset").addEventListener("click", () => { charger(offre); $("jeu-poser").focus(); });
+  const choix = $("jeu-offres");
+  OFFRES.forEach((o, k) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.nom; b.setAttribute("aria-pressed", String(k === 0)); b.addEventListener("click", () => charger(k)); choix.append(b); });
+
   new ResizeObserver(() => { taille(); if (calme) statique(); }).observe(scene);
-  new IntersectionObserver((es) => { vu = es[0].isIntersecting; if (vu) { if (calme) statique(); else lancer(); } }, { threshold: .05 }).observe(scene);
+  new IntersectionObserver((es) => { vu = es[0].isIntersecting; if (vu) redessiner(); }, { threshold: .05 }).observe(scene);
+  if (document.fonts?.ready) document.fonts.ready.then(() => { mesurer(); if (calme) statique(); });
   taille();
 })();

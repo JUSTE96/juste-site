@@ -23,7 +23,7 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="accueil.css?v=2">
+<link rel="stylesheet" href="accueil.css?v=3">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ne pas simplement générer le CV parfait ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai."}}, {"@type": "Question", "name": "Mon CV est-il envoyé quelque part ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page."}}, {"@type": "Question", "name": "Comment le score est-il calculé ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %."}}, {"@type": "Question", "name": "Et si l'offre est mal écrite ?", "acceptedAnswer": {"@type": "Answer", "text": "JusteCV signale ce qui mérite d'être vérifié : argent demandé au candidat, contact par messagerie privée, promesses de gains anormales. Ce sont des points à vérifier, pas des accusations."}}]}</script>
 <link rel="stylesheet" href="nuit.css?v=3">
@@ -141,11 +141,24 @@
     <div class="jeu-scene vient" id="jeu-scene">
       <canvas aria-hidden="true"></canvas><div class="jeu-grain"></div>
       <p class="jeu-marque" aria-hidden="true">JusteCV<br>Avant de postuler</p>
-      <div class="jeu-titre"><small>Une offre, ce sont des exigences.</small><strong id="titre-jeu">Touchez-les<i>.</i></strong><span>Survolez : elles s'écartent. Cliquez : posez votre CV, elles viennent s'y lire.</span></div>
-      <div class="jeu-compte" aria-live="polite"><b id="jeu-score">–</b><span id="jeu-detail">Posez votre CV</span></div>
-      <div class="jeu-aide"><span>Offre d'exemple · Aide-soignant</span><button type="button" id="jeu-reset">Recommencer</button></div>
+      <div class="jeu-titre"><small>Une offre, ce sont des exigences.</small><strong id="titre-jeu">Touchez-les<i>.</i></strong><span>Touchez-en une : elle s'ouvre. Cliquez à côté : le CV se pose, elles viennent s'y lire.</span></div>
+      <div class="jeu-exis" id="jeu-exis" role="group" aria-label="Exigences de l'offre d'exemple"></div>
+      <div class="jeu-compte" aria-live="polite"><b id="jeu-score">–</b><span id="jeu-detail">Posez le CV</span><a class="jeu-suite" id="jeu-suite" href="atelier.html" hidden>Essayer avec mon offre</a></div>
+      <div class="jeu-bas">
+        <div class="jeu-fiche" id="jeu-fiche" role="region" aria-live="polite" aria-label="Détail de l'exigence" tabindex="-1" hidden>
+          <button type="button" class="jf-fermer" id="jf-fermer" aria-label="Fermer le détail">×</button>
+          <p class="jf-niveau" id="jf-niveau"></p>
+          <p class="jf-titre" id="jf-titre"></p>
+          <p class="jf-cite"><span>Dans l'offre</span><em id="jf-offre"></em></p>
+          <p class="jf-cite" id="jf-cv-bloc" hidden><span>Dans le CV</span><em id="jf-cv"></em></p>
+          <p class="jf-verdict" id="jf-verdict"></p>
+          <p class="jf-regle" id="jf-regle" hidden>Si vous l'avez fait, écrivez-le avec un exemple. Sinon, ne l'écrivez pas : c'est à acquérir d'abord.</p>
+          <div class="jf-actions"><button type="button" id="jf-poser">Poser le CV</button><button type="button" id="jf-si" aria-pressed="false" hidden>Et si c'était vrai et écrit ?</button><span class="jf-gain" id="jf-gain" hidden></span></div>
+        </div>
+        <div class="jeu-aide"><div class="jeu-offres" id="jeu-offres" role="group" aria-label="Offre d'exemple"></div><button type="button" id="jeu-poser">Poser le CV</button><button type="button" id="jeu-reset" hidden>Recommencer</button></div>
+      </div>
     </div>
-    <p class="jeu-mention">Démonstration avec une offre et un CV d'exemple : rien n'est envoyé. Le vrai calcul se fait sur votre CV, dans l'outil.</p>
+    <p class="jeu-mention">Démonstration avec des offres et des CV d'exemple : rien n'est envoyé. Le calcul suit la règle de l'atelier : une exigence obligatoire compte triple, une souhaitée double, un atout simple.</p>
   </div>
 </section>
 
@@ -273,6 +286,6 @@
 
 <script src="passage.js?v=5" defer></script>
 <script src="accueil.js?v=2" defer></script>
-<script src="jeu.js?v=2" defer></script>
+<script src="jeu.js?v=3" defer></script>
 </body>
 </html>
