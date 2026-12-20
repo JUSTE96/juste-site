@@ -16,6 +16,8 @@ const SETTINGS = window.LARPEUR_APP || {};
 const API = (SETTINGS.apiBase || "http://localhost:3000").replace(/\/$/, "");
 const APP_URL = new URL(".", location.href).href;
 const $ = (id) => document.getElementById(id);
+// Un lien d'offre (reçu du serveur, d'un partage ou d'une ancienne analyse) n'est suivi que s'il est en http(s).
+const lienSur = (u) => { try { const x = new URL(String(u)); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -264,7 +266,7 @@ function jobCard(o, i) {
     ${meta ? `<p class="jc-meta">${meta}</p>` : ""}${o.salary ? `<p class="jc-meta">${esc(o.salary)}</p>` : ""}
     ${f.common.length ? `<p class="jc-label">Déjà dans votre CV</p><div class="jc-chips">${chips(f.common, "jc-ok")}</div>` : ""}
     ${f.missing.length ? `<p class="jc-label">${cible ? "Pour y arriver" : "À acquérir ou à préciser"}</p><div class="jc-chips">${chips(f.missing.slice(0, cible ? 8 : 5), "jc-gap")}</div>` : ""}
-    <div class="jc-actions"><button type="button" class="btn btn-primary btn-sm" data-job="${i}">Analyser</button><a class="btn btn-ghost btn-sm" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'offre</a></div>
+    <div class="jc-actions"><button type="button" class="btn btn-primary btn-sm" data-job="${i}">Analyser</button>${lienSur(o.url) ? `<a class="btn btn-ghost btn-sm" href="${esc(lienSur(o.url))}" target="_blank" rel="noopener noreferrer">Voir l'offre</a>` : ""}</div>
   </li>`;
 }
 function renderJobs() {
@@ -417,7 +419,7 @@ function renderResult(d, job) {
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ""; bar.style.strokeDashoffset = String(163.36 * (1 - s / 100)); animateNumber($("score"), s, 1000); }));
   $("score-label").textContent = scoreLabel(s); $("score-label").style.color = scoreColor(s);
   document.querySelector(".score-card").style.setProperty("--score", String(s));
-  $("result-job").innerHTML = [job?.title, job?.company].filter(Boolean).map(esc).join(", ") + (job?.url ? `<br><a href="${esc(job.url)}" target="_blank" rel="noopener">Ouvrir l'offre</a>` : "");
+  $("result-job").innerHTML = [job?.title, job?.company].filter(Boolean).map(esc).join(", ") + (lienSur(job?.url) ? `<br><a href="${esc(lienSur(job.url))}" target="_blank" rel="noopener noreferrer">Ouvrir l'offre</a>` : "");
   const signals = offerSignals(job?.text || "", { company: job?.company, location: job?.location });
   if (signals.level !== "clair") $("result-job").insertAdjacentHTML("beforeend", `<br><button type="button" class="offer-flag" data-level="${signals.level}" data-open-tab="cible">${signals.level === "prudence" ? "Prudence avec cette offre : voir pourquoi" : "Des points à vérifier dans l'offre"}</button>`);
   $("resume").textContent = d.resume_match || "";

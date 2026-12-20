@@ -12,7 +12,7 @@ import html, json, re, pathlib, unicodedata
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
 V_PAGES = "13"          # pages.css?v=… (à garder égal à celui des autres pages)
-V_OFFRES = "1"          # offres.js?v=…
+V_OFFRES = "2"          # offres.js?v=…
 CHROME = "https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl"
 
 FAMILLES = [
@@ -134,7 +134,7 @@ TETE = """<!DOCTYPE html>
 <link rel="stylesheet" href="../pages.css?v={vp}">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="../nuit.css?v=3">
-<script src="../nuit.js?v=3"></script>
+<script src="../nuit.js?v=4"></script>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -386,6 +386,7 @@ def completer(m, s):
     """Fiche écrite avant ce générateur (parfois enrichie à la main : CACES, RNCP, BMO) : on ajoute les nouvelles
     rubriques sans toucher au reste. Sans effet si elles y sont déjà."""
     s = re.sub(r'pages\.css\?v=\d+', f"pages.css?v={V_PAGES}", s)
+    s = re.sub(r'offres\.js\?v=\d+', f"offres.js?v={V_OFFRES}", s)
     if 'id="direct"' in s:
         return s
     nom, code = m["nom"], m["code"]
@@ -425,3 +426,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    # Les pages viennent d'être réécrites : on y remet la politique de sécurité de contenu.
+    import subprocess, sys
+    subprocess.run([sys.executable, str(RACINE / "outils" / "securite.py")], check=True)

@@ -2,6 +2,18 @@
    Le bouton lune/soleil force l'un ou l'autre pendant 12 h. Chargé dans <head> pour éviter l'éclair blanc. */
 (() => {
   const html = document.documentElement, CLE = "juste.ciel", DUREE = 12 * 3600 * 1000;
+
+  /* ---------- deux gardes, avant tout le reste (ce script est le premier de chaque page) ----------
+     1. Connexion chiffrée : une page ouverte en http repart aussitôt en https.
+     2. Détournement de clic : le site ne s'affiche pas dans le cadre d'un autre site. */
+  if (/(^|\.)justecv\.fr$/.test(location.hostname)) {
+    if (location.protocol === "http:") { location.replace("https://" + location.host + location.pathname + location.search + location.hash); return; }
+    if (self !== top) {
+      let meme = false; try { meme = top.location.origin === location.origin; } catch {}
+      if (!meme) { html.style.display = "none"; try { top.location = location.href; } catch {} return; }
+    }
+  }
+
   const calme = matchMedia("(prefers-reduced-motion: reduce)");
   const lire = () => { try { const c = JSON.parse(localStorage.getItem(CLE)); return c && Date.now() - c.t < DUREE ? c.v : null; } catch { return null; } };
   const noter = (v) => { try { localStorage.setItem(CLE, JSON.stringify({ v, t: Date.now() })); } catch {} };

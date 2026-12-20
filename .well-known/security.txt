@@ -1,0 +1,5 @@
+# Signaler un problème de sécurité sur JusteCV
+Contact: mailto:contact@justecv.fr
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://justecv.fr/.well-known/security.txt

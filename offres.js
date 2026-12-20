@@ -14,10 +14,35 @@ export function chargerOffres(code) {
   if (!cache.has(code)) {
     cache.set(code, fetch(BASE + code + ".json", { cache: "no-cache" })
       .then((r) => { if (r.status === 404) { try { sessionStorage.setItem(ABSENT, String(Date.now())); } catch {} } return r.ok ? r.json() : null; })
-      .then((d) => (d && Array.isArray(d.offres) ? d : null))
+      .then(nettoyer)
       .catch(() => null));
   }
   return cache.get(code);
+}
+
+/* ---------- ce qui vient d'ailleurs est nettoyé une fois, à l'entrée ----------
+   Les annonces sont écrites par des employeurs : on ne garde que du texte borné, des nombres, et des liens https.
+   Tout ce qui s'affiche ensuite passe en plus par esc(). */
+const txt = (v, max = 300) => (typeof v === "string" ? v.slice(0, max) : typeof v === "number" ? String(v) : "");
+const ent = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0; };
+export const lienSur = (u) => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
+const paires = (l, max = 40) => (Array.isArray(l) ? l : []).slice(0, max).filter((p) => Array.isArray(p)).map(([a, n]) => [txt(a, 120), ent(n)]);
+export function nettoyer(d) {
+  if (!d || typeof d !== "object" || !Array.isArray(d.offres)) return null;
+  const m = d.marche && typeof d.marche === "object" ? d.marche : null, s = (m && typeof m.salaires === "object" && m.salaires) || {};
+  return {
+    code: txt(d.code, 5), nom: txt(d.nom, 120), maj: txt(d.maj, 40), total: ent(d.total),
+    offres: d.offres.slice(0, 60).filter((o) => o && typeof o === "object").map((o) => ({
+      id: txt(o.id, 40), titre: txt(o.titre), entreprise: txt(o.entreprise), lieu: txt(o.lieu, 120), dep: txt(o.dep, 3),
+      contrat: txt(o.contrat, 20), contratLibelle: txt(o.contratLibelle, 80), duree: txt(o.duree, 60), experience: txt(o.experience, 80),
+      salaire: txt(o.salaire, 160), alternance: !!o.alternance, date: txt(o.date, 40), url: lienSur(o.url), texte: txt(o.texte, 6000),
+    })),
+    marche: m ? {
+      n: ent(m.n), contrats: paires(m.contrats), tempsPlein: ent(m.tempsPlein), alternance: ent(m.alternance), experience: paires(m.experience),
+      competences: paires(m.competences), qualites: paires(m.qualites), formations: paires(m.formations), permis: paires(m.permis), villes: paires(m.villes),
+      salaires: { n: ent(s.n), bas: ent(s.bas), median: ent(s.median), haut: ent(s.haut) },
+    } : null,
+  };
 }
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -55,7 +80,7 @@ function ligneOffre(o, code, versAtelier) {
     <div class="offre-corps"><strong>${esc(o.titre)}</strong>
       <span>${esc([o.entreprise, o.lieu + (o.dep ? ` (${o.dep})` : "")].filter(Boolean).join(" · "))}</span>
       <span class="offre-meta">${esc(meta.join(" · "))}${o.date ? ` · <time datetime="${esc(o.date)}">${esc(ilya(o.date))}</time>` : ""}</span></div>
-    <div class="offre-actions"><a class="btn btn-primary btn-sm" href="${versAtelier}?offre=${code}~${encodeURIComponent(o.id)}">Mesurer avec mon CV</a><a class="btn btn-ghost btn-sm" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce</a></div>
+    <div class="offre-actions"><a class="btn btn-primary btn-sm" href="${versAtelier}?offre=${esc(code)}~${encodeURIComponent(o.id)}">Mesurer avec mon CV</a>${lienSur(o.url) ? `<a class="btn btn-ghost btn-sm" href="${esc(lienSur(o.url))}" target="_blank" rel="noopener noreferrer">Voir l'annonce</a>` : ""}</div>
   </li>`;
 }
 
@@ -77,9 +102,9 @@ export function htmlMarche(d, { titre = true } = {}) {
     </div>
     ${m.competences.length ? `<h3>Compétences les plus citées</h3>${barres(m.competences, m.n, 10)}` : ""}
     ${m.qualites.length ? `<h3>Savoir-être les plus cités</h3><div class="chips">${m.qualites.slice(0, 6).map(([q, n]) => `<span>${esc(q)} · ${pc(n, m.n)} %</span>`).join("")}</div>` : ""}
-    ${s.median ? `<h3>Salaire indiqué</h3><p class="small">Quand il est indiqué (${s.n} offres sur ${m.n}) : la moitié des offres entre <b>${nb(s.bas)} €</b> et <b>${nb(s.haut)} €</b> brut par mois, médiane <b>${nb(s.median)} €</b>.</p>` : ""}
+    ${s.median ? `<h3>Salaire indiqué</h3><p class="small">Quand il est indiqué (${nb(s.n)} offres sur ${nb(m.n)}) : la moitié des offres entre <b>${nb(s.bas)} €</b> et <b>${nb(s.haut)} €</b> brut par mois, médiane <b>${nb(s.median)} €</b>.</p>` : ""}
     ${m.permis.length ? `<p class="small"><b>Permis demandés :</b> ${m.permis.map(([p, n]) => `${esc(p)} (${pc(n, m.n)} %)`).join(", ")}.</p>` : ""}
-    ${m.villes.length ? `<h3>Où ça recrute</h3><div class="chips">${m.villes.slice(0, 8).map(([v, n]) => `<span>${esc(v)} · ${n}</span>`).join("")}</div>` : ""}`;
+    ${m.villes.length ? `<h3>Où ça recrute</h3><div class="chips">${m.villes.slice(0, 8).map(([v, n]) => `<span>${esc(v)} · ${nb(n)}</span>`).join("")}</div>` : ""}`;
 }
 
 /* ---------- fiche métier ---------- */

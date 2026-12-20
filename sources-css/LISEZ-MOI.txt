@@ -47,4 +47,19 @@ Offres du moment
   ../outils/offres-direct.mjs interroge l'API « Offres d'emploi v2 » de France Travail ; l'action
   .github/workflows/offres.yml le lance toutes les 6 heures et pousse les fichiers JSON sur la branche offres-direct.
   Il faut les secrets GitHub FT_CLIENT_ID et FT_CLIENT_SECRET (Settings > Secrets and variables > Actions).
-  ../offres.js (?v=1) lit ces fichiers ; sans données, les fiches gardent les liens de recherche en direct.
+  ../offres.js (?v=2) lit ces fichiers, les nettoie à l'entrée (texte borné, nombres, liens https seulement) ; sans données, les fiches gardent les liens de recherche en direct.
+
+Sécurité
+  Politique de sécurité de contenu (CSP) : chaque page porte une balise <meta http-equiv="Content-Security-Policy">,
+  écrite par ../outils/securite.py (GitHub Pages ne permet pas d'envoyer d'en-têtes). La page n'exécute que les scripts
+  du site ; les scripts écrits dans une page (accueil, suivi, 404, studio) sont reconnus par leur empreinte.
+    python3 outils/securite.py             à relancer après avoir modifié un script écrit dans une page ou ajouté une page
+    python3 outils/securite.py --verifier  dit si une page n'est pas à jour, sans rien changer
+  Règles à garder : pas d'attribut onclick= dans le HTML (addEventListener), pas de script ni de police venant d'un
+  autre site, et tout texte venu d'ailleurs (annonce, CV, serveur) passe par esc() avant d'aller dans la page.
+  Pour appeler un nouveau service, ajouter son adresse à connect-src dans securite.py.
+  ../nuit.js (premier script de chaque page) renvoie http vers https et refuse l'affichage dans le cadre d'un autre site.
+  ../.well-known/security.txt : adresse pour signaler une faille ; sa date « Expires » est à repousser chaque année.
+  Studio (../app/) : après une modification de app.mjs, reconstruire appli.min.mjs (esbuild, voir assembler_appli.sh
+  du dépôt justecv) et augmenter son numéro dans app/index.html. En local, le studio ne peut pas joindre localhost:3000
+  (la politique ne l'autorise pas) : retirer la balise de app/index.html le temps de l'essai, puis relancer securite.py.

@@ -83,6 +83,9 @@ function texteOffre(o) {
   return propre(lignes.filter((x) => x !== undefined && x !== null).join("\n")).slice(0, TEXTE_MAX);
 }
 
+// Un lien d'annonce n'est gardé que s'il est en https : jamais de « javascript: » ni de « data: » dans les fichiers publiés.
+const lienSur = (u) => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
+
 function offre(o) {
   const v = ville(o);
   return {
@@ -90,7 +93,7 @@ function offre(o) {
     contrat: o.typeContrat || "", contratLibelle: o.typeContratLibelle || "", duree: o.dureeTravailLibelleConverti || "",
     experience: o.experienceLibelle || "", salaire: o.salaire?.libelle || "", alternance: !!o.alternance,
     date: o.dateCreation || o.dateActualisation || "",
-    url: o.origineOffre?.urlOrigine || `https://candidat.francetravail.fr/offres/recherche/detail/${o.id}`,
+    url: lienSur(o.origineOffre?.urlOrigine) || `https://candidat.francetravail.fr/offres/recherche/detail/${encodeURIComponent(o.id)}`,
     texte: texteOffre(o),
   };
 }

@@ -7,7 +7,7 @@ import { DOMAINES, domaine } from "./moteur/exemples.mjs";
 import { compter } from "./moteur/compte.mjs";
 import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/approfondir.mjs";
 import { METIERS } from "./moteur/metiers.mjs";
-import { chargerOffres, ilya } from "./offres.js?v=1";
+import { chargerOffres, ilya } from "./offres.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -198,7 +198,7 @@ async function offresDuMetier() {
     boite.innerHTML = `<p class="aide">Cherchez une annonce récente, copiez son texte, puis collez-le ici : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
     return;
   }
-  boite.innerHTML = `<p class="aide">${d.total ? `${d.total.toLocaleString("fr-FR")} offres ouvertes` : "Offres récentes"} · mises à jour ${esc(ilya(d.maj))}</p><ul class="offres-mini">${d.offres.slice(0, 6).map((o, i) =>
+  boite.innerHTML = `<p class="aide">${d.total ? `${Number(d.total).toLocaleString("fr-FR")} offres ouvertes` : "Offres récentes"} · mises à jour ${esc(ilya(d.maj))}</p><ul class="offres-mini">${d.offres.slice(0, 6).map((o, i) =>
     `<li><button type="button" class="bouton-lien" data-prendre="${i}"><b>${esc(o.titre)}</b><span>${esc([o.entreprise, o.lieu, o.contrat === "MIS" ? "Intérim" : o.contrat].filter(Boolean).join(" · "))}${o.date ? ` · ${esc(ilya(o.date))}` : ""}</span></button></li>`).join("")}</ul>`;
   boite.querySelectorAll("[data-prendre]").forEach((b) => b.addEventListener("click", () => prendreOffre(d.offres[+b.dataset.prendre], m.rome)));
 }
@@ -371,8 +371,8 @@ function approfondir(r) {
     if (!m || metier !== pour || dernier !== r) return;
     const s = m.salaires || {};
     boite.innerHTML = `<h3 class="petit-titre">Ce que demandent les offres du moment</h3>
-      <p class="aide">${m.n} annonces récentes de France Travail pour « ${esc(metier.nom)} »${m.total ? `, sur ${m.total.toLocaleString("fr-FR")} ouvertes en France` : ""}, mises à jour ${esc(ilya(m.maj))}.${s.median ? ` Salaire indiqué : médiane ${s.median.toLocaleString("fr-FR")} € brut par mois.` : ""}</p>
-      <ul class="marche-liste">${m.competences.map((c) => `<li class="${c.vu ? "vu" : "absent"}"><span>${esc(c.t)}</span><b>${c.part} % des offres</b><small>${c.vu ? "Visible dans votre CV" : "Pas visible dans votre CV"}</small></li>`).join("")}</ul>
+      <p class="aide">${Number(m.n)} annonces récentes de France Travail pour « ${esc(metier.nom)} »${m.total ? `, sur ${Number(m.total).toLocaleString("fr-FR")} ouvertes en France` : ""}, mises à jour ${esc(ilya(m.maj))}.${s.median ? ` Salaire indiqué : médiane ${Number(s.median).toLocaleString("fr-FR")} € brut par mois.` : ""}</p>
+      <ul class="marche-liste">${m.competences.map((c) => `<li class="${c.vu ? "vu" : "absent"}"><span>${esc(c.t)}</span><b>${Number(c.part)} % des offres</b><small>${c.vu ? "Visible dans votre CV" : "Pas visible dans votre CV"}</small></li>`).join("")}</ul>
       <p class="aide"><a class="lien" href="metiers/${esc(ficheMetier(metier))}.html#direct">Voir les offres du moment</a></p>`;
     boite.hidden = false;
   });
