@@ -1217,6 +1217,31 @@ html:not([data-nuit]) .page-atelier .fil::before { background: linear-gradient(#
   :is(.page-atelier, #s_) main.atelier { padding-top: 72px; }
   :is(.page-atelier, #s_) .fil { top: 58px; }
 }
+
+/* ---------- angles : tout est rectangulaire, un trait fin, le papier ---------- */
+.page-atelier { --a-feuille: #fffdf9; }
+html[data-nuit] .page-atelier { --a-feuille: #1b2148; }
+:is(.page-atelier, #s_) :is(.piece, .suite, .reperes, .lecteur, .depot-zone, .plan-commun, .bandeau-perime p, .note-fictif, .note-accueil, .signaux, .base-metier, select, textarea, input) { border-radius: 2px; }
+:is(.page-atelier, #s_) :is(.piece, .lecteur, .suite) { background: var(--a-feuille); border: 1px solid var(--s-fil); box-shadow: none; }
+:is(.page-atelier, #s_) select { background-color: var(--a-feuille); border: 1px solid var(--s-fil); box-shadow: none; }
+:is(.page-atelier, #s_) .reperes { padding: 1.4rem 0; background: none; border: 0; border-block: 1px solid var(--s-encre); box-shadow: none; color: var(--s-encre); }
+:is(.page-atelier, #s_) .reperes > summary { margin: 0; padding: 0; border-radius: 0; }
+:is(.page-atelier, #s_) .reperes .chevron { background: none; border-radius: 0; }
+:is(.page-atelier, #s_) .reperes-compte { color: var(--s-doux); font-weight: 400; }
+:is(.page-atelier, #s_) .reperes h4 { margin: 1.8rem 0 .4rem; font: 500 1.05rem/1.3 var(--s-titre); color: var(--s-encre); }
+:is(.page-atelier, #s_) .reperes-liste li, :is(.page-atelier, #s_) .reperes-liste li:hover { padding: .6rem 0; background: none; border: 0; border-bottom: 1px solid var(--s-fil); border-radius: 0; box-shadow: none; transform: none; }
+:is(.page-atelier, #s_) .plan-commun { padding: 0 0 0 1rem; background: none; border-left: 2px solid var(--s-encre); border-radius: 0; color: var(--s-doux); }
+:is(.page-atelier, #s_) .plan-commun b { color: var(--s-encre); }
+
+/* fil d'étapes : quatre mots sur une ligne, l'étape en cours soulignée */
+:is(.page-atelier, #s_) .fil ol { padding: 0; gap: 0; background: var(--s-papier); border: 0; border-bottom: 1px solid var(--s-fil); border-radius: 0; box-shadow: none; }
+:is(.page-atelier, #s_) .fil button { min-height: 48px; padding: 0 1.1rem; background: none; border-radius: 0; box-shadow: none; color: var(--s-doux); font: 500 .72rem/1 var(--s-texte); letter-spacing: .1em; text-transform: uppercase; }
+:is(.page-atelier, #s_) .fil button i { width: auto; height: auto; background: none; border: 0; color: inherit; font: inherit; }
+:is(.page-atelier, #s_) .fil button[aria-current="step"] { background: none; color: var(--s-encre); box-shadow: inset 0 -2px 0 var(--s-encre); }
+:is(.page-atelier, #s_) .fil button:disabled { opacity: .55; }
+
+/* étiquette de gain : alignée au texte quand elle passe à la ligne */
+:is(.page-atelier, #s_) .plan .gain { margin-left: 0; }
 /* JusteCV, couche « simple » commune : le même en-tête et le même pied que l'accueil, sur toutes les pages.
    Dernière couche de pages.css (pages de contenu, fiches métiers) et de juste.css (atelier).
    La marque au centre, le menu centré dessous, pas de capsule ni de bouton plein dans l'en-tête ; un pied centré, trois colonnes.
@@ -1289,7 +1314,7 @@ html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --
 :is(footer.pied-site, footer.pied, #s_) .pied-marque { display: inline-flex; align-items: center; min-height: 44px; font: 500 1.6rem/1 var(--s-titre); letter-spacing: .01em; color: var(--s-encre) !important; text-decoration: none; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque span { color: inherit; margin: 0; letter-spacing: inherit; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque::after { content: "."; color: #ff6b4a; }
-:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
+:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; text-wrap: balance; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
 :is(footer.pied-site, footer.pied, #s_) nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; align-items: start; margin: 0; padding-top: 2.4rem; border-top: 1px solid var(--s-fil); }
 :is(footer.pied-site, footer.pied, #s_) nav h2 { margin: 0 0 .6rem; padding: 0; border: 0; font: 500 .72rem/1.4 var(--s-texte); letter-spacing: .2em; text-transform: uppercase; color: var(--s-doux); }
 :is(footer.pied-site, footer.pied, #s_) nav a { display: flex; align-items: center; width: fit-content; min-height: 36px; padding: 0; background: none; color: inherit; font-size: inherit; text-decoration: none; }

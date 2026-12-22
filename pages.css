@@ -294,8 +294,8 @@ footer .src { max-width: 62rem; margin: 0; }
   /* cartes et blocs : ils montent en entrant dans l'écran (là où le navigateur sait lier une animation au défilement) */
   @supports (animation-timeline: view()) {
     .mcard, .famille > h2, article.guide, .layout .card, .stat, .cta {
-      animation: entre linear both; animation-timeline: view(); animation-range: entry 0% entry 42%; }
-    @keyframes entre { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+      animation: entre linear both; animation-timeline: view(); animation-range: entry 0% entry 130px; }
+    @keyframes entre { from { opacity: .35; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
   }
 }
 @media print { *, *::before, *::after { animation: none !important; } }
@@ -912,6 +912,38 @@ body .cta p { max-width: 44rem; }
   body .layout .side, body .guides-corps > .toc, body .studio-reglages { top: 68px; }
   body .studio-reglages { max-height: calc(100dvh - 86px); }
 }
+
+/* ---------- angles : tout est rectangulaire, un trait fin ---------- */
+body :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea, .toc a, .chips > span, .pill, select.statut, .statut, .annonce:not(:empty), .row-actions button, #table tr, .sr-lien, #s_) { border-radius: 2px; }
+body .chips > span { padding: .32rem .65rem; background: none; }
+body .toc a { background: none; }
+body .search input { min-height: 52px; }
+
+/* éditeur de CV */
+body :is(.studio-reglages, #modele-cv, .choix-modele label > span, .choix-police label > span, .liste-rubriques li, .liste-rubriques .outil, .pages, #s_) { border-radius: 2px; }
+body .onglets { padding: 0; gap: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+body .onglets button { min-height: 52px; border-radius: 0; background: none; color: var(--muted); font: 500 .72rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; box-shadow: none; }
+body .onglets button[aria-selected="true"] { background: none; color: var(--fg); box-shadow: inset 0 -2px 0 var(--fg); }
+body .modele-exemples button { min-height: 40px; border-radius: 0; background: none; color: var(--fg); font-weight: 500; }
+body .modele-exemples button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+body .modele-regles li::before { width: auto; height: auto; border-radius: 0; background: none; color: var(--muted); font: 400 1.3rem/1.2 var(--display); }
+.panneau-titre + .m-note { margin-top: .2rem; }
+
+/* erreur 404 : trois boutons de même largeur */
+.merci .search { max-width: 40rem; }
+body .merci .search .btn { box-shadow: none; }
+.merci .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; max-width: 46rem; }
+.merci .chips .btn { padding-inline: .6rem; justify-content: center; text-align: center; }
+@media (max-width: 700px) { .merci .chips { grid-template-columns: 1fr; justify-self: stretch; } }
+
+/* cartes : un trait fin suffit, plus d'ombre portée */
+body :is(.card, .mcard, .stat, .search input), body :is(.card, .mcard):hover { box-shadow: none; }
+@media (hover: hover) { body .mcard:hover { transform: none; border-color: var(--fg); } }
+
+/* suivi : le tableau de bord suit le formulaire de près */
+@media (max-width: 640px) { body #export { white-space: nowrap; letter-spacing: .06em; padding-inline: .8rem; } }
+.fiche-raccourcis, .badges { margin-top: 1.4rem; }
+@media (max-width: 640px) { body .search input { width: 100%; } .search { flex-wrap: wrap; } .search .compte { flex-basis: 100%; margin: 0; } }
 /* JusteCV, couche « simple » commune : le même en-tête et le même pied que l'accueil, sur toutes les pages.
    Dernière couche de pages.css (pages de contenu, fiches métiers) et de juste.css (atelier).
    La marque au centre, le menu centré dessous, pas de capsule ni de bouton plein dans l'en-tête ; un pied centré, trois colonnes.
@@ -984,7 +1016,7 @@ html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --
 :is(footer.pied-site, footer.pied, #s_) .pied-marque { display: inline-flex; align-items: center; min-height: 44px; font: 500 1.6rem/1 var(--s-titre); letter-spacing: .01em; color: var(--s-encre) !important; text-decoration: none; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque span { color: inherit; margin: 0; letter-spacing: inherit; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque::after { content: "."; color: #ff6b4a; }
-:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
+:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; text-wrap: balance; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
 :is(footer.pied-site, footer.pied, #s_) nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; align-items: start; margin: 0; padding-top: 2.4rem; border-top: 1px solid var(--s-fil); }
 :is(footer.pied-site, footer.pied, #s_) nav h2 { margin: 0 0 .6rem; padding: 0; border: 0; font: 500 .72rem/1.4 var(--s-texte); letter-spacing: .2em; text-transform: uppercase; color: var(--s-doux); }
 :is(footer.pied-site, footer.pied, #s_) nav a { display: flex; align-items: center; width: fit-content; min-height: 36px; padding: 0; background: none; color: inherit; font-size: inherit; text-decoration: none; }

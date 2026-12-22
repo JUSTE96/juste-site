@@ -11,7 +11,7 @@ import html, json, re, pathlib, unicodedata
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
-V_PAGES = "13"          # pages.css?v=… (à garder égal à celui des autres pages)
+V_PAGES = "14"          # pages.css?v=… (à garder égal à celui des autres pages)
 V_OFFRES = "2"          # offres.js?v=…
 CHROME = "https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl"
 
@@ -134,7 +134,7 @@ TETE = """<!DOCTYPE html>
 <link rel="stylesheet" href="../pages.css?v={vp}">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="../nuit.css?v=3">
-<script src="../nuit.js?v=4"></script>
+<script src="../nuit.js?v=5"></script>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">

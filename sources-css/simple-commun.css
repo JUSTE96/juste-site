@@ -70,7 +70,7 @@ html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --
 :is(footer.pied-site, footer.pied, #s_) .pied-marque { display: inline-flex; align-items: center; min-height: 44px; font: 500 1.6rem/1 var(--s-titre); letter-spacing: .01em; color: var(--s-encre) !important; text-decoration: none; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque span { color: inherit; margin: 0; letter-spacing: inherit; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque::after { content: "."; color: #ff6b4a; }
-:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
+:is(footer.pied-site, footer.pied, #s_) .pied-devise { margin: 0; max-width: 30rem; text-wrap: balance; font: italic 400 .98rem/1.65 var(--s-titre); color: var(--s-doux); }
 :is(footer.pied-site, footer.pied, #s_) nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; align-items: start; margin: 0; padding-top: 2.4rem; border-top: 1px solid var(--s-fil); }
 :is(footer.pied-site, footer.pied, #s_) nav h2 { margin: 0 0 .6rem; padding: 0; border: 0; font: 500 .72rem/1.4 var(--s-texte); letter-spacing: .2em; text-transform: uppercase; color: var(--s-doux); }
 :is(footer.pied-site, footer.pied, #s_) nav a { display: flex; align-items: center; width: fit-content; min-height: 36px; padding: 0; background: none; color: inherit; font-size: inherit; text-decoration: none; }

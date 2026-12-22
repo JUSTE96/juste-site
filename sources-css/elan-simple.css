@@ -21,3 +21,28 @@ html:not([data-nuit]) .page-atelier .fil::before { background: linear-gradient(#
   :is(.page-atelier, #s_) main.atelier { padding-top: 72px; }
   :is(.page-atelier, #s_) .fil { top: 58px; }
 }
+
+/* ---------- angles : tout est rectangulaire, un trait fin, le papier ---------- */
+.page-atelier { --a-feuille: #fffdf9; }
+html[data-nuit] .page-atelier { --a-feuille: #1b2148; }
+:is(.page-atelier, #s_) :is(.piece, .suite, .reperes, .lecteur, .depot-zone, .plan-commun, .bandeau-perime p, .note-fictif, .note-accueil, .signaux, .base-metier, select, textarea, input) { border-radius: 2px; }
+:is(.page-atelier, #s_) :is(.piece, .lecteur, .suite) { background: var(--a-feuille); border: 1px solid var(--s-fil); box-shadow: none; }
+:is(.page-atelier, #s_) select { background-color: var(--a-feuille); border: 1px solid var(--s-fil); box-shadow: none; }
+:is(.page-atelier, #s_) .reperes { padding: 1.4rem 0; background: none; border: 0; border-block: 1px solid var(--s-encre); box-shadow: none; color: var(--s-encre); }
+:is(.page-atelier, #s_) .reperes > summary { margin: 0; padding: 0; border-radius: 0; }
+:is(.page-atelier, #s_) .reperes .chevron { background: none; border-radius: 0; }
+:is(.page-atelier, #s_) .reperes-compte { color: var(--s-doux); font-weight: 400; }
+:is(.page-atelier, #s_) .reperes h4 { margin: 1.8rem 0 .4rem; font: 500 1.05rem/1.3 var(--s-titre); color: var(--s-encre); }
+:is(.page-atelier, #s_) .reperes-liste li, :is(.page-atelier, #s_) .reperes-liste li:hover { padding: .6rem 0; background: none; border: 0; border-bottom: 1px solid var(--s-fil); border-radius: 0; box-shadow: none; transform: none; }
+:is(.page-atelier, #s_) .plan-commun { padding: 0 0 0 1rem; background: none; border-left: 2px solid var(--s-encre); border-radius: 0; color: var(--s-doux); }
+:is(.page-atelier, #s_) .plan-commun b { color: var(--s-encre); }
+
+/* fil d'étapes : quatre mots sur une ligne, l'étape en cours soulignée */
+:is(.page-atelier, #s_) .fil ol { padding: 0; gap: 0; background: var(--s-papier); border: 0; border-bottom: 1px solid var(--s-fil); border-radius: 0; box-shadow: none; }
+:is(.page-atelier, #s_) .fil button { min-height: 48px; padding: 0 1.1rem; background: none; border-radius: 0; box-shadow: none; color: var(--s-doux); font: 500 .72rem/1 var(--s-texte); letter-spacing: .1em; text-transform: uppercase; }
+:is(.page-atelier, #s_) .fil button i { width: auto; height: auto; background: none; border: 0; color: inherit; font: inherit; }
+:is(.page-atelier, #s_) .fil button[aria-current="step"] { background: none; color: var(--s-encre); box-shadow: inset 0 -2px 0 var(--s-encre); }
+:is(.page-atelier, #s_) .fil button:disabled { opacity: .55; }
+
+/* étiquette de gain : alignée au texte quand elle passe à la ligne */
+:is(.page-atelier, #s_) .plan .gain { margin-left: 0; }
