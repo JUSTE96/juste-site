@@ -60,7 +60,8 @@ body .merci .search .btn { box-shadow: none; }
 body :is(.card, .mcard, .stat, .search input), body :is(.card, .mcard):hover { box-shadow: none; }
 @media (hover: hover) { body .mcard:hover { transform: none; border-color: var(--fg); } }
 
-/* suivi : le tableau de bord suit le formulaire de près */
+/* suivi : de l'air entre le chapeau et le formulaire */
+.suivi-form { margin-top: 2.2rem; }
 @media (max-width: 640px) { body #export { white-space: nowrap; letter-spacing: .06em; padding-inline: .8rem; } }
 .fiche-raccourcis, .badges { margin-top: 1.4rem; }
 @media (max-width: 640px) { body .search input { width: 100%; } .search { flex-wrap: wrap; } .search .compte { flex-basis: 100%; margin: 0; } }

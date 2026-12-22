@@ -90,3 +90,20 @@ Scène de l'accueil « Touchez-les » (../jeu.js, elan-jeu.css)
                    (le second sert aussi aux deux images), et celui de jeu.js?v=3 dans index.html.
   Essais à refaire après un changement : PC et téléphone, clavier, « Poser le CV », simulation (aide-soignant 75 % puis 84 %),
   plafond de l'offre cariste (49 % puis 90 %), mode nuit, animations réduites, navigateur sans WebGL, tablette, fenêtre basse (1024 x 700).
+
+Typographie
+  python3 outils/typographie.py   pose les espaces insécables (guillemets, deux-points, ! et ?) dans toutes les pages.
+  Lancé par fiches-metiers.py. À relancer après avoir écrit du texte dans une page ; sans effet s'il n'y a rien à changer.
+
+Bases métiers (une trame de CV prête pour chacun des 427 métiers)
+  Le texte s'écrit dans ../donnees/bases/ (mode d'emploi dans son LISEZ-MOI.txt). Ensuite, dans l'ordre :
+    node outils/bases-metiers.mjs && node test-moteur/bases.mjs && python3 outils/fiches-metiers.py
+  Où elles servent :
+    atelier.html?metier=cariste   part de la base sans annonce, puis compare une vraie offre à ce qu'on demande d'habitude
+    modeles.html?metier=cariste   les lignes à cocher ; une ligne qui garde un [blanc] ne s'imprime pas
+    metiers/cariste.html          rubrique « La base du métier »
+  Styles : pages-base-metier.css (fiches, index replié), pages-modeles.css (cases à cocher), elan-approfondi.css (atelier).
+
+Analyse complète (../app/)
+  ../app/simple.css, chargée après appli.min.css, lui donne la peau du site (papier, encre, angles droits). Après l'avoir modifiée,
+  augmenter son numéro dans app/index.html.

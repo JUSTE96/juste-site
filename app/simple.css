@@ -1,0 +1,53 @@
+/* JusteCV, analyse complète : la même peau que le reste du site (papier, encre, traits fins, angles droits).
+   Chargée après appli.min.css, qui est assemblée ailleurs et ne se modifie pas ici. « #s_ » n'existe pas : il donne du poids aux règles.
+   Rien ici ne change la structure ni le comportement. */
+:root { --s-encre: #15172b; --s-papier: #f7f4ef; --s-doux: #5d6072; --s-fil: #15172b24; --s-feuille: #fffdf9; --s-titre: Lora, Georgia, serif; --s-texte: "Schibsted Grotesk", -apple-system, "Segoe UI", Roboto, sans-serif; }
+html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --s-fil: #f7f1e829; --s-feuille: #1b2148; }
+html:not([data-nuit]), html:not([data-nuit]) body { background: #f7f4ef; }
+
+/* angles droits partout, sauf les ronds qui sont des ronds (pastilles d'état, roue d'attente) */
+:is(body, #s_) :is(.btn, button, [role="button"], input, textarea, select, .card, .hero, .banner, .drop, .drop-ico, .quality, .checks span, .step, .score-card, .tabs, .tabs button, .count, .item, .pill, .chips span, .quota-pill, .icon-btn, .guide li, .guide li::before,
+  .code, .toast, .referentiel, .ref-check, .letter-text, .offer-flag, .match, .mchip, .mchip small, .match-detail, .md-level, .md-quote p, .match-cv-text, .cv-wait, .jury-score, .jury-line, .jd, .judge, .j-num, .j-verdict, .q-link, .kw, .kw-state, .sev, .err, .todo-banner,
+  .qa, .qa-badge, .jury-wait, .jury-locked, .jury-intro, .seg, .seg button, .jc-fit, .jc-ok, .jc-gap, .sticky-bar, .job, .jobs-list > li, .loading, .empty) { border-radius: 2px !important; }
+
+/* en-tête : la marque au centre, un trait dessous */
+:is(header.top, #s_) { background: color-mix(in srgb, var(--s-papier) 94%, transparent); border: 0; border-bottom: 1px solid var(--s-fil); box-shadow: none; color: var(--s-encre); }
+:is(header.top, #s_) .brand { position: absolute; left: 50%; translate: -50% 0; color: inherit; font: 500 1.45rem/1 var(--s-titre); letter-spacing: .01em; }
+:is(header.top, #s_) .brand img { display: none; }
+:is(header.top, #s_) .brand b { color: inherit; font: inherit; }
+:is(header.top, #s_) .brand span::after { content: "."; color: #ff6b4a; }
+:is(header.top, #s_) .top-actions { margin-left: auto; }
+:is(header.top, #s_) .top-actions :is(.ciel-btn, .icon-btn) { width: 44px; height: 44px; background: none; border: 0; box-shadow: none; color: inherit; }
+
+/* titres, blocs, étapes */
+:is(body, #s_) :is(h1, h2, .hero h1) { font-family: var(--s-titre); font-weight: 400; letter-spacing: -.015em; text-wrap: balance; }
+:is(body, #s_) .hero { max-width: none; }
+:is(body, #s_) .hero h1 { max-width: none; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.12; }
+:is(body, #s_) :is(.card, .score-card, .judge, .qa, .item) { background: var(--s-feuille); border: 1px solid var(--s-fil); box-shadow: none; }
+:is(body, #s_) .step { background: none; border: 0; color: var(--s-doux); font: 400 1.35rem/1 var(--s-titre); box-shadow: none; }
+:is(body, #s_) .drop { background: none; border: 1px dashed var(--s-encre); box-shadow: none; }
+:is(body, #s_) .drop-ico { background: none; border: 0; box-shadow: none; color: var(--s-encre); }
+:is(body, #s_) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) { border: 1px solid var(--s-fil); box-shadow: none; }
+
+/* boutons : un rectangle, un trait fin */
+:is(body, #s_) .btn { min-height: 50px; border: 1px solid var(--s-encre); background: none; box-shadow: none; color: var(--s-encre); font: 500 .74rem/1.2 var(--s-texte); letter-spacing: .14em; text-transform: uppercase; transform: none; }
+:is(body, #s_) .btn-primary { background: var(--s-encre); color: var(--s-papier); }
+:is(body, #s_) .btn-sm { min-height: 44px; letter-spacing: .1em; }
+:is(body, #s_) .btn:focus-visible { outline: 2px solid #ff6b4a; outline-offset: 3px; }
+:is(body, #s_) .sticky-bar { background: color-mix(in srgb, var(--s-papier) 94%, transparent); border: 0; border-top: 1px solid var(--s-fil); box-shadow: none; }
+@media print { :is(body, #s_) :is(.card, .item) { border-color: #ccc; } }
+
+/* résultat, bureau : le contenu de l'onglet se colle sous les onglets, sans attendre la fin du bloc de score */
+@media (min-width: 900px) {
+  :is(#v-result:not(.jury-only), #s_#s_) { grid-template-rows: 60px auto auto 1fr; }
+  :is(#v-result:not(.jury-only), #s_#s_) .score-card { grid-row: 1 / span 2; }
+  :is(#v-result:not(.jury-only), #s_#s_) .match { grid-row: 3; }
+  :is(#v-result:not(.jury-only), #s_#s_) .tab { grid-row: 2 / span 3; }
+  :is(#v-result:not(.jury-only), #s_#s_) .result-foot { grid-row: 5; }
+}
+:is(body, #s_) .jury-score { display: flex; align-items: center; justify-content: center; }
+:is(body, #s_) .jury-score :is(b, span) { line-height: 1; }
+:is(body, #s_) .jury-intro { background: none; border: 0; border-left: 2px solid var(--s-encre); padding: 0 0 0 .9rem; font-size: .84rem; }
+:is(body, #s_) .share-steps .n { border-radius: 0; background: none; box-shadow: none; color: var(--s-doux); font: 400 1.2rem/1 var(--s-titre); }
+:is(body, #s_) .jury-score span { color: inherit; opacity: .7; }
+html[data-nuit] :is(body, #s_) .judge.is-ok .j-verdict { color: #7fd6b0 !important; border-color: currentColor; }
