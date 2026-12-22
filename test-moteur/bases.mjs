@@ -51,6 +51,11 @@ verifier("CACES confirmé par l'offre", c.lignes.find((x) => x.texte.startsWith(
 verifier("inventaires non écrits", !c.lignes.find((x) => x.texte.startsWith("Inventaires")).dansOffre);
 verifier("anglais ajouté par l'offre", c.ajouts.length === 1 && /Anglais/.test(c.ajouts[0].texte));
 
+// CACES : les catégories entre parenthèses comptent, une durée n'en est pas une.
+const caces = (o, texte) => ecart(profilCible(`Cariste\nProfil recherché :\n- ${o}`), texte).correspondances[0].statut;
+verifier("CACES entre parenthèses", caces("CACES R489 catégories 1B, 3 et 5 obligatoire", "Formation\nCACES R489 (catégories 1B, 3 et 5), 2023") === "presente");
+verifier("catégorie manquante", caces("CACES R489 (catégories 3 et 5) obligatoire", "Formation\nCACES R489 catégorie 3, 2023") === "partielle");
+
 // Recherche : les mots de tous les jours, au féminin comme au masculin.
 for (const [q, code] of Object.entries({ vendeuse: "D1214", "caissière": "D1505", serveuse: "G1803", "aide soignante": "J1501", "femme de ménage": "K1304", "femme de chambre": "G1501", nounou: "K1303",
   "développeuse": "M1855", "assistante maternelle": "K1310", "infirmière": "J1506", "électricien": "F1602", "chauffeur": "N4105", "hôtesse d'accueil": "M1601", "comptable": "M1203", "agent immobilier": "C1504", "coiffeuse": "D1202",

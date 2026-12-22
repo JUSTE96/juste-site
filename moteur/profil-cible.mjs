@@ -352,7 +352,7 @@ function parPermis(f, tcv) {
 /** CACES : les catégories demandées doivent toutes figurer dans le CV. */
 function cacesCites(t) {
   const cats = new Set(); let vu = false;
-  for (const m of t.matchAll(/\bcaces\b((?:\s|,|\.|\/|-|\bet\b|\bou\b|\br\s?\d{3}\b|\bcat\w*\b|\bn°?\s?|\b\d{1,2}[a-z]?\b)*)/g)) {
+  for (const m of t.matchAll(/\bcaces\b((?:\s|,|:|\(|\)|\.|\/|-|\bet\b|\bou\b|\br\s?\d{3}\b|\bcat\w*\b|\bn°?\s?|\b\d{1,2}[a-z]?\b(?!\s?(?:ans?|annees?|mois|jours?|heures?|postes?)\b))*)/g)) {
     vu = true;
     for (const c of m[1].replace(/\br\s?\d{3}\b/g, " ").match(/\b\d{1,2}[a-z]?\b/g) || []) cats.add(c);
   }
