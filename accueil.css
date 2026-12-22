@@ -194,9 +194,8 @@ html[data-nuit] .volet { background: #141936; color: #f7f1e8; }
 .fin .bouton { margin-top: 2.6rem; }
 .fin-note { margin: 1.8rem auto 0; max-width: 34rem; font-size: .9rem; color: var(--doux); }
 
-/* la scène interactive garde son cadre, sans double marge */
-.essai .jeu-scene { border-radius: 2px; }
-.essai .jeu-mention { text-align: center; margin: 1.2rem auto 0; max-width: 40rem; }
+/* la scène interactive : sa légende, centrée dessous */
+.essai .jeu-mention { text-align: center; margin: 1.6rem auto 0; max-width: 44rem; }
 
 /* pied */
 .bas { border-top: 1px solid var(--fil); padding: clamp(56px, 8vw, 100px) 0 40px; font-size: .92rem; }
@@ -249,132 +248,163 @@ html.js .vient.vu { opacity: 1; translate: none; }
   .lueur .etoile, .lueur .coeur { animation: none; }
   html.js .vient { opacity: 1; translate: none; transition: none; }
 }
-/* JusteCV, couche « jeu » : la scène interactive de l'accueil (les exigences d'une offre qu'on touche du doigt). */
-.jeu { position: relative; padding: clamp(3rem, 7vw, 6rem) 0; }
-.jeu-scene { position: relative; height: clamp(520px, 78vh, 760px); border-radius: clamp(18px, 2vw, 28px); overflow: hidden; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; color: #fbf6ef;
-  background: linear-gradient(180deg, #11153a 0%, #1f2054 34%, #3b3380 62%, #9884c9 86%, #c9aee6 100%); box-shadow: 0 30px 60px -36px rgba(17,21,58,.6); }
+/* JusteCV, couche « jeu » : la scène interactive de l'accueil (../jeu.js). Une offre, ce sont des exigences : chacune est une sphère, et le CV est la lumière.
+   Les commandes suivent le reste du site : filets fins, capitales espacées, angles droits. Seules les sphères et la lumière sont rondes. */
+.jeu-scene { --creme: #fbf6ef; --gris: rgba(251,246,239,.84); --filet: rgba(251,246,239,.2); --lueur: #ffd9a8;
+  --ombre: radial-gradient(circle at 36% 31%, rgba(255,255,255,.62) 0 3%, rgba(255,255,255,0) 13%), radial-gradient(circle at 50% 50%, #15173f 0 34%, #20215f 54%, #4a3f9c 68%, #7f70d2 71%);
+  --claire: radial-gradient(circle at 42% 38%, #fff6e2 0 10%, #ffdcae 36%, #ffa87a 58%, #ea6a9c 74%);
+  position: relative; height: clamp(600px, 78vh, 780px); border-radius: 2px; overflow: hidden; touch-action: pan-y; -webkit-user-select: none; user-select: none; color: var(--creme);
+  background: linear-gradient(180deg, #0d102e 0%, #161947 36%, #29276d 70%, #4d3f9e 96%, #5f50ac 100%); box-shadow: 0 30px 60px -36px rgba(17,21,58,.6); }
 .jeu-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.jeu-grain { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+.jeu-scene.tri > canvas:not(.jeu-3d), .jeu-scene.tri .jeu-grain { display: none; }                   /* en 3D, la vue peint tout, grain compris */
+.jeu-grain { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.jeu-marque { position: absolute; left: clamp(18px, 3vw, 40px); top: clamp(16px, 2.6vw, 34px); z-index: 2; font: 500 .72rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(251,246,239,.8); pointer-events: none; }
-.jeu-titre { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; pointer-events: none; z-index: 1; color: #fbf6ef; }
-.jeu-titre { transition: opacity .6s ease, scale .6s ease; }
-.jeu-scene.pose .jeu-titre { opacity: .12; scale: .96; }
-.jeu-titre small { display: block; font: 400 clamp(1.1rem, 2vw, 1.6rem)/1 var(--titre); font-style: italic; color: rgba(251,246,239,.75); margin-bottom: .4rem; }
-.jeu-titre strong { display: block; font: 400 clamp(3rem, 9vw, 8.4rem)/.9 var(--titre); letter-spacing: -.03em; color: #fbf6ef; }
-.jeu-titre strong i { font-style: normal; color: #ff6b4a; }
-.jeu-titre span { display: block; margin-top: 1rem; font: 500 clamp(.9rem, 1.4vw, 1.05rem)/1.4 var(--texte); color: rgba(251,246,239,.82); }
-.jeu-bas { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .6rem; pointer-events: none; }
-.jeu-bas > * { pointer-events: auto; }
-.jeu-aide { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%; cursor: auto; }
-.jeu-aide > button { font: 600 .78rem/1 var(--texte); padding: .55rem .95rem; min-height: 38px; border-radius: 999px; background: #15172b; color: #fffaf4; border: 1px solid transparent; cursor: pointer; }
-.jeu-aide > button[hidden] { display: none; }
-.jeu-aide > button:hover { background: #2a2d52; }
-.jeu-offres { display: flex; gap: .15rem; padding: .2rem; border-radius: 999px; background: rgba(255,255,255,.84); border: 1px solid rgba(28,32,64,.12); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.jeu-offres button { font: 600 .78rem/1 var(--texte); padding: .5rem .75rem; min-height: 34px; border: 0; border-radius: 999px; background: transparent; color: #15172b; cursor: pointer; white-space: nowrap; }
-.jeu-offres button:hover { background: rgba(21,23,43,.08); }
-.jeu-offres button[aria-pressed="true"] { background: #15172b; color: #fffaf4; }
-.jeu-scene button:focus-visible, .jeu-scene a:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; }
-.jeu-compte { position: absolute; right: 18px; top: 16px; z-index: 4; max-width: 15rem; cursor: auto; font: 600 .8rem/1.2 var(--texte); text-align: right; color: #15172b; background: rgba(255,255,255,.82); border-radius: 14px; padding: .6rem .8rem; border: 1px solid rgba(28,32,64,.1); }
-.jeu-compte b { display: block; font: 400 1.7rem/1 var(--titre); }
-.jeu-compte span { display: block; }
-.jeu-suite { display: inline-block; white-space: nowrap; margin-top: .5rem; padding: .5rem .75rem; border-radius: 999px; background: #ff6b4a; color: #1c0d08; font: 700 .78rem/1 var(--texte); text-decoration: none; animation: jf-in .4s cubic-bezier(.2,.7,.2,1); }
-.jeu-suite[hidden] { display: none; }
-.jeu-suite:hover { background: #ff8366; }
-.jeu-scene.ouverte .jeu-titre { opacity: .22; }
+.jeu-scene button:focus-visible, .jeu-scene a:focus-visible { outline: 2px solid var(--lueur); outline-offset: 4px; }
 
-/* Les exigences : de vrais boutons, posés sur l'eau par jeu.js (transform), qu'on touche, attrape et lance. */
+/* en haut à gauche, l'offre qu'on lit ; en haut à droite, le score et sa légende */
+.jeu-marque, .jeu-cap { font: 500 .68rem/1.4 var(--texte); letter-spacing: .2em; text-transform: uppercase; color: var(--gris); }
+.jeu-marque { position: absolute; left: clamp(20px, 3vw, 40px); top: clamp(18px, 2.6vw, 34px); z-index: 2; margin: 0; pointer-events: none; }
+.jeu-marque b { display: block; margin-top: .45rem; font: 400 1.45rem/1.15 var(--titre); letter-spacing: 0; text-transform: none; color: var(--creme); }
+.jeu-compte { position: absolute; right: clamp(20px, 3vw, 40px); top: clamp(18px, 2.6vw, 34px); z-index: 4; max-width: 13rem; display: grid; justify-items: end; text-align: right; font: 400 .82rem/1.35 var(--texte); color: var(--creme); transition: opacity .6s ease; }
+.jeu-compte.vide { opacity: 0; visibility: hidden; }
+.jeu-compte b { margin: .3rem 0 .55rem; font: 400 clamp(2.4rem, 3.6vw, 3.1rem)/1 var(--titre); letter-spacing: -.02em; }
+.jl { display: flex; flex-direction: row-reverse; align-items: center; gap: .6rem; padding: .16rem 0; font-variant-numeric: tabular-nums; }
+.jeu-detail { margin-right: calc(12px + .6rem); color: var(--lueur); font-size: .78rem; }              /* sous « à combler », aligné sur les mots */
+.jeu-detail[hidden] { display: none; }
+.jeu-compte .jl, .jeu-detail { transition: opacity .3s ease; }
+.jeu-compte.reduit :is(.jl, .jeu-detail) { opacity: 0; }                                              /* la fiche passe dessus : on ne garde que le chiffre */
+
+/* une sphère dessinée par la feuille de style : dans la légende, dans la fiche, et dans toute la scène quand la 3D n'est pas possible */
+.perle, .exi > i { flex: none; border-radius: 50%; background: var(--ombre); }
+.perle { width: 12px; height: 12px; }
+.jl[data-statut="absent"] .perle { box-shadow: inset 0 0 0 1px rgba(178,164,245,.75); }
+[data-statut="present"] > .perle, [data-statut="present"] > .jf-tete > .perle, .exi[data-statut="present"] > i, .exi.si > i { background: var(--claire); }
+[data-statut="partiel"] > .perle, [data-statut="partiel"] > .jf-tete > .perle, .exi[data-statut="partiel"]:not(.si) > i { background: linear-gradient(var(--a, 90deg), #ffe9c8 0 38%, #ffab7c 49%, rgba(240,110,130,0) 56%), var(--ombre); }
+
+/* le titre, tant que le CV n'est pas posé */
+.jeu-titre { position: absolute; left: 0; right: 0; top: 47%; translate: 0 -50%; text-align: center; pointer-events: none; z-index: 1; color: var(--creme); transition: opacity .6s ease, scale .8s ease; }
+.jeu-scene.pose .jeu-titre { opacity: 0; scale: .97; }
+.jeu-scene.ouverte .jeu-titre { opacity: 0; }
+.jeu-titre small { display: block; font: 400 clamp(1.1rem, 2vw, 1.6rem)/1 var(--titre); font-style: italic; color: var(--gris); margin-bottom: .4rem; }
+.jeu-titre strong { display: block; font: 400 clamp(3rem, 9vw, 8rem)/.95 var(--titre); letter-spacing: -.03em; }
+.jeu-titre strong i, .jeu-cv i { font-style: normal; color: #ff6b4a; }
+.jeu-titre span { display: block; margin-top: 1rem; font: 400 clamp(.95rem, 1.4vw, 1.05rem)/1.4 var(--texte); color: var(--gris); }
+.jeu-cv { display: none; }
+.jeu-scene.pose .jeu-cv { display: block; position: absolute; left: 0; top: 0; z-index: 1; margin: 0; pointer-events: none; font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1 var(--titre); letter-spacing: -.01em; color: #1c2040; animation: jf-in .7s cubic-bezier(.2,.7,.2,1); }
+
+/* les exigences : de vrais boutons, une sphère et son texte. Le diamètre suit le poids : la surface vaut 3, 2 ou 1. */
 .jeu-exis { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.exi { --c: #7a4fd6; pointer-events: auto; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: .55rem; height: 34px; padding: 0 .9rem 0 .75rem; border: 0; border-radius: 17px;
-  background: #fff; color: #1c2040; font: 600 14px/1 var(--texte); white-space: nowrap; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; will-change: transform;
-  box-shadow: 0 6px 14px rgba(28,32,64,.16); transition: background-color .35s ease, box-shadow .25s ease; }
-.exi::before { content: ""; position: absolute; inset: -7px -3px; border-radius: 24px; }   /* zone de toucher plus large que la pastille */
-.exi[data-niveau="obligatoire"] { --c: #c63a18; }
-.exi[data-niveau="souhaitee"] { --c: #2a5bd7; }
-.exi i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); transition: background-color .35s ease, box-shadow .25s ease; }
-.exi small { position: absolute; right: -6px; top: -11px; padding: 0 7px; border-radius: 9px; background: var(--c); color: #fff; font: 700 10px/18px var(--texte); }
+.exi { --d: 27px; pointer-events: auto; position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 13px; min-height: 30px; margin: 0; padding: 0; border: 0; background: none; color: var(--creme);
+  font: 500 14.5px/1.2 var(--texte); text-align: left; white-space: nowrap; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; will-change: transform; text-shadow: 0 1px 12px rgba(10,12,40,.7), 0 0 2px rgba(10,12,40,.5); }
+.exi::before { content: ""; position: absolute; inset: -5px -6px; }                                    /* zone de toucher plus large que le dessin */
+.exi.gauche { flex-direction: row-reverse; text-align: right; }
+.exi[data-niveau="souhaitee"] { --d: 38px; }
+.exi[data-niveau="obligatoire"] { --d: 47px; }
+@media (max-height: 760px) { .exi { --d: 23px; } .exi[data-niveau="souhaitee"] { --d: 32px; } .exi[data-niveau="obligatoire"] { --d: 40px; } }      /* fenêtre basse */
+.exi > i { width: var(--d); height: var(--d); }
+.jeu-scene.tri .exi > i { background: none; }
+.exi small { display: block; margin-top: 5px; font: 500 .64rem/1 var(--texte); letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
 .exi small:empty { display: none; }
-.exi[data-statut="present"] { background: #e3f3ea; --c: #18804d; }
-.exi[data-statut="partiel"] { background: #fff1d1; --c: #a8670a; }
-.exi[data-statut="absent"] { background: #ffe3db; --c: #c63a18; }
-.exi.si { background: #eef8f2; --c: #18804d; outline: 2px dashed #18804d; outline-offset: 2px; }
-.exi.touchee i { box-shadow: 0 0 0 3px rgba(28,32,64,.14); }
-.exi:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.95), 0 12px 24px rgba(17,21,58,.38); }
-.exi.choisie { box-shadow: 0 0 0 3px #ffd9a8, 0 12px 24px rgba(17,21,58,.42); z-index: 1; }
-.exi.tenue { cursor: grabbing; z-index: 2; box-shadow: 0 18px 30px rgba(17,21,58,.45); }
-.jeu-scene.etroit .exi { height: 30px; font-size: 12px; padding: 0 .7rem 0 .6rem; gap: .45rem; border-radius: 15px; }
-html[data-nuit] .exi { background: #232a5c; color: #f7f1e8; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
-html[data-nuit] .exi[data-statut="present"], html[data-nuit] .exi.si { background: #1f5c42; }
-html[data-nuit] .exi[data-statut="partiel"] { background: #5c4a1a; }
-html[data-nuit] .exi[data-statut="absent"] { background: #5c2418; }
-html[data-nuit] .exi.touchee i { box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
+.exi[data-statut="present"] small, .exi.si small { color: var(--lueur); }
+.exi > i { outline: 1px solid rgba(251,246,239,0); outline-offset: 3px; transition: outline-color .3s ease, outline-offset .3s ease; }
+.exi:hover > i { outline-color: rgba(251,246,239,.55); outline-offset: 5px; }
+.exi.choisie > i { outline: 1.5px solid rgba(251,246,239,.95); outline-offset: 6px; }
+.exi[data-elim][data-statut="absent"]:not(.si) > i { box-shadow: 0 0 0 1.5px #ff6b4a; }                 /* le critère éliminatoire qui manque : c'est lui qui plafonne */
+.exi.si > i { outline: 1.5px dashed var(--lueur); outline-offset: 6px; }
+.exi.tenue { cursor: grabbing; z-index: 2; }
+.exi.voilee { opacity: 0 !important; visibility: hidden; transition: opacity .25s, visibility .25s; }      /* sous la fiche ouverte */
 
-/* La fiche d'une exigence : d'où elle vient, ce qu'elle pèse, ce que le CV en prouve, ce que le score y gagnerait. */
-.jeu-fiche { --c: #7a4fd6; align-self: flex-start; position: relative; width: min(23.5rem, 100%); padding: 1rem 1.1rem 1.05rem; border-radius: 14px; background: rgba(255,253,249,.96); color: #15172b;
-  border: 1px solid rgba(28,32,64,.1); box-shadow: 0 24px 50px -20px rgba(8,10,34,.75); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); cursor: auto; text-align: left;
-  -webkit-user-select: text; user-select: text; animation: jf-in .35s cubic-bezier(.2,.7,.2,1); }
+/* en bas : les offres d'exemple à gauche, l'étape suivante à droite */
+.jeu-bas { position: absolute; left: clamp(20px, 3vw, 40px); right: clamp(20px, 3vw, 40px); bottom: 0; z-index: 5; display: flex; flex-direction: column; pointer-events: none; }
+.jeu-bas > * { pointer-events: auto; }
+.jeu-aide { display: flex; justify-content: space-between; align-items: center; gap: .6rem 2rem; min-height: 78px; border-top: 1px solid var(--filet); }
+.jeu-offres { display: flex; gap: clamp(1.2rem, 2.4vw, 2.2rem); }
+.jeu-offres button, .jeu-acte { font: 500 .7rem/1 var(--texte); letter-spacing: .18em; text-transform: uppercase; color: inherit; cursor: pointer; white-space: nowrap; }
+.jeu-offres button { min-height: 44px; padding: 0; border: 0; color: var(--gris); background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(50% + 1.15em) / 0 1px; transition: background-size .35s, color .3s; }
+.jeu-offres button:hover { color: var(--creme); }
+.jeu-offres button[aria-pressed="true"] { color: var(--creme); background-size: calc(100% - .18em) 1px; }
+.jeu-actes { display: flex; gap: .7rem; }
+.jeu-acte { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.5rem; border: 1px solid rgba(251,246,239,.55); background: none; text-decoration: none; transition: background .3s, color .3s, border-color .3s; }
+.jeu-acte:hover { border-color: var(--creme); background: rgba(251,246,239,.12); }
+.jeu-acte.plein { background: var(--creme); border-color: var(--creme); color: #15172b; }
+.jeu-acte.plein:hover { background: #fff; }
+.jeu-acte[hidden] { display: none; }
+a.jeu-acte { animation: jf-in .5s cubic-bezier(.2,.7,.2,1); }
+
+/* la fiche d'une exigence : une feuille de papier. D'où elle vient, ce qu'elle pèse, ce que le CV en prouve, ce que le score y gagnerait. */
+.jeu-fiche { align-self: flex-start; position: relative; width: min(24rem, 100%); max-height: min(430px, max(404px, calc(78vh - 200px))); overflow-y: auto; margin-bottom: 18px; padding: 1.25rem 1.35rem 1.35rem; border-radius: 2px; background: #fffdf9; color: #15172b; box-shadow: 0 24px 50px -20px rgba(8,10,34,.75);
+  text-align: left; -webkit-user-select: text; user-select: text; animation: jf-in .4s cubic-bezier(.2,.7,.2,1); }
+.jeu-fiche.droite { align-self: flex-end; }
 .jeu-fiche[hidden] { display: none; }
 .jeu-fiche:focus { outline: none; }
-.jeu-fiche[data-niveau="obligatoire"] { --c: #c63a18; }
-.jeu-fiche[data-niveau="souhaitee"] { --c: #2a5bd7; }
 @keyframes jf-in { from { opacity: 0; translate: 0 10px; } }
-.jf-fermer { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: #6b655d; font: 400 1.5rem/1 var(--texte); cursor: pointer; }
-.jf-fermer:hover { background: rgba(21,23,43,.07); color: #15172b; }
-.jf-niveau { display: flex; align-items: center; gap: .45rem; margin: 0 2.4rem .4rem 0; font: 700 .7rem/1.3 var(--texte); letter-spacing: .05em; text-transform: uppercase; color: var(--c); }
-.jf-niveau::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-.jf-titre { margin: 0 0 .7rem; font: 400 1.4rem/1.15 var(--titre); color: #15172b; }
-.jf-cite { margin: 0 0 .55rem; font: 400 .9rem/1.45 var(--texte); color: #15172b; }
+.jf-fermer { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; background: none; color: #5d6072; font: 300 1.6rem/1 var(--texte); cursor: pointer; }
+.jf-fermer:hover { color: #15172b; }
+.jeu-scene .jeu-fiche button:focus-visible { outline-color: #ff6b4a; }
+.jf-tete { display: grid; grid-template-columns: auto 1fr; column-gap: .9rem; align-items: center; margin: 0 2.2rem .95rem 0; }
+.jf-tete .perle { --d: 22px; grid-row: 1 / span 2; width: var(--d); height: var(--d); justify-self: center; }
+.jeu-fiche[data-niveau="souhaitee"] .perle { --d: 31px; } .jeu-fiche[data-niveau="obligatoire"] .perle { --d: 38px; }
+.jf-niveau { margin: 0; font: 500 .64rem/1.5 var(--texte); letter-spacing: .13em; text-transform: uppercase; color: #5d6072; }
+.jf-titre { margin: .15rem 0 0; font: 400 1.35rem/1.15 var(--titre); }
+.jf-cite { margin: 0 0 .75rem; font: 400 .95rem/1.45 var(--texte); }
 .jf-cite[hidden] { display: none; }
-.jf-cite span { display: block; font: 700 .66rem/1.5 var(--texte); letter-spacing: .07em; text-transform: uppercase; color: #6b655d; }
-.jf-cite em { font-style: italic; }
-.jf-verdict { margin: .15rem 0 0; padding: .5rem .65rem; border-radius: 8px; background: #f1ece4; color: #3d3a35; font: 600 .86rem/1.4 var(--texte); }
-.jeu-fiche[data-statut="present"] .jf-verdict { background: #e3f3ea; color: #0f5c36; }
-.jeu-fiche[data-statut="partiel"] .jf-verdict { background: #fff1d1; color: #7a4a05; }
-.jeu-fiche[data-statut="absent"] .jf-verdict { background: #ffe3db; color: #8f2a10; }
-.jf-regle { margin: .55rem 0 0; font: 400 .84rem/1.45 var(--texte); color: #4a4640; }
+.jf-cite span { display: block; margin-bottom: .1rem; font: 500 .64rem/1.5 var(--texte); letter-spacing: .13em; text-transform: uppercase; color: #5d6072; }
+.jf-cite em { font: italic 400 1rem/1.4 var(--titre); }
+.jf-verdict { margin: .2rem 0 0; padding: .6rem .8rem; border-left: 2px solid #b9b3a8; background: #f4f0e8; color: #3d3a35; font: 500 .88rem/1.45 var(--texte); }
+.jf-verdict[data-statut="present"] { border-color: #18804d; background: #edf6f0; color: #0f5c36; }
+.jf-verdict[data-statut="partiel"] { border-color: #c98412; background: #fdf4e0; color: #7a4a05; }
+.jf-verdict[data-statut="absent"] { border-color: #ff6b4a; background: #fdefe9; color: #8f2a10; }
+.jf-regle { margin: .75rem 0 0; font: 400 .86rem/1.5 var(--texte); color: #4a4d5e; }
 .jf-regle[hidden] { display: none; }
-.jf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; margin-top: .75rem; }
+.jf-actions { display: flex; align-items: center; gap: .6rem .9rem; margin-top: .95rem; }
 .jf-actions:not(:has(> :not([hidden]))) { display: none; }
-.jf-actions button { min-height: 38px; padding: .5rem .9rem; border-radius: 999px; border: 1px solid #15172b; background: #15172b; color: #fffaf4; font: 600 .8rem/1 var(--texte); cursor: pointer; }
+.jf-actions button { flex: none; min-height: 44px; padding: 0 1.1rem; border: 1px solid #15172b; background: #15172b; color: #fffaf4; font: 500 .82rem/1 var(--texte); cursor: pointer; transition: background .3s, color .3s; }
+.jf-actions button:hover { background: #2a2d52; }
 .jf-actions button[hidden], .jf-gain[hidden] { display: none; }
-#jf-si { background: transparent; color: #15172b; }
-#jf-si:hover { background: rgba(21,23,43,.07); }
-#jf-si[aria-pressed="true"] { background: #18804d; border-color: #18804d; color: #fff; }
-.jf-gain { font: 700 .84rem/1.3 var(--texte); color: #0f5c36; }
-.jf-gain.nul { color: #6b655d; font-weight: 500; }
-/* La scène en vraie 3D (jeu3d) : chaque exigence est une sphère, que le CV éclaire. Le bouton reste là : sa pastille
-   devient la place de la sphère, son texte se lit à côté, sans fond, dans la typo du site. */
-.jeu-cv { display: none; }
-.jeu-scene.tri.pose .jeu-titre { opacity: 0; }
-.jeu-scene.tri > canvas:not(.jeu-3d) { display: none; }
-.jeu-scene.tri .exi, html[data-nuit] .jeu-scene.tri .exi { --d: 27px; display: inline-grid; grid-template-columns: var(--d) auto; column-gap: 11px; row-gap: 3px; align-content: center; align-items: center; justify-items: start;
-  height: auto; min-height: max(var(--d), 30px); padding: 0 4px 0 0; border-radius: 999px; background: none; box-shadow: none; color: #fbf6ef; font: 500 14px/1.15 var(--texte); text-align: left;
-  text-shadow: 0 1px 12px rgba(10,12,40,.7), 0 0 2px rgba(10,12,40,.5); transition: none; }
-.jeu-scene.tri .exi[data-niveau="souhaitee"] { --d: 38px; }
-.jeu-scene.tri .exi[data-niveau="obligatoire"] { --d: 46px; }
-.jeu-scene.tri .exi i { grid-row: 1 / span 2; width: var(--d); height: var(--d); background: none; box-shadow: none; transition: box-shadow .3s ease; }
-.jeu-scene.tri .exi small { position: static; padding: 0; background: none; color: rgba(251,246,239,.74); font: 500 .58rem/1 var(--texte); letter-spacing: .17em; text-transform: uppercase; }
-.jeu-scene.tri .exi[data-statut="present"] small, .jeu-scene.tri .exi.si small { color: #ffd9a8; }
-.jeu-scene.tri .exi:hover i { box-shadow: 0 0 0 1px rgba(251,246,239,.45); }
-.jeu-scene.tri .exi.choisie i { box-shadow: 0 0 0 1.5px rgba(251,246,239,.95), 0 0 0 7px rgba(251,246,239,.12); }
-.jeu-scene.tri .exi.si { outline: 0; }
-.jeu-scene.tri .exi.si i { box-shadow: none; outline: 1.5px dashed #ffd9a8; outline-offset: 4px; }
-.jeu-scene.tri .exi[data-elim][data-statut="absent"]:not(.si) i { box-shadow: 0 0 0 1.5px #ff6b4a; }      /* le critère éliminatoire qui manque : c'est lui qui plafonne */
-/* Petit écran : le titre monte, les exigences se rangent en liste sous lui (les plus lourdes en haut). */
-.jeu-scene.tri.etroit .jeu-titre { top: 70px; translate: 0 0; }
-.jeu-scene.tri.etroit .jeu-titre span { display: none; }
-.jeu-scene.tri.etroit .exi { font-size: 12.5px; column-gap: 10px; row-gap: 2px; --d: 17px; min-height: 26px; grid-template-columns: 30px auto auto; }
-.jeu-scene.tri.etroit .exi i { justify-self: center; grid-row: 1; }
-.jeu-scene.tri.etroit .exi small { grid-column: 3; grid-row: 1; margin-left: 2px; font-size: .54rem; letter-spacing: .14em; }      /* l'état se lit au bout de la ligne */
-.jeu-scene.tri.etroit .exi[data-niveau="souhaitee"] { --d: 24px; }
-.jeu-scene.tri.etroit .exi[data-niveau="obligatoire"] { --d: 30px; }
-.jeu-scene.tri.pose .jeu-cv { display: block; position: absolute; left: 0; top: 0; z-index: 1; margin: 0; pointer-events: none; font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1 var(--titre); letter-spacing: -.01em; color: #1c2040; animation: jf-in .6s cubic-bezier(.2,.7,.2,1); }
-.jeu-cv i { font-style: normal; color: #ff6b4a; }
-.jeu-mention-3d { display: none; }
-.jeu-scene.tri ~ .jeu-mention .jeu-mention-3d { display: inline; }
-@media (prefers-reduced-motion: reduce) { .jeu-fiche, .jeu-suite { animation: none; } .exi { transition: none; } }
-.jeu-mention { margin-top: .9rem; font-size: .85rem; color: #6b655d; }
-html[data-nuit] .jeu-mention { color: #a9a6b8; }
-@media (max-width: 640px) { .jeu-scene { height: 600px; } .jeu-compte { top: 10px; right: 10px; padding: .45rem .6rem; max-width: 12.5rem; font-size: .74rem; } .jeu-suite { font-size: .72rem; padding: .5rem .65rem; } .jeu-compte b { font-size: 1.3rem; } .jeu-marque { display: none; } .jeu-titre { top: 44%; padding: 0 14px; }
-  .jeu-bas { left: 8px; right: 8px; bottom: 10px; gap: .45rem; } .jeu-aide { gap: .35rem; } .jeu-offres button { padding: .5rem .6rem; font-size: .74rem; }
-  .jeu-fiche { width: 100%; max-height: 430px; overflow-y: auto; padding: .85rem .95rem .9rem; } .jf-titre { font-size: 1.2rem; margin-bottom: .55rem; } .jf-cite { font-size: .86rem; } }
+#jf-si { background: none; color: #15172b; }
+#jf-si:hover { background: #f4f0e8; }
+#jf-si[aria-pressed="true"] { border-style: dashed; }
+.jf-gain { font: 600 .88rem/1.3 var(--texte); color: #0f5c36; font-variant-numeric: tabular-nums; }
+.jf-gain.nul { color: #5d6072; font-weight: 400; }
+
+.jeu-mention { font-size: .85rem; line-height: 1.6; color: #5d6072; text-wrap: pretty; }
+html[data-nuit] .jeu-mention { color: #a9aecd; }
+
+/* tablette et téléphone : le titre en haut, les exigences en liste dessous (les plus lourdes d'abord), l'état au bout de la ligne */
+.jeu-scene.liste .jeu-marque, .jeu-scene.liste .jeu-titre span { display: none; }
+.jeu-scene.liste .jeu-titre { top: clamp(30px, 6vw, 44px); translate: 0 0; }
+.jeu-scene.liste .exi { --d: 23px; --dm: 40px; gap: 0; }
+.jeu-scene.liste .exi[data-niveau="souhaitee"] { --d: 33px; }
+.jeu-scene.liste .exi[data-niveau="obligatoire"] { --d: 40px; }
+.jeu-scene.liste .exi > i { margin: 0 calc((var(--dm) - var(--d)) / 2 + 14px) 0 calc((var(--dm) - var(--d)) / 2); }     /* les textes s'alignent, quelle que soit la sphère */
+.jeu-scene.liste .exi > span { display: flex; align-items: baseline; gap: 11px; }
+.jeu-scene.liste .exi small { margin: 0; }
+.jeu-scene.liste .jeu-fiche { width: calc(49% - 54px); max-height: 500px; }                          /* à côté de la liste */
+.jeu-scene.liste .jeu-offres { gap: 1.1rem; }
+.jeu-scene.liste :is(.jeu-offres button, .jeu-acte) { letter-spacing: .1em; }
+.jeu-scene.liste .jeu-acte { padding: 0 .85rem; }
+.jeu-scene.liste .jeu-aide { gap: .6rem 1rem; }
+.jeu-scene.liste .jf-actions { flex-wrap: wrap; }
+/* téléphone : la fiche prend la place de la liste ; la lumière et le score restent au-dessus */
+.jeu-scene.etroit { height: 590px; }
+.jeu-scene.etroit .exi { --d: 16px; --dm: 27px; font-size: 13px; min-height: 28px; }
+.jeu-scene.etroit .exi[data-niveau="souhaitee"] { --d: 22px; }
+.jeu-scene.etroit .exi[data-niveau="obligatoire"] { --d: 27px; }
+.jeu-scene.etroit .exi small { font-size: .6rem; letter-spacing: .13em; }
+.jeu-scene.etroit .jeu-compte { right: 18px; top: 14px; max-width: 10.5rem; font-size: .78rem; }
+.jeu-scene.etroit .jeu-compte b { margin: 0 0 .25rem; font-size: 2rem; }
+.jeu-scene.etroit .jeu-compte:not(.dit) .jeu-cap { display: none; }
+.jeu-scene.etroit .jl { padding: .06rem 0; line-height: 1.3; }
+.jeu-scene.etroit .jeu-detail { font-size: .74rem; line-height: 1.3; }
+.jeu-scene.etroit .jeu-compte.dit .jeu-cap { font-size: .6rem; letter-spacing: .14em; }
+.jeu-scene.etroit .jeu-bas { left: 0; right: 0; }
+.jeu-scene.etroit .jeu-aide { flex-direction: column; justify-content: center; gap: 2px; min-height: 0; margin: 0 16px; padding: 2px 0 14px; }
+.jeu-scene.etroit .jeu-offres { justify-content: space-between; width: 100%; gap: .6rem; }
+.jeu-scene.etroit .jeu-offres button { font-size: .66rem; letter-spacing: .1em; }
+.jeu-scene.etroit .jeu-offres button[aria-pressed="true"] { background-size: calc(100% - .1em) 1px; }
+.jeu-scene.etroit .jeu-actes { width: 100%; }
+.jeu-scene.etroit .jeu-acte { flex: 1 1 auto; padding: 0 .7rem; font-size: .66rem; letter-spacing: .1em; }
+.jeu-scene.etroit .jeu-fiche { width: auto; align-self: stretch; margin: 0 8px 10px; padding: 1.05rem 1.1rem 1.15rem; max-height: 392px; }
+.jeu-scene.etroit .jf-actions { flex-wrap: nowrap; }
+.jeu-scene.etroit .jf-actions button { padding: 0 .9rem; }
+@media (prefers-reduced-motion: reduce) { .jeu-fiche, a.jeu-acte, .jeu-scene.pose .jeu-cv { animation: none; } .jeu-titre, .jeu-compte { transition: none; } }

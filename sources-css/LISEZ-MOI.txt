@@ -7,7 +7,7 @@ juste.css (atelier ; l'accueil a sa propre feuille, accueil.css)
     luxe.css, motion.css, typo.css, clair.css, plus.css
   (ces fichiers sont les originaux : on ne les modifie pas).
   Puis les couches, recollées dans cet ordre :
-    elan.css, elan-heros.css, elan-demo.css, elan-nav.css, elan-atelier.css, elan-film.css, elan-pro.css, elan-jeu.css,
+    elan.css, elan-heros.css, elan-demo.css, elan-nav.css, elan-atelier.css, elan-film.css, elan-pro.css,
     elan-approfondi.css (analyse approfondie et offres du moment dans l'atelier), elan-simple.css, simple-commun.css
 
 pages.css (pages de contenu : modèles, suivi, guides, métiers, fiches, pages légales, 404, merci)
@@ -20,7 +20,7 @@ Où écrire
   JUSTE ou PAGES de assembler.py. Les dernières couches l'emportent sur les autres : elan-simple.css (atelier),
   pages-simple.css (pages de contenu) et simple-commun.css (les deux). Elles portent le style « simple » de l'accueil :
   même en-tête (la marque au centre, le menu centré dessous), mêmes boutons (rectangle, trait fin), même pied sur toutes les pages.
-  L'accueil a sa propre feuille, accueil.css (simple.css puis elan-jeu.css).
+  L'accueil a sa propre feuille, accueil.css (simple.css puis elan-jeu.css, la scène « Touchez-les », qui n'existe que là).
 
 La couche « élan » (elan.css, pages-elan.css, et le script ../elan.js) porte le motion design :
 lecture en direct dans le héros, titres mot à mot, fil d'étapes du cadran, retour visuel de la démo et de l'atelier.
@@ -71,13 +71,14 @@ Scène de l'accueil « Touchez-les » (../jeu.js, elan-jeu.css)
     sphère pleine       = le CV le prouve ; à moitié éclairée, du côté du CV = en partie ; dans l'ombre = à combler
     le trait de lumière = du CV à l'exigence ouverte (plein si présent, en tirets si en partie, absent si rien)
     l'anneau en tirets  = « et si c'était vrai » (simulation) ; l'anneau corail = critère éliminatoire qui manque
-    l'ordre             = du plus lourd au plus léger : en liste sur téléphone, dans le sens des aiguilles d'une montre sur grand écran
-  Deux versions du même jeu, mêmes boutons, même calcul :
-    à plat (canvas 2D)  toujours chargée ; elle reste seule si l'appareil n'a pas de WebGL 2, si « réduire les animations »
-                        ou « économie de données » est activé, ou si la 3D échoue en route.
-    en 3D               ../jeu3d.min.mjs, chargé seulement quand la scène approche de l'écran. Les libellés restent du vrai
-                        texte HTML (lisibles, au clavier, par un lecteur d'écran) ; la 3D ne dessine que le fond, les sphères,
-                        leurs halos et le trait. Sur petit écran les exigences se rangent en liste sous le titre.
+    l'ordre             = du plus lourd au plus léger : dans le sens des aiguilles d'une montre sur grand écran, de haut en bas en liste
+    la légende du score = les mêmes trois sphères, comptées
+  Une seule disposition, deux façons de dessiner. jeu.js décide de tout (places, lecture, score, fiche, clavier) ; seul le dessin change :
+    en 3D               ../jeu3d.min.mjs, chargé quand la scène approche de l'écran et si l'appareil a WebGL 2. Il peint le fond, les
+                        sphères, les halos, les rayons. Les libellés restent du vrai texte HTML. Avec « réduire les animations », image fixe.
+    sans 3D             les sphères viennent de la feuille de style, la lumière du canvas 2D (pas de WebGL 2, « économie de données », ou panne).
+  Trois mises en page : couronne autour du CV (scène de 900 px et plus), liste à côté de la lumière (tablette), liste sous la lumière (moins de 700 px).
+  La fiche s'ouvre du côté opposé à l'exigence touchée ; ce qu'elle recouvre s'efface (classe « voilee ») et revient quand on la ferme.
   Fabriquer la 3D (sources dans ../sources-3d/) :
     fabriquer.py   script Blender (Cycles) : rend les deux matières de sphère, ../assets/3d/perle-ombre.webp et perle-lumiere.webp
                    (256 px). La vue 3D mélange les deux selon la part éclairée.
@@ -88,4 +89,4 @@ Scène de l'accueil « Touchez-les » (../jeu.js, elan-jeu.css)
                    puis augmenter le numéro dans jeu.js : import("./jeu3d.min.mjs?v=1") et creer({ version: "1" })
                    (le second sert aussi aux deux images), et celui de jeu.js?v=3 dans index.html.
   Essais à refaire après un changement : PC et téléphone, clavier, « Poser le CV », simulation (aide-soignant 75 % puis 84 %),
-  plafond de l'offre cariste (49 % puis 90 %), mode nuit, animations réduites, et navigateur sans WebGL (la version à plat doit rester).
+  plafond de l'offre cariste (49 % puis 90 %), mode nuit, animations réduites, navigateur sans WebGL, tablette, fenêtre basse (1024 x 700).

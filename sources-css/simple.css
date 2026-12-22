@@ -194,9 +194,8 @@ html[data-nuit] .volet { background: #141936; color: #f7f1e8; }
 .fin .bouton { margin-top: 2.6rem; }
 .fin-note { margin: 1.8rem auto 0; max-width: 34rem; font-size: .9rem; color: var(--doux); }
 
-/* la scène interactive garde son cadre, sans double marge */
-.essai .jeu-scene { border-radius: 2px; }
-.essai .jeu-mention { text-align: center; margin: 1.2rem auto 0; max-width: 40rem; }
+/* la scène interactive : sa légende, centrée dessous */
+.essai .jeu-mention { text-align: center; margin: 1.6rem auto 0; max-width: 44rem; }
 
 /* pied */
 .bas { border-top: 1px solid var(--fil); padding: clamp(56px, 8vw, 100px) 0 40px; font-size: .92rem; }
