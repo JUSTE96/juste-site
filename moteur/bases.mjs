@@ -1,5 +1,5 @@
 // Bases métiers : les attentes habituelles d'un métier et, pour chacune, une ligne de CV prête à compléter.
-// Sources écrites à la main dans donnees/bases/, compilées dans moteur/bases/<famille>.json. Ni IA, ni donnée de candidat.
+// Sources dans donnees/bases/, compilées dans moteur/bases/<famille>.json. Aucun appel à l'IA ici, aucune donnée de candidat.
 // Une base n'est jamais une annonce : quand il y a une offre, c'est l'offre qui fixe les exigences.
 import { ecart } from "./profil-cible.mjs";
 

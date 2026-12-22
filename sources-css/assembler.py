@@ -7,7 +7,7 @@ import os
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JUSTE = ['elan.css', 'elan-heros.css', 'elan-demo.css', 'elan-nav.css', 'elan-atelier.css', 'elan-film.css', 'elan-pro.css', 'elan-approfondi.css', 'elan-simple.css', 'simple-commun.css']
 ACCUEIL = ['simple.css', 'elan-jeu.css']
-PAGES = ['pages-elan.css', 'pages-outils.css', 'pages-nav.css', 'pages-modeles.css', 'pages-offres.css', 'pages-simple.css', 'simple-commun.css']
+PAGES = ['pages-elan.css', 'pages-outils.css', 'pages-nav.css', 'pages-modeles.css', 'pages-offres.css', 'pages-base-metier.css', 'pages-simple.css', 'simple-commun.css']
 def refaire(cible, marque, couches):
     p = os.path.join(RACINE, cible); s = open(p, encoding='utf-8').read()
     i = s.find(marque); assert i > 0, (cible, 'marque introuvable')

@@ -2,6 +2,9 @@
 // Le texte d'un CV est rangé par rubrique ; on le corrige sur la feuille, on règle la mise en page et l'espace, on imprime en PDF.
 // Tout se passe dans le navigateur. Rien n'est inventé : ce qui manque reste vide, s'affiche « à compléter » et ne s'imprime pas.
 import { DOMAINES } from "./moteur/exemples.mjs";
+import { METIERS } from "./moteur/metiers.mjs";
+import { chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
+import { chargerBase, nomMetier, blancs } from "./moteur/bases.mjs";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -70,7 +73,7 @@ const PRESETS = {
   serre: { marge: 12, lh: 1.3, gap: .85, gapExp: .5, taille: 9.5 },
 };
 const REGLAGES = () => ({ modele: "classique", accent: "#1c2040", police: "lora", ...PRESETS.equilibre });
-let etat = { cv: vide(), ordre: Object.keys(SECTIONS), caches: [], titres: {}, reglages: REGLAGES(), source: "exemple", exemple: 0 };
+let etat = { cv: vide(), ordre: Object.keys(SECTIONS), caches: [], titres: {}, base: null, reglages: REGLAGES(), source: "exemple", exemple: 0 };
 
 const feuille = $("feuille"), cadre = $("feuille-cadre");
 let minuteur = 0;
@@ -80,8 +83,14 @@ addEventListener("pagehide", () => { if (minuteur) ecrire(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && minuteur) ecrire(); });
 
 /* ---------- rendu de la feuille ---------- */
-const champ = (k, valeur, ph, balise = "span", cls = "") =>
-  `<${balise} class="${cls}" data-k="${k}" data-ph="${esc(ph)}" contenteditable="true" spellcheck="true">${esc(valeur)}</${balise}>`;
+// Un [blanc] est surligné ; la ligne (ou l'élément d'une liste) qui en contient ne s'imprime pas tant qu'il n'est pas rempli.
+const BLANC = /\[[^\]\n]*\]/;
+const surligner = (t) => esc(t).replace(/\[[^\]\n]*\]/g, (b) => `<mark class="blanc">${b}</mark>`);
+const enListe = (t) => t.split(" · ").map((x) => `<span class="${BLANC.test(x) ? "a-completer" : "pret"}">${surligner(x)}</span>`).join('<span class="sep"> · </span>');
+const champ = (k, valeur, ph, balise = "span", cls = "") => {
+  const trou = BLANC.test(valeur || ""), puces = cls === "cv-puces";
+  return `<${balise} class="${cls}${trou && !puces ? " a-completer" : ""}" data-k="${k}" data-ph="${esc(ph)}" contenteditable="true" spellcheck="true">${!trou ? esc(valeur) : puces ? enListe(valeur) : surligner(valeur)}</${balise}>`;
+};
 const bouton = (act, libelle, texte, extra = "") => `<button type="button" class="ecran outil" data-act="${act}" ${extra} aria-label="${esc(libelle)}" title="${esc(libelle)}">${texte}</button>`;
 
 function liste(cle, items, ph) {
@@ -111,7 +120,7 @@ function rendre(focus) {
       ${champ("titre", cv.titre, "Le métier visé, écrit comme dans l'offre", "p", "cv-titre")}
       ${champ("contact", cv.contact, "Ville · téléphone · e-mail", "p", "cv-contact")}
     </header>${etat.ordre.filter((id) => !etat.caches.includes(id)).map(rubrique).join("")}<div class="sauts ecran" aria-hidden="true"></div>`;
-  appliquer(); rendreRubriques();
+  appliquer(); rendreRubriques(); majExperiences();
   if (focus) { const el = feuille.querySelector(`[data-k="${focus}"]`); if (el) { el.focus(); placerFin(el); } }
 }
 function placerFin(el) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
@@ -166,7 +175,18 @@ feuille.addEventListener("input", (e) => {
   else { const { parent, cle } = chemin(k.startsWith("titres") ? k : "cv." + k); parent[cle] = t; }
   const rub = el.closest(".cv-rub");   // une rubrique sans texte ne s'imprime pas
   if (rub) rub.classList.toggle("cv-vide", ![...rub.querySelectorAll("[data-k]:not([data-k^='titres'])")].some((x) => x.textContent.trim()));
-  garder(); mesurer();
+  // Un blanc rempli perd son surlignage, et sa ligne redevient imprimable.
+  el.querySelectorAll("mark.blanc").forEach((m) => { if (!BLANC.test(m.textContent)) m.classList.remove("blanc"); });
+  if (el.matches(".a-completer") || el.querySelector(".a-completer")) [el, ...el.querySelectorAll(".a-completer")].forEach((x) => { if (x.matches(".a-completer") && !BLANC.test(x.textContent)) x.classList.replace("a-completer", "pret"); });
+  // Le nom d'un exemple remplacé par le vôtre : ce CV n'est plus celui d'un personnage.
+  if (k === "nom" && etat.source === "exemple") { etat.source = "vous"; marquerExemple(); }
+  if (/\.(poste|lieu)$/.test(k)) majExperiences();
+  garder(); mesurer(); direEtat();
+});
+// Un clic sur un blanc le sélectionne en entier : il suffit de taper.
+feuille.addEventListener("click", (e) => {
+  const m = e.target.closest?.("mark.blanc"); if (!m) return;
+  const r = document.createRange(); r.selectNodeContents(m); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
 });
 feuille.addEventListener("keydown", (e) => {
   const el = e.target.closest?.("[data-k]"); if (!el) return;
@@ -223,8 +243,8 @@ function marquerExemple() { choixEx.querySelectorAll("button").forEach((x) => x.
 choixEx.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
   if (etat.source === "vous" && !confirm("Remplacer votre CV par cet exemple ? Vos modifications seront perdues.")) return;
-  etat.cv = lireCv(DOMAINES[b.dataset.i].cv); etat.source = "exemple"; etat.exemple = Number(b.dataset.i); etat.titres = {};
-  marquerExemple(); rendre(); garder(); direEtat();
+  etat.cv = lireCv(DOMAINES[b.dataset.i].cv); etat.source = "exemple"; etat.exemple = Number(b.dataset.i); etat.titres = {}; etat.base = null;
+  marquerExemple(); rendre(); garder(); direEtat(); rendreBase();
 });
 
 // Votre CV
@@ -233,13 +253,109 @@ $("modele-remplir").addEventListener("click", () => {
   if (t.split(/\s+/).length < 15) { aide.textContent = "Collez au moins quelques lignes de votre CV : nom, expériences, formation."; aide.classList.add("erreur"); $("modele-cv").focus(); return; }
   aide.classList.remove("erreur"); aide.textContent = "Une rubrique par titre (Expériences, Formation, Compétences…), une expérience par ligne qui commence par ses dates.";
   if (etat.source === "vous" && !confirm("Remplacer le CV de la feuille par ce texte ? Vos corrections sur la feuille seront perdues.")) return;
-  etat.cv = lireCv(t); etat.source = "vous"; etat.titres = {}; marquerExemple(); rendre(); garder(); direEtat();
+  etat.cv = lireCv(t); etat.source = "vous"; etat.titres = {}; if (etat.base) etat.base.coches = {}; marquerExemple(); rendre(); garder(); direEtat(); rendreBase();
   $("t-apercu").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
 });
 $("modele-vider").addEventListener("click", () => {
   if (!confirm("Repartir d'une feuille vide ?")) return;
-  etat.cv = vide(); etat.cv.experiences.push({ poste: "", lieu: "", dates: "", details: [""] }); etat.source = "vous"; etat.titres = {};
-  marquerExemple(); rendre("nom"); garder(); direEtat();
+  etat.cv = vide(); etat.cv.experiences.push({ poste: "", lieu: "", dates: "", details: [""] }); etat.source = "vous"; etat.titres = {}; if (etat.base) etat.base.coches = {};
+  marquerExemple(); rendre("nom"); garder(); direEtat(); rendreBase();
+});
+
+/* ---------- partir d'un métier : les lignes prêtes de sa base, à cocher une par une ---------- */
+// Une case cochée veut dire « c'est mon cas ». Rien n'est posé d'office ; les [blancs] restent à remplir et ne s'impriment pas.
+const RANGS = [[1, "Indispensable"], [2, "Souhaité"], [3, "Un plus"]];
+const CIBLE = { D: "formation", H: "formation", P: "divers", L: "langues", Q: "qualites", O: "competences", "": "competences" };
+let base = null, metier = null;
+$("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetier(m))}"></option>`).join("");
+/** Texte posé sur la feuille : les rubriques en ligne (compétences, langues) prennent la forme courte. */
+function texteLigne(x, mission) {
+  if (x.lettre === "L") return `${x.ligne.split(",")[0]} ([niveau])`;
+  if (x.lettre === "O" || (x.lettre === "" && !mission)) return /\sou\s/.test(x.texte) ? `[${x.texte} : gardez le vôtre]` : x.texte;
+  return x.ligne;
+}
+async function choisirMetier(m) {
+  if (!m) return;
+  if (etat.source === "exemple") {   // un personnage fictif ne sert pas de point de départ à un vrai CV
+    etat.cv = vide(); etat.cv.experiences.push({ poste: "", lieu: "", dates: "", details: [""] }); etat.titres = {}; etat.source = "vous";
+  }
+  if (!etat.cv.titre) etat.cv.titre = nomMetier(m);
+  if (etat.base?.rome !== m.rome) etat.base = { rome: m.rome, coches: {} };
+  marquerExemple(); rendre(); garder(); direEtat();
+  $("metier-base").value = nomMetier(m);
+  await rendreBase();
+}
+async function rendreBase() {
+  const boite = $("base-lignes"), m = METIERS.find((x) => x.rome === etat.base?.rome);
+  metier = m || null; if (!m) { boite.innerHTML = ""; base = null; return; }
+  base = await chargerBase(m);
+  if (metier !== m) return;
+  if (!base) { boite.innerHTML = `<p class="m-note erreur">Les lignes de ce métier ne se sont pas chargées. Vérifiez votre connexion et réessayez.</p>`; return; }
+  boite.innerHTML = `<p class="m-note">Cochez ce qui est vrai pour vous : la ligne se pose sur la feuille. Remplissez ensuite les [blancs], ou effacez-les.</p>
+    <label class="base-ou" for="base-exp" id="base-ou">Poser les missions dans<select id="base-exp"></select></label>
+    ${RANGS.map(([n, titre]) => { const ls = base.map((x, i) => [x, i]).filter(([x]) => x.niveau === n && x.lettre !== "E"); return ls.length ? `<fieldset><legend>${titre}</legend>${ls.map(([x, i]) =>
+      `<label><input type="checkbox" data-base="${i}" ${etat.base.coches[i] ? "checked" : ""}><span>${esc(x.texte)}</span></label>`).join("")}</fieldset>` : ""; }).join("")}
+    <p class="m-note">Attentes habituelles, pas une annonce : <a href="metiers/${esc(ficheMetier(m))}.html#base">voir la fiche du métier</a>.</p>`;
+  majExperiences();
+}
+/** Expérience où se posent les missions cochées : le choix suit ce qui est écrit sur la feuille. */
+function majExperiences() {
+  const sel = $("base-exp"); if (!sel) return;
+  const xs = etat.cv.experiences, n = Math.min(Number(sel.value) || 0, Math.max(0, xs.length - 1));
+  sel.innerHTML = xs.map((x, i) => `<option value="${i}">${esc([x.poste || `Expérience ${i + 1}`, x.lieu].filter(Boolean).join(", ").slice(0, 60))}</option>`).join("");
+  sel.value = n; $("base-ou").hidden = xs.length < 2;
+}
+$("base-lignes").addEventListener("change", (e) => {
+  const i = e.target.dataset?.base; if (i === undefined || !base) return;
+  const x = base[i], cv = etat.cv;
+  if (e.target.checked) {
+    const n = Number($("base-exp")?.value ?? 0), exp = x.lettre === "" ? cv.experiences[n] : null, valeur = texteLigne(x, !!exp);
+    const tab = exp ? exp.details : cv[CIBLE[x.lettre]], morceaux = PUCES.has(CIBLE[x.lettre]) && !exp ? (x.lettre === "Q" ? valeur.split(/\s*,\s*/).map(maj) : [valeur]) : [valeur];
+    if (tab.length === 1 && !tab[0]) tab.length = 0;
+    const poses = morceaux.filter((v) => !tab.includes(v)); tab.push(...poses);
+    etat.base.coches[i] = poses;
+    rendre(); annoncer(`Ajouté : ${valeur}`);
+    const el = [...feuille.querySelectorAll("mark.blanc, li, .cv-puces")].find((y) => poses.some((v) => (y.closest("[data-k]") || y).textContent.includes(v)));
+    el?.closest("[data-k]")?.animate?.(calme ? [] : [{ background: "#ffe3d8" }, { background: "transparent" }], 1200);
+  } else {
+    const poses = etat.base.coches[i] || []; delete etat.base.coches[i];
+    let reste = 0;
+    for (const v of poses) {
+      const tab = [...cv.experiences.map((y) => y.details), cv.formation, cv.competences, cv.qualites, cv.langues, cv.divers].find((t) => t.includes(v));
+      if (tab) tab.splice(tab.indexOf(v), 1); else reste++;
+    }
+    rendre(); annoncer(reste ? "Vous avez modifié cette ligne : elle reste sur la feuille. Effacez-la là-bas si besoin." : "Ligne retirée.");
+    if (reste) $("modele-etat").textContent = "Vous avez modifié cette ligne : elle reste sur la feuille.";
+  }
+  garder(); if (e.target.checked) direEtat();
+});
+let attenteMetier;
+$("metier-base").addEventListener("input", (e) => {
+  clearTimeout(attenteMetier);
+  attenteMetier = setTimeout(() => {
+    const v = e.target.value.trim(), m = chercherMetier(v); $("metier-base-aide").hidden = !v || !!m || v.length < 3;
+    if (!m || etat.base?.rome === m.rome && base) return;
+    if (etat.source === "vous" && Object.keys(etat.base?.coches || {}).length && nomMetier(m).toLowerCase() !== v.toLowerCase()) return;   // des lignes sont cochées : on attend un nom complet
+    choisirMetier(m);
+  }, 350);
+});
+$("metier-base").addEventListener("change", (e) => { const m = chercherMetier(e.target.value); if (m && etat.base?.rome !== m.rome) choisirMetier(m); else if (m) e.target.value = nomMetier(m); });
+
+/* ---------- vers l'atelier : comparer ce CV à une offre ---------- */
+function texteDuCv() {
+  const cv = etat.cv, bon = (t) => t && t.trim() && !BLANC.test(t), l = [cv.nom, cv.titre, cv.contact, cv.profil].filter(bon);
+  const rub = (id, lignes) => { if (lignes.length && !etat.caches.includes(id)) l.push("", { experiences: "Expériences", divers: "Informations utiles" }[id] || SECTIONS[id], ...lignes); };
+  rub("experiences", cv.experiences.filter((x) => x.poste || x.details.some(bon)).flatMap((x) => [`${x.dates ? x.dates.replace(/Aujourd/, "aujourd") + " : " : ""}${[x.poste, x.lieu].filter(bon).join(", ")}`, ...x.details.filter(bon).map((d) => `- ${d}`)]));
+  rub("formation", cv.formation.filter(bon)); rub("competences", cv.competences.filter(bon)); rub("qualites", cv.qualites.filter(bon)); rub("langues", cv.langues.filter(bon)); rub("divers", cv.divers.filter(bon));
+  return l.join("\n").trim();
+}
+$("modele-mesurer").addEventListener("click", () => {
+  const cv = texteDuCv(); let offre = "";
+  try { offre = JSON.parse(sessionStorage.getItem(PASSE) || "null")?.offre || ""; } catch { /* */ }
+  // Au retour, ce même texte ne doit pas écraser la feuille.
+  etat.texteVenu = cv; ecrire();
+  try { sessionStorage.setItem(PASSE, JSON.stringify({ offre, cv })); } catch { /* stockage indisponible */ }
+  location.href = `atelier.html${!offre && etat.base ? `?metier=${ficheMetier(metier || METIERS.find((m) => m.rome === etat.base.rome))}` : ""}`;
 });
 
 // Modèle, couleur, police, taille
@@ -284,8 +400,9 @@ $("modele-zoom").addEventListener("click", (e) => { agrandi = !agrandi; e.curren
 $("modele-reglages-zero").addEventListener("click", () => { etat.reglages = REGLAGES(); etat.ordre = Object.keys(SECTIONS); etat.caches = []; appliquer(); rendre(); garder(); annoncer("Mise en page d'origine rétablie."); });
 
 function direEtat() {
-  const n = feuille.querySelectorAll(".cv-vide").length;
-  $("modele-etat").textContent = (etat.source === "exemple" ? `Exemple fictif : ${etat.cv.nom}. ` : "Votre CV, gardé dans ce navigateur seulement. ")
+  const n = feuille.querySelectorAll(".cv-vide").length, trous = feuille.querySelectorAll("mark.blanc").length;
+  $("modele-mesurer").hidden = etat.source !== "vous";
+  $("modele-etat").textContent = trous ? `${trous} blanc${trous > 1 ? "s" : ""} à remplir, surligné${trous > 1 ? "s" : ""} sur la feuille. Une ligne qui en garde un ne s'imprime pas.` : (etat.source === "exemple" ? `Exemple fictif : ${etat.cv.nom}. ` : "Votre CV, gardé dans ce navigateur seulement. ")
     + "Cliquez sur un texte pour l'écrire ; Entrée ajoute une ligne. " + (n ? `${n} rubrique${n > 1 ? "s" : ""} vide${n > 1 ? "s" : ""} : elle${n > 1 ? "s" : ""} ne s'imprime${n > 1 ? "nt" : ""} pas.` : "");
 }
 
@@ -301,3 +418,7 @@ if (venu && venu.split(/\s+/).length >= 15 && venu !== garde?.texteVenu) {
   if (ex >= 0) { etat.source = "exemple"; etat.exemple = ex; } else { etat.source = "vous"; $("modele-cv").value = venu; }
 } else if (!garde?.cv) { etat.cv = lireCv(DOMAINES[0].cv); }
 marquerExemple(); rendre(); direEtat(); garder();
+// Arrivée depuis une fiche métier ou l'atelier : modeles.html?metier=cariste
+const voulu = new URLSearchParams(location.search).get("metier"), venuDe = voulu && METIERS.find((m) => ficheMetier(m) === voulu);
+if (voulu) history.replaceState(null, "", location.pathname + location.hash);
+if (venuDe) choisirMetier(venuDe); else { if (etat.base) $("metier-base").value = nomMetier(METIERS.find((m) => m.rome === etat.base.rome) || { nom: "" }); rendreBase(); }

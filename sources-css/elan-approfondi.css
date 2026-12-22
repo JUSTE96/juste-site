@@ -13,6 +13,27 @@
 .offres-mini button span { color: var(--s-doux, #5d6072); font-size: .84rem; }
 .offres-mini button:hover b, .offres-mini button:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
 
+/* base métier : point de départ sans annonce */
+.base-metier { margin: .4rem 0 1.1rem; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--s-encre, #15172b); }
+.base-metier b { font: 500 1.05rem/1.3 var(--s-titre, serif); }
+.base-metier .aide { margin: .35rem 0 .8rem; }
+:is(.page-atelier, #s_) .base-metier .btn { min-height: 44px; padding: 0 1.1rem; }
+.note-base { margin: 0 0 1rem; padding: .8rem 1rem; border-left: 3px solid var(--corail, #ff6b4a); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); font-size: .95rem; }
+.cv-trame { margin: .2rem 0 .8rem; }
+
+/* « c'est mon cas » : la ligne prête, à compléter avant de l'ajouter */
+.plan .cas { margin-top: .7rem; }
+.plan .cas:has(textarea) { display: grid; gap: .45rem; padding: 1rem 1.1rem; border: 1px solid var(--s-fil, #15172b1f); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
+.cas label { font-weight: 500; font-size: .9rem; }
+.cas textarea, .cas select { width: 100%; box-sizing: border-box; min-height: 46px; padding: .65rem .8rem; border: 1px solid var(--s-fil, #15172b1f); border-radius: 0; background: #fff; color: #15172b; font: inherit; resize: vertical; }
+.cas textarea { field-sizing: content; }
+.cas :is(textarea, select):focus-visible { outline: 2px solid var(--s-encre, #15172b); outline-offset: 1px; }
+.cas .aide { margin: 0; min-height: 1.5em; }
+.cas .barre { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 0; }
+:is(.page-atelier, #s_) .cas .btn { min-height: 44px; padding: 0 1.1rem; }
+.cas .btn[aria-disabled="true"] { opacity: .5; }
+.cas-fait { margin: 0 0 .4rem; padding: .7rem .9rem; border-left: 3px solid var(--vert, #1f7a52); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
+
 /* gain d'un point du plan */
 .plan .gain { display: inline-block; margin-left: .6rem; padding: .18rem .5rem; border: 1px solid currentColor; color: var(--vert, #1f7a52);
   font: 500 .72rem/1.3 var(--s-texte, sans-serif); letter-spacing: .02em; white-space: nowrap; vertical-align: .1em; }
@@ -41,5 +62,5 @@
 .questions-entretien li::before { content: counter(q, decimal-leading-zero); grid-row: span 2; font: 400 1rem/1.4 var(--s-titre, serif); color: var(--s-doux, #5d6072); }
 .questions-entretien b { font-weight: 500; }
 .questions-entretien span { font-size: .9rem; color: var(--s-doux, #5d6072); }
-html[data-nuit] .lisibilite li, html[data-nuit] .marche-liste li { background: #ffffff0d; }
-@media print { .approfondi { break-before: page; } .offres-atelier { display: none; } }
+html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .plan .cas:has(textarea)) { background: #ffffff0d; }
+@media print { .approfondi { break-before: page; } .offres-atelier, .plan .cas { display: none; } }

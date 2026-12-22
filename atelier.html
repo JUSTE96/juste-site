@@ -70,8 +70,8 @@
         <p>Copiez le texte complet de l'annonce, rubriques comprises (missions, profil, avantages).</p>
         <label for="exemple" class="etiquette">Pas d'offre sous la main ?</label>
         <select id="exemple"><option value="">Choisir une offre d'exemple…</option></select>
-        <label for="metier-direct" class="etiquette">Ou une offre du moment</label>
-        <input id="metier-direct" class="champ-direct" type="search" list="metiers-liste" placeholder="Un métier : cariste, développeur web…" autocomplete="off">
+        <label for="metier-direct" class="etiquette">Ou partir d'un métier</label>
+        <input id="metier-direct" class="champ-direct" type="search" list="metiers-liste" placeholder="Cariste, vendeuse…" autocomplete="off">
         <datalist id="metiers-liste"></datalist>
         <div class="offres-atelier" id="offres-atelier" aria-live="polite"></div>
       </div>
@@ -92,6 +92,7 @@
       </div>
       <div class="etape-droite">
         <div class="bandeau-perime" id="p-perime" role="status"></div>
+        <p class="note-base" id="p-base" hidden><b>Base métier, pas une annonce.</b> Ce sont les attentes habituelles. Dès que vous avez une offre, collez-la : elle fixe les vraies exigences.</p>
         <div class="piece">
           <div class="piece-tete">
             <h3 class="intitule" id="p-intitule"></h3>
@@ -103,7 +104,7 @@
         <div class="signaux" id="p-signaux" hidden></div>
         <details class="reperes" id="p-reperes" hidden>
           <summary><span class="reperes-sommaire"><span class="petit-titre" id="r-titre"></span><span class="reperes-compte" id="r-compte"></span></span><i class="chevron" aria-hidden="true"></i></summary>
-          <p class="aide">D'après le référentiel public ROME de France Travail. Reprenez un terme seulement s'il décrit ce que vous avez vraiment fait.</p>
+          <p class="aide">Rien ici ne s'ajoute à votre CV : c'est de quoi lire l'annonce comme un recruteur.</p>
           <div id="r-listes"></div>
           <p class="aide reperes-suite"><a class="lien" id="r-fiche" href="metiers.html">Voir la fiche complète de ce métier</a></p>
         </details>
@@ -125,6 +126,7 @@
           <button class="bouton-lien lien" id="cv-exemple" type="button" hidden>Utiliser le CV d'exemple</button>
         </div>
         <p class="note-fictif" id="cv-fictif" hidden>CV d'exemple : une personne fictive, pour voir le résultat.</p>
+        <p class="aide cv-trame" id="cv-trame" hidden></p>
         <label class="sr" for="cv">Texte du CV</label>
         <div class="depot-zone lecteur" id="depot-zone"><textarea id="cv" rows="10" aria-describedby="aide-cv" placeholder="…ou collez ici le texte de votre CV. Vous pouvez aussi glisser le fichier dans ce cadre."></textarea></div>
         <div class="barre"><button class="btn plein" id="mesurer" type="button">Mesurer l'écart</button><span class="aide" id="aide-cv"></span></div>
@@ -167,7 +169,7 @@
         </div>
         <p class="actions-outils"><button class="bouton-lien lien" id="copier" type="button">Copier le plan</button><button class="bouton-lien lien" id="imprimer" type="button">Imprimer ou enregistrer en PDF</button><button class="bouton-lien lien" id="recommencer" type="button">Essayer une autre offre</button></p>
         <p class="aide" id="aide-actions" role="status" aria-live="polite"></p>
-        <p class="garde">Rien n'a été ajouté à votre CV. Les lignes ci-dessus sont des pistes : n'écrivez que ce que vous pouvez raconter en entretien.</p>
+        <p class="garde">Rien n'entre dans votre CV sans votre clic. N'écrivez que ce que vous pouvez raconter en entretien.</p>
         <div class="suite">
           <h3 class="petit-titre">Aller plus loin avec l'IA</h3>
           <p>Sept lecteurs simulés (logiciel de tri, recruteur, manager, autre candidat, patron, expert métier, sceptique) notent votre CV. Puis JusteCV le reformule ligne par ligne avec les mots de l'offre, en citant chaque ligne d'origine.</p>

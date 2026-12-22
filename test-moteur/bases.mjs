@@ -4,7 +4,7 @@
 // le métier, un CV fait des lignes remplies couvre le profil, un CV sans rapport reste bas, chaque attente a une ligne prête.
 import { readFileSync, readdirSync } from "node:fs";
 import { METIERS } from "../moteur/metiers.mjs";
-import { repereMetier } from "../moteur/reperes.mjs";
+import { repereMetier, chercherMetier } from "../moteur/reperes.mjs";
 import { profilCible, ecart } from "../moteur/profil-cible.mjs";
 import { deplier, texteBase, NIVEAUX, lignePour, blancs, insererDansCv, experiencesDuCv, comparer } from "../moteur/bases.mjs";
 
@@ -50,6 +50,14 @@ const c = comparer(deplier(bases.N1101), profilCible(offre), offre);
 verifier("CACES confirmé par l'offre", c.lignes.find((x) => x.texte.startsWith("CACES")).dansOffre);
 verifier("inventaires non écrits", !c.lignes.find((x) => x.texte.startsWith("Inventaires")).dansOffre);
 verifier("anglais ajouté par l'offre", c.ajouts.length === 1 && /Anglais/.test(c.ajouts[0].texte));
+
+// Recherche : les mots de tous les jours, au féminin comme au masculin.
+for (const [q, code] of Object.entries({ vendeuse: "D1214", "caissière": "D1505", serveuse: "G1803", "aide soignante": "J1501", "femme de ménage": "K1304", "femme de chambre": "G1501", nounou: "K1303",
+  "développeuse": "M1855", "assistante maternelle": "K1310", "infirmière": "J1506", "électricien": "F1602", "chauffeur": "N4105", "hôtesse d'accueil": "M1601", "comptable": "M1203", "agent immobilier": "C1504", "coiffeuse": "D1202",
+  "préparatrice de commandes": "N1103", "secrétaire": "M1607", "conductrice de bus": "N4103", "peintre": "F1606", "carist": "N1101" })) {
+  const m = chercherMetier(q); if (m?.rome !== code) pb.push(`recherche : « ${q} » donne ${m?.rome} ${m?.nom} au lieu de ${code}`);
+}
+if (chercherMetier("zzzzz") || repereMetier("Dresseur de licornes")) pb.push("recherche : un métier inventé ne doit rien donner");
 
 const moy = (t) => Math.round(t.reduce((a, b) => a + b, 0) / t.length);
 console.log(`${METIERS.length} métiers, ${Object.values(bases).reduce((n, b) => n + b.length, 0)} attentes, ${Object.values(bases).flat().filter((x) => blancs(x[3]).length).length} lignes avec des blancs`);

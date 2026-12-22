@@ -153,7 +153,7 @@ K1743
 1 Surveillance du stationnement et de la voie publique > Contrôle du stationnement sur [secteur]
 1 Constat d'infractions > Constats et procès-verbaux électroniques
 1 Prévention et renseignement du public > Prévention aux abords des écoles, renseignement
-1H Agrément du procureur et assermentation
+2H Agrément du procureur et assermentation
 2P Permis B
 2E Première expérience de contact avec le public
 3 Opérations funéraires et marchés > Surveillance des marchés et des événements
@@ -203,7 +203,7 @@ K1708
 3Q Sang-froid, discipline, sens du service public
 
 K2602
-1D Diplôme national de conseiller funéraire
+2D Diplôme national de conseiller funéraire
 1 Accueil et accompagnement des familles > Accompagnement de [nombre] familles par mois
 1 Organisation des obsèques > Organisation complète des obsèques et formalités
 1 Vente de prestations > Devis réglementaires et articles funéraires
@@ -223,7 +223,8 @@ K2513
 3Q Fiabilité, vigilance, courtoisie
 
 K2606
-1H Habilitation préfectorale de l'entreprise et diplôme de dirigeant funéraire
+1 Suivi réglementaire de l'entreprise > Habilitation préfectorale renouvelée en [année]
+2D Diplôme de dirigeant funéraire
 1 Gestion de l'entreprise > Entreprise de [nombre] salariés, [nombre] obsèques par an
 1 Encadrement des équipes > Conseillers, porteurs et maîtres de cérémonie
 1 Relations avec les familles et les mairies > Accompagnement et démarches

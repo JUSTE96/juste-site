@@ -27,6 +27,18 @@ html[data-nuit] .m-note.erreur { color: #ff8f73; }
 #modele-cv { width: 100%; box-sizing: border-box; font: 400 .92rem/1.5 var(--body); padding: .75rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); resize: vertical; }
 #modele-cv:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
+/* Partir d'un métier : les lignes prêtes à cocher */
+.champ-metier { width: 100%; box-sizing: border-box; min-height: 46px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--fg); font: 400 1rem/1.4 var(--body); }
+.champ-metier:focus-visible, .base-ou select:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.base-lignes fieldset { margin: 1rem 0 0; }
+.base-lignes legend { padding: 0; font: 500 1.02rem/1.3 var(--display); }
+.base-lignes fieldset label { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; align-items: start; padding: .6rem 0; border-bottom: 1px solid var(--line); font-size: .94rem; line-height: 1.4; cursor: pointer; }
+.base-lignes input[type="checkbox"] { width: 20px; height: 20px; margin: .05rem 0 0; accent-color: var(--corail); }
+.base-ou { display: grid; gap: .35rem; margin-top: .9rem; font-weight: 600; font-size: .9rem; }
+.base-ou[hidden] { display: none; }
+.base-ou select { width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--fg); font: 400 .95rem/1.3 var(--body); }
+.exemples-note { margin-bottom: .7rem; }
+
 /* Choix à cartes : modèle, couleur, police */
 .choix-modele, .choix-police { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 .choix-modele legend, .choix-police legend, .choix-couleur legend { grid-column: 1 / -1; }
@@ -88,6 +100,9 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
 .feuille [data-k]:hover { background: #fff5d9; }
 .feuille [data-k]:focus { background: #fffbea; box-shadow: 0 0 0 2px #3b4fd8; }
 .feuille [data-k]:empty::before { content: attr(data-ph); color: #8a5300; font-style: italic; font-weight: 400; opacity: .85; }
+mark.blanc { background: #ffe9b8; color: #6b4200; padding: 0 .15em; border-radius: 2px; }
+.feuille mark:not(.blanc) { background: none; color: inherit; }
+.feuille mark.blanc { cursor: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .feuille :is(h1, .cv-nom) { font: 700 2.4em/1.1 var(--fonte); margin: 0; letter-spacing: -.01em; color: var(--encre); text-wrap: balance; }   /* le nom est un paragraphe : la page garde un seul h1 */
 .cv-tete { margin-bottom: var(--gap); }
 .cv-titre { font-size: 1.25em; font-weight: 600; margin: .25em 0 .15em; color: var(--accent); }
@@ -128,7 +143,7 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
 .sauts span { padding-right: 8px; }
 
 /* Mesure de la hauteur imprimée (le temps d'un calcul) : comme sur le papier. */
-.feuille.mesure [data-k]:empty, .feuille.mesure .cv-vide, .feuille.mesure .ecran, .feuille.mesure .sauts { display: none !important; }
+.feuille.mesure :is(.a-completer, .a-completer + .sep, .sep:not(:has(~ .pret))), .feuille.mesure [data-k]:empty, .feuille.mesure .cv-vide, .feuille.mesure .ecran, .feuille.mesure .sauts { display: none !important; }
 .feuille.mesure { min-height: 0; }
 
 /* Modèles */
@@ -181,7 +196,7 @@ html[data-nuit] .pages { background: #1f3a2e; color: #9fe0bd; } html[data-nuit] 
   main, main .wrap, .studio, .studio-apercu, .feuille-cadre { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; box-shadow: none !important; border: 0 !important; height: auto !important; overflow: visible !important; }
   .feuille { transform: none !important; min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .feuille[data-modele="moderne"] { min-height: 296mm; }
-  .feuille [data-k]:empty, .cv-vide, .feuille li:has(> :empty:only-child) { display: none !important; }
+  .feuille :is(.a-completer, .a-completer + .sep, .sep:not(:has(~ .pret))), .feuille [data-k]:empty, .cv-vide, .feuille li:has(> :empty:only-child) { display: none !important; }
   .feuille li[data-k]:empty { display: none !important; }
   .feuille [data-k] { background: none !important; box-shadow: none !important; }
 }

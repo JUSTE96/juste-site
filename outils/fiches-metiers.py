@@ -209,6 +209,41 @@ def par_enjeu(m):
 SAUT = '\n  <p class="saut small"><a href="#direct">Offres du moment</a><a href="#mots-cles">Mots-clés</a><a href="#ecrire">Écrire le CV</a><a href="#entretien">Préparer l\'entretien</a></p>'
 
 
+BASES = {c: ls for f in (RACINE / "moteur" / "bases").glob("*.json") for c, ls in json.loads(f.read_text()).items()}
+RANGS = [(1, "Indispensable"), (2, "Souhaité"), (3, "Un plus")]
+NOTE_BASE = "La rubrique « La base du métier » est rédigée par JusteCV avec l'aide d'une IA : elle décrit l'usage courant, l'offre passe toujours avant."
+
+
+def bloc_base(m):
+    """Attentes habituelles et lignes de CV prêtes (donnees/bases/), les mêmes que dans l'atelier et l'éditeur de CV."""
+    blanc = lambda t: re.sub(r"\[[^\]]*\]", lambda mo: f'<mark class="blanc">{mo.group(0)}</mark>', e(t))
+    listes = ""
+    for n, titre in RANGS:
+        ls = [x for x in BASES[m["code"]] if x[0] == n]
+        if ls:
+            listes += f'<h3>{titre}</h3><ul class="base-liste">' + "".join(
+                f'<li><b>{e(t)}</b>{f"<span>{blanc(cv)}</span>" if cv != t else ""}</li>' for _, _, t, cv in ls) + "</ul>"
+    return f'''      <section class="card base-prete" id="base">
+        <h2>La base du métier, prête à ajuster</h2>
+        <p class="muted small">Ce qu'on demande d'habitude, par ordre d'importance, avec une ligne de CV à compléter. Gardez ce qui est vrai pour vous et remplacez les [crochets] par vos chiffres, vos dates et vos lieux.</p>
+        {listes}
+        <div class="chips"><a class="btn btn-primary btn-sm" href="../modeles.html?metier={m["slug"]}">Faire mon CV avec cette base</a> <a class="btn btn-ghost btn-sm" href="../atelier.html?metier={m["slug"]}">Y comparer mon CV</a></div>
+      </section>
+'''
+
+
+def poser_base(m, s):
+    """Pose ou remplace la rubrique « base » d'une fiche (devant les mots-clés), son lien rapide et la note du pied."""
+    s = re.sub(r' *<section class="card base-prete" id="base">.*?</section>\n', "", s, flags=re.S)
+    a = s.index('<section class="card" id="mots-cles">')
+    s = s[:a].rstrip(" ") + bloc_base(m) + "      " + s[a:]
+    if '<a href="#base">' not in s:
+        s = s.replace('<a href="#direct">Offres du moment</a>', '<a href="#base">La base du métier</a><a href="#direct">Offres du moment</a>', 1)
+    if NOTE_BASE not in s:
+        s = re.sub(r"Pages générées automatiquement, sans IA, à partir de ces données\.", "Pages générées automatiquement à partir de ces données. " + NOTE_BASE, s)
+    return s
+
+
 def bloc_direct(m):
     return f'''      <section class="card offres-direct" id="direct" data-rome="{m["code"]}" data-nom="{e(m["nom"])}">
         <h2>Les offres du moment</h2>
@@ -340,16 +375,17 @@ def index():
     s = re.sub(r"\b\d+ métiers : savoir-faire", f"{n} métiers : savoir-faire", s)
     s = re.sub(r"pour \d+ métiers, les savoir-faire", f"pour {n} métiers, les savoir-faire", s)
     s = re.sub(r'pages\.css\?v=\d+', f"pages.css?v={V_PAGES}", s)
-    toc = '<nav class="toc" aria-label="Familles de métiers">' + "".join(f'<a href="#{f}">{e(nom)}</a>' for f, _, nom in FAMILLES) + "</nav>"
-    blocs = [toc]
+    blocs = []
     for f, ico, nom in FAMILLES:
         ms = sorted((m for m in DONNEES if m["famille"] == f), key=lambda m: plier(m["nom"]))
         if not ms:
             continue
         cartes = "".join(carte(m) for m in ms)
-        blocs.append(f'<section class="famille" id="{f}" data-n="{len(ms)}">\n  <h2><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#{ico}"></use></svg>{e(nom)} <span class="muted small">{len(ms)} métiers</span></h2>\n  <div class="mgrid">{cartes}</div>\n</section>')
-    a = s.index('<nav class="toc"'); b = s.index('<div class="cta">')
-    s = s[:a] + "\n  ".join(blocs) + "\n  " + s[b:]
+        blocs.append(f'<details class="famille" id="{f}">\n  <summary><h2><svg class="ico" aria-hidden="true"><use href="assets/icones.svg#{ico}"></use></svg>{e(nom)}</h2><span class="muted small">{len(ms)} métiers</span></summary>\n  <div class="mgrid">{cartes}</div>\n</details>')
+    a = min(i for i in (s.find('<nav class="toc"'), s.find('<div class="familles">')) if i > 0); b = s.index('<div class="cta">')
+    s = s[:a] + '<div class="familles">\n  ' + "\n  ".join(blocs) + "\n  </div>\n  " + s[b:]
+    if NOTE_BASE not in s:
+        s = s.replace("Pages générées automatiquement, sans IA, à partir de ces données.", "Pages générées automatiquement à partir de ces données. " + NOTE_BASE)
     p.write_text(s)
 
 
@@ -413,9 +449,9 @@ def main():
     for m in DONNEES:
         f = d / f"{m['slug']}.html"
         if m["code"] in EXISTANTS and f.exists():
-            f.write_text(completer(m, f.read_text()))
+            f.write_text(poser_base(m, completer(m, f.read_text())))
         else:
-            f.write_text(page(m)); neuves += 1
+            f.write_text(poser_base(m, page(m))); neuves += 1
     index(); moteur(); sitemap()
     print(len(DONNEES), "fiches, dont", neuves, "écrites de zéro")
 

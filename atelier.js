@@ -2,7 +2,8 @@
 import { profilCible, ecart } from "./moteur/profil-cible.mjs";
 import { offerSignals } from "./moteur/offer-signals.mjs";
 import { joinPdfItems } from "./moteur/pdf-text.mjs";
-import { repereMetier, reperesDansCv, ficheMetier } from "./moteur/reperes.mjs";
+import { repereMetier, chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
+import { chargerBase, texteBase, estBase, comparer, lignePour, blancs, experiencesDuCv, insererDansCv, nomMetier, RUBRIQUE } from "./moteur/bases.mjs";
 import { DOMAINES, domaine } from "./moteur/exemples.mjs";
 import { compter } from "./moteur/compte.mjs";
 import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/approfondir.mjs";
@@ -16,7 +17,7 @@ const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent"
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aller = (el) => { el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
 
-let profil = null, metier = null, dernier = null;
+let profil = null, metier = null, base = null, dernier = null;
 
 $("exemple").insertAdjacentHTML("beforeend", DOMAINES.map((d) => `<option value="${d.id}">${d.nom} : ${d.intitule}</option>`).join(""));
 $("exemple").addEventListener("change", (e) => { if (e.target.value) { $("offre").value = domaine(e.target.value).offre; effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
@@ -143,12 +144,17 @@ function assembler(bouton, direct = false) {
   if (!n) { signaler($("offre"), "Rien à lire pour l'instant. Collez l'annonce, ou choisissez une offre d'exemple."); return; }
   if (n < 80) { signaler($("offre"), `Il manque du texte (${pluriel(n, "caractère")}, il en faut au moins 80). Collez l'annonce entière, rubrique «\u00a0Profil\u00a0» comprise.`); return; }
   effacerErreur($("offre")); $("aide-offre").textContent = "";
-  const p = profilCible(texte);
+  const p = profilCible(texte), type = estBase(texte), m = repereMetier(p.intitule), attente = chargerBase(m);
   lire({ zone: $("lecteur-offre"), champ: $("offre"), bouton, direct, libelle: "Lecture de l'offre…", teinte: "offre",
     marques: p.exigences.map((e) => e.texte), fin: (n) => `${n} exigence${n > 1 ? "s" : ""} retenue${n > 1 ? "s" : ""}` }, () => {
     profil = p; offreAssemblee = texte;
-    afficherProfil(profil, offerSignals(texte));
-    metier = repereMetier(profil.intitule); afficherReperes("");
+    // Une base n'est pas une annonce : pas de signaux d'alerte à y chercher (salaire absent, contrat non précisé…).
+    afficherProfil(profil, type ? null : offerSignals(texte));
+    $("p-base").hidden = !type;
+    metier = m; base = null; $("p-reperes").hidden = true;
+    attente.then((b) => { if (profil === p) { base = b; afficherReperes(dernier ? cvMesure : ""); } });
+    $("cv-trame").hidden = !metier;
+    if (metier) $("cv-trame").innerHTML = `Pas encore de CV ? <a class="lien" href="modeles.html?metier=${esc(ficheMetier(metier))}">Partir de la trame « ${esc(metier.nom)} »</a>, puis revenez ici.`;
     // Repères ouverts d'emblée sur grand écran ; repliés au pouce, où ils repoussaient l'étape 3 de quatre écrans.
     $("p-reperes").open = matchMedia("(min-width: 861px)").matches;
     $("etape-cv").hidden = false; $("ecart").hidden = true; dernier = null; cvMesure = null;
@@ -179,21 +185,26 @@ function afficherProfil(p, signaux) {
 
 /* ---------- une offre du moment, choisie par métier, ou arrivée d'une fiche métier (?offre=CODE~ID) ---------- */
 const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const titreMetier = (m) => m.nom.charAt(0).toUpperCase() + m.nom.slice(1);
-$("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(titreMetier(m))}"></option>`).join("");
+$("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetier(m))}"></option>`).join("");
 function prendreOffre(o, code) {
   $("offre").value = o.texte; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
   $("aide-offre").textContent = `Offre chargée : ${o.titre}${o.entreprise ? `, ${o.entreprise}` : ""}${o.lieu ? `, ${o.lieu}` : ""} (France Travail).`;
   $("assembler").focus({ preventScroll: true });
 }
+async function prendreBase(m) {
+  const b = await chargerBase(m);
+  if (!b) { $("aide-offre").textContent = "La base de ce métier ne s'est pas chargée. Vérifiez votre connexion, ou collez une annonce."; return; }
+  $("offre").value = texteBase(m, b); $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
+  assembler($("assembler"));
+}
 async function offresDuMetier() {
-  const q = fold($("metier-direct").value), boite = $("offres-atelier");
-  const m = METIERS.find((x) => fold(x.nom) === q) || (q.length >= 3 ? METIERS.find((x) => fold(x.nom).startsWith(q)) : null);
-  if (!m) { boite.innerHTML = ""; return; }
-  boite.innerHTML = `<p class="aide">Lecture des offres du moment…</p>`;
-  const d = await chargerOffres(m.rome);
+  const q = fold($("metier-direct").value), toute = $("offres-atelier"), m = chercherMetier(q);
+  if (!m) { toute.innerHTML = q.length < 3 ? "" : `<p class="aide">Aucun métier trouvé. Essayez un mot plus courant, ou collez l'annonce.</p>`; return; }
+  toute.innerHTML = `<div class="base-metier"><b>${esc(nomMetier(m))}</b><p class="aide">Les attentes habituelles de ce métier, déjà rangées par importance. À remplacer par une vraie annonce dès que vous en avez une.</p><button type="button" class="btn" id="prendre-base">Partir de cette base</button></div><div id="offres-direct"><p class="aide">Lecture des offres du moment…</p></div>`;
+  $("prendre-base").addEventListener("click", () => prendreBase(m));
+  const boite = $("offres-direct"), d = await chargerOffres(m.rome);
   if (fold($("metier-direct").value) !== q) return;
-  const recherche = encodeURIComponent(titreMetier(m));
+  const recherche = encodeURIComponent(nomMetier(m));
   if (!d || !d.offres.length) {
     boite.innerHTML = `<p class="aide">Cherchez une annonce récente, copiez son texte, puis collez-le ici : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
     return;
@@ -205,7 +216,13 @@ async function offresDuMetier() {
 let attenteMetier;
 $("metier-direct").addEventListener("input", () => { clearTimeout(attenteMetier); attenteMetier = setTimeout(offresDuMetier, 250); });
 (async () => {
-  const p = new URLSearchParams(location.search).get("offre"); if (!p) return;
+  const params = new URLSearchParams(location.search), p = params.get("offre"), voulu = params.get("metier");
+  if (voulu) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    const m = METIERS.find((x) => ficheMetier(x) === voulu); if (!m) return;
+    $("metier-direct").value = nomMetier(m); offresDuMetier(); prendreBase(m); return;
+  }
+  if (!p) return;
   const [code, id] = p.split("~");
   history.replaceState(null, "", location.pathname + location.hash);
   const d = await chargerOffres(code), o = d?.offres.find((x) => String(x.id) === id);
@@ -347,7 +364,7 @@ function afficherEcart(r, avant = null) {
       : x.plafond ? `<span class="gain nul">Sans effet tant qu'un critère éliminatoire manque</span>` : ""; };
   $("e-plan").innerHTML = r.plan.length
     ? `<p class="plan-commun"><b>Déjà fait ?</b> ${esc(commune)}</p><ol class="plan">${r.plan.map((p, i) =>
-        `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}</li>`).join("")}</ol>`
+        `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}<div class="cas" data-id="${esc(p.id)}"><button type="button" class="bouton-lien lien" data-cas>C'est mon cas : écrire la ligne</button></div></li>`).join("")}</ol>`
     : `<ol class="plan"><li><h4>Votre CV couvre tout le profil cible.</h4><p>Vérifiez que chaque ligne est appuyée par un exemple concret, puis postulez.</p></li></ol>`;
   approfondir(r);
 }
@@ -386,6 +403,60 @@ function phraseCommune(plan) {
   return [...n.entries()].sort((a, b) => b[1] - a[1])[0][0];
 }
 
+/* ---------- « c'est mon cas » : une ligne prête, que la personne complète et place elle-même ---------- */
+// La ligne vient de la base du métier (ou de l'exigence elle-même). Elle n'entre dans le CV que sur un clic,
+// et jamais tant qu'il reste un blanc entre crochets : le chiffre, la date ou l'employeur sont ceux de la personne.
+const NOM_RUBRIQUE = { formation: "Formation", divers: "Informations utiles", langues: "Langues", qualites: "Qualités", competences: "Compétences", experiences: "Expériences" };
+function ouvrirCas(boite) {
+  const c = dernier?.correspondances.find((x) => x.id === boite.dataset.id); if (!c) return;
+  const l = lignePour(c, base), exps = l.lettre === "" ? experiencesDuCv($("cv").value) : [], id = `cas-${c.id}`;
+  boite.dataset.lettre = l.lettre;
+  boite.innerHTML = `<label for="${id}">La ligne pour votre CV</label>
+    <textarea id="${id}" rows="2" aria-describedby="${id}-aide">${esc(l.ligne)}</textarea>
+    ${exps.length ? `<label for="${id}-ou">Où l'avez-vous fait ?</label><select id="${id}-ou">${exps.map((x) => `<option value="${x.ligne}">${esc(x.texte.replace(/^[-•*]\s*/, "").slice(0, 90))}</option>`).join("")}<option value="">Ailleurs : rubrique Compétences</option></select>` : ""}
+    <p class="aide" id="${id}-aide" role="status"></p>
+    <div class="barre"><button type="button" class="btn" data-ajouter>Ajouter à mon CV</button><button type="button" class="bouton-lien lien" data-fermer>Annuler</button></div>`;
+  direBlancs(boite);
+  const t = $(id); t.focus({ preventScroll: true }); choisirBlanc(t);
+}
+function direBlancs(boite) {
+  const t = boite.querySelector("textarea"), n = blancs(t.value).length, vide = !t.value.trim();
+  boite.querySelector("[data-ajouter]").setAttribute("aria-disabled", n > 0 || vide);
+  boite.querySelector(".aide").textContent = vide ? "Écrivez la ligne avec vos mots." : n ? `${n} blanc${n > 1 ? "s" : ""} à remplir, ou à effacer.` : boite.dataset.lettre === "" ? "Relisez : vous devez pouvoir la raconter en entretien." : `Elle ira dans la rubrique ${NOM_RUBRIQUE[RUBRIQUE[boite.dataset.lettre]]}.`;
+}
+/** Sélectionne le blanc suivant : on tape, il est remplacé. */
+function choisirBlanc(t, depuis = 0) {
+  const m = /\[[^\]\n]*\]/.exec(t.value.slice(depuis)); if (!m) return false;
+  t.setSelectionRange(depuis + m.index, depuis + m.index + m[0].length); return true;
+}
+function fermerCas(boite, html = `<button type="button" class="bouton-lien lien" data-cas>C'est mon cas : écrire la ligne</button>`) { boite.innerHTML = html; boite.querySelector("button")?.focus({ preventScroll: true }); }
+$("e-plan").addEventListener("input", (e) => { const b = e.target.closest(".cas"); if (b && e.target.matches("textarea")) direBlancs(b); });
+$("e-plan").addEventListener("keydown", (e) => {
+  if (!e.target.matches(".cas textarea")) return;
+  if (e.key === "Tab" && !e.shiftKey && choisirBlanc(e.target, e.target.selectionEnd)) e.preventDefault();   // Tab passe au blanc suivant
+  if (e.key === "Enter") { e.preventDefault(); e.target.closest(".cas").querySelector("[data-ajouter]").click(); }
+  if (e.key === "Escape") fermerCas(e.target.closest(".cas"));
+});
+$("e-plan").addEventListener("click", (e) => {
+  const b = e.target.closest("button"), boite = b?.closest(".cas"); if (!boite) return;
+  if ("cas" in b.dataset) ouvrirCas(boite);
+  else if ("fermer" in b.dataset) fermerCas(boite);
+  else if ("ajouter" in b.dataset) {
+    const t = boite.querySelector("textarea"), ligne = t.value.replace(/\s+/g, " ").trim();
+    if (b.getAttribute("aria-disabled") === "true") { t.focus({ preventScroll: true }); choisirBlanc(t); return; }
+    const ou = boite.querySelector("select")?.value, avant = $("cv").value;
+    $("cv").value = insererDansCv(avant, ligne, boite.dataset.lettre, ou ? Number(ou) : null);
+    const apres = $("cv").value; garder(); majPerime(); majExemple();
+    fermerCas(boite, `<p class="cas-fait" role="status"><b>Ajouté à votre CV :</b> ${esc(ligne)}</p><div class="barre"><button type="button" class="bouton-lien lien" data-refaire="mesurer">Mesurer à nouveau</button><button type="button" class="bouton-lien lien" data-defaire>Retirer cette ligne</button></div>`);
+    boite.defaire = () => {
+      // Rien d'autre n'a bougé : on rend le texte exact d'avant. Sinon, seule cette ligne part.
+      if ($("cv").value === apres) $("cv").value = avant;
+      else { const ls = $("cv").value.split("\n"), i = ls.findIndex((x) => x.replace(/^- /, "") === ligne); if (i >= 0) ls.splice(i, 1); $("cv").value = ls.join("\n"); }
+      garder(); majPerime(); majExemple();
+    };
+  } else if ("defaire" in b.dataset) { boite.defaire?.(); fermerCas(boite); }
+});
+
 /* ---------- passerelle vers l'analyse complète (serveur, jury, CV adapté) ---------- */
 $("complet").addEventListener("click", (e) => {
   const texte = $("offre").value.trim(), cv = $("cv").value.trim();
@@ -395,19 +466,24 @@ $("complet").addEventListener("click", (e) => {
   if (window.justePassage) window.justePassage(cible, e, e.currentTarget); else location.href = cible;
 });
 
-/* ---------- repères métier (référentiel public, pas de CV d'autres personnes) ---------- */
+/* ---------- l'offre face à la base du métier : ce qu'elle confirme, ce qu'elle ajoute, ce qu'elle ne dit pas ---------- */
 function afficherReperes(cv) {
-  const box = $("p-reperes"); box.hidden = !metier; if (!metier) return;
-  $("r-titre").textContent = `Ce que les recruteurs attendent d'un profil « ${metier.nom} »`;
+  const box = $("p-reperes"), type = !!offreAssemblee && estBase(offreAssemblee);
+  // Partie de la base elle-même : la comparer à elle-même n'apprendrait rien.
+  box.hidden = !metier || !base || type || !profil?.exigences.length; if (box.hidden) return;
+  $("r-titre").textContent = `Cette offre, face à ce qu'on demande d'habitude pour « ${metier.nom} »`;
   $("r-fiche").href = "metiers/" + ficheMetier(metier) + ".html";
-  const r = reperesDansCv(metier, cv);
-  const bloc = (titre, liste) => liste.length ? `<h4>${titre}</h4><ul class="reperes-liste">${liste.map((x) => `<li class="${cv ? (x.vu ? "vu" : "absent") : ""}">${esc(x.texte)}${cv ? `<span>${x.vu ? "Déjà visible dans votre CV" : "Pas visible dans votre CV"}</span>` : ""}</li>`).join("")}</ul>` : "";
-  $("r-listes").innerHTML = bloc("Savoir-faire au cœur du métier", r.savoirFaire) + bloc("Savoirs et outils", r.savoirs) + bloc("Savoir-être", r.savoirEtre);
-  // Résumé compté sur les termes réellement affichés ; l'état ouvert ou fermé n'est jamais changé ici.
-  const n = $("r-listes").querySelectorAll("li").length, vus = $("r-listes").querySelectorAll("li.vu").length;
-  $("r-compte").textContent = cv
-    ? `${n} terme${n > 1 ? "s" : ""} du référentiel, dont ${vus} déjà visible${vus > 1 ? "s" : ""} dans votre CV`
-    : `Voir les ${n} terme${n > 1 ? "s" : ""} du référentiel`;
+  const r = comparer(base, profil, offreAssemblee, cv || "");
+  const visible = (x) => cv ? `<span>${x.dansCv ? "Déjà visible dans votre CV" : "Pas visible dans votre CV"}</span>` : "";
+  const bloc = (titre, aide, items) => items.length ? `<h4>${titre}</h4><p class="aide">${aide}</p><ul class="reperes-liste">${items.join("")}</ul>` : "";
+  const li = (x) => `<li class="${cv ? (x.dansCv ? "vu" : "absent") : ""}">${esc(x.texte)}${visible(x)}</li>`;
+  const communs = r.lignes.filter((x) => x.dansOffre), tus = r.lignes.filter((x) => !x.dansOffre && x.lettre !== "Q" && x.niveau < 3);
+  $("r-listes").innerHTML = bloc("En plus dans cette offre", "Moins habituel pour ce métier : si vous l'avez, montrez-le.", r.ajouts.map((e) => `<li>${esc(e.texte)}</li>`))
+    + bloc("Demandé ici, comme d'habitude", "La base du métier. Ces points doivent se voir en dix secondes.", communs.map(li))
+    + bloc("Habituel, mais pas écrit ici", "Le recruteur peut en parler en entretien. Montrez-le si c'est votre cas.", tus.map(li));
+  // Résumé compté sur ce qui est affiché ; l'état ouvert ou fermé n'est jamais changé ici.
+  $("r-compte").textContent = [r.ajouts.length ? `${r.ajouts.length} demande${r.ajouts.length > 1 ? "s" : ""} en plus` : "Aucune demande inhabituelle",
+    communs.length && `${communs.length} attente${communs.length > 1 ? "s" : ""} habituelle${communs.length > 1 ? "s" : ""}`, tus.length && `${tus.length} non écrite${tus.length > 1 ? "s" : ""}`].filter(Boolean).join(", ");
 }
 // À l'impression, les repères sont toujours dépliés ; on rend ensuite l'état choisi.
 let repliAvantImpression = false;
@@ -514,7 +590,7 @@ $("copier").addEventListener("click", async () => {
 });
 $("imprimer").addEventListener("click", () => window.print());
 $("recommencer").addEventListener("click", () => {
-  profil = null; dernier = null; metier = null; offreAssemblee = null; cvMesure = null;
+  profil = null; dernier = null; metier = null; base = null; offreAssemblee = null; cvMesure = null;
   $("offre").value = ""; $("exemple").value = ""; effacerErreur($("offre")); effacerErreur($("cv")); garder(); majPerime();
   ["profil", "etape-cv", "ecart"].forEach((id) => { $(id).hidden = true; });
   $("aide-offre").textContent = "Collez une nouvelle offre. Votre CV est gardé."; $("aide-actions").textContent = "";

@@ -337,7 +337,7 @@ N2201
 1 Enregistrement et embarquement > [Nombre] passagers par vacation
 1 Accueil et information des passagers > Accueil, réclamations et passagers à mobilité réduite
 1 Anglais courant > Anglais, niveau [B2]
-1H Badge d'accès à la zone de sûreté
+2H Badge d'accès à la zone de sûreté
 2O Amadeus Altéa ou autre logiciel d'enregistrement
 2E Première expérience de l'accueil
 2 Horaires décalés > Horaires de [matin, nuit, week-end]

@@ -42,7 +42,7 @@
 <main id="contenu"><div class="wrap">
   <p class="eyebrow">Modèles de CV</p>
   <h1>Ce qu'il faut mettre dans un CV, <span class="hl">et rien d'autre</span>.</h1>
-  <p class="lede">Choisissez un exemple ou collez votre CV : il se range tout seul. Écrivez sur la feuille, réglez la mise en page et l'espace, puis enregistrez en PDF. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
+  <p class="lede">Partez de votre métier ou collez votre CV : il se range tout seul. Écrivez sur la feuille, réglez la mise en page et l'espace, puis enregistrez en PDF. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
 
   <div class="studio">
     <div class="studio-reglages">
@@ -54,14 +54,20 @@
       </div>
 
       <div class="panneau" role="tabpanel" id="p-contenu" aria-labelledby="o-contenu">
-        <h2 class="panneau-titre">Partir d'un exemple</h2>
-        <p class="m-note">Des personnages fictifs, un par métier.</p>
-        <div class="modele-exemples" id="modele-exemples" role="group" aria-label="Exemples de CV"></div>
+        <h2 class="panneau-titre" id="t-metier">Partir de votre métier</h2>
+        <label class="sr-only" for="metier-base">Votre métier</label>
+        <input id="metier-base" class="champ-metier" type="search" list="metiers-liste" placeholder="Cariste, aide-soignante…" autocomplete="off">
+        <datalist id="metiers-liste"></datalist>
+        <p class="m-note" id="metier-base-aide" role="status" hidden>Aucun métier trouvé. Essayez un mot plus courant.</p>
+        <div class="base-lignes" id="base-lignes"></div>
         <h2 class="panneau-titre">Ou ranger votre CV</h2>
         <label class="sr-only" for="modele-cv">Texte de votre CV</label>
         <textarea id="modele-cv" rows="6" aria-describedby="modele-aide" placeholder="Collez ici le texte de votre CV : nom, puis Expériences, Formation, Compétences…"></textarea>
         <p class="m-note" id="modele-aide">Une rubrique par titre (Expériences, Formation, Compétences…), une expérience par ligne qui commence par ses dates.</p>
         <div class="rangee"><button class="btn btn-primary" type="button" id="modele-remplir">Ranger mon CV</button><button class="btn btn-ghost" type="button" id="modele-vider">Feuille vide</button></div>
+        <h2 class="panneau-titre">Ou regarder un exemple</h2>
+        <p class="m-note exemples-note">Des personnages fictifs, pour voir une page remplie.</p>
+        <div class="modele-exemples" id="modele-exemples" role="group" aria-label="Exemples de CV"></div>
       </div>
 
       <div class="panneau" role="tabpanel" id="p-style" aria-labelledby="o-style" hidden>
@@ -103,6 +109,7 @@
         <span class="pages" id="modele-pages" data-ok="1">Tient sur 1 page</span>
         <button class="btn btn-ghost btn-sm" type="button" id="modele-ajuster" hidden>Ajuster sur une page</button>
         <button class="btn btn-ghost btn-sm zoom" type="button" id="modele-zoom" aria-pressed="false">Taille réelle</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="modele-mesurer" hidden>Comparer à une offre</button>
         <button class="btn btn-primary btn-sm" type="button" id="modele-pdf">Enregistrer en PDF</button>
       </div>
       <p class="m-note modele-etat" id="modele-etat"></p>

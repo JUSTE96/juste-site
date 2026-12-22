@@ -36,7 +36,7 @@ Numéros de version
   Penser à reporter pages.css?v=13 dans le générateur des fiches métiers (V_PAGES dans ../outils/fiches-metiers.py), avec la liste de navigation
   (Métiers, Modèles, Guides, Suivi, Atelier, Prix) et le pied de page « pied-site ».
 
-Fiches métiers (302)
+Fiches métiers (427)
   Données : ../donnees/rome-metiers.json, extrait du référentiel ROME 4.0 de France Travail (Licence Ouverte)
   par ../outils/rome-extraire.py. ../donnees/existants.json garde le nom, l'adresse et la famille des 94 fiches d'origine.
   Générer : python3 outils/fiches-metiers.py (depuis la racine). Les fiches d'origine ne sont pas réécrites :

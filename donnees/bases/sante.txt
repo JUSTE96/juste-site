@@ -734,7 +734,7 @@ K1217
 K2122
 1 Cours particuliers > Cours de [matières] à [nombre] élèves, niveaux [classes]
 1 Préparation des séances et suivi > Exercices adaptés et bilans aux familles
-1D Bac +2 minimum
+2D Bac +2
 2 Préparation aux examens > Préparation au [brevet, bac], progrès de [nombre] points
 2E Première expérience de soutien scolaire
 3 Cours en ligne > Cours en visioconférence sur [outil]

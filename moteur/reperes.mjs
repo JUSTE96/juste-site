@@ -3,10 +3,10 @@
 import { METIERS } from "./metiers.mjs";
 
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const VIDE = new Set("de du des la le les d l et en a au aux h f hf fh cdi cdd stage alternance junior senior confirme debutant temps plein partiel".split(" "));
+const VIDE = new Set("de du des la le les d l et ou un une en a au aux par pour sur h f hf fh cdi cdd stage alternance junior senior confirme debutant temps plein partiel".split(" "));
 // Les intitulés du référentiel sont au masculin : « vendeuse », « conductrice », « hôtesse » doivent les retrouver.
-const neutre = (w) => w.replace(/euses?$/, "eur").replace(/trices?$/, "teur").replace(/^hotesses?$/, "hot").replace(/ienne?s?$/, "ien").replace(/(es|e|s|x)$/, "");
-const mots = (s) => fold(s).split(" ").filter((w) => w.length > 2 && !VIDE.has(w)).map(neutre);
+const neutre = (w) => w.replace(/euses?$/, "eur").replace(/trices?$/, "teur").replace(/^hotesses?$/, "hot").replace(/ienne?s?$/, "ien").replace(/elles?$/, "el").replace(/(es|e|s|x)$/, "");
+const mots = (s) => fold(s).split(" ").filter((w) => w.length > 1 && !VIDE.has(w)).map(neutre);
 const GENERIQUE = new Set("responsabl conseiller chef agent assistant charg technicien employ ouvrier operateur directeur gestionnair vendeur aid animateur ingenieur auxiliair employe".split(" "));
 
 /** Nom de fichier de la fiche du métier sur le site : metiers/<nom>.html */
@@ -30,4 +30,25 @@ export function repereMetier(intitule) {
     }
   }
   return score >= 0.6 ? best : null;
+}
+
+// Mots de tous les jours, pour la recherche seulement : dans une vraie offre, « vendeur » seul ne dit pas de quoi.
+const COURANTS = Object.fromEntries(Object.entries({
+  A1208: "jardinier, paysagiste", C1102: "assureur", C1206: "banquier, conseiller bancaire", C1504: "agent immobilier, immobilier",
+  D1208: "maquilleur", D1214: "vendeur, vendeur en magasin, vendeur en boutique", D1402: "commercial", D1505: "caissier",
+  F1101: "architecte", F1602: "electricien", F1606: "peintre", F1603: "plombier", F1704: "ouvrier du batiment, manoeuvre",
+  G1501: "femme de chambre, valet de chambre", G1609: "cuisine", G1803: "serveur", I1401: "informaticien, informatique", I1604: "mecanicien, garagiste",
+  J1102: "medecin, docteur", J1404: "kine", J1501: "soignant", J1506: "infirmier",
+  K1302: "assistant de vie, auxiliaire de vie", K1303: "nounou, baby sitter, garde d enfants", K1304: "femme de menage, homme de menage, aide menager, aide a domicile, menage",
+  K1708: "policier", K2107: "professeur, prof, enseignant", K2205: "agent d entretien, agent de nettoyage, nettoyage", K2503: "vigile, videur, securite",
+  M1604: "assistant", M1607: "secretaire", M1855: "developpeur, developpeur web", N1103: "preparateur", N1110: "logistique", N1105: "docker", N4101: "routier, chauffeur routier", N4105: "chauffeur, livreur",
+}).flatMap(([code, noms]) => noms.split(", ").map((n) => [mots(n).join(" "), code])));
+
+/** Métier tapé dans un champ de recherche : son nom, un mot courant, son début, ou un autre nom qu'on lui donne. */
+export function chercherMetier(saisie) {
+  const q = fold(saisie); if (q.length < 3) return METIERS.find((m) => fold(m.nom) === q) || null;
+  const code = COURANTS[mots(q).join(" ")];
+  return METIERS.find((m) => fold(m.nom) === q) || METIERS.find((m) => m.rome === code)
+    || METIERS.find((m) => fold(m.nom).startsWith(q)) || repereMetier(q)
+    || METIERS.find((m) => m.alias.some((a) => fold(a).startsWith(q))) || null;
 }
