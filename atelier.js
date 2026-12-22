@@ -154,7 +154,7 @@ function assembler(bouton, direct = false) {
     metier = m; base = null; $("p-reperes").hidden = true;
     attente.then((b) => { if (profil === p) { base = b; afficherReperes(dernier ? cvMesure : ""); } });
     $("cv-trame").hidden = !metier;
-    if (metier) $("cv-trame").innerHTML = `Pas encore de CV ? <a class="lien" href="modeles.html?metier=${esc(ficheMetier(metier))}">Partir de la trame « ${esc(metier.nom)} »</a>, puis revenez ici.`;
+    if (metier) $("cv-trame").innerHTML = `Pas encore de CV ? <a class="lien" href="modeles.html?metier=${esc(ficheMetier(metier))}">Partir de la trame « ${esc(metier.nom)} »</a>, puis revenez ici.`;
     // Repères ouverts d'emblée sur grand écran ; repliés au pouce, où ils repoussaient l'étape 3 de quatre écrans.
     $("p-reperes").open = matchMedia("(min-width: 861px)").matches;
     $("etape-cv").hidden = false; $("ecart").hidden = true; dernier = null; cvMesure = null;
@@ -175,7 +175,7 @@ function afficherProfil(p, signaux) {
   $("p-specs").innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
   $("p-exigences").innerHTML = p.exigences.length
     ? p.exigences.map((e, i) => `<li style="--i:${i}">${esc(e.texte)}<span class="poids" data-niveau="${e.niveau}">${NIVEAU[e.niveau]}${e.eliminatoire ? " · éliminatoire" : ""}</span>${e.deMission ? "<small>Déduit des missions : l'offre ne détaille presque pas le profil.</small>" : ""}</li>`).join("")
-    : `<li>Aucune attente claire n'a été trouvée. Vérifiez que la rubrique « Profil » a bien été copiée.</li>`;
+    : `<li>Aucune attente claire n'a été trouvée. Vérifiez que la rubrique « Profil » a bien été copiée.</li>`;
   const groupe = (titre, liste) => liste.length ? `<div><span class="ref">${titre}</span><p>${liste.map((x) => `<span class="pastille">${esc(x)}</span>`).join("")}</p></div>` : "";
   $("p-pastilles").innerHTML = groupe("Outils", p.outils) + groupe("Langues", p.langues) + groupe("Savoir-être", p.savoirEtre);
   const items = (signaux?.items || []).filter((i) => i.tone === "alerte" || i.tone === "attention");
@@ -356,7 +356,7 @@ function afficherEcart(r, avant = null) {
     : "L'offre contient moins de trois exigences claires : le pourcentage ne serait pas fiable, voici seulement le détail.");
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
   $("e-jalons").innerHTML = r.correspondances.map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
-  $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}</li>`).join("");
+  $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}</li>`).join("");
   const commune = phraseCommune(r.plan), g = gains(r);
   r.gains = g;
   const gainDe = (p) => { const x = g.get(p.id); if (!x) return "";
@@ -388,7 +388,7 @@ function approfondir(r) {
     if (!m || metier !== pour || dernier !== r) return;
     const s = m.salaires || {};
     boite.innerHTML = `<h3 class="petit-titre">Ce que demandent les offres du moment</h3>
-      <p class="aide">${Number(m.n)} annonces récentes de France Travail pour « ${esc(metier.nom)} »${m.total ? `, sur ${Number(m.total).toLocaleString("fr-FR")} ouvertes en France` : ""}, mises à jour ${esc(ilya(m.maj))}.${s.median ? ` Salaire indiqué : médiane ${Number(s.median).toLocaleString("fr-FR")} € brut par mois.` : ""}</p>
+      <p class="aide">${Number(m.n)} annonces récentes de France Travail pour « ${esc(metier.nom)} »${m.total ? `, sur ${Number(m.total).toLocaleString("fr-FR")} ouvertes en France` : ""}, mises à jour ${esc(ilya(m.maj))}.${s.median ? ` Salaire indiqué : médiane ${Number(s.median).toLocaleString("fr-FR")} € brut par mois.` : ""}</p>
       <ul class="marche-liste">${m.competences.map((c) => `<li class="${c.vu ? "vu" : "absent"}"><span>${esc(c.t)}</span><b>${Number(c.part)} % des offres</b><small>${c.vu ? "Visible dans votre CV" : "Pas visible dans votre CV"}</small></li>`).join("")}</ul>
       <p class="aide"><a class="lien" href="metiers/${esc(ficheMetier(metier))}.html#direct">Voir les offres du moment</a></p>`;
     boite.hidden = false;
@@ -471,7 +471,7 @@ function afficherReperes(cv) {
   const box = $("p-reperes"), type = !!offreAssemblee && estBase(offreAssemblee);
   // Partie de la base elle-même : la comparer à elle-même n'apprendrait rien.
   box.hidden = !metier || !base || type || !profil?.exigences.length; if (box.hidden) return;
-  $("r-titre").textContent = `Cette offre, face à ce qu'on demande d'habitude pour « ${metier.nom} »`;
+  $("r-titre").textContent = `Cette offre, face à ce qu'on demande d'habitude pour « ${metier.nom} »`;
   $("r-fiche").href = "metiers/" + ficheMetier(metier) + ".html";
   const r = comparer(base, profil, offreAssemblee, cv || "");
   const visible = (x) => cv ? `<span>${x.dansCv ? "Déjà visible dans votre CV" : "Pas visible dans votre CV"}</span>` : "";
@@ -586,7 +586,7 @@ function texteDuPlan() {
 }
 $("copier").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(texteDuPlan()); $("aide-actions").textContent = "Plan copié. Collez-le dans vos notes ou dans un message."; }
-  catch { $("aide-actions").textContent = "La copie n'a pas marché. Utilisez « Imprimer ou enregistrer en PDF »."; }
+  catch { $("aide-actions").textContent = "La copie n'a pas marché. Utilisez « Imprimer ou enregistrer en PDF »."; }
 });
 $("imprimer").addEventListener("click", () => window.print());
 $("recommencer").addEventListener("click", () => {

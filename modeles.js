@@ -146,7 +146,7 @@ function mesurer() {
   p.dataset.ok = pages === 1 ? "1" : "0";
   $("modele-ajuster").hidden = pages === 1;
   const w = cadre.clientWidth, k = agrandi ? 1 : Math.min(1, w / feuille.offsetWidth);
-  feuille.style.transform = `scale(${k})`;
+  feuille.style.transform = `scale(${k})`; feuille.style.setProperty("--k", k);   // au doigt, les boutons compensent la réduction
   cadre.style.height = `${Math.ceil(Math.max(feuille.offsetHeight, A4) * k)}px`;
 }
 new ResizeObserver(() => mesurer()).observe(cadre);
@@ -364,7 +364,7 @@ radios("modele", "modele", (v) => { etat.reglages.police = MODELES[v].police; })
 radios("accent", "accent"); radios("police", "police");
 const curseurs = { taille: ["modele-taille", (v) => `${String(v).replace(".", ",")} pt`], marge: ["modele-marge", (v) => `${v} mm`], lh: ["modele-lh", (v) => String(v).replace(".", ",")], gap: ["modele-gap", (v) => String(v).replace(".", ",")], gapExp: ["modele-gapexp", (v) => String(v).replace(".", ",")] };
 for (const [cle, [id]] of Object.entries(curseurs)) $(id).addEventListener("input", (e) => { etat.reglages[cle] = Number(e.target.value); appliquer(); garder(); });
-document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { Object.assign(etat.reglages, PRESETS[b.dataset.preset]); appliquer(); garder(); annoncer(`Espacement « ${b.textContent.trim()} » appliqué.`); }));
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { Object.assign(etat.reglages, PRESETS[b.dataset.preset]); appliquer(); garder(); annoncer(`Espacement « ${b.textContent.trim()} » appliqué.`); }));
 $("modele-ajuster").addEventListener("click", ajuster);
 $("modele-ajuster-2").addEventListener("click", ajuster);
 function synchroniserControles() {

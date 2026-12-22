@@ -5,9 +5,12 @@
 
 Écrit : metiers/<slug>.html (une page par métier), la liste de metiers.html (entre le chapeau et l'encart final),
 moteur/metiers.mjs (repères de l'atelier) et les adresses des fiches dans sitemap.xml.
-Aucune IA : tout vient du référentiel, mis en forme par les règles ci-dessous.
+Les repères viennent du référentiel, mis en forme par les règles ci-dessous. La rubrique « La base du métier » vient de donnees/bases/ :
+une trame écrite avec l'aide d'une IA, à relire et à confirmer par la personne (voir donnees/bases/LISEZ-MOI.txt).
 """
 import html, json, re, pathlib, unicodedata
+
+from typographie import desserrer
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
@@ -370,7 +373,7 @@ def carte(m):
 
 def index():
     p = RACINE / "metiers.html"
-    s = p.read_text()
+    s = desserrer(p.read_text())
     n = len(DONNEES)
     s = re.sub(r"\b\d+ métiers : savoir-faire", f"{n} métiers : savoir-faire", s)
     s = re.sub(r"pour \d+ métiers, les savoir-faire", f"pour {n} métiers, les savoir-faire", s)
@@ -401,7 +404,7 @@ def moteur():
 
 def sitemap():
     p = RACINE / "sitemap.xml"
-    s = p.read_text()
+    s = desserrer(p.read_text())
     s = re.sub(r"<url><loc>https://justecv\.fr/metiers/[^<]+</loc></url>\n", "", s)
     ajout = "".join(f"<url><loc>https://justecv.fr/metiers/{m['slug']}.html</loc></url>\n" for m in sorted(DONNEES, key=lambda m: m["slug"]))
     s = s.replace("</urlset>", ajout + "</urlset>")
@@ -449,7 +452,7 @@ def main():
     for m in DONNEES:
         f = d / f"{m['slug']}.html"
         if m["code"] in EXISTANTS and f.exists():
-            f.write_text(poser_base(m, completer(m, f.read_text())))
+            f.write_text(poser_base(m, completer(m, desserrer(f.read_text()))))
         else:
             f.write_text(poser_base(m, page(m))); neuves += 1
     index(); moteur(); sitemap()
@@ -460,4 +463,5 @@ if __name__ == "__main__":
     main()
     # Les pages viennent d'être réécrites : on y remet la politique de sécurité de contenu.
     import subprocess, sys
+    subprocess.run([sys.executable, str(RACINE / "outils" / "typographie.py")], check=True)
     subprocess.run([sys.executable, str(RACINE / "outils" / "securite.py")], check=True)

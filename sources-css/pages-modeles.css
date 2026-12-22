@@ -138,6 +138,12 @@ mark.blanc { background: #ffe9b8; color: #6b4200; padding: 0 .15em; border-radiu
   .feuille .cv-rub > ul + .outil { left: 0; }
 }
 @media (hover: none) { .feuille .outil, .cv-exp-outils { opacity: 1 !important; } }
+/* au doigt : la feuille est réduite à la largeur de l'écran, les boutons gardent une taille touchable (30 px à l'écran) */
+@media (hover: none) {
+  .feuille .cv-rub > .outil, .feuille .cv-exp > .outil { display: block; width: fit-content; min-height: calc(30px / var(--k, 1)); margin: calc(5px / var(--k, 1)) 0 calc(8px / var(--k, 1)); padding: 0 calc(10px / var(--k, 1)); font-size: calc(12px / var(--k, 1)); border-radius: 0; border-style: solid; }
+  .cv-exp-outils { position: static; flex-direction: row; justify-content: flex-end; gap: calc(6px / var(--k, 1)); margin: 0 0 calc(4px / var(--k, 1)); }
+  .cv-exp-outils .outil { width: calc(30px / var(--k, 1)); height: calc(30px / var(--k, 1)); font-size: calc(15px / var(--k, 1)); }
+}
 .sauts span { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #c63a18; pointer-events: none; }
 .sauts span { font: 700 11px/1 "Schibsted Grotesk", Arial, sans-serif; color: #c63a18; text-align: right; }
 .sauts span { padding-right: 8px; }

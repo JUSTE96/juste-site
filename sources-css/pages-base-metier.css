@@ -1,6 +1,8 @@
 /* JusteCV, couche « base métier » : la rubrique « La base du métier » des fiches (metiers/*.html)
    et l'index replié par famille de metiers.html. Placée avant pages-simple.css. */
 
+html[data-nuit] .base-lignes input { color-scheme: dark; }
+
 /* fiche : l'attente à gauche, la ligne de CV prête à droite */
 .base-liste { list-style: none; margin: .2rem 0 1.6rem; padding: 0; border-top: 1px solid var(--line); }
 .base-liste li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: .2rem 1.6rem; margin: 0; padding: .75rem 0; border-bottom: 1px solid var(--line); }
