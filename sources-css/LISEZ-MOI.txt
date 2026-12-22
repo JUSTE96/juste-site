@@ -107,3 +107,6 @@ Bases métiers (une trame de CV prête pour chacun des 427 métiers)
 Analyse complète (../app/)
   ../app/simple.css, chargée après appli.min.css, lui donne la peau du site (papier, encre, angles droits). Après l'avoir modifiée,
   augmenter son numéro dans app/index.html.
+
+  modeles-cv.css (à la racine) n'est pas assemblée : elle s'écrit à la main et ne sert qu'à modeles.html. Un modèle de CV =
+  une fiche dans moteur/modeles-cv.mjs (nom, couleur, polices, colonnes) + son bloc de style ici. Le texte du CV n'y est jamais.

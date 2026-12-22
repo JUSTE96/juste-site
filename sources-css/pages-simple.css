@@ -40,7 +40,7 @@ body .toc a { background: none; }
 body .search input { min-height: 52px; }
 
 /* éditeur de CV */
-body :is(.studio-reglages, #modele-cv, .choix-modele label > span, .choix-police label > span, .liste-rubriques li, .liste-rubriques .outil, .pages, #s_) { border-radius: 2px; }
+body :is(.studio-reglages, #modele-cv, .choix-police label > span, .liste-rubriques li, .liste-rubriques .outil, .pages, #s_) { border-radius: 2px; }
 body .onglets { padding: 0; gap: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
 body .onglets button { min-height: 52px; border-radius: 0; background: none; color: var(--muted); font: 500 .72rem/1 var(--body); letter-spacing: .1em; text-transform: uppercase; box-shadow: none; }
 body .onglets button[aria-selected="true"] { background: none; color: var(--fg); box-shadow: inset 0 -2px 0 var(--fg); }

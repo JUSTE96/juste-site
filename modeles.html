@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Modèles de CV – JusteCV</title>
-<meta name="description" content="Ce qu'il faut mettre dans un CV, rubrique par rubrique, et des modèles gratuits lisibles par les logiciels de tri : collez votre CV, il se range tout seul, puis imprimez-le en PDF.">
+<title>40 modèles de CV gratuits – JusteCV</title>
+<meta name="description" content="40 modèles de CV gratuits, dessinés par JusteCV : choisissez-en un, partez de votre métier ou collez votre CV, il se range tout seul. Puis enregistrez en PDF, sans compte.">
 <link rel="canonical" href="https://justecv.fr/modeles.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="JusteCV">
 <meta property="og:url" content="https://justecv.fr/modeles.html">
-<meta property="og:title" content="Modèles de CV – JusteCV">
-<meta property="og:description" content="Ce qu'il faut mettre dans un CV, rubrique par rubrique, et des modèles gratuits lisibles par les logiciels de tri : collez votre CV, il se range tout seul, puis imprimez-le en PDF.">
+<meta property="og:title" content="40 modèles de CV gratuits – JusteCV">
+<meta property="og:description" content="40 modèles de CV gratuits, dessinés par JusteCV : choisissez-en un, partez de votre métier ou collez votre CV, il se range tout seul. Puis enregistrez en PDF, sans compte.">
 <meta property="og:image" content="https://justecv.fr/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -23,6 +23,7 @@
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pages.css?v=14">
 <link rel="stylesheet" href="nuit.css?v=3">
+<link rel="stylesheet" href="modeles-cv.css?v=1">
 <script>document.documentElement.classList.add("js")</script>
 <script src="nuit.js?v=5"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -41,8 +42,18 @@
 </div></header>
 <main id="contenu"><div class="wrap">
   <p class="eyebrow">Modèles de CV</p>
-  <h1>Ce qu'il faut mettre dans un CV, <span class="hl">et rien d'autre</span>.</h1>
-  <p class="lede">Partez de votre métier ou collez votre CV : il se range tout seul. Écrivez sur la feuille, réglez la mise en page et l'espace, puis enregistrez en PDF. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
+  <h1>Choisissez un modèle, <span class="hl">gardez vos mots</span>.</h1>
+  <p class="lede">40 modèles dessinés par JusteCV, avec de vrais aperçus. Partez de votre métier ou collez votre CV : il se range tout seul. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
+
+  <section class="galerie" id="galerie" aria-labelledby="t-galerie">
+    <h2 class="sr-only" id="t-galerie">Les modèles</h2>
+    <div class="galerie-barre">
+      <div class="galerie-filtres" id="galerie-filtres" role="group" aria-label="Trier les modèles"></div>
+      <label class="case" id="galerie-mien" hidden><input type="checkbox" id="galerie-moi"> Voir avec mon CV</label>
+    </div>
+    <div class="galerie-liste" id="galerie-liste" role="radiogroup" aria-labelledby="t-galerie"></div>
+    <button class="btn btn-ghost" type="button" id="galerie-plus" hidden>Voir les 40 modèles</button>
+  </section>
 
   <div class="studio">
     <div class="studio-reglages">
@@ -71,34 +82,37 @@
       </div>
 
       <div class="panneau" role="tabpanel" id="p-style" aria-labelledby="o-style" hidden>
-        <fieldset class="choix-modele"><legend class="panneau-titre">Modèle</legend>
-          <label><input type="radio" name="modele" value="classique"><span><i class="mini mini-classique" aria-hidden="true"><b></b><b></b><b></b><b></b></i><b>Classique</b><small>Nom en serif, filets fins</small></span></label><label><input type="radio" name="modele" value="moderne"><span><i class="mini mini-moderne" aria-hidden="true"><b></b><b></b><b></b><b></b></i><b>Moderne</b><small>Bandeau de couleur</small></span></label><label><input type="radio" name="modele" value="elegant"><span><i class="mini mini-elegant" aria-hidden="true"><b></b><b></b><b></b><b></b></i><b>Élégant</b><small>En-tête centré</small></span></label><label><input type="radio" name="modele" value="marge"><span><i class="mini mini-marge" aria-hidden="true"><b></b><b></b><b></b><b></b></i><b>Titres en marge</b><small>Titres à gauche</small></span></label><label><input type="radio" name="modele" value="compact"><span><i class="mini mini-compact" aria-hidden="true"><b></b><b></b><b></b><b></b></i><b>Compact</b><small>Dense, sans fioriture</small></span></label>
-        </fieldset>
-        <fieldset class="choix-couleur"><legend class="panneau-titre">Couleur</legend>
-          <label><input type="radio" name="accent" value="#1c2040"><span style="--c:#1c2040"><span class="sr-only">Encre</span></span></label><label><input type="radio" name="accent" value="#c63a18"><span style="--c:#c63a18"><span class="sr-only">Corail</span></span></label><label><input type="radio" name="accent" value="#1f6b4f"><span style="--c:#1f6b4f"><span class="sr-only">Sapin</span></span></label><label><input type="radio" name="accent" value="#2a4fb5"><span style="--c:#2a4fb5"><span class="sr-only">Bleu</span></span></label><label><input type="radio" name="accent" value="#6b2f6b"><span style="--c:#6b2f6b"><span class="sr-only">Prune</span></span></label><label><input type="radio" name="accent" value="#3d4350"><span style="--c:#3d4350"><span class="sr-only">Graphite</span></span></label>
-        </fieldset>
-        <fieldset class="choix-police"><legend class="panneau-titre">Police</legend>
-          <label><input type="radio" name="police" value="lora"><span class="police-lora"><b>Lora</b><small>Serif</small></span></label><label><input type="radio" name="police" value="schibsted"><span class="police-schibsted"><b>Schibsted</b><small>Sans-serif</small></span></label><label><input type="radio" name="police" value="arial"><span class="police-arial"><b>Arial</b><small>Standard</small></span></label><label><input type="radio" name="police" value="georgia"><span class="police-georgia"><b>Georgia</b><small>Serif classique</small></span></label>
-        </fieldset>
+        <p class="modele-choisi"><a href="#galerie">Voir les 40 modèles</a></p>
+        <fieldset class="choix-couleur" id="choix-couleur"><legend class="panneau-titre">Couleur</legend></fieldset>
+        <fieldset class="choix-police" id="choix-police"><legend class="panneau-titre">Police</legend></fieldset>
+        <h2 class="panneau-titre">Photo</h2>
+        <input type="file" id="photo-fichier" accept="image/*" aria-label="Fichier de la photo" hidden>
+        <div class="rangee"><button class="btn btn-ghost btn-sm" type="button" id="photo-ajouter">Ajouter ma photo</button><button class="btn btn-ghost btn-sm" type="button" id="photo-retirer" hidden>Retirer</button></div>
+        <div id="photo-cadre" hidden>
+          <div class="curseur"><label for="photo-y">Cadrage, de haut en bas</label><input type="range" id="photo-y" min="0" max="100" step="1"></div>
+          <div class="curseur"><label for="photo-z">Zoom</label><input type="range" id="photo-z" min="1" max="2.5" step="0.05"></div>
+        </div>
+        <label class="case" id="photo-sans-l"><input type="checkbox" id="photo-sans"> Ni photo ni initiales</label>
+        <p class="m-note" id="photo-note"></p>
         <div class="curseur"><label for="modele-taille">Taille du texte <output id="modele-taille-v" for="modele-taille"></output></label><input type="range" id="modele-taille" min="8.5" max="12" step="0.25"><p class="m-note">10 pt est la taille la plus courante.</p></div>
-        <p class="m-note">Tous les modèles gardent une seule colonne et de vrais titres : les logiciels de tri les lisent sans erreur.</p>
+        <p class="m-note">Pour un site de candidature, préférez un modèle « Une colonne » : c'est le plus sûr pour les logiciels de tri.</p>
       </div>
 
       <div class="panneau" role="tabpanel" id="p-espace" aria-labelledby="o-espace" hidden>
         <h2 class="panneau-titre">Espacement</h2>
+        <label class="case"><input type="checkbox" id="modele-auto"> Remplir la page automatiquement</label>
         <div class="rangee presets"><button type="button" class="btn btn-ghost btn-sm" data-preset="aere">Aéré</button><button type="button" class="btn btn-ghost btn-sm" data-preset="equilibre">Équilibré</button><button type="button" class="btn btn-ghost btn-sm" data-preset="serre">Serré</button></div>
         <div class="curseur"><label for="modele-marge">Marges <output id="modele-marge-v" for="modele-marge"></output></label><input type="range" id="modele-marge" min="10" max="25" step="1"><p class="m-note">Au moins 12 mm pour que l'imprimante ne coupe rien.</p></div>
         <div class="curseur"><label for="modele-lh">Interligne <output id="modele-lh-v" for="modele-lh"></output></label><input type="range" id="modele-lh" min="1.2" max="1.7" step="0.05"><p class="m-note">L'espace entre deux lignes d'un même paragraphe.</p></div>
         <div class="curseur"><label for="modele-gap">Espace entre rubriques <output id="modele-gap-v" for="modele-gap"></output></label><input type="range" id="modele-gap" min="0.6" max="2.4" step="0.1"><p class="m-note">Profil, Expérience, Formation…</p></div>
         <div class="curseur"><label for="modele-gapexp">Espace entre expériences <output id="modele-gapexp-v" for="modele-gapexp"></output></label><input type="range" id="modele-gapexp" min="0.35" max="1.6" step="0.05"><p class="m-note">Entre deux postes d'une même rubrique.</p></div>
-        <button class="btn btn-primary" type="button" id="modele-ajuster-2">Ajuster sur une page</button>
-        <p class="m-note">Resserre d'abord l'espace, puis l'interligne et les marges, et en dernier la taille du texte.</p>
+        <p class="m-note">Déplacer un curseur coupe le réglage automatique.</p>
       </div>
 
       <div class="panneau" role="tabpanel" id="p-rubriques" aria-labelledby="o-rubriques" hidden>
         <h2 class="panneau-titre">Ordre et affichage</h2>
-        <p class="m-note">Décochez une rubrique pour la retirer, flèches pour la déplacer. Pour la renommer, écrivez directement sur son titre dans la feuille.</p>
-        <ol class="liste-rubriques" id="modele-rubriques"></ol>
+        <p class="m-note">Décochez une rubrique pour la retirer, flèches pour la déplacer, ⇄ pour la changer de colonne. Pour la renommer, écrivez directement sur son titre dans la feuille.</p>
+        <ul class="liste-rubriques" id="modele-rubriques"></ul>
         <button class="btn btn-ghost btn-sm" type="button" id="modele-reglages-zero">Rétablir la mise en page d'origine</button>
       </div>
     </div>
@@ -106,6 +120,7 @@
     <section class="studio-apercu" aria-labelledby="t-apercu">
       <div class="modele-barre">
         <h2 id="t-apercu">Votre CV</h2>
+        <span class="modele-passer" role="group" aria-label="Changer de modèle"><button type="button" id="modele-avant" aria-label="Modèle précédent">←</button><b id="modele-nom"></b><button type="button" id="modele-apres" aria-label="Modèle suivant">→</button></span>
         <span class="pages" id="modele-pages" data-ok="1">Tient sur 1 page</span>
         <button class="btn btn-ghost btn-sm" type="button" id="modele-ajuster" hidden>Ajuster sur une page</button>
         <button class="btn btn-ghost btn-sm zoom" type="button" id="modele-zoom" aria-pressed="false">Taille réelle</button>
@@ -135,7 +150,7 @@
     <div class="card modele-eviter">
       <h3>À éviter</h3>
       <ul>
-        <li>Deux ou trois colonnes de texte : les logiciels de tri mélangent souvent les lignes.</li>
+        <li>Deux colonnes quand vous postulez sur un site : certains logiciels de tri mélangent les lignes. Prenez un modèle « Une colonne ».</li>
         <li>Les barres et les étoiles de niveau : elles ne veulent rien dire pour un recruteur.</li>
         <li>Les icônes à la place des mots, le texte dans une image, les rubriques aux noms originaux.</li>
         <li>Inventer une compétence pour coller à l'offre : elle tombe à l'entretien.</li>
