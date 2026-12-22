@@ -380,8 +380,8 @@ let genre = "tous", toutVoir = false;
 galerie.innerHTML = MODELES.map((m) => `<label class="cm" data-id="${m.id}"><input type="radio" name="modele" value="${m.id}"><span class="cm-vue" aria-hidden="true"></span><span class="cm-nom"><b>${esc(m.nom)}</b><small></small></span></label>`).join("");
 const cartes = [...galerie.children];
 // Le métier choisi fait passer devant les modèles dessinés pour son domaine.
-const DEVANT = { sante: ["soin", "rosee", "lagune", "elegant"], batiment: ["pinceau", "citron", "plan", "diagonale"], restauration: ["damier", "a-la-carte", "retro", "portrait"], logistique: ["bordereau", "citron", "badge", "atlas"], numerique: ["terminal", "minuit", "bento", "cartes"],
-  administratif: ["registre", "atlas", "ruban", "classique"], banque: ["registre", "atlas", "carte-visite", "duo"], commerce: ["vitrine", "aurore", "magazine", "ruban"], industrie: ["plan", "citron", "moderne", "atlas"], agriculture: ["jardin", "botanique", "cretes", "soleil"], services: ["badge", "atlas", "campus", "confettis"] };
+const DEVANT = { sante: ["soin", "aquarelle", "rosee", "halo", "lagune"], batiment: ["pinceau", "citron", "treillis", "plan", "bauhaus"], restauration: ["damier", "tropical", "a-la-carte", "retro", "terracotta"], logistique: ["bordereau", "quartier", "citron", "badge", "atlas"], numerique: ["terminal", "fenetre", "minuit", "bento", "pop"],
+  administratif: ["registre", "atlas", "ruban", "classique", "treillis"], banque: ["registre", "atlas", "carte-visite", "duo", "treillis"], commerce: ["vitrine", "ticket", "couture", "aurore", "magazine"], industrie: ["plan", "paquet", "citron", "moderne", "treillis"], agriculture: ["jardin", "botanique", "terracotta", "cretes", "soleil"], services: ["badge", "terrain", "passeport", "confettis", "halo"] };
 function ranger() {
   const d = (pour && DEVANT[pour.m.famille]) || [], rang = (c) => { const i = d.indexOf(c.dataset.id); return i < 0 ? d.length : i; };
   galerie.append(...[...cartes].sort((a, b) => rang(a) - rang(b)));

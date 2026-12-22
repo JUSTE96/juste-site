@@ -3,6 +3,7 @@
 // Le texte reste dans le CV : on change de modèle sans rien perdre. L'allure de chaque modèle est dans modeles-cv.css.
 // Tous les modèles et tous les motifs sont dessinés pour JusteCV.
 
+import { DECORS, svg, suite, hasard, feuille, etoileA, bouts } from "./decors-cv.mjs";
 import { portrait } from "./portraits.mjs";
 
 export const SECTIONS = { profil: "Profil", experiences: "Expérience professionnelle", formation: "Formation", competences: "Compétences", qualites: "Qualités", langues: "Langues", divers: "Informations utiles" };
@@ -12,6 +13,7 @@ export const POLICES = {
   fraunces: '"Fraunces", Georgia, serif', playfair: '"Playfair Display", Georgia, serif', cormorant: '"Cormorant Garamond", Georgia, serif',
   oswald: '"Oswald", "Arial Narrow", sans-serif', outfit: '"Outfit", Arial, sans-serif', nunito: '"Nunito", Arial, sans-serif', mono: '"JetBrains Mono", Consolas, monospace',
   montserrat: '"Montserrat", Arial, sans-serif', spartan: '"League Spartan", "Arial Narrow", sans-serif', caveat: '"Caveat", "Comic Sans MS", cursive', vibes: '"Great Vibes", "Brush Script MT", cursive', shrikhand: '"Shrikhand", Georgia, serif',
+  bangers: '"Bangers", "Comic Sans MS", cursive', unbounded: '"Unbounded", "Arial Black", sans-serif', young: '"Young Serif", Georgia, serif',
 };
 /** Couleurs proposées : toutes lisibles en texte sur du blanc. */
 export const COULEURS = [["#1c2040", "Encre"], ["#c63a18", "Corail"], ["#1f6b4f", "Sapin"], ["#2a4fb5", "Bleu"], ["#6b2f6b", "Prune"], ["#7a5a12", "Bronze"], ["#0f6b6b", "Canard"], ["#a3324f", "Framboise"], ["#8a4a2b", "Terre cuite"], ["#4a5568", "Ardoise"]];
@@ -26,6 +28,26 @@ export const MODELES = [
   { id: "retro", nom: "Rétro", note: "Les arcs des années 70", genre: "creatif", titre: "shrikhand", texte: "outfit", accent: "#a8401c", second: "#e9a23b", tiers: "#1f6b6b", photo: "tete", decor: "arcs" },
   { id: "aurore", nom: "Aurore", note: "Un dégradé de fin de journée", genre: "couleur", titre: "montserrat", texte: "montserrat", accent: "#8a2f7a", second: "#ff9d6c", tiers: "#7f7bff", photo: "tete", decor: "voile", icones: true, taille: .93 },
   { id: "citron", nom: "Citron", note: "Jaune, noir, coupé en biais", genre: "couleur", titre: "spartan", texte: "outfit", accent: "#ffce1f", cote: COTE, contact: "cote", photo: "tete", decor: "biais", icones: true, niveaux: true },
+  { id: "collage", nom: "Collage", note: "Papiers déchirés, bandes collées", genre: "creatif", titre: "spartan", texte: "outfit", accent: "#27489b", second: "#ffc845", tiers: "#f08a7b", cote: COTE, photo: "tete", decor: "dechires" },
+  { id: "tropical", nom: "Tropical", note: "Palmes et soleil couchant", genre: "metier", pour: "Bar, tourisme, animation", titre: "young", texte: "outfit", accent: "#0f5a4a", second: "#ff8a66", tiers: "#f6c65b", photo: "tete", decor: "palmes" },
+  { id: "vinyle", nom: "Vinyle", note: "Un disque sort de sa pochette", genre: "metier", pour: "Musique, son, spectacle", titre: "unbounded", texte: "outfit", accent: "#ee7044", second: "#ffd9a0", photo: "tete", decor: "disque" },
+  { id: "terracotta", nom: "Terracotta", note: "Arches et arcs couleur terre", genre: "couleur", titre: "young", texte: "outfit", accent: "#b3512e", second: "#ebc09a", tiers: "#7f8b5b", cote: COTE, contact: "cote", photo: "cote", decor: "arches" },
+  { id: "planche", nom: "Planche", note: "Les cases d'une bande dessinée", genre: "creatif", titre: "bangers", texte: "nunito", accent: "#ffd21f", second: "#e8402f", tiers: "#39a3dc", cote: COTE, photo: "tete", decor: "rayons" },
+  { id: "halo", nom: "Halo", note: "Des couleurs qui se fondent", genre: "couleur", titre: "fraunces", texte: "outfit", accent: "#7447a8", second: "#ffbf9d", tiers: "#b4d3ff", cote: COTE, photo: "tete", icones: true, niveaux: true },
+  { id: "bauhaus", nom: "Bauhaus", note: "Cercles, carrés, trois couleurs", genre: "creatif", titre: "outfit", texte: "outfit", accent: "#d5392b", second: "#f2b61c", tiers: "#20509e", cote: COTE, contact: "cote", decor: "bauhaus" },
+  { id: "aquarelle", nom: "Aquarelle", note: "Des taches d'eau et de couleur", genre: "couleur", titre: "cormorant", texte: "lora", accent: "#3f7f98", second: "#e79a94", tiers: "#efc878", decor: "lavis" },
+  { id: "pop", nom: "Pop", note: "Bulles brillantes, années 2000", genre: "creatif", titre: "unbounded", texte: "nunito", accent: "#5b52ee", second: "#ff8fd2", tiers: "#8be4ff", cote: COTE, photo: "tete", decor: "bulles2000", niveaux: true },
+  { id: "fluo", nom: "Fluo", note: "Noir, blanc et un jaune vif", genre: "creatif", titre: "spartan", texte: "schibsted", accent: "#d6ff3f", cote: COTE, contact: "cote", decor: "asterisque" },
+  { id: "passeport", nom: "Passeport", note: "La page d'identité et ses tampons", genre: "metier", pour: "Langues, voyage, relations", titre: "montserrat", texte: "schibsted", accent: "#7d2433", second: "#2d6a8f", tiers: "#3f7d5a", photo: "tete", decor: "tampons" },
+  { id: "terrain", nom: "Terrain", note: "Les lignes d'un stade", genre: "metier", pour: "Sport, animation sportive", titre: "oswald", texte: "schibsted", accent: "#1c7a44", second: "#ffd23f", photo: "tete", decor: "pelouse" },
+  { id: "fenetre", nom: "Fenêtre", note: "Un site ouvert dans le navigateur", genre: "metier", pour: "Web, design, produit", titre: "outfit", texte: "outfit", accent: "#4b3fe4", second: "#ffb765", tiers: "#aeeccd", cote: COTE, photo: "tete", decor: "navigateur", icones: true },
+  { id: "couture", nom: "Couture", note: "Surpiqûres, boutons, fil et aiguille", genre: "metier", pour: "Mode, couture, artisanat", titre: "fraunces", texte: "nunito", accent: "#a8385a", second: "#2f6d7a", tiers: "#e2ad48", decor: "aiguille" },
+  { id: "clap", nom: "Clap", note: "Un clap et sa pellicule", genre: "metier", pour: "Vidéo, cinéma, photo", titre: "oswald", texte: "schibsted", accent: "#17181f", second: "#e63f4c", cote: COTE, contact: "cote", photo: "cote", decor: "clap" },
+  { id: "quartier", nom: "Quartier", note: "Un plan de ville et ses repères", genre: "metier", pour: "Ville, immobilier, tournées", titre: "outfit", texte: "outfit", accent: "#2b7a5a", second: "#ef5f3a", tiers: "#9ed2ea", decor: "plan" },
+  { id: "memphis", nom: "Memphis", note: "Zigzags, damiers et pastilles", genre: "creatif", titre: "spartan", texte: "outfit", accent: "#3b45c4", second: "#ff86ad", tiers: "#ffd650", cote: COTE, contact: "cote", photo: "tete", decor: "memphis" },
+  { id: "ticket", nom: "Ticket", note: "Un ticket de caisse", genre: "metier", pour: "Commerce, caisse, vente", titre: "mono", texte: "mono", accent: "#c9402f", second: "#ffd45e", decor: "ticket", taille: .9 },
+  { id: "paquet", nom: "Paquet", note: "La boîte et son tableau nutritionnel", genre: "metier", pour: "Agroalimentaire, qualité", titre: "spartan", texte: "outfit", accent: "#c63322", second: "#ffe39a", tiers: "#2c6e49", cote: COTE, decor: "epi" },
+  { id: "treillis", nom: "Treillis", note: "Une charpente métallique dans la marge", genre: "metier", pour: "Ingénierie, construction", titre: "oswald", texte: "schibsted", accent: "#1d3a4f", second: "#e2a03f", cote: COTE, decor: "treillis" },
   { id: "jardin", nom: "Jardin", note: "Un bouquet dans les angles", genre: "metier", pour: "Fleurs, nature, bien-être", titre: "cormorant", texte: "lora", accent: "#a3485f", second: "#f2b8a2", tiers: "#6f8f63", decor: "fleurs" },
   { id: "magazine", nom: "Magazine", note: "Une couverture, votre nom en une", genre: "creatif", titre: "spartan", texte: "outfit", accent: "#d3303b", cote: COTE, photo: "tete" },
   { id: "brut", nom: "Brut", note: "Cadres épais, couleurs vives", genre: "creatif", titre: "spartan", texte: "outfit", accent: "#ffd23f", second: "#ff8fb1", tiers: "#7fdcb8", cote: COTE, photo: "tete", icones: true, taille: 1.05 },
@@ -83,7 +105,8 @@ export const MODELES = [
   { id: "compact", nom: "Compact", note: "Beaucoup de texte sur une page", genre: "sobre", titre: "arial", texte: "arial", accent: "#1c2040" },
 ];
 export const modele = (id) => MODELES.find((m) => m.id === id) || MODELES[0];
-const ILLUSTRES = new Set(["atlas", "rosee", "retro", "aurore", "citron", "jardin", "magazine", "brut", "polaroid", "campus", "bento", "lagune", "damier", "cretes", "badge", "ruban", "billet", "confettis", "pinceau", "minuit"]);
+const ILLUSTRES = new Set(["atlas", "rosee", "retro", "aurore", "citron", "jardin", "magazine", "brut", "polaroid", "campus", "bento", "lagune", "damier", "cretes", "badge", "ruban", "billet", "confettis", "pinceau", "minuit",
+  "collage", "tropical", "vinyle", "terracotta", "planche", "halo", "bauhaus", "aquarelle", "pop", "fluo", "passeport", "terrain", "fenetre", "couture", "clap", "quartier", "memphis", "ticket", "paquet", "treillis"]);
 export const GENRES = [["tous", "Tous"], ["illustre", "Illustrés"], ["sobre", "Sobres"], ["couleur", "Colorés"], ["creatif", "Créatifs"], ["metier", "Par métier"], ["photo", "Avec photo"], ["colonne", "Une colonne"]];
 export const estDuGenre = (m, g) => g === "tous" || (g === "illustre" ? ILLUSTRES.has(m.id) : g === "photo" ? !!m.photo : g === "colonne" ? !m.cote && !m.cases : m.genre === g);
 
@@ -100,8 +123,6 @@ export function teintes(accent, sombre = false) {
 }
 
 /* ---------- motifs ---------- */
-const svg = (vb, dedans, extra = "") => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" focusable="false" ${extra}>${dedans}</svg>`;
-const suite = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
 // Un rameau : une tige courbe, des feuilles de plus en plus petites de part et d'autre.
 const rameau = () => {
   const pt = (t) => { const u = 1 - t, X = [6, 40, 70, 150], Y = [196, 130, 60, 10], b = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]; return [0, 1].map((k) => (k ? Y : X).reduce((s, v, i) => s + v * b[i], 0)); };
@@ -112,19 +133,14 @@ const rameau = () => {
   return svg("0 0 170 200", `<path d="M6 196C40 130 70 60 150 10" class="tige"/>${feuilles}`);
 };
 const TUILES = [["a", 0], ["r", 1], ["t", 2], ["q", 3], ["d", 1], ["a", 2], ["q", 0], ["r", 3], ["t", 1], ["a", 3], ["d", 2], ["q", 1], ["t", 0], ["r", 2]];
-/* Un hasard toujours pareil : les motifs semés gardent leur place d'une page à l'autre. */
-const hasard = (g) => () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
 // Une fleur à cinq pétales arrondis ; une feuille ; un bouton.
 const fleur = (x, y, r, c, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${r / 20})">${suite(5, (i) => `<path d="M0 0C-9 -6 -10 -19 0 -21C10 -19 9 -6 0 0Z" transform="rotate(${i * 72})" class="${c}"/><path d="M0 -3V-13" transform="rotate(${i * 72})" class="veine"/>`)}<circle r="4.2" class="coeur"/></g>`;
-const feuille = (x, y, l, a, c = "v1") => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0C${l * .25} ${-l * .28} ${l * .75} ${-l * .24} ${l} 0C${l * .75} ${l * .24} ${l * .25} ${l * .28} 0 0Z" class="${c}"/><path d="M${l * .08} 0H${l * .85}" class="veine"/></g>`;
 const bouquet = () => svg("0 0 210 150", `<path d="M6 6C50 30 96 26 140 8M10 14C22 50 20 84 8 118" class="tige"/>`
   + [[118, 14, 26, -20], [96, 22, 24, 38], [132, 8, 22, 24], [74, 27, 26, -28], [150, 6, 16, 6], [18, 78, 26, 112], [14, 96, 22, 60], [10, 114, 20, 100], [20, 60, 24, 30], [60, 24, 22, 62]].map(([x, y, l, a], i) => feuille(x, y, l, a, i % 3 === 1 ? "v2" : "v1")).join("")
   + fleur(26, 26, 27, "p1", 10) + fleur(62, 12, 18, "p2", 40) + fleur(12, 58, 17, "p2", 0) + fleur(92, 10, 11, "p3", 20) + fleur(18, 88, 10, "p3", 50) + '<circle cx="110" cy="17" r="3" class="p1"/><circle cx="142" cy="9" r="2.4" class="p2"/><circle cx="11" cy="106" r="2.6" class="p1"/>');
-const etoileA = (x, y, r, c, n = 4, k = .36) => `<path d="M${suite(n * 2, (i) => { const a = Math.PI * i / n - Math.PI / 2, d = i % 2 ? r * k : r; return `${(x + d * Math.cos(a)).toFixed(1)} ${(y + d * Math.sin(a)).toFixed(1)}${i < n * 2 - 1 ? "L" : "Z"}`; })}" class="${c}"/>`;
-// Un décor en deux morceaux, l'un tenu en haut, l'autre en bas : la page peut s'allonger sans étirer les formes.
-const bouts = (h, haut, y, bas) => `<span class="d-haut">${svg(`0 0 210 ${h}`, haut)}</span><span class="d-bas">${svg(`0 ${y} 210 ${297 - y}`, bas)}</span>`;
 let numero = 0;   // un dégradé par dessin : à l'impression, la galerie est cachée et son dégradé avec elle
 const MOTIFS = {
+  ...DECORS,
   petales: () => bouts(104, '<path d="M0 0H128C150 18 138 46 108 54C84 60 76 78 50 80C28 82 12 73 0 77Z" class="m1"/><path d="M134 -4C166 20 162 64 126 74C98 81 78 84 53 84C31 84 15 77 -4 82" class="fil"/>', 200, '<path d="M210 206C186 206 178 226 184 246C190 266 168 278 172 297H210Z" class="m1"/><path d="M210 236C196 240 196 258 200 270C203 280 194 288 196 297H210Z" class="m2"/>'),
   arcs: () => bouts(92, [[58, "a1"], [51, "a2"], [44, "a3"], [37, "a4"], [30, "a5"]].map(([r, c]) => `<circle cx="174" cy="30" r="${r}" class="${c}"/>`).join(""), 260, [[34, "a1"], [27, "a2"], [20, "a3"], [13, "a4"], [6, "a5"]].map(([r, c]) => `<circle cx="210" cy="297" r="${r}" class="${c}"/>`).join("")),
   voile: (id = "vo" + ++numero) => svg("0 0 210 74", '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2=".5"><stop offset="0" class="s1"/><stop offset=".52" class="s2"/><stop offset="1" class="s3"/></linearGradient></defs><path d="M0 0H210V52C170 78 124 48 80 63C48 74 20 73 0 66Z" fill="url(#' + id + ')"/><path d="M0 40C30 58 60 44 92 36C136 24 176 50 210 30V44C172 66 134 34 90 48C56 60 26 66 0 54Z" fill="#fff" opacity=".22"/><circle cx="26" cy="16" r="26" fill="#fff" opacity=".1"/><circle cx="186" cy="8" r="34" fill="#fff" opacity=".12"/>', 'preserveAspectRatio="none"'),
@@ -269,7 +285,7 @@ export function coupures(el) {
     // Les marges reprises sur chaque page : celles de la feuille et celles de la colonne.
     const [f, c] = [el, col].map((x) => getComputedStyle(x)), somme = (...n) => n.reduce((t, x) => t + (parseFloat(x) || 0), 0);
     const mHaut = somme(f.paddingTop, c.paddingTop, c.borderTopWidth), mBas = somme(f.paddingBottom, c.paddingBottom, c.borderBottomWidth);
-    const blocs = []; let titre = null;
+    const blocs = []; let titre = null; const cadre = (x) => { const r = getComputedStyle(x.closest(".cv-rub") || x); return [somme(r.paddingTop, r.borderTopWidth), somme(r.paddingBottom, r.borderBottomWidth)]; };
     for (const x of col.querySelectorAll("h2, .cv-exp, li, p, .cv-puces, .cv-contact")) {
       if (x.matches("li, p") && x.closest(".cv-exp") || !x.offsetHeight) continue;
       const r = x.getBoundingClientRect(), t = (r.top - haut) / k, b = (r.bottom - haut) / k;
@@ -277,7 +293,7 @@ export function coupures(el) {
       blocs.push({ x: titre?.x || x, t: titre ? Math.min(titre.t, t) : t, b }); titre = null;
     }
     const coupe = []; let fin = A4 - mBas, saut = 0;
-    for (const { x, t, b } of blocs.sort((p, q) => p.t - q.t)) if (b + saut > fin + 1) { const debut = fin + mBas + mHaut; fin += A4; saut = debut - t; coupe.push(x); }
+    for (const { x, t, b } of blocs.sort((p, q) => p.t - q.t)) if (b + saut + cadre(x)[1] > fin + 1) { const debut = fin + mBas + mHaut + cadre(x)[0]; fin += A4; saut = debut - t; coupe.push(x); }
     if (coupe.length > pire.length) pire = coupe;
   }
   el.classList.remove("mesure"); return pire;
