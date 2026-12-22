@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>40 modèles de CV gratuits – JusteCV</title>
-<meta name="description" content="40 modèles de CV gratuits, dessinés par JusteCV : choisissez-en un, partez de votre métier ou collez votre CV, il se range tout seul. Puis enregistrez en PDF, sans compte.">
+<title>60 modèles de CV déjà remplis, gratuits – JusteCV</title>
+<meta name="description" content="60 modèles de CV gratuits et déjà remplis pour 427 métiers : choisissez-en un, remplacez les textes par les vôtres, enregistrez en PDF. Sans compte.">
 <link rel="canonical" href="https://justecv.fr/modeles.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="JusteCV">
 <meta property="og:url" content="https://justecv.fr/modeles.html">
-<meta property="og:title" content="40 modèles de CV gratuits – JusteCV">
-<meta property="og:description" content="40 modèles de CV gratuits, dessinés par JusteCV : choisissez-en un, partez de votre métier ou collez votre CV, il se range tout seul. Puis enregistrez en PDF, sans compte.">
+<meta property="og:title" content="60 modèles de CV déjà remplis, gratuits – JusteCV">
+<meta property="og:description" content="60 modèles de CV gratuits et déjà remplis pour 427 métiers : choisissez-en un, remplacez les textes par les vôtres, enregistrez en PDF. Sans compte.">
 <meta property="og:image" content="https://justecv.fr/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -42,17 +42,24 @@
 </div></header>
 <main id="contenu"><div class="wrap">
   <p class="eyebrow">Modèles de CV</p>
-  <h1>Choisissez un modèle, <span class="hl">gardez vos mots</span>.</h1>
-  <p class="lede">40 modèles dessinés par JusteCV, avec de vrais aperçus. Partez de votre métier ou collez votre CV : il se range tout seul. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
+  <h1>Un beau CV, <span class="hl">déjà rempli</span>.</h1>
+  <p class="lede">Écrivez votre métier : les 60 modèles se remplissent pour lui. Choisissez-en un, remplacez chaque texte par le vôtre, enregistrez en PDF. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
 
   <section class="galerie" id="galerie" aria-labelledby="t-galerie">
     <h2 class="sr-only" id="t-galerie">Les modèles</h2>
+    <div class="galerie-pour">
+      <label for="galerie-metier">Votre métier</label>
+      <input id="galerie-metier" class="champ-metier" type="search" list="metiers-liste" placeholder="Aide-soignante, électricien…" autocomplete="off" aria-describedby="galerie-dit">
+      <p id="galerie-dit" role="status">427 métiers prêts, du cariste à l'infirmière.</p>
+      <p class="erreur" id="galerie-metier-aide" role="status" hidden>Aucun métier trouvé. Essayez un mot plus courant.</p>
+    </div>
     <div class="galerie-barre">
       <div class="galerie-filtres" id="galerie-filtres" role="group" aria-label="Trier les modèles"></div>
       <label class="case" id="galerie-mien" hidden><input type="checkbox" id="galerie-moi"> Voir avec mon CV</label>
     </div>
     <div class="galerie-liste" id="galerie-liste" role="radiogroup" aria-labelledby="t-galerie"></div>
-    <button class="btn btn-ghost" type="button" id="galerie-plus" hidden>Voir les 40 modèles</button>
+    <button class="btn btn-ghost" type="button" id="galerie-plus" hidden>Voir les 60 modèles</button>
+    <p class="m-note galerie-note">Les personnes sont fictives et leurs portraits sont dessinés. Vous mettrez votre photo, ou aucune.</p>
   </section>
 
   <div class="studio">
@@ -75,14 +82,13 @@
         <label class="sr-only" for="modele-cv">Texte de votre CV</label>
         <textarea id="modele-cv" rows="6" aria-describedby="modele-aide" placeholder="Collez ici le texte de votre CV : nom, puis Expériences, Formation, Compétences…"></textarea>
         <p class="m-note" id="modele-aide">Une rubrique par titre (Expériences, Formation, Compétences…), une expérience par ligne qui commence par ses dates.</p>
-        <div class="rangee"><button class="btn btn-primary" type="button" id="modele-remplir">Ranger mon CV</button><button class="btn btn-ghost" type="button" id="modele-vider">Feuille vide</button></div>
-        <h2 class="panneau-titre">Ou regarder un exemple</h2>
-        <p class="m-note exemples-note">Des personnages fictifs, pour voir une page remplie.</p>
-        <div class="modele-exemples" id="modele-exemples" role="group" aria-label="Exemples de CV"></div>
+        <div class="rangee"><button class="btn btn-primary" type="button" id="modele-remplir">Ranger mon CV</button></div>
+        <h2 class="panneau-titre">Ou repartir de zéro</h2>
+        <div class="rangee"><button class="btn btn-ghost" type="button" id="modele-exemple">Remettre l'exemple</button><button class="btn btn-ghost" type="button" id="modele-vider">Feuille vide</button></div>
       </div>
 
       <div class="panneau" role="tabpanel" id="p-style" aria-labelledby="o-style" hidden>
-        <p class="modele-choisi"><a href="#galerie">Voir les 40 modèles</a></p>
+        <p class="modele-choisi"><a href="#galerie">Voir les 60 modèles</a></p>
         <fieldset class="choix-couleur" id="choix-couleur"><legend class="panneau-titre">Couleur</legend></fieldset>
         <fieldset class="choix-police" id="choix-police"><legend class="panneau-titre">Police</legend></fieldset>
         <h2 class="panneau-titre">Photo</h2>
@@ -127,7 +133,7 @@
         <button class="btn btn-ghost btn-sm" type="button" id="modele-mesurer" hidden>Comparer à une offre</button>
         <button class="btn btn-primary btn-sm" type="button" id="modele-pdf">Enregistrer en PDF</button>
       </div>
-      <p class="m-note modele-etat" id="modele-etat"></p>
+      <p class="m-note modele-etat"><span id="modele-etat"></span> <button type="button" class="lien" id="modele-restes" aria-pressed="false" hidden>Les montrer sur la feuille</button></p>
       <p class="sr-only" id="modele-annonce" role="status"></p>
       <div class="feuille-cadre" id="feuille-cadre"><div class="feuille" id="feuille">
         <noscript><p>L'éditeur a besoin de JavaScript. Les conseils ci-dessous restent lisibles.</p></noscript>
@@ -151,7 +157,7 @@
       <h3>À éviter</h3>
       <ul>
         <li>Deux colonnes quand vous postulez sur un site : certains logiciels de tri mélangent les lignes. Prenez un modèle « Une colonne ».</li>
-        <li>Les barres et les étoiles de niveau : elles ne veulent rien dire pour un recruteur.</li>
+        <li>Les étoiles et les pourcentages de compétence : personne ne sait ce qu'ils mesurent. Pour une langue, écrivez le niveau (B1, C1) ; nos barres ne font que le suivre.</li>
         <li>Les icônes à la place des mots, le texte dans une image, les rubriques aux noms originaux.</li>
         <li>Inventer une compétence pour coller à l'offre : elle tombe à l'entretien.</li>
       </ul>
@@ -164,6 +170,12 @@
   <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="suivi.html">Suivi des candidatures</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
   <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
 </div></footer>
+<dialog class="restes" id="restes" aria-labelledby="restes-t">
+  <h2 id="restes-t">Il reste des textes de l'exemple</h2>
+  <p>Un recruteur les lira comme les vôtres. Remplacez-les, retirez-les, ou confirmez qu'ils sont vrais pour vous.</p>
+  <div class="restes-choix"><button class="btn btn-primary" type="button" id="restes-voir">Voir ces textes</button><button class="btn btn-ghost" type="button" id="restes-retirer">Les retirer du CV</button><button class="btn btn-ghost" type="button" id="restes-vrai">Tout est vrai, enregistrer</button></div>
+  <button class="lien" type="button" id="restes-non">Annuler</button>
+</dialog>
 <script type="module" src="modeles.js?v=4"></script>
 <script src="passage.js?v=5" defer></script>
 </body>

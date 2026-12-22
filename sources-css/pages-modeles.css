@@ -20,10 +20,6 @@ html[data-nuit] .m-note.erreur { color: #ff8f73; }
 .rangee { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 .rangee .btn { flex: 1 1 auto; justify-content: center; }
 
-.modele-exemples { display: flex; flex-wrap: wrap; gap: .4rem; }
-.modele-exemples button { font: 600 .84rem/1 var(--body); min-height: 38px; padding: 0 .85rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
-.modele-exemples button:hover { border-color: var(--fg); }
-.modele-exemples button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 #modele-cv { width: 100%; box-sizing: border-box; font: 400 .92rem/1.5 var(--body); padding: .75rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); resize: vertical; }
 #modele-cv:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
@@ -37,7 +33,6 @@ html[data-nuit] .m-note.erreur { color: #ff8f73; }
 .base-ou { display: grid; gap: .35rem; margin-top: .9rem; font-weight: 600; font-size: .9rem; }
 .base-ou[hidden] { display: none; }
 .base-ou select { width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 2px; background: var(--bg); color: var(--fg); font: 400 .95rem/1.3 var(--body); }
-.exemples-note { margin-bottom: .7rem; }
 
 /* Choix à cartes : modèle, couleur, police */
 .choix-police { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
@@ -62,6 +57,9 @@ html[data-nuit] .m-note.erreur { color: #ff8f73; }
 
 /* La galerie : de vraies feuilles, réduites */
 .galerie { margin: 2rem 0 clamp(3rem, 6vw, 5rem); scroll-margin-top: 90px; }
+.galerie-pour { display: grid; grid-template-columns: minmax(0, 30rem); gap: .55rem; margin-bottom: 1.8rem; }
+.galerie-pour label { font: 500 1.15rem/1.3 var(--display); } .galerie-pour .champ-metier { min-height: 56px; padding: 0 1rem; font-size: 1.1rem; border-color: var(--fg); } .galerie-pour p { margin: 0; color: var(--muted); font-size: .95rem; } .galerie-pour .erreur { color: var(--fg); }
+.galerie-note { margin-top: 1.6rem; text-align: center; }
 .galerie-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
 .galerie-filtres { display: flex; gap: 0 1.5rem; overflow-x: auto; scrollbar-width: none; }
 .galerie-filtres button { flex: none; min-height: 46px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 500 .95rem/1 var(--body); cursor: pointer; }
@@ -81,6 +79,12 @@ html[data-nuit] .m-note.erreur { color: #ff8f73; }
 @media (prefers-reduced-motion: reduce) { .cm-vue { transition: none; } }
 .modele-passer { display: inline-flex; align-items: stretch; border: 1px solid var(--line); } .modele-passer b { display: grid; place-items: center; flex: 1; min-width: 8.6rem; font: 500 .95rem/1 var(--display); } .modele-passer button { width: 40px; height: 36px; border: 0; background: none; color: var(--fg); font: 500 1rem/1 var(--body); cursor: pointer; }
 .modele-passer button:hover { background: var(--fg); color: var(--bg); } .modele-passer button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* Ce qui reste de l'exemple : cerné sur la feuille à la demande, et rappelé avant le PDF */
+@media screen { .feuille.montrer-restes .reste { outline: 2px dashed #e0692f; outline-offset: 2px; border-radius: 2px; } }
+.restes { width: min(33rem, calc(100vw - 2rem)); box-sizing: border-box; padding: clamp(1.4rem, 5vw, 2.2rem); border: 0; border-radius: 2px; background: var(--bg); color: var(--fg); box-shadow: 0 40px 90px -30px rgba(10,12,30,.7); }
+.restes::backdrop { background: rgba(14,17,48,.55); } .restes h2 { margin: 0 0 .6rem; font-size: 1.55rem; } .restes p { margin: 0 0 1.4rem; }
+.restes-choix { display: grid; gap: .6rem; margin-bottom: 1.1rem; } .restes-choix .btn { justify-content: center; }
 
 /* Curseurs */
 .curseur { margin: 1rem 0 0; }
@@ -205,6 +209,7 @@ mark.blanc { background: #ffe9b8; color: #6b4200; padding: 0 .15em; border-radiu
 @media print {
   @page { size: A4; margin: 0; }
   html, body { background: #fff !important; }
+  body::before, body::after { display: none !important; }
   body > *:not(main), .sr-lien, .ciel-btn, main .wrap > :not(.studio), .studio-reglages, .modele-barre, .studio-apercu > p, .ecran, .sauts { display: none !important; }
   main, main .wrap, .studio, .studio-apercu, .feuille-cadre { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; box-shadow: none !important; border: 0 !important; height: auto !important; overflow: visible !important; }
   .feuille { transform: none !important; min-height: calc(var(--pages, 1) * 297mm - .25mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; }

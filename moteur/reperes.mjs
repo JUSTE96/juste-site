@@ -5,7 +5,7 @@ import { METIERS } from "./metiers.mjs";
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const VIDE = new Set("de du des la le les d l et ou un une en a au aux par pour sur h f hf fh cdi cdd stage alternance junior senior confirme debutant temps plein partiel".split(" "));
 // Les intitulés du référentiel sont au masculin : « vendeuse », « conductrice », « hôtesse » doivent les retrouver.
-const neutre = (w) => w.replace(/euses?$/, "eur").replace(/trices?$/, "teur").replace(/^hotesses?$/, "hot").replace(/ienne?s?$/, "ien").replace(/elles?$/, "el").replace(/(es|e|s|x)$/, "");
+const neutre = (w) => w.replace(/euses?$/, "eur").replace(/trices?$/, "teur").replace(/^hotesses?$/, "hot").replace(/ees?$/, "e").replace(/ienne?s?$/, "ien").replace(/elles?$/, "el").replace(/(es|e|s|x)$/, "");
 const mots = (s) => fold(s).split(" ").filter((w) => w.length > 1 && !VIDE.has(w)).map(neutre);
 const GENERIQUE = new Set("responsabl conseiller chef agent assistant charg technicien employ ouvrier operateur directeur gestionnair vendeur aid animateur ingenieur auxiliair employe".split(" "));
 
@@ -23,8 +23,8 @@ export function repereMetier(intitule) {
       const f = fold(nom), mn = mots(nom); if (!f || !mn.length) continue;
       const communs = mn.filter((w) => mt.has(w)).length;
       let s = 0;
-      if (t.includes(" " + f + " ")) s = 1 + f.length / 100;              // le nom entier est dans l'intitulé
-      else if (communs === mn.length) s = 0.9 + mn.length / 100;           // tous ses mots y sont
+      if (t.includes(" " + f + " ")) s = 0.95 + mn.length / 10 + f.length / 1000;   // le nom entier est dans l'intitulé
+      else if (communs === mn.length) s = 0.9 + mn.length / 10;           // tous ses mots y sont, accordés ou non : « secrétaire médicale » passe avant « secrétaire »
       else if (nom === m.nom && mn[0] === tete && (communs >= 2 || !GENERIQUE.has(tete))) s = 0.6 + communs / 10; // même métier de base
       if (s > score) { score = s; best = m; }
     }
@@ -46,9 +46,9 @@ const COURANTS = Object.fromEntries(Object.entries({
 
 /** Métier tapé dans un champ de recherche : son nom, un mot courant, son début, ou un autre nom qu'on lui donne. */
 export function chercherMetier(saisie) {
-  const q = fold(saisie); if (q.length < 3) return METIERS.find((m) => fold(m.nom) === q) || null;
-  const code = COURANTS[mots(q).join(" ")];
+  const q = fold(saisie), qm = mots(q).join(" "); if (q.length < 3) return METIERS.find((m) => fold(m.nom) === q) || null;
+  const code = COURANTS[qm];
   return METIERS.find((m) => fold(m.nom) === q) || METIERS.find((m) => m.rome === code)
-    || METIERS.find((m) => fold(m.nom).startsWith(q)) || repereMetier(q)
+    || METIERS.find((m) => fold(m.nom).startsWith(q)) || (qm.length > 3 && METIERS.find((m) => mots(m.nom).join(" ").startsWith(qm))) || repereMetier(q)
     || METIERS.find((m) => m.alias.some((a) => fold(a).startsWith(q))) || null;
 }
