@@ -1,0 +1,31 @@
+Bases métiers : ce que les recruteurs demandent d'habitude, métier par métier
+=============================================================================
+
+À quoi ça sert
+  Une base = les attentes habituelles d'un métier, leur poids, et pour chacune une ligne de CV prête à compléter.
+  L'atelier, les modèles de CV et les fiches métiers s'en servent sans aucun appel à l'IA : il ne reste qu'à ajuster
+  à l'offre et au vrai parcours. Une base n'est jamais une annonce : quand il y a une offre, c'est elle qui fixe
+  les exigences.
+
+Écriture
+  Un bloc par métier, séparé par une ligne vide :
+
+    N1101                                    le code ROME, seul sur sa ligne
+    1H CACES R489 (catégories 1B, 3 et 5)    niveau, lettre, attente
+    1 Rangement et mise en stock > Stockage en rack jusqu'à [hauteur] m, [nombre] palettes par jour
+                                             après « > » : la ligne de CV, avec des blancs entre crochets
+
+  Niveau   1 indispensable, 2 souhaité, 3 un plus
+  Lettre   D diplôme, H habilitation, carte ou inscription, P permis, E expérience, O outil ou logiciel, Q qualités,
+           L langue ; rien pour une compétence ou une mission
+  Sans « > », la ligne de CV est écrite par le générateur selon la lettre.
+
+Règles
+  - Jamais de résultat inventé : tout chiffre est un blanc [ ] que la personne remplit.
+  - 1D, 1H et 1P sont éliminatoires dans le calcul : à garder pour ce qui l'est vraiment (loi ou usage constant).
+  - Phrases courtes, sans tiret long.
+
+Après une modification
+    node outils/bases-metiers.mjs         vérifie, puis écrit moteur/bases/<famille>.json
+    node test-moteur/bases.mjs           relit chaque base avec le moteur et contrôle niveaux et scores
+    python3 outils/fiches-metiers.py     met à jour les fiches et la liste des métiers

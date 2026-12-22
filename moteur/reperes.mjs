@@ -1,10 +1,12 @@
-// Repères métier : ce que le référentiel public ROME attend pour un intitulé de poste.
-// Sert à donner une idée de ce que montrent les bons CV du métier, sans lire le CV de personne.
+// Retrouver un métier du référentiel public ROME à partir d'un intitulé de poste.
+// Ses attentes habituelles sont dans moteur/bases.mjs. Rien ne vient du CV de quelqu'un.
 import { METIERS } from "./metiers.mjs";
 
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const VIDE = new Set("de du des la le les d l et en a au aux h f hf fh cdi cdd stage alternance junior senior confirme debutant temps plein partiel".split(" "));
-const mots = (s) => fold(s).split(" ").filter((w) => w.length > 2 && !VIDE.has(w)).map((w) => w.replace(/(es|e|s|x)$/, ""));
+// Les intitulés du référentiel sont au masculin : « vendeuse », « conductrice », « hôtesse » doivent les retrouver.
+const neutre = (w) => w.replace(/euses?$/, "eur").replace(/trices?$/, "teur").replace(/^hotesses?$/, "hot").replace(/ienne?s?$/, "ien").replace(/(es|e|s|x)$/, "");
+const mots = (s) => fold(s).split(" ").filter((w) => w.length > 2 && !VIDE.has(w)).map(neutre);
 const GENERIQUE = new Set("responsabl conseiller chef agent assistant charg technicien employ ouvrier operateur directeur gestionnair vendeur aid animateur ingenieur auxiliair employe".split(" "));
 
 /** Nom de fichier de la fiche du métier sur le site : metiers/<nom>.html */
@@ -28,14 +30,4 @@ export function repereMetier(intitule) {
     }
   }
   return score >= 0.6 ? best : null;
-}
-
-/** Pour chaque repère : est-il déjà visible dans le CV ? (racines de mots communes, rien n'est ajouté) */
-const CREUX = new Set("selon pendant besoin ses son leur pour avec dans une des les aux sur par ainsi autre lors afin adapter realiser assurer effectuer utiliser mettre respecter faire preuve etre regle regles".split(" "));
-const racines = (s) => fold(s).split(" ").filter((w) => w.length > 3 && !CREUX.has(w)).map((w) => w.slice(0, 6));
-export function reperesDansCv(metier, cv) {
-  const sc = new Set(racines(cv));
-  const voir = (texte) => { const m = [...new Set(racines(texte))]; return m.length ? m.filter((w) => sc.has(w)).length / m.length >= 0.5 : false; };
-  const liste = (l) => l.map((texte) => ({ texte, vu: voir(texte) }));
-  return { savoirFaire: liste(metier.savoirFaire), savoirs: liste(metier.savoirs), savoirEtre: liste(metier.savoirEtre) };
 }

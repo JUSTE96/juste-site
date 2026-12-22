@@ -1,0 +1,292 @@
+# Bases métiers écrites à la main : hôtellerie, restauration, tourisme.
+
+G1803
+1 Accueil et placement des clients > Accueil de [nombre] couverts par service
+1 Prise de commande et service > Service à [l'assiette, au plateau] sur un rang de [nombre] tables
+1 Encaissement > Encaissements sur [caisse ou logiciel]
+1 Mise en place et propreté de la salle > Mise en place et nettoyage de la salle
+2E Première expérience en salle
+2 Conseil sur les plats et les vins > Conseil sur les accords et les suggestions du jour
+2 Anglais de base
+3D CAP Commercialisation et services en hôtel-café-restaurant
+3Q Sourire, rapidité, esprit d'équipe
+
+G1810
+1 Service d'un rang > Rang de [nombre] tables, [nombre] couverts par service
+1 Prise de commande et conseil > Conseil sur les mets et les vins
+1 Encadrement des commis > Encadrement de [nombre] commis de salle
+1 Découpe et flambage en salle > Découpes et flambages : [plats]
+2E Expérience en restauration traditionnelle ou gastronomique
+2 Anglais professionnel
+2D CAP ou bac pro en service
+3 Connaissance des vins > Formation ou pratique : [WSET, dégustations]
+3Q Élégance, organisation, sens du détail
+
+G1802
+1 Accueil et organisation de la salle > Salle de [nombre] couverts, plan de table et réservations
+1 Encadrement de l'équipe de salle > Encadrement de [nombre] personnes
+1 Qualité du service > Contrôle du service et traitement des réclamations
+1 Lien avec la cuisine > Annonces et coordination avec le chef
+2 Vente et conseil > Hausse du ticket moyen : [résultat]
+2E Expérience de chef de rang ou de maître d'hôtel
+2 Anglais professionnel
+3 Gestion des plannings > Plannings et formation des nouveaux
+3Q Prestance, autorité, diplomatie
+
+G1609
+2D CAP cuisine ou expérience équivalente
+1 Préparation des entrées, plats et desserts > Préparation de [nombre] couverts par service
+1 Respect des règles d'hygiène HACCP > Traçabilité et relevés de température (HACCP)
+1 Gestion des stocks et des commandes > Commandes et inventaire de [rayons]
+1 Dressage et envoi > Dressage et envoi au poste [chaud, froid, dessert]
+2E Expérience en restauration traditionnelle
+2 Élaboration de la carte > Création de [nombre] plats du jour par semaine
+3 Encadrement de commis > Encadrement de [nombre] commis ou apprentis
+3Q Organisation, rapidité, créativité
+
+G1602
+1 Épluchage, taillage et préparations de base > Mises en place pour [nombre] couverts
+1 Aide à la préparation des plats > Aide au poste [chaud, froid, pâtisserie]
+1 Nettoyage du poste et du matériel > Nettoyage et désinfection du poste (HACCP)
+1 Réception et rangement des marchandises > Réception, étiquetage et rangement en chambre froide
+2D CAP cuisine
+2E Première expérience ou stage en cuisine
+3 Travail le soir et le week-end > Disponible en [coupure, continu], week-ends
+3Q Motivation, rapidité, esprit d'équipe
+
+G1601
+1 Création et gestion de la carte > Création de cartes [saisonnières] pour [nombre] couverts
+1 Management de la brigade > Management de [nombre] cuisiniers
+1 Maîtrise des coûts > Ratio matières de [taux] %
+1 Hygiène et sécurité alimentaire (HACCP) > Plan de maîtrise sanitaire et contrôles
+2E Expérience de chef ou de second de cuisine
+2D CAP ou bac pro cuisine
+2 Relations avec les fournisseurs > Négociation avec [nombre] fournisseurs
+3 Développement de la clientèle > Résultat : [note, fréquentation, distinction]
+3Q Leadership, créativité, sang-froid
+
+G1606
+1 Préparation de repas en grande quantité > Préparation de [nombre] repas par jour en [liaison froide, chaude]
+1 Respect des règles d'hygiène HACCP > Relevés, traçabilité et plats témoins
+1 Respect des régimes et des textures > Régimes et textures modifiées pour [nombre] convives
+1 Nettoyage de la cuisine > Plan de nettoyage appliqué chaque jour
+2D CAP cuisine
+2E Expérience en restauration collective
+3 Commandes et stocks > Commandes dans [logiciel]
+3Q Organisation, rigueur, esprit d'équipe
+
+G1607
+1 Préparation des entrées et desserts > Dressage de [nombre] entrées et desserts par jour
+1 Service au self ou à table > Service de [nombre] convives par midi
+1 Plonge et nettoyage > Plonge et nettoyage de la salle et des cuisines
+1 Respect des règles d'hygiène HACCP > Application des consignes HACCP
+2E Première expérience en restauration collective
+2 Encaissement > Tenue de la caisse du self
+3 Régimes alimentaires > Respect des allergies et des régimes
+3Q Ponctualité, sourire, esprit d'équipe
+
+G1603
+1 Accueil et prise de commande > Accueil de [nombre] clients par service, [comptoir, drive]
+1 Préparation des produits > Préparation des commandes en [durée] minutes
+1 Encaissement > Tenue de caisse sans écart
+1 Nettoyage et hygiène > Nettoyage de la salle et des postes selon les fiches
+2 Travail le soir et le week-end > Disponible le [soir, week-end]
+3E Première expérience en restauration rapide
+3Q Rapidité, bonne humeur, esprit d'équipe
+
+G1409
+1 Management d'une équipe > Management de [nombre] équipiers par service
+1 Ouverture, fermeture et caisse > Ouverture, fermeture et contrôle des caisses
+1 Suivi des ventes et des coûts > Chiffre d'affaires de [montant] par mois
+1 Hygiène et sécurité (HACCP) > Audits d'hygiène : [note ou résultat]
+2 Recrutement et formation > Formation de [nombre] équipiers
+2E Expérience d'encadrement en restauration
+3 Plannings > Plannings de [nombre] personnes
+3Q Énergie, exemplarité, organisation
+
+G1605
+1 Plonge de la vaisselle et de la batterie > Plonge de [nombre] couverts par service
+1 Nettoyage de la cuisine > Nettoyage des sols, des hottes et des plans de travail
+1 Aide aux préparations simples > Épluchage et mise en place
+2 Respect des règles d'hygiène HACCP > Tri des déchets et respect des consignes HACCP
+3E Première expérience en cuisine
+3 Travail le soir et le week-end > Disponible en [soirée, week-end]
+3Q Endurance, rapidité, esprit d'équipe
+
+G1604
+1 Fabrication et étalage de la pâte > Fabrication de la pâte et étalage à la main
+1 Préparation et cuisson des pizzas > [Nombre] pizzas par service, four [bois, électrique]
+1 Hygiène et rangement du poste > Nettoyage du poste et suivi des températures
+2 Gestion des stocks > Commandes d'ingrédients et inventaires
+2E Première expérience en pizzeria
+3 Création de recettes > Création de [nombre] recettes
+3 Encaissement et livraison > Prise de commande et encaissement
+3Q Rapidité, précision, bonne humeur
+
+G1612
+1 Préparation des pâtes et des garnitures > Pâtes et garnitures pour [nombre] couverts
+1 Cuisson des crêpes et galettes > Tournage au billig, [nombre] crêpes par service
+1 Accueil et service > Accueil et service en salle ou à emporter
+1 Hygiène du poste > Nettoyage et traçabilité (HACCP)
+2E Première expérience en crêperie
+2 Encaissement > Encaissement et prise de commande
+3D CAP cuisine ou CQP crêpier
+3Q Dextérité, rapidité, sourire
+
+G1610
+2D CAP pâtissier
+1 Réalisation des desserts de restaurant > [Nombre] desserts à l'assiette par service
+1 Création de la carte des desserts > Création de [nombre] desserts par saison
+1 Hygiène et traçabilité (HACCP) > Étiquetage et suivi des températures
+2E Expérience en restaurant ou en pâtisserie
+2 Gestion des matières premières > Commandes et coûts matières
+3 Travail du chocolat et de la glace > Techniques : [chocolat, glaces, sucre]
+3Q Précision, créativité, organisation
+
+G1801
+1 Préparation des boissons et cocktails > [Nombre] cocktails classiques et créations
+1 Accueil et service au bar > Service de [nombre] clients par soirée
+1 Encaissement > Encaissements et clôture de caisse
+1 Gestion des stocks du bar > Inventaires et commandes de boissons
+2E Première expérience en bar
+2 Anglais de base
+2 Respect de la réglementation sur l'alcool > Refus de vente et respect de la licence
+3 Travail de nuit > Horaires de [nuit, week-end]
+3Q Sens du contact, rapidité, présentation soignée
+
+G1809
+1 Préparation des cafés à la machine > [Nombre] cafés par jour, machine [marque]
+1 Latte art et réglage du moulin > Extraction, réglage du moulin et latte art
+1 Accueil et vente > Accueil, conseil et encaissement
+2 Entretien de la machine et du bar > Entretien quotidien de la machine
+2E Première expérience en coffee shop
+2 Anglais de base
+3 Connaissance des cafés > Origines et méthodes douces : [V60, Aeropress]
+3Q Sourire, précision, rapidité
+
+G1804
+1 Conseil et service des vins > Conseil en salle, cave de [nombre] références
+1 Gestion de la cave > Achats, stocks et rotation, budget de [montant]
+1 Élaboration de la carte des vins > Carte de [nombre] vins
+2D Mention complémentaire sommellerie ou WSET
+2E Expérience en restaurant
+2 Anglais professionnel
+3 Animation de dégustations > Dégustations pour [nombre] personnes
+3Q Finesse, sens du conseil, élégance
+
+G1703
+1 Accueil et enregistrement des clients > [Nombre] arrivées et départs par jour
+1 Gestion des réservations > Réservations dans [Opera, Mews, Booking]
+1 Facturation et encaissement > Facturation et clôture de caisse
+1 Traitement des demandes et des réclamations > Réponse aux demandes, note de [note] sur [plateforme]
+1 Anglais courant > Anglais, niveau [B2, C1]
+2E Première expérience en réception d'hôtel
+2D Bac +2 hôtellerie ou tourisme
+3 Autre langue > [Langue], niveau [niveau]
+3Q Présentation soignée, calme, sens du service
+
+G1701
+1 Conseil et services aux clients > Réservations de [restaurants, spectacles, transports]
+1 Traitement des demandes particulières > [Nombre] demandes par jour d'une clientèle [4, 5 étoiles]
+1 Anglais courant > Anglais, niveau [C1]
+1 Réseau de partenaires > Carnet d'adresses : [ville, type]
+2E Expérience en hôtellerie haut de gamme
+2 Autre langue > [Langue], niveau [niveau]
+3 Coordination avec les équipes > Lien avec la réception, les étages et les voituriers
+3Q Discrétion, débrouillardise, élégance
+
+G1704
+1 Traitement des réservations > [Nombre] réservations par jour, téléphone et e-mail
+1 Suivi du planning et des disponibilités > Mise à jour du planning et des plateformes
+1 Conseil et vente > Vente additionnelle : [résultat]
+2O Logiciel hôtelier (Opera, Mews) et channel manager
+2 Anglais professionnel
+2E Première expérience en réservation ou en réception
+3 Gestion des groupes > Devis et suivi de [nombre] groupes par mois
+3Q Organisation, courtoisie, réactivité
+
+G1501
+1 Nettoyage et remise en état des chambres > [Nombre] chambres par jour, à blanc et en recouche
+1 Réapprovisionnement et contrôle > Réapprovisionnement et contrôle du linge et des produits
+1 Respect des standards de l'établissement > Standards d'un hôtel [nombre] étoiles
+2E Première expérience en hôtellerie ou en nettoyage
+2 Signalement des anomalies > Signalement des objets trouvés et des pannes
+3 Travail le week-end > Disponible le week-end et les jours fériés
+3Q Rapidité, soin du détail, discrétion
+
+G1503
+1 Encadrement de l'équipe d'étage > Encadrement de [nombre] employés d'étage
+1 Contrôle des chambres > Contrôle de [nombre] chambres par jour
+1 Plannings et formation > Plannings et formation des nouveaux
+1 Gestion du linge et des produits > Commandes et inventaires, budget de [montant]
+2E Expérience de gouvernant ou d'employé d'étage
+2 Anglais de base
+3O Logiciel hôtelier
+3Q Exigence, organisation, diplomatie
+
+G1303
+1 Conseil et vente de voyages > Vente de [montant] de voyages par an
+1 Construction de séjours sur mesure > Séjours sur mesure : [destinations]
+1 Réservations et dossiers clients > Réservations et suivi de [nombre] dossiers
+2O Amadeus ou autre système de réservation
+2D BTS Tourisme
+2 Anglais professionnel
+2E Première expérience en agence
+3 Connaissance de destinations > Destinations visitées ou suivies : [pays]
+3Q Sens commercial, écoute, organisation
+
+G1101
+1 Accueil et information des visiteurs > Accueil de [nombre] visiteurs par jour
+1 Conseil sur l'offre locale > Conseil sur [hébergements, visites, événements]
+1 Vente et billetterie > Vente de billets et tenue de la caisse
+1 Anglais courant > Anglais, niveau [B2]
+2D BTS Tourisme
+2 Autre langue > [Langue], niveau [niveau]
+2 Mise à jour des informations > Site, réseaux et documentation
+3 Travail le week-end en saison > Disponible en saison, week-ends compris
+3Q Sourire, curiosité, patience
+
+G1413
+1 Gestion du restaurant > Restaurant de [nombre] couverts, chiffre d'affaires de [montant]
+1 Management des équipes > Management de [nombre] personnes, salle et cuisine
+1 Suivi des coûts et des marges > Ratios : [matières, personnel]
+1 Recrutement et plannings > Recrutement et plannings de [nombre] personnes
+1 Hygiène et sécurité > Contrôles d'hygiène : [résultat]
+2E Expérience de direction ou d'adjoint en restauration
+2H Permis d'exploitation
+3 Développement de la clientèle > Résultat : [fréquentation, note, privatisations]
+3Q Leadership, sens du client, endurance
+
+G1402
+1 Gestion de l'établissement > Établissement de [nombre] chambres ou couverts, chiffre d'affaires de [montant]
+1 Management des équipes > Management de [nombre] personnes
+1 Budget et rentabilité > Résultat et ratios : [chiffres]
+1 Qualité et satisfaction > Note de [note] sur [plateforme]
+2E Expérience de direction en hôtellerie-restauration
+2D Bac +3 à bac +5 en management hôtelier
+2 Anglais courant
+2H Permis d'exploitation
+3Q Leadership, sens du client, gestion
+
+G1411
+1 Gestion de l'hôtel > Hôtel de [nombre] chambres, [nombre] étoiles
+1 Management des équipes > Management de [nombre] personnes
+1 Politique tarifaire et ventes > Taux d'occupation de [taux] %, RevPAR de [montant]
+1 Qualité et satisfaction > Note de [note] sur [plateforme]
+2D Bac +3 à bac +5 en management hôtelier
+2E Expérience de direction ou d'adjoint
+2 Anglais courant
+2O Logiciel hôtelier (Opera, Mews)
+3 Travaux et rénovation > Projet mené : [montant, durée]
+3Q Leadership, sens du client, gestion
+
+G1304
+1 Direction de l'agence > Agence de [nombre] personnes, volume d'affaires de [montant]
+1 Animation des ventes > Objectifs atteints à [taux] %
+1 Gestion administrative et financière > Budget, factures et garanties
+2E Expérience de conseiller voyages et d'encadrement
+2D BTS Tourisme ou bac +3
+2O Amadeus ou autre système de réservation
+2 Anglais professionnel
+3 Clientèle d'affaires ou groupes > Comptes : [entreprises, comités]
+3Q Leadership, sens commercial, organisation

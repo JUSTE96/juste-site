@@ -1,0 +1,583 @@
+# Bases métiers écrites à la main : commerce, vente, métiers de bouche, marketing.
+
+D1214
+1 Accueil et conseil des clients > Accueil et conseil de [nombre] clients par jour
+1 Vente et vente additionnelle > Panier moyen de [montant], objectifs atteints à [taux] %
+1 Encaissement > Tenue de caisse et clôture
+1 Mise en rayon et présentation > Réassort, étiquetage et mise en valeur des vitrines
+2E Première expérience en vente de prêt-à-porter
+2D Bac pro Métiers du commerce et de la vente
+3 Anglais de base
+3 Travail le samedi > Disponible le samedi et en période de soldes
+3Q Sourire, sens du style, esprit d'équipe
+
+D1106
+1 Accueil et conseil des clients > Accueil et conseil de [nombre] clients par jour
+1 Mise en rayon et rotation des produits > Réassort, contrôle des dates et étiquetage
+1 Encaissement > Tenue de caisse et clôture
+1 Respect des règles d'hygiène > Chaîne du froid et propreté du magasin
+2E Première expérience en vente alimentaire
+3 Commandes et inventaires > Commandes et inventaires de [rayon]
+3 Travail le week-end > Disponible le [samedi, dimanche matin]
+3Q Amabilité, rapidité, organisation
+
+D1505
+1 Accueil des clients et passage en caisse > [Nombre] clients par jour en caisse
+1 Encaissement et tenue du fonds de caisse > Encaissements sans écart, [montant] par jour
+1 Aide aux caisses automatiques > Assistance sur [nombre] caisses automatiques
+2E Première expérience de l'accueil ou de la caisse
+2 Renseignement et fidélisation > Cartes de fidélité et réclamations
+3 Mise en rayon > Mise en rayon aux heures creuses
+3 Travail le week-end > Disponible le samedi et en soirée
+3Q Courtoisie, rapidité, honnêteté
+
+D1507
+1 Mise en rayon des produits > Mise en rayon de [nombre] colis par heure
+1 Contrôle des dates et rotation > Rotation des produits et retrait des dates courtes
+1 Étiquetage et balisage > Étiquetage des prix et des promotions
+1 Rangement et propreté > Réserve rangée et rayon propre
+2E Première expérience en grande distribution
+2 Renseignement des clients > Orientation et conseil aux clients
+3H CACES R489 ou R485 (gerbeur)
+3 Horaires matinaux > Prise de poste à [heure]
+3Q Rythme, organisation, esprit d'équipe
+
+D1502
+1 Gestion du rayon > Rayon [nom], chiffre d'affaires de [montant] par an
+1 Management de l'équipe > Management de [nombre] personnes
+1 Commandes, stocks et démarque > Démarque réduite de [taux] %
+1 Animation commerciale > Opérations promotionnelles et implantations
+2E Expérience en grande distribution
+2D Bac +2 commerce
+2 Hygiène et sécurité alimentaire > Contrôles d'hygiène (HACCP)
+3 Recrutement et formation > Formation de [nombre] personnes
+3Q Leadership, sens du commerce, réactivité
+
+D1503
+1 Gestion du rayon > Rayon [nom], chiffre d'affaires de [montant] par an
+1 Management de l'équipe > Management de [nombre] vendeurs
+1 Commandes et stocks > Gestion de [nombre] références
+1 Animation commerciale > Implantations et opérations saisonnières
+2E Expérience en grande distribution ou en grande surface spécialisée
+2D Bac +2 commerce
+3 Analyse des ventes > Suivi des marges et des indicateurs
+3Q Leadership, organisation, sens du client
+
+D1302
+1 Gestion quotidienne de la boutique > Boutique de [surface] m², chiffre d'affaires de [montant]
+1 Management et formation de l'équipe > Équipe de [nombre] personnes
+1 Développement des ventes > Objectifs atteints à [taux] %
+1 Stocks, caisse et inventaires > Commandes, inventaires et caisses
+2E Expérience de responsable ou d'adjoint
+2D Bac +2 commerce
+2 Merchandising > Vitrines et implantations selon [marque]
+3 Recrutement et plannings > Recrutements et plannings
+3Q Leadership, sens du client, énergie
+
+D1504
+1 Direction du magasin > Magasin de [surface] m², chiffre d'affaires de [montant]
+1 Management des équipes > Management de [nombre] personnes
+1 Compte d'exploitation > Résultat, masse salariale et démarque : [chiffres]
+1 Sécurité, hygiène et réglementation > Respect des normes et des contrôles
+2E Expérience de direction ou de chef de secteur
+2D Bac +3 à bac +5 en commerce ou gestion
+3 Dialogue social > Animation des instances et du dialogue social
+3Q Décision, exemplarité, sens du commerce
+
+D1212
+1 Conseil et vente d'équipements > Conseil en [électroménager, meubles, bricolage]
+1 Vente de services > Vente de [garanties, livraison, financement] : [résultat]
+1 Mise en rayon et prix > Implantation, réassort et étiquetage
+2E Expérience de vente en magasin
+2D Bac pro ou BTS commerce
+3 Devis et commandes > Devis et suivi des commandes clients
+3Q Écoute, pédagogie, goût du résultat
+
+D1211
+1 Accueil et conseil > Conseil en [disciplines, rayon] à [nombre] clients par jour
+1 Vente et fidélisation > Objectifs de vente atteints à [taux] %
+1 Mise en rayon et stocks > Implantation, réassort et inventaires
+2 Pratique d'un sport > Pratique de [sport] depuis [durée]
+2E Première expérience de vente
+3 Atelier > [Montage de skis, réparation de vélos, cordage]
+3Q Dynamisme, passion, esprit d'équipe
+
+D1245
+1 Conseil et vente > Conseil en [parfum, soin, maquillage]
+1 Démonstrations et mise en beauté > [Nombre] mises en beauté par semaine
+1 Encaissement et fidélisation > Caisse et fichier de clients fidèles
+2D CAP ou BTS en esthétique ou parfumerie
+2E Première expérience en parfumerie
+2 Anglais de base
+3 Mise en rayon et vitrines > Vitrines et animations de marques
+3Q Élégance, écoute, sens commercial
+
+D1209
+1 Réalisation de bouquets et de compositions > [Nombre] compositions par jour : [mariage, deuil, bouquets]
+1 Conseil et vente > Conseil, vente et encaissement
+1 Entretien des végétaux > Réception, préparation et soin des fleurs
+2D CAP Fleuriste
+2E Expérience en boutique
+3 Livraison et décoration d'événements > Décorations de [mariages, hôtels]
+3P Permis B
+3Q Créativité, sens esthétique, organisation
+
+D1101
+2D CAP Boucher
+1 Découpe et désossage > Découpe et désossage de [viandes], [poids] kg par jour
+1 Préparation et présentation > Préparations bouchères et vitrine
+1 Respect de l'hygiène et de la traçabilité > Traçabilité, températures et HACCP
+2 Conseil et vente > Conseil sur les morceaux et la cuisson
+2E Expérience en boucherie ou en grande surface
+3 Charcuterie et traiteur > Fabrication de [produits]
+3Q Dextérité, propreté, sens du client
+
+D1102
+2D CAP Boulanger
+1 Pétrissage, façonnage et cuisson > Fabrication de [nombre] baguettes par jour
+1 Fabrication de pains spéciaux et de viennoiseries > Pains spéciaux, viennoiseries, levain naturel
+1 Hygiène et entretien du fournil > Nettoyage du matériel et règles HACCP
+2E Expérience en boulangerie artisanale ou en grande surface
+2 Travail de nuit ou tôt le matin > Prise de poste à [heure]
+3 Gestion des stocks > Commandes de farines et de matières premières
+3Q Endurance, régularité, passion
+
+D1104
+2D CAP Pâtissier
+1 Fabrication de pâtisseries > Fabrication de [entremets, tartes, petits gâteaux]
+1 Décors et finitions > Décors, glaçages et présentation
+1 Hygiène et traçabilité > Étiquetage, températures et HACCP
+2E Expérience en pâtisserie
+3 Chocolat et confiserie > Travail du chocolat et montage
+3 Création de recettes > Création de [nombre] recettes
+3Q Précision, créativité, organisation
+
+D1103
+2D CAP Charcutier-traiteur
+1 Fabrication de charcuteries et de plats > Fabrication de [pâtés, saucisses, plats]
+1 Conditionnement et vitrine > Mise sous vide, étiquetage et vitrine
+1 Hygiène et traçabilité > Traçabilité et HACCP
+2E Expérience en laboratoire
+2 Conseil et vente > Conseil et vente au comptoir
+3 Réceptions > Buffets pour [nombre] personnes
+3Q Rigueur, créativité, sens du client
+
+D1105
+1 Préparation du poisson > Écaillage, filetage et découpe de [espèces]
+1 Tenue de l'étal > Mise en place de l'étal et de la glace
+1 Conseil et vente > Conseil sur la cuisson et les saisons
+1 Hygiène et traçabilité > Chaîne du froid et étiquetage réglementaire
+2D CAP Poissonnier écailler
+2E Expérience en poissonnerie ou en grande surface
+3 Plateaux de fruits de mer > Préparation de [nombre] plateaux en saison
+3Q Endurance, propreté, sens du client
+
+D1115
+2D CAP Chocolatier-confiseur
+1 Fabrication de chocolats et confiseries > Fabrication de [bonbons, tablettes, moulages]
+1 Tempérage et enrobage > Tempérage et enrobage à la main ou à la machine
+1 Présentation et conditionnement > Décors, emballage et vitrine
+2E Expérience en chocolaterie
+3 Pièces artistiques > Pièces en chocolat ou en sucre
+3Q Précision, créativité, patience
+
+D1219
+1 Conseil et vente de végétaux > Conseil en [plantes, jardinage, animalerie]
+1 Entretien des végétaux > Arrosage, taille et mise en valeur
+1 Mise en rayon et réception > Réception, étiquetage et réassort
+2D BTSA Technico-commercial ou bac pro horticole
+2E Expérience en jardinerie
+3H Certificat phytosanitaire (Certiphyto conseil ou vente)
+3Q Passion du végétal, écoute, endurance
+
+D1223
+1 Accueil et conseil au comptoir > [Nombre] clients par jour au comptoir et au téléphone
+1 Identification des pièces > Recherche de références dans [catalogue électronique]
+1 Gestion du stock > Commandes, réception et inventaires
+2D Bac pro ou CQP Magasinier vendeur pièces automobiles
+2E Expérience en magasin de pièces ou en atelier
+3P Permis B
+3Q Précision, sens du service, connaissance de l'automobile
+
+D1404
+1 Vente de véhicules neufs et d'occasion > [Nombre] véhicules vendus par mois
+1 Financements et services > Vente de [financements, garanties, entretien] : [taux]
+1 Prospection et suivi des clients > Fichier de [nombre] clients, relances
+1 Essais et livraisons > Essais, reprises et livraisons
+2P Permis B
+2D BTS commerce ou négociation
+2E Expérience de vente
+3O CRM automobile
+3Q Persuasion, écoute, présentation soignée
+
+D1250
+1 Conseil et vente > Conseil en [rayons], [nombre] clients par jour
+1 Gestion d'un rayon > Commandes, retours et assortiment de [nombre] titres
+1 Mise en valeur des livres > Tables, vitrines et coups de cœur
+2D BP Libraire ou licence métiers du livre
+2E Expérience en librairie
+2O Logiciel de librairie (Dilicom, Electre)
+3 Rencontres et animations > [Nombre] rencontres d'auteurs par an
+3Q Curiosité, culture, sens du contact
+
+D1401
+1 Suivi des commandes et des devis > [Nombre] devis et commandes par semaine
+1 Relation avec les clients > Réponse aux clients par téléphone et par e-mail
+1 Appui à l'équipe commerciale > Appui à [nombre] commerciaux : agendas, offres, relances
+2D BTS Gestion de la PME ou commerce
+2O Pack Office et CRM (Salesforce, HubSpot)
+2E Première expérience en administration des ventes
+3 Anglais professionnel
+3Q Organisation, réactivité, aisance relationnelle
+
+D1409
+1 Traitement des commandes > Saisie et suivi de [nombre] commandes par jour
+1 Facturation et suivi des livraisons > Factures, avoirs et suivi des livraisons
+1 Relation client et litiges > Traitement des litiges en [délai]
+2O ERP (SAP, Sage) et Excel
+2D BTS gestion, commerce ou assistanat
+2E Première expérience en ADV
+2 Anglais professionnel
+3 Export > Documents export et Incoterms
+3Q Rigueur, réactivité, diplomatie
+
+D1402
+1 Développement d'un portefeuille d'entreprises > Portefeuille de [nombre] comptes, chiffre d'affaires de [montant]
+1 Prospection et rendez-vous > [Nombre] rendez-vous par semaine
+1 Négociation et signature > [Nombre] contrats signés par an, taux de transformation de [taux] %
+1 Suivi dans le CRM > Prévisions et suivi dans [CRM]
+2D Bac +2 à bac +5 en commerce
+2E Expérience en vente aux entreprises
+2P Permis B
+3 Anglais professionnel
+3Q Ténacité, écoute, goût du résultat
+
+D1403
+1 Prospection de particuliers > [Nombre] contacts ou rendez-vous par semaine
+1 Conseil et vente > [Nombre] ventes par mois : [produits]
+1 Suivi des clients et des contrats > Dossiers complets et suivi après vente
+2E Première expérience commerciale
+2P Permis B
+2D Bac +2 commerce
+3 Résultats > Classement ou objectifs : [résultat]
+3Q Persévérance, aisance à l'oral, autonomie
+
+D1407
+1 Conseil technique et vente > Conseil technique sur [produits], secteur [zone]
+1 Développement du portefeuille > Chiffre d'affaires de [montant], [nombre] clients
+1 Devis et négociation > [Nombre] devis par mois, marge de [taux] %
+2D BTS Conseil et commercialisation de solutions techniques
+2E Expérience technique ou commerciale
+2P Permis B
+2O CRM et Excel
+3 Anglais professionnel
+3Q Pédagogie, autonomie, sens commercial
+
+D1408
+1 Traitement des appels et des e-mails > [Nombre] appels par jour, satisfaction de [taux] %
+1 Résolution des demandes > Résolution au premier contact : [taux] %
+1 Saisie et suivi des dossiers > Suivi dans [CRM]
+2E Première expérience de la relation client
+2O Outils bureautiques et CRM
+2D Bac ou bac +2
+3 Vente ou rebond commercial > Ventes additionnelles : [résultat]
+3 Anglais ou autre langue > [Langue], niveau [niveau]
+3Q Élocution claire, patience, écoute
+
+D1415
+1 Réponse aux demandes des clients > [Nombre] demandes par jour : [téléphone, e-mail, chat]
+1 Suivi des réclamations > Réclamations traitées en [délai]
+1 Mise à jour des dossiers > Dossiers suivis dans [CRM]
+2E Première expérience de la relation client
+2O CRM (Salesforce, Zendesk) et Pack Office
+2D Bac +2 commerce ou gestion
+3 Fidélisation > Taux de fidélisation : [résultat]
+3 Anglais professionnel
+3Q Écoute, diplomatie, réactivité
+
+D1432
+1 Traitement des demandes et des commandes > [Nombre] demandes ou commandes par jour
+1 Suivi des livraisons et des litiges > Suivi des livraisons et des litiges avec [transporteurs]
+1 Relation avec les clients > Portefeuille de [nombre] clients
+2O ERP, CRM et Excel
+2D Bac +2 commerce, gestion ou logistique
+2E Première expérience en service clients
+3 Anglais professionnel
+3Q Réactivité, rigueur, courtoisie
+
+D1406
+1 Management d'une équipe commerciale > Équipe de [nombre] commerciaux
+1 Définition de la stratégie de vente > Plan de vente et objectifs : [résultat]
+1 Pilotage des résultats > Chiffre d'affaires de [montant], croissance de [taux] %
+1 Négociation de comptes clés > Négociation avec [type de clients]
+2D Bac +5 en commerce
+2E Expérience d'encadrement commercial
+2O CRM et tableaux de bord
+3 Anglais professionnel
+3Q Leadership, stratégie, combativité
+
+D1410
+1 Prospection et rendez-vous > [Nombre] prospects contactés par semaine
+1 Vente et suivi des clients > Portefeuille de [nombre] clients, chiffre d'affaires de [montant]
+1 Rédaction d'offres > Devis et propositions commerciales
+2E Première expérience commerciale
+2D Bac +2 commerce
+2P Permis B
+2O CRM
+3 Résultats > Objectifs atteints à [taux] %
+3Q Dynamisme, écoute, autonomie
+
+D1416
+1 Prospection d'entreprises > [Nombre] appels et rendez-vous par semaine
+1 Vente et négociation > [Nombre] contrats par mois, chiffre d'affaires de [montant]
+1 Fidélisation du portefeuille > Portefeuille de [nombre] entreprises
+2E Expérience en vente aux entreprises
+2D Bac +2 commerce
+2P Permis B
+2O CRM (Salesforce, HubSpot)
+3 Salons et réseaux > Présence sur [nombre] salons par an
+3Q Persévérance, écoute, goût du résultat
+
+D1422
+1 Relance des impayés > [Nombre] relances par jour par téléphone et par écrit
+1 Négociation d'échéanciers > Échéanciers négociés, taux de recouvrement de [taux] %
+1 Suivi des dossiers contentieux > Dossiers transmis à [huissier, avocat]
+2D Bac +2 gestion ou droit
+2E Première expérience en recouvrement ou en relation client
+2O ERP et Excel
+3Q Fermeté, diplomatie, persévérance
+
+D1429
+1 Suivi des commandes import et export > Suivi de [nombre] dossiers par mois vers [pays]
+1 Documents de transport et de douane > Incoterms, CMR, B/L et crédits documentaires
+1 Coordination des transporteurs > Coordination de [nombre] transporteurs et transitaires
+1 Anglais professionnel > Anglais, niveau [B2, C1]
+2D BTS Commerce international
+2O ERP et Excel
+2E Première expérience à l'international
+3 Autre langue > [Langue], niveau [niveau]
+3Q Organisation, réactivité, rigueur
+
+D1431
+1 Passation et suivi des commandes > [Nombre] commandes par mois
+1 Relation avec les fournisseurs > Suivi de [nombre] fournisseurs, délais et litiges
+1 Mise à jour des bases et tarifs > Mise à jour des tarifs et des articles
+2O ERP (SAP, Sage) et Excel
+2D BTS gestion ou commerce
+2E Première expérience aux achats
+2 Anglais professionnel
+3 Comparaison d'offres > Consultations et comparatifs
+3Q Rigueur, organisation, négociation
+
+D1438
+1 Gestion du catalogue en ligne > Mise en ligne de [nombre] produits
+1 Suivi des commandes et des clients > Suivi de [nombre] commandes par jour
+1 Animation du site et des réseaux > Newsletters et publications
+2O Shopify, PrestaShop ou WooCommerce
+2O Canva ou Photoshop
+2E Première expérience en e-commerce
+2D Bac +2 commerce ou digital
+3 Analyse des ventes > Suivi du taux de conversion : [résultat]
+3Q Curiosité, organisation, créativité
+
+D1501
+1 Animation et démonstration de produits > [Nombre] animations par mois pour [marques]
+1 Vente et conseil > Ventes par journée : [résultat]
+1 Mise en place du stand > Installation du stand et du matériel promotionnel
+2E Première expérience de vente ou d'animation
+2P Permis B
+3 Compte rendu > Comptes rendus de ventes et photos
+3Q Enthousiasme, aisance à l'oral, persuasion
+
+D1511
+1 Accueil et encaissement > [Nombre] clients par jour, tenue de caisse
+1 Entretien de la station et mise en rayon > Mise en rayon, propreté et contrôle des pistes
+1 Respect des consignes de sécurité > Consignes liées aux carburants appliquées
+2E Première expérience en vente ou en caisse
+3 Travail de nuit ou le week-end > Disponible en [nuit, week-end]
+3Q Vigilance, amabilité, ponctualité
+
+D1240
+1 Pose et soin des ongles > [Nombre] poses par jour : [gel, semi-permanent, manucure]
+1 Hygiène et désinfection du matériel > Désinfection et matériel à usage unique
+1 Accueil et conseil > Conseil et prise de rendez-vous
+2D Certification de prothésiste ongulaire
+2E Première expérience en institut ou en bar à ongles
+3 Nail art > Décors et nail art
+3Q Minutie, douceur, créativité
+
+D1207
+1 Retouches et ajustements > [Nombre] retouches par jour : [ourlets, cintrages, zips]
+1 Essayage et prise de mesures > Essayage et conseil au client
+1 Utilisation des machines à coudre > [Piqueuse, surjeteuse, main]
+2D CAP Métiers de la mode
+2E Expérience en atelier de retouche
+3 Encaissement et suivi des commandes > Tickets, délais et encaissement
+3Q Précision, rapidité, sens du service
+
+M1703
+1 Gestion d'une gamme de produits > Gamme de [nombre] produits, chiffre d'affaires de [montant]
+1 Études de marché et positionnement > Études de marché et veille concurrentielle
+1 Lancement de produits > Lancement de [nombre] produits
+2D Bac +5 en marketing ou commerce
+2E Expérience ou stage long en marketing produit
+2 Anglais professionnel
+2O Excel, Nielsen ou outils d'analyse
+3 Coordination > Travail avec [R&D, achats, ventes]
+3Q Analyse, créativité, coordination
+
+M1705
+1 Stratégie et plan marketing > Plan marketing, budget de [montant]
+1 Pilotage des campagnes > [Nombre] campagnes par an, résultat [chiffre]
+1 Management de l'équipe et des agences > Équipe de [nombre] personnes, [nombre] agences
+1 Analyse des résultats > Suivi des indicateurs : [leads, ventes, notoriété]
+2D Bac +5 en marketing ou commerce
+2E Expérience de responsable ou de chef de projet marketing
+2 Anglais professionnel
+3O CRM, Google Analytics
+3Q Stratégie, créativité, leadership
+
+M1718
+1 Campagnes en ligne > Campagnes [Google Ads, Meta], budget de [montant]
+1 Contenus, e-mailing et réseaux sociaux > [Nombre] publications ou e-mails par mois
+1 Analyse du trafic et des conversions > Trafic ou conversions : [évolution]
+1O Google Analytics, Google Ads
+2D Bac +3 à bac +5 en marketing digital
+2E Première expérience en marketing digital
+2 Référencement naturel (SEO) > Positions gagnées sur [mots-clés]
+3 Anglais professionnel
+3Q Curiosité, analyse, créativité
+
+M1704
+1 Pilotage du service clients > Service de [nombre] personnes, [nombre] contacts par jour
+1 Suivi de la qualité et de la satisfaction > Satisfaction de [taux] %, délai de [durée]
+1 Traitement des réclamations sensibles > Gestion des réclamations de niveau 2
+2E Expérience d'encadrement en relation client
+2D Bac +2 à bac +5
+2O CRM et outils de téléphonie
+3 Conduite de projets > Projet mené : [outil, réorganisation]
+3Q Leadership, diplomatie, analyse
+
+D1433
+1 Développement des ventes à l'étranger > Zone [pays], chiffre d'affaires de [montant]
+1 Prospection et négociation > [Nombre] clients ou distributeurs ouverts
+1 Anglais courant > Anglais, niveau [C1]
+2 Autre langue > [Langue], niveau [niveau]
+2D Bac +5 en commerce international
+2E Expérience en vente à l'export
+2 Incoterms et moyens de paiement > Incoterms et crédits documentaires
+3 Déplacements > [Nombre] semaines de déplacement par an
+3Q Autonomie, adaptation, négociation
+
+D1508
+1 Encadrement de la ligne de caisses > Encadrement de [nombre] hôtes de caisse
+1 Plannings et formation > Plannings et formation des nouveaux
+1 Coffre et contrôle des caisses > Coffre, écarts et remises en banque
+1 Gestion des réclamations > Traitement des litiges clients
+2E Expérience de caisse et d'encadrement
+2D Bac ou bac +2 commerce
+3 Suivi des indicateurs > Temps d'attente et satisfaction
+3Q Calme, organisation, sens du client
+
+D1509
+1 Pilotage d'un secteur > Secteur [nom], chiffre d'affaires de [montant]
+1 Management de managers > Management de [nombre] chefs de rayon
+1 Compte d'exploitation > Marge, démarque et frais de personnel
+1 Animation commerciale > Plan d'actions et opérations
+2E Expérience de chef de rayon
+2D Bac +3 à bac +5
+3 Permanences de direction > Permanences et sécurité du magasin
+3Q Leadership, analyse, exemplarité
+
+D1246
+1 Accueil et conseil > Conseil en [bijoux, montres, maroquinerie, chaussures]
+1 Vente et encaissement > Panier moyen de [montant], objectifs à [taux] %
+1 Présentation et stock > Vitrines, réassort et inventaires
+2E Première expérience en vente
+2D Bac pro ou BTS commerce
+2 Anglais de base
+3 Petites réparations > [Bracelets, piles, entretien]
+3Q Élégance, écoute, honnêteté
+
+D1225
+1 Gestion de l'institut > Institut de [nombre] cabines, chiffre d'affaires de [montant]
+1D BP ou BTS en esthétique
+1 Management de l'équipe > Équipe de [nombre] esthéticiens
+1 Développement commercial > Ventes de [soins, produits] en hausse de [taux] %
+2E Expérience d'esthéticien et de responsable
+2 Réalisation de soins > [Nombre] soins par semaine
+3 Réseaux sociaux et fidélisation > Fichier de [nombre] clients, offres
+3Q Leadership, sens commercial, exigence
+
+D1444
+1 Gestion de comptes stratégiques > [Nombre] grands comptes, chiffre d'affaires de [montant]
+1 Négociation de contrats-cadres > Contrats de [montant] sur [durée]
+1 Coordination interne > Coordination de [production, logistique, finance]
+2D Bac +5 en commerce
+2E Expérience en vente complexe
+2 Anglais courant
+2O CRM (Salesforce)
+3 Résultats > Croissance de [taux] % en [durée]
+3Q Stratégie, négociation, réseau
+
+D1435
+1 Pilotage d'un plateau > Plateau de [nombre] conseillers
+1 Suivi des indicateurs > Taux de décroché, satisfaction : [chiffres]
+1 Coaching des superviseurs > Coaching de [nombre] superviseurs
+2E Expérience d'encadrement en centre d'appels
+2D Bac +2 à bac +5
+2O Outils de téléphonie et de planification
+3 Relation avec les donneurs d'ordre > Comités avec [clients]
+3Q Énergie, analyse, pédagogie
+
+M1716
+1 Stratégie digitale > Budget de [montant], [nombre] marchés
+1 Acquisition et conversion > Trafic, leads ou ventes : [évolution]
+1 Management de l'équipe et des agences > Équipe de [nombre] personnes
+2D Bac +5 en marketing ou commerce
+2E Expérience de management en marketing digital
+2O Google Analytics, CRM, outils publicitaires
+2 Anglais courant
+3 Projets de transformation > Refonte de [site, CRM]
+3Q Vision, analyse, leadership
+
+M1711
+1 Définition de la stratégie marketing > Marque ou gamme de [montant] de chiffre d'affaires
+1 Pilotage du budget et des campagnes > Budget de [montant]
+1 Management des équipes > Équipe de [nombre] personnes
+1 Études et innovation > [Nombre] lancements
+2D Bac +5 en marketing ou commerce
+2E Expérience de direction marketing
+2 Anglais courant
+3Q Vision, créativité, leadership
+
+M1707
+1 Prospection et nouveaux marchés > [Nombre] nouveaux clients ou partenaires par an
+1 Négociation et signature > Contrats de [montant]
+1 Stratégie commerciale > Plan de développement : [résultat]
+2D Bac +5 en commerce
+2E Expérience en développement commercial
+2 Anglais professionnel
+2O CRM
+3 Management > Équipe de [nombre] commerciaux
+3Q Ténacité, réseau, stratégie
+
+M1715
+1 Définition de la stratégie commerciale > Chiffre d'affaires de [montant], croissance de [taux] %
+1 Management de la force de vente > Équipe de [nombre] personnes
+1 Négociation de grands comptes > [Nombre] comptes stratégiques
+1 Prévisions et budget > Prévisions fiables à [taux] %
+2D Bac +5 en commerce
+2E Expérience de direction commerciale
+2 Anglais courant
+3 International > Marchés : [pays]
+3Q Leadership, vision, combativité
+
+D1205
+1 Accueil et étiquetage du linge > Accueil de [nombre] clients par jour
+1 Détachage, nettoyage et repassage > Traitement de [nombre] pièces par jour
+1 Encaissement et remise > Encaissement et suivi des tickets
+2D CAP Métiers de l'entretien des textiles
+2E Première expérience en pressing
+3 Petites retouches > Ourlets et boutons
+3Q Soin, rapidité, amabilité

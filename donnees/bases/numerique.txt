@@ -1,0 +1,506 @@
+# Bases métiers écrites à la main : numérique, communication, création.
+
+M1855
+1 Développement de sites et d'applications web > [Nombre] sites ou applications en production : [exemples]
+1O HTML, CSS, JavaScript et un framework (React, Vue, Angular)
+1 Développement côté serveur et bases de données > API et bases de données en [Node, PHP, Python] et [SQL]
+1 Tests et corrections > Tests [unitaires, de bout en bout] et corrections
+2O Git et déploiement continu
+2D Bac +2 à bac +5 en informatique
+2E Première expérience ou portfolio de projets
+2 Performance et accessibilité > Score ou gain : [résultat]
+3 Anglais technique
+3Q Logique, curiosité, travail en équipe
+
+M1805
+1 Conception et développement de logiciels > Développement de [application] en [langages]
+1O Un langage principal (Java, C#, Python, JavaScript)
+1 Tests, revue de code et documentation > Couverture de tests de [taux] %, revues de code
+1 Bases de données et API > Modélisation et requêtes [SQL, NoSQL], API REST
+2O Git, Docker et intégration continue
+2D Bac +3 à bac +5 en informatique
+2E Expérience de développement
+2 Méthode agile > Sprints en équipe de [nombre] personnes
+3 Anglais technique
+3Q Analyse, autonomie, esprit d'équipe
+
+M1861
+1 Analyse des besoins et conception > Conception de [module ou application]
+1 Développement et intégration > Développement en [langages], [nombre] versions livrées
+1 Tests et maintenance > Tests automatisés et corrections
+2O Git, Docker, CI/CD
+2D Bac +3 à bac +5 en informatique
+2E Expérience de développement
+2 Méthode agile > Travail en Scrum ou Kanban
+3 Anglais technique
+3Q Rigueur, logique, communication
+
+I1401
+1 Installation et configuration de postes > Installation de [nombre] postes, [Windows, macOS]
+1 Dépannage matériel et logiciel > [Nombre] interventions par semaine
+1 Suivi des demandes > Tickets suivis dans [GLPI, ServiceNow]
+2D Bac pro, BTS SIO ou titre professionnel
+2E Première expérience en dépannage
+2 Réseau de base > Prises, Wi-Fi, imprimantes et droits d'accès
+2P Permis B
+3 Conseil aux utilisateurs > Formation de [nombre] utilisateurs
+3Q Pédagogie, méthode, réactivité
+
+I1404
+1 Assistance aux utilisateurs > [Nombre] tickets par jour, résolution de [taux] %
+1 Diagnostic à distance > Prise en main à distance et procédures
+1 Suivi et escalade des incidents > Suivi dans [GLPI, ServiceNow], escalade niveau 2
+1O Windows, Microsoft 365 et Active Directory
+2D BTS SIO ou titre professionnel
+2E Première expérience en support
+3 Anglais technique
+3Q Patience, écoute, clarté
+
+M1816
+1 Installation et maintenance de réseaux > Réseaux de [nombre] sites : [switchs, routeurs, Wi-Fi]
+1 Supervision et dépannage > Supervision avec [outil], incidents résolus en [durée]
+1 Câblage et mise en service > Baies, câblage et mise en service
+2D BTS SIO, BUT Réseaux ou licence pro
+2H Certification CCNA
+2E Première expérience en réseaux
+2P Permis B
+3H Habilitation électrique
+3Q Méthode, réactivité, autonomie
+
+M1801
+1 Administration de serveurs et de réseaux > Administration de [nombre] serveurs [Windows, Linux]
+1 Sauvegardes, sécurité et supervision > Sauvegardes, correctifs et supervision [outil]
+1 Gestion des incidents et des droits > Comptes, droits et incidents de [nombre] utilisateurs
+1O Virtualisation (VMware, Hyper-V) et Active Directory
+2D Bac +2 à bac +5 en informatique
+2E Expérience en administration de systèmes
+2O Cloud (Azure, AWS) et scripts (PowerShell, Bash)
+3 Anglais technique
+3Q Rigueur, réactivité, anticipation
+
+M1819
+1 Surveillance et analyse des alertes > Analyse de [nombre] alertes par jour avec [SIEM]
+1 Correction des vulnérabilités > Correctifs, durcissement et suivi de [nombre] actifs
+1 Gestion des accès et des incidents > Gestion des accès et réponses aux incidents
+2D Bac +2 à bac +3 en réseaux ou cybersécurité
+2O Linux, pare-feu, EDR
+2E Première expérience ou alternance en sécurité
+3H Certification (Security+, ISO 27001)
+3 Anglais technique
+3Q Vigilance, méthode, curiosité
+
+M1827
+1 Automatisation des déploiements > Chaînes CI/CD [GitLab, GitHub Actions], [nombre] déploiements par semaine
+1 Infrastructure en tant que code > Terraform, Ansible sur [cloud]
+1 Conteneurs et orchestration > Docker et Kubernetes : [nombre] services
+1 Supervision et fiabilité > Supervision [Prometheus, Grafana], disponibilité de [taux] %
+2D Bac +5 en informatique
+2E Expérience en systèmes ou en développement
+2O Linux et scripts (Bash, Python)
+3 Anglais technique
+3Q Automatisation, communication, sang-froid
+
+M1405
+1 Analyse et modélisation de données > Modèles de [prévision, classification] sur [volume] de données
+1O Python (pandas, scikit-learn) et SQL
+1 Restitution des résultats > Restitution à [métiers], gain de [résultat]
+2D Bac +5 en statistiques, mathématiques ou informatique
+2E Expérience ou stage long en data science
+2 Mise en production de modèles > Mise en production avec [outils]
+3 Anglais technique
+3Q Curiosité, rigueur, pédagogie
+
+M1419
+1 Collecte et nettoyage de données > Données issues de [nombre] sources
+1 Analyses et tableaux de bord > [Nombre] tableaux de bord pour [métiers]
+1O SQL, Excel et Power BI ou Tableau
+2D Bac +3 à bac +5 en data, statistiques ou gestion
+2O Python ou R
+2E Première expérience ou stage en analyse
+3 Anglais professionnel
+3Q Esprit de synthèse, curiosité, pédagogie
+
+M1811
+1 Construction de flux de données > Flux [batch, temps réel] de [volume] par jour
+1O SQL, Python et Spark
+1 Entrepôts et lacs de données > Modélisation sur [Snowflake, BigQuery, Databricks]
+2D Bac +5 en informatique ou data
+2O Airflow, dbt, cloud
+2E Expérience en ingénierie de données
+3 Anglais technique
+3Q Rigueur, logique, esprit d'équipe
+
+M1889
+1 Conception de solutions d'intelligence artificielle > Solution de [usage] utilisée par [nombre] personnes
+1O Python, PyTorch ou TensorFlow
+1 Évaluation et mise en production > Évaluation, mise en production et suivi
+2D Bac +5 ou doctorat en IA, informatique ou mathématiques
+2 Modèles de langage > Intégration de modèles de langage et recherche documentaire
+2E Expérience ou stage en apprentissage automatique
+3 Anglais technique
+3Q Curiosité, esprit critique, communication
+
+M1828
+1 Pilotage de projets > [Nombre] projets, budgets de [montant]
+1 Planning, budget et risques > Planning et budget tenus : [résultat]
+1 Coordination des équipes et prestataires > Coordination de [nombre] personnes
+1 Animation des réunions et reporting > Comités et reporting à [direction]
+2D Bac +3 à bac +5
+2E Expérience en gestion de projet
+2O MS Project, Jira ou Trello
+3H Certification (PMP, Prince2, Scrum)
+3 Anglais professionnel
+3Q Organisation, communication, anticipation
+
+M1886
+1 Pilotage de projets web > [Nombre] sites livrés, budgets de [montant]
+1 Cahier des charges et recettes > Cahiers des charges, recettes et mise en ligne
+1 Coordination des équipes > Coordination de [développeurs, graphistes, clients]
+2D Bac +3 à bac +5 en web ou communication
+2O Jira, Figma, CMS
+2E Expérience en agence ou en entreprise
+2 Référencement et mesure d'audience > SEO et Google Analytics
+3 Anglais professionnel
+3Q Organisation, pédagogie, réactivité
+
+M1864
+1 Gestion du carnet de produit > Carnet de [nombre] récits utilisateurs
+1 Recueil et priorisation des besoins > Entretiens avec [nombre] utilisateurs, priorités
+1 Travail avec l'équipe de développement > Équipe de [nombre] personnes en Scrum
+1 Mesure des résultats > Résultat : [adoption, satisfaction, revenu]
+2D Bac +5 en informatique, commerce ou design
+2E Expérience de produit numérique
+2O Jira, Figma, outils d'analyse
+3H Certification PSPO ou CSPO
+3 Anglais professionnel
+3Q Priorisation, communication, écoute
+
+M1814
+1 Animation des rituels agiles > [Nombre] équipes, cérémonies Scrum
+1 Levée des obstacles > Obstacles levés et délais réduits de [taux] %
+1 Accompagnement au changement > Accompagnement de [nombre] personnes
+2H Certification PSM ou CSM
+2D Bac +3 à bac +5
+2E Expérience en équipe agile
+2O Jira et Confluence
+3 Anglais professionnel
+3Q Écoute, pédagogie, facilitation
+
+M1815
+1 Rédaction et exécution de tests > [Nombre] cas de test par version
+1 Suivi des anomalies > Anomalies suivies dans [Jira]
+1 Automatisation > Tests automatisés avec [Selenium, Cypress, Playwright]
+2D Bac +2 à bac +5 en informatique
+2H Certification ISTQB
+2E Première expérience en test
+3 Anglais technique
+3Q Minutie, logique, communication
+
+M1851
+1 Tableaux de bord et indicateurs > [Nombre] tableaux de bord pour [métiers]
+1O Power BI, Tableau ou Qlik, et SQL
+1 Recueil des besoins > Ateliers avec [nombre] utilisateurs
+2D Bac +3 à bac +5 en informatique décisionnelle
+2 Entrepôts de données > Modélisation et alimentation (ETL)
+2E Expérience en décisionnel
+3 Anglais professionnel
+3Q Synthèse, écoute, rigueur
+
+M1869
+1 Gestion du parc de matériels > Parc de [nombre] postes et téléphones
+1 Achats, stocks et renouvellement > Commandes et inventaires, budget de [montant]
+1 Suivi des licences et des contrats > Licences, garanties et contrats
+2O Outil de gestion de parc (GLPI, Lansweeper)
+2D BTS SIO
+2E Expérience en support ou en gestion de parc
+3 Relations fournisseurs > Négociation avec [nombre] fournisseurs
+3Q Organisation, rigueur, sens du service
+
+E1101
+1 Animation des réseaux sociaux > Comptes de [nombre] abonnés, [nombre] publications par semaine
+1 Création de contenus > Création de [visuels, vidéos, textes]
+1 Modération et réponses > Réponses et modération en [délai]
+1 Analyse des résultats > Engagement ou portée : [évolution]
+2O Canva, CapCut, Meta Business Suite
+2D Bac +2 à bac +5 en communication
+2E Première expérience ou comptes gérés
+3 Campagnes sponsorisées > Budget de [montant] par mois
+3Q Créativité, réactivité, orthographe
+
+E1112
+1 Rédaction de contenus > Rédaction de [articles, newsletters, communiqués]
+1 Organisation d'actions de communication > [Nombre] événements ou campagnes par an
+1 Mise à jour du site et des réseaux > Site et réseaux : [nombre] abonnés
+2O Suite Adobe ou Canva, CMS
+2D Bac +3 à bac +5 en communication
+2E Première expérience en communication
+3 Relations presse > Communiqués et retombées : [nombre]
+3 Anglais professionnel
+3Q Créativité, organisation, qualités rédactionnelles
+
+E1205
+1 Création de supports visuels > Création de [logos, affiches, brochures] pour [clients]
+1O Photoshop, Illustrator et InDesign
+1 Respect d'une charte et préparation à l'impression > Fichiers prêts à imprimer et chartes
+2D BTS, DN MADE ou bac +3 en graphisme
+2E Portfolio et première expérience
+2 Web et motion > Figma, After Effects
+3 Anglais professionnel
+3Q Créativité, sens du détail, écoute
+
+E1210
+1 Conception de maquettes de sites > Maquettes de [nombre] sites
+1O Figma, Photoshop
+1 Respect de l'accessibilité et du responsive > Maquettes adaptées au mobile
+2 Intégration HTML et CSS > Intégration de [nombre] pages
+2D Bac +2 à bac +5 en design numérique
+2E Portfolio et première expérience
+3 Animation > Micro-interactions et prototypes
+3Q Créativité, écoute, organisation
+
+E1206
+1 Recherche utilisateur > [Nombre] entretiens ou tests utilisateurs
+1 Parcours, maquettes et prototypes > Prototypes Figma pour [produit]
+1 Système de composants > Création ou évolution d'un design system
+1O Figma
+2D Bac +3 à bac +5 en design
+2E Portfolio et expérience de produits numériques
+2 Travail avec les développeurs > Suivi de l'intégration avec [nombre] développeurs
+3 Anglais professionnel
+3Q Empathie, esprit critique, communication
+
+E1207
+1 Création d'animations > [Nombre] vidéos animées pour [clients]
+1O After Effects, Premiere Pro, Illustrator
+1 Montage et habillage > Montage, habillage et sous-titrage
+2D Bac +2 à bac +5 en design ou audiovisuel
+2E Bande démo et première expérience
+3O Cinema 4D ou Blender
+3Q Créativité, rythme, sens du détail
+
+E1201
+1 Prise de vue > [Nombre] reportages ou séances par mois : [mariage, produit, portrait]
+1 Retouche et livraison > Retouche sous Lightroom et Photoshop, livraison en [délai]
+1 Relation avec les clients > Devis, repérage et direction de modèles
+2D CAP ou BTS Photographie
+2E Portfolio
+2P Permis B
+3 Vidéo > Prises de vue et montages vidéo
+3Q Sens artistique, écoute, réactivité
+
+L1507
+1 Montage vidéo > [Nombre] montages par mois : [pub, réseaux, documentaire]
+1O Premiere Pro, Final Cut ou DaVinci Resolve
+1 Étalonnage, son et sous-titres > Étalonnage, mixage simple et sous-titres
+2D BTS Métiers de l'audiovisuel
+2E Bande démo et première expérience
+3O After Effects
+3 Tournage > Cadrage et prise de son
+3Q Sens du rythme, créativité, organisation
+
+E1106
+1 Recherche et vérification de l'information > Enquêtes et sources vérifiées sur [sujets]
+1 Rédaction ou réalisation de sujets > [Nombre] sujets par semaine pour [média]
+1 Interviews et reportages > [Nombre] interviews par mois
+2D École de journalisme ou bac +3
+2E Expérience ou stage en rédaction
+2 Web et réseaux sociaux > Publication web, vidéo et réseaux
+3 Anglais ou autre langue > [Langue], niveau [niveau]
+3Q Curiosité, rigueur, style
+
+E1107
+1 Conception et organisation d'événements > [Nombre] événements par an, [nombre] participants
+1 Gestion du budget et des prestataires > Budgets de [montant], [nombre] prestataires
+1 Coordination le jour J > Coordination de [nombre] personnes sur site
+2D Bac +3 à bac +5 en communication ou événementiel
+2E Première expérience en événementiel
+2 Anglais professionnel
+3 Recherche de partenaires > Partenariats de [montant]
+3Q Organisation, sang-froid, créativité
+
+E1108
+1 Traduction de documents > [Nombre] mots par jour, de [langue] vers [langue]
+1 Relecture et cohérence terminologique > Relecture et glossaires
+1O Outils de TAO (Trados, MemoQ)
+2D Master en traduction
+2E Expérience ou portefeuille de clients
+3 Domaine de spécialité > Domaine : [juridique, médical, technique]
+3Q Précision, curiosité, respect des délais
+
+M1429
+1 Analyse et diagnostic > [Nombre] missions en [secteur]
+1 Recommandations et mise en œuvre > Plan d'action : [résultat]
+1 Animation d'ateliers et restitution > Ateliers et présentations à [direction]
+2D Bac +5 en commerce ou ingénierie
+2O Excel et PowerPoint avancés
+2 Anglais professionnel
+2E Expérience ou stage en conseil
+3 Conduite du changement > Accompagnement de [nombre] personnes
+3Q Synthèse, aisance relationnelle, adaptation
+
+M1432
+1 Gestion quotidienne des bureaux > Bureaux de [nombre] personnes, [nombre] prestataires
+1 Achats, budget et contrats > Budget de [montant]
+1 Accueil et vie d'équipe > Arrivées, événements internes et accueil
+2D Bac +2 en gestion ou assistanat
+2O Pack Office ou Google Workspace
+2E Expérience d'assistanat ou de gestion
+2 Anglais professionnel
+3 Appui RH et comptable > Notes de frais, contrats et facturation
+3Q Polyvalence, anticipation, bonne humeur
+
+E1113
+1 Pilotage d'un site marchand > Site de [montant] de chiffre d'affaires en ligne
+1 Acquisition et conversion > Conversion ou trafic : [évolution]
+1 Catalogue, promotions et logistique > [Nombre] références, promotions et suivi des commandes
+1O Shopify, Magento ou PrestaShop, Google Analytics
+2D Bac +5 en commerce ou digital
+2E Expérience en e-commerce
+2 Management > Équipe de [nombre] personnes
+3 Anglais professionnel
+3Q Analyse, sens commercial, réactivité
+
+L1508
+1 Prise de son et sonorisation > [Nombre] concerts, tournages ou enregistrements
+1 Mixage > Mixage sur [Pro Tools, console]
+1 Installation et entretien du matériel > Câblage, réglages et entretien
+2D BTS Métiers de l'audiovisuel, option son
+2E Première expérience ou stage
+3H Habilitation électrique et travail en hauteur
+3P Permis B
+3Q Oreille, calme, disponibilité
+
+M1884
+1 Conception et exploitation d'infrastructures > Infrastructure de [nombre] serveurs et [nombre] sites
+1 Sécurité des systèmes > Durcissement, pare-feu et plans de reprise
+1 Support de niveau 3 > Incidents complexes résolus en [durée]
+1O Windows Server, Linux, VMware, réseaux Cisco ou Fortinet
+2D Bac +5 en informatique
+2E Expérience en systèmes et réseaux
+2O Cloud (Azure, AWS) et automatisation
+3H Certification (CCNP, Azure, ISO 27001)
+3 Anglais technique
+3Q Rigueur, sang-froid, pédagogie
+
+M1882
+1 Conception d'architectures sécurisées > Architectures pour [nombre] applications ou [secteur]
+1 Analyse de risques > Analyses EBIOS et plans de traitement
+1 Conseil aux projets > Avis sécurité sur [nombre] projets par an
+2D Bac +5 en cybersécurité
+2E Expérience en sécurité des systèmes
+2H Certification CISSP ou ISO 27001
+2O Cloud, IAM, segmentation réseau
+3 Anglais professionnel
+3Q Analyse, pédagogie, vision d'ensemble
+
+M1839
+1 Conception d'architectures > Architectures pour [nombre] utilisateurs ou sites
+1 Choix techniques et dossiers d'architecture > Dossiers, maquettes et études comparatives
+1 Accompagnement des équipes > Appui à [nombre] ingénieurs
+2D Bac +5 en informatique
+2E Expérience d'ingénieur systèmes et réseaux
+2O Virtualisation, cloud, SDN
+3H Certifications éditeurs
+3 Anglais professionnel
+3Q Synthèse, rigueur, communication
+
+M1803
+1 Pilotage du système d'information > SI de [nombre] utilisateurs, budget de [montant]
+1 Schéma directeur et projets > [Nombre] projets par an
+1 Sécurité et continuité > Politique de sécurité et plans de reprise
+1 Management des équipes et prestataires > Équipe de [nombre] personnes
+2D Bac +5 en informatique
+2E Expérience de direction informatique
+2 Anglais professionnel
+3 Transformation numérique > Projet mené : [ERP, cloud, fusion]
+3Q Leadership, vision, négociation
+
+M1870
+1 Pilotage de projets d'envergure > Projets de [montant] sur [durée]
+1 Budget, risques et gouvernance > Comités, budget et risques
+1 Coordination d'équipes et de prestataires > Coordination de [nombre] personnes
+2D Bac +5 en informatique
+2E Expérience de chef de projet
+2H Certification PMP, Prince2 ou SAFe
+2 Anglais professionnel
+3 Conduite du changement > Déploiement auprès de [nombre] utilisateurs
+3Q Leadership, négociation, anticipation
+
+M1403
+1 Collecte et analyse de données > Études sur [thèmes], [volume] de données
+1 Rédaction de rapports > [Nombre] rapports ou notes par an
+1O Excel avancé, R, SAS ou Python
+2D Master en économie, statistiques ou sociologie
+2E Expérience ou stage en études
+2 Présentation des résultats > Restitutions à [élus, direction, partenaires]
+3 Cartographie > QGIS ou outils de cartographie
+3Q Synthèse, rigueur, curiosité
+
+E1124
+1 Stratégie sur les réseaux sociaux > Stratégie pour [nombre] comptes, [nombre] abonnés
+1 Planification et campagnes > Budget de [montant], résultat [chiffre]
+1 Encadrement et production de contenus > Encadrement de [community managers, freelances]
+1 Analyse des résultats > Rapports et recommandations
+2D Bac +3 à bac +5 en communication
+2E Expérience de community manager
+2O Meta Ads, TikTok Ads, Hootsuite
+3 Anglais professionnel
+3Q Créativité, analyse, réactivité
+
+E1211
+1 Création d'illustrations > Illustrations pour [édition, presse, jeu, publicité]
+1O Illustrator, Photoshop ou Procreate
+1 Respect d'un brief et des délais > [Nombre] commandes livrées
+2D DN MADE ou école d'art
+2E Portfolio
+3 Bande dessinée ou storyboard > [Nombre] planches ou storyboards
+3Q Créativité, style, écoute
+
+E1103
+1 Relations avec la presse et les influenceurs > Fichier de [nombre] contacts
+1 Rédaction de communiqués et dossiers > [Nombre] communiqués par an
+1 Organisation d'événements > [Nombre] conférences ou voyages de presse
+2D Bac +5 en communication
+2E Expérience en agence ou en entreprise
+2 Anglais professionnel
+2O Cision, Augure ou outils de veille
+3 Résultats > [Nombre] retombées par an
+3Q Réseau, plume, réactivité
+
+E1129
+1 Direction de la création visuelle > Univers visuels de [marques, campagnes]
+1 Encadrement des créatifs > Encadrement de [nombre] graphistes
+1 Présentation aux clients > [Nombre] campagnes ou compétitions gagnées
+1O Suite Adobe et Figma
+2D Bac +5 en design ou école d'art
+2E Portfolio et expérience en agence
+3 Prises de vue et vidéo > Direction de prises de vue et de films
+3Q Vision créative, exigence, leadership
+
+L1510
+1 Animation de personnages ou de décors > Plans animés sur [film, série, jeu]
+1O Maya, Blender ou Toon Boom
+1 Respect du storyboard et des délais > [Nombre] secondes par semaine
+2D École d'animation ou bac +3
+2E Bande démo
+3 Rigging, rendu ou effets > Spécialité : [rigging, lighting, VFX]
+3Q Sens du mouvement, patience, travail en équipe
+
+L1104
+1 Animation et présentation d'événements > [Nombre] événements par an, [nombre] participants
+1 Préparation du déroulé > Déroulés, scripts et coordination technique
+1 Animation du public > Animation de [soirées, salons, spectacles]
+2E Première expérience de scène ou d'animation
+2P Permis B
+3 Son et lumière > Installation de [sono, micro, lumière]
+3Q Aisance à l'oral, énergie, improvisation
+
+E1407
+1 Mise en ligne et suivi de campagnes > [Nombre] campagnes par mois, budget de [montant]
+1 Analyse et optimisation > Coût par acquisition réduit de [taux] %
+1O Google Ads, Google Analytics, Google Ad Manager
+2D Bac +3 à bac +5 en marketing digital
+2E Première expérience ou alternance
+2 Référencement naturel (SEO) > Positions gagnées sur [mots-clés]
+3 Anglais professionnel
+3Q Analyse, rigueur, curiosité

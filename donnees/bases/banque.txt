@@ -1,0 +1,137 @@
+# Bases métiers écrites à la main : banque, assurance, immobilier.
+
+C1206
+1 Gestion d'un portefeuille de clients particuliers > Portefeuille de [nombre] clients particuliers
+1 Conseil et vente de produits bancaires > Vente de [crédits, épargne, assurances] : [résultat]
+1 Montage de dossiers de crédit > [Nombre] dossiers de crédit par mois
+1 Maîtrise des risques et conformité > Contrôles KYC et suivi des comptes débiteurs
+2H Certification AMF
+2D BTS Banque ou licence pro
+2E Première expérience de la relation client
+3 Développement du portefeuille > [Nombre] nouveaux clients par an
+3Q Écoute, sens commercial, rigueur
+
+C1201
+1 Accueil et orientation des clients > Accueil de [nombre] clients par jour
+1 Traitement des opérations courantes > Virements, cartes, remises de chèques, réclamations
+1 Détection de besoins et prise de rendez-vous > [Nombre] rendez-vous pris par semaine
+2D Bac +2 banque, vente ou gestion
+2E Expérience de l'accueil ou de la vente
+2 Conformité et sécurité > Respect des procédures de sécurité et d'identification
+3 Vente de services simples > Vente de [cartes, forfaits, assurances]
+3Q Amabilité, discrétion, organisation
+
+C1217
+1 Prospection et vente > [Nombre] appels ou rendez-vous par semaine
+1 Conseil sur les produits d'épargne et de crédit > Vente de [produits] : [résultat]
+1 Suivi administratif des dossiers > Dossiers complets et conformes
+2H Certification AMF
+2D Bac +2 commerce ou banque
+2E Expérience commerciale
+3 Fidélisation > Suivi et recommandations : [taux]
+3Q Goût du résultat, écoute, persévérance
+
+C1205
+1 Bilan patrimonial et conseil > Bilans pour [nombre] clients, patrimoine de [montant]
+1 Optimisation fiscale et successorale > Conseil en [fiscalité, transmission, prévoyance]
+1 Vente de placements > Collecte de [montant] par an
+1H Certification AMF et inscription à l'ORIAS selon le statut
+2D Master en gestion de patrimoine
+2E Expérience en banque ou en cabinet
+3 Réseau de prescripteurs > Réseau de [notaires, experts-comptables]
+3Q Confiance, analyse, discrétion
+
+C1102
+1 Conseil et vente de contrats d'assurance > Vente de [nombre] contrats par mois : [auto, habitation, santé]
+1 Gestion et suivi du portefeuille > Portefeuille de [nombre] clients
+1 Relation client et réclamations > Réponse aux demandes et fidélisation
+2H Capacité professionnelle en assurance (IAS)
+2D BTS Assurance ou bac +2 commercial
+2E Première expérience commerciale
+3 Prospection > [Nombre] appels sortants par jour
+3Q Écoute, persuasion, rigueur
+
+C1107
+1 Ouverture et instruction des dossiers > Gestion de [nombre] sinistres en cours : [auto, habitation, santé]
+1 Analyse des garanties et responsabilités > Analyse des contrats et des responsabilités
+1 Relations avec les assurés et experts > Échanges avec assurés, experts et réparateurs
+1 Indemnisation > Règlements jusqu'à [montant] d'autonomie
+2D BTS Assurance ou licence de droit
+2E Première expérience en gestion de sinistres
+3 Recours et contentieux > Suivi de [nombre] recours
+3Q Analyse, diplomatie, organisation
+
+C1109
+1 Gestion des contrats > Souscriptions, avenants et résiliations, [nombre] par jour
+1 Réponse aux clients et partenaires > Réponse par téléphone et par écrit en [délai]
+1 Contrôle et mise à jour des dossiers > Contrôle des pièces et mises à jour
+2D BTS Assurance ou bac +2
+2E Première expérience en gestion administrative
+2O Logiciel de gestion de contrats et Excel
+3 Prestations santé ou prévoyance > Liquidation de prestations [santé, prévoyance]
+3Q Rigueur, courtoisie, régularité
+
+C1504
+1 Prospection de biens et de clients > [Nombre] mandats rentrés par mois
+1 Visites et accompagnement > [Nombre] visites par semaine
+1 Négociation et vente > [Nombre] ventes par an, chiffre d'affaires de [montant]
+1 Estimation et rédaction d'annonces > Estimations, photos et annonces
+1H Attestation de collaborateur ou carte professionnelle T
+2P Permis B
+2D BTS Professions immobilières
+2E Expérience commerciale
+3O Logiciel immobilier (Hektor, Apimo)
+3Q Persévérance, écoute, présentation soignée
+
+C1502
+1 Gestion d'un portefeuille de locations > Gestion de [nombre] lots
+1 États des lieux et baux > [Nombre] états des lieux par mois, rédaction des baux
+1 Suivi des loyers et des impayés > Quittancement, relances, taux d'impayés de [taux] %
+1 Suivi des travaux et réclamations > Suivi des interventions et des assurances
+2D BTS Professions immobilières
+2P Permis B
+2E Expérience en gestion locative
+3O Logiciel de gestion (ICS, Gercop, Crypto)
+3Q Organisation, diplomatie, réactivité
+
+C1501
+1 Gestion d'un portefeuille de copropriétés > Gestion de [nombre] immeubles, [nombre] lots
+1 Assemblées générales > Préparation et tenue de [nombre] assemblées par an
+1 Suivi des travaux et des budgets > Budgets, appels d'offres et sinistres
+1 Relations avec les conseils syndicaux > Visites d'immeubles et réponses aux copropriétaires
+2D BTS Professions immobilières ou licence
+2E Expérience en syndic
+2P Permis B
+3 Droit de la copropriété > Suivi des procédures et du contentieux
+3Q Résistance au stress, organisation, négociation
+
+C1103
+1H Capacité professionnelle (IAS) et inscription à l'ORIAS
+1 Conseil et courtage en assurance > Portefeuille de [nombre] clients [particuliers, entreprises]
+1 Négociation avec les compagnies > Négociation des tarifs auprès de [nombre] compagnies
+1 Développement commercial > [Nombre] nouveaux contrats par mois
+2D BTS Assurance ou bac +2 commercial
+2E Expérience en assurance
+3 Risques d'entreprise > Contrats [flotte, RC pro, décennale]
+3Q Négociation, autonomie, confiance
+
+C1207
+1 Pilotage de l'agence > Agence de [nombre] clients et [montant] d'encours
+1 Management commercial > Management de [nombre] conseillers
+1 Développement et résultats > Objectifs atteints à [taux] %
+1 Maîtrise des risques > Délégation de crédit de [montant] et contrôles
+2D Bac +3 à bac +5 en banque ou commerce
+2E Expérience de conseiller et d'encadrement
+2H Certification AMF
+3 Réseau local > Partenariats avec [notaires, entreprises]
+3Q Leadership, analyse, sens commercial
+
+C1505
+1H Carte professionnelle T (transactions)
+1 Direction de l'agence > Agence de [nombre] personnes, chiffre d'affaires de [montant]
+1 Recrutement et animation de l'équipe > Recrutement et formation de [nombre] négociateurs
+1 Développement des mandats > Stock de [nombre] mandats, part de marché de [taux] %
+2D Bac +2 ou plus en immobilier ou commerce
+2E Expérience en transaction immobilière
+3 Communication locale > Partenariats et visibilité locale
+3Q Leadership, négociation, organisation

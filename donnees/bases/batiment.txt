@@ -1,0 +1,482 @@
+# Bases métiers écrites à la main : bâtiment et travaux publics.
+
+F1703
+1 Montage de murs en parpaings, briques ou pierre > Montage de [surface] m² de murs en [parpaings, briques, pierre]
+1 Coffrage, ferraillage et coulage de dalles > Coulage de dalles de [surface] m², coffrage et ferraillage
+1 Lecture de plans et implantation > Lecture de plans et implantation au [laser, niveau]
+1 Respect des règles de sécurité sur chantier > Port des protections et chantiers tenus sans accident depuis [durée]
+2D CAP Maçon
+2E Expérience sur chantier de gros œuvre ou de rénovation
+2P Permis B
+2 Enduits et finitions > Enduits, chapes et seuils sur [type de chantier]
+3H CACES R482 (mini-pelle) ou R486 (nacelle)
+3Q Endurance, précision, esprit d'équipe
+
+F1602
+2H Habilitation électrique (B1V, B2V, BR ou BC)
+1 Tirage de câbles et pose d'appareillage > Tirage de câbles et pose d'appareillage dans [nombre] logements ou [type de bâtiment]
+1 Raccordement de tableaux électriques > Câblage et raccordement de tableaux [monophasés, triphasés]
+1 Lecture de plans et de schémas > Lecture de schémas et respect de la norme NF C 15-100
+1 Dépannage et mise en service > Recherche de pannes, essais et mise en service
+2D CAP Électricien ou bac pro MELEC
+2E Expérience en neuf, en rénovation ou en tertiaire
+2P Permis B
+3 Domotique et bornes de recharge > Installation de [domotique, bornes IRVE, photovoltaïque]
+3H CACES R486 (nacelle)
+3Q Rigueur, autonomie, sens de la sécurité
+
+F1603
+1 Pose de réseaux d'eau et d'évacuation > Pose de réseaux en [cuivre, PER, multicouche, PVC]
+1 Installation de sanitaires > Installation de [nombre] salles de bains ou cuisines
+1 Soudure et raccordements > Soudure [cuivre, brasure] et raccords à sertir
+1 Dépannage et recherche de fuites > [Nombre] dépannages par semaine chez des particuliers
+2D CAP Monteur en installations sanitaires
+2E Expérience en neuf, en rénovation ou en dépannage
+2P Permis B
+3 Devis et relation client > Devis simples et conseil au client
+3H Certification gaz (PG)
+3Q Autonomie, propreté, sens du service
+
+I1308
+1 Installation de chaudières et de radiateurs > Installation de [nombre] [chaudières, pompes à chaleur] par an
+1 Entretien et réglage > Entretien annuel de [nombre] appareils [marques]
+1 Diagnostic et dépannage > Diagnostic de pannes et remplacement de pièces
+1 Respect des normes gaz et de sécurité > Contrôles de combustion et attestations d'entretien
+2H Attestation d'aptitude aux fluides frigorigènes
+2H Habilitation électrique
+2D CAP ou bac pro en génie thermique
+2P Permis B
+2E Expérience en installation ou en maintenance
+3 Énergies renouvelables > Pose de [pompes à chaleur, poêles à granulés, solaire]
+3Q Autonomie, méthode, sens du service
+
+F1606
+1 Préparation des supports > Ponçage, enduits et reprises sur [surface] m²
+1 Application de peintures et de revêtements > Peinture au rouleau et au pistolet, [surface] m² par semaine
+1 Pose de papier peint, toile ou sol souple > Pose de [papier peint, toile de verre, sol souple]
+1 Protection et nettoyage du chantier > Protection des sols et chantiers rendus propres
+2D CAP Peintre applicateur de revêtements
+2E Expérience en neuf ou en rénovation
+2P Permis B
+3 Ravalement de façade > Ravalement avec [échafaudage, nacelle]
+3Q Soin, régularité, autonomie
+
+F1608
+1 Préparation des sols et des murs > Ragréage, chape et étanchéité de [surface] m²
+1 Pose de carrelage et de faïence > Pose de [formats, matériaux], [surface] m² par semaine
+1 Découpe et joints > Découpes, calepinage et joints
+1 Lecture de plans et métrés > Métrés et calepinage à partir des plans
+2D CAP Carreleur mosaïste
+2E Expérience en rénovation ou en construction neuve
+2P Permis B
+3 Grands formats et douches à l'italienne > Pose de grands formats et receveurs à carreler
+3Q Précision, patience, sens esthétique
+
+F1604
+1 Montage de cloisons et de doublages > Pose de [surface] m² de cloisons et doublages par semaine
+1 Pose de faux plafonds > Faux plafonds [suspendus, acoustiques, dalles]
+1 Isolation thermique et phonique > Isolation en [laine minérale, biosourcé]
+1 Bandes et finitions > Bandes à joint prêtes à peindre
+2D CAP Plâtrier plaquiste
+2E Expérience en neuf ou en rénovation
+2P Permis B
+3H CACES R486 (nacelle)
+3Q Précision, rythme, esprit d'équipe
+
+F1601
+1 Application de plâtre à la main ou à la machine > Enduits plâtre sur [surface] m² par jour
+1 Montage de cloisons en carreaux ou briques > Cloisons en [carreaux de plâtre, briques]
+1 Préparation et traçage > Traçage, aplombs et protection des ouvrages
+2D CAP Plâtrier plaquiste
+2E Expérience en rénovation ou en bâti ancien
+2P Permis B
+3 Moulures et staff > Pose de corniches et reprises de moulures
+3Q Dextérité, endurance, soin
+
+F1619
+1 Pose de tuiles, d'ardoises ou de zinc > Couvertures en [tuiles, ardoises, zinc], [surface] m²
+1 Étanchéité et évacuation des eaux > Gouttières, noues, solins et chéneaux
+1 Réparation et recherche de fuites > Recherche de fuites et réparations de toitures
+1 Travail en hauteur en sécurité > Travail en hauteur avec [harnais, échafaudage, ligne de vie]
+2D CAP Couvreur
+2E Expérience en couverture ou en zinguerie
+2P Permis B
+3 Pose de fenêtres de toit et isolation > Pose de fenêtres de toit et isolation de toiture
+3H Montage d'échafaudage (R408)
+3Q Équilibre, prudence, esprit d'équipe
+
+F1503
+1 Taille et assemblage de pièces de bois > Taille et assemblage à [la main, la machine]
+1 Levage et pose de charpentes > Levage de charpentes [traditionnelles, fermettes], [surface] m²
+1 Lecture de plans et traçage > Traçage à l'épure et lecture de plans
+1 Travail en hauteur en sécurité > Travail en hauteur avec [harnais, échafaudage]
+2D CAP Charpentier bois
+2E Expérience en charpente ou en ossature bois
+2P Permis B
+3 Construction à ossature bois > Montage de [nombre] maisons à ossature bois
+3Q Précision, force, esprit d'équipe
+
+H2206
+1 Fabrication de meubles, portes ou agencements > Fabrication de [type d'ouvrages] en atelier
+1 Utilisation des machines à bois > Usage de [scie à format, toupie, raboteuse], en sécurité
+1 Lecture de plans et débit > Lecture de plans, débit et assemblage
+1 Pose sur chantier > Pose de [portes, escaliers, cuisines] chez [clients]
+2D CAP Menuisier fabricant ou installateur
+2E Expérience en atelier ou en pose
+2P Permis B
+3O Logiciel de dessin ou commande numérique
+3Q Précision, soin, autonomie
+
+F1607
+1 Fabrication de menuiseries aluminium > Débit, usinage et assemblage de [fenêtres, façades, vérandas]
+1 Pose et réglage > Pose et réglage de [nombre] ouvrages par semaine
+1 Lecture de plans et prise de cotes > Prise de cotes et lecture de plans
+2D CAP Menuisier aluminium verre
+2E Expérience en atelier ou en pose
+2P Permis B
+3 Vitrage et étanchéité > Vitrage, joints et réglages d'étanchéité
+3H CACES R486 (nacelle)
+3Q Précision, organisation, travail en binôme
+
+F1616
+1 Dépose et pose de fenêtres et de portes > Pose de [nombre] menuiseries par semaine en [PVC, bois, alu]
+1 Étanchéité à l'air et à l'eau > Joints, calfeutrement et réglages
+1 Volets, stores et motorisations > Pose de [volets roulants, portails] et réglages
+1 Relation avec le client sur le chantier > Explications au client et chantier rendu propre
+2E Expérience de pose en rénovation
+2P Permis B
+2D CAP Menuisier
+3 Prise de cotes > Relevés et prises de cotes avant commande
+3Q Soin, autonomie, sens du service
+
+F1609
+1 Préparation des sols > Ragréage et ponçage de [surface] m²
+1 Pose de parquets et de sols souples > Pose de [parquet, PVC, moquette, résine]
+1 Découpes et finitions > Plinthes, seuils et soudures à chaud
+2D CAP en revêtements de sols
+2E Expérience de pose en logement ou en tertiaire
+2P Permis B
+3 Lecture de plans et métrés > Métrés et calepinage
+3Q Précision, soin, autonomie
+
+F1610
+2H Habilitation électrique (BP ou BR photovoltaïque)
+1 Pose de panneaux en toiture > Pose de [nombre] installations par mois, [puissance] kWc
+1 Raccordement et mise en service > Raccordement des onduleurs et mise en service
+1 Travail en hauteur en sécurité > Travail en hauteur avec [harnais, ligne de vie]
+2 Entretien et dépannage > Diagnostics et entretien d'installations
+2D CAP ou bac pro en électricité, chauffage ou couverture
+2P Permis B
+3H Certification QualiPV
+3Q Prudence, méthode, esprit d'équipe
+
+F1611
+1 Préparation des façades > Nettoyage, réparation et traitement de [surface] m²
+1 Application d'enduits > Enduits [monocouche, à la chaux] à la machine
+1 Isolation thermique par l'extérieur > Pose d'ITE sur [nombre] bâtiments
+1 Travail sur échafaudage > Montage et travail sur échafaudage
+2E Expérience en façade
+2D CAP Maçon ou façadier
+2P Permis B
+3H Montage d'échafaudage (R408) ou CACES R486
+3Q Rythme, soin, esprit d'équipe
+
+F1613
+1 Pose d'étanchéité en toiture-terrasse > Étanchéité [bitume, PVC, EPDM] sur [surface] m²
+1 Isolation et relevés d'étanchéité > Pose d'isolant, relevés et évacuations
+1 Soudure au chalumeau ou à l'air chaud > Soudure de membranes et contrôle des joints
+1 Travail en hauteur en sécurité > Travail en hauteur et permis de feu
+2E Expérience en étanchéité ou en couverture
+2D CAP Étancheur du bâtiment
+2P Permis B
+3 Bardage et couverture sèche > Pose de bardage et de bacs acier
+3Q Prudence, endurance, esprit d'équipe
+
+F1701
+1 Assemblage et pose de coffrages > Coffrages [bois, banches] pour [voiles, poteaux, dalles]
+1 Ferraillage et coulage du béton > Ferraillage et coulage de [volume] m³ de béton
+1 Lecture de plans et traçage > Traçage et réglage au [niveau, laser]
+1 Sécurité et élingage > Élingage et respect des consignes de levage
+2D CAP Constructeur en béton armé du bâtiment
+2E Expérience de coffreur-bancheur
+3 Encadrement d'équipe > Encadrement de [nombre] ouvriers
+3Q Rigueur, endurance, esprit d'équipe
+
+F1704
+1 Manutention et approvisionnement du chantier > Approvisionnement de [nombre] postes de travail
+1 Démolition, nettoyage et préparation > Démolition, évacuation et nettoyage
+1 Aide aux ouvriers qualifiés > Aide aux [maçons, plaquistes, peintres]
+1 Respect des règles de sécurité > Port des protections et balisage du chantier
+2E Première expérience sur un chantier
+2P Permis B ou moyen de transport
+3H Travail en hauteur ou montage d'échafaudage
+3Q Courage, ponctualité, envie d'apprendre
+
+F1702
+1 Pose de bordures, pavés et enrobés > Pose de [bordures, pavés, enrobés] sur [longueur] m
+1 Terrassement et réseaux > Tranchées, réseaux secs et remblais
+1 Signalisation et sécurité du chantier > Balisage et signalisation temporaire
+1 Lecture de plans et nivellement > Implantation et contrôle des niveaux
+2H Attestation AIPR (travaux à proximité des réseaux)
+2D CAP Constructeur de routes
+2E Expérience en voirie et réseaux divers (VRD)
+3H CACES R482
+3P Permis B, C ou CE
+3Q Endurance, précision, esprit d'équipe
+
+F1705
+1 Ouverture et blindage de tranchées > Tranchées et blindages jusqu'à [profondeur] m
+1 Pose de canalisations > Pose de réseaux [eau, assainissement, gaz] sur [longueur] m
+1 Essais et raccordements > Essais de pression et raccordements
+1 Sécurité et balisage > Balisage et respect des règles de tranchée
+2H Attestation AIPR (travaux à proximité des réseaux)
+2H CATEC (travail en espace confiné)
+2D CAP Constructeur de réseaux de canalisations
+2E Expérience en canalisation ou en VRD
+3H CACES R482
+3Q Vigilance, endurance, esprit d'équipe
+
+F1302
+1H CACES R482 (catégories selon les engins)
+1 Conduite d'engins de terrassement > Conduite de [pelle, chargeuse, bulldozer] de [tonnage] t
+1 Terrassement et nivellement > Terrassement, talutage et chargement, [volume] m³ par jour
+1 Entretien quotidien de l'engin > Contrôles et graissage avant chaque prise de poste
+1 Respect des règles de sécurité > Respect du plan de circulation et des distances
+2H Attestation AIPR (travaux à proximité des réseaux)
+2E Expérience de conducteur d'engins
+3O Guidage GPS ou laser
+3P Permis C ou CE
+3Q Vigilance, précision, calme
+
+F1301
+1H CACES R487 (grues à tour) ou R483 (grues mobiles)
+1 Conduite de la grue > Conduite de grues [à tour, mobiles], charges jusqu'à [tonnage] t
+1 Levage et communication avec le chef de manœuvre > Levages guidés par radio et par gestes
+1 Contrôles quotidiens > Vérifications journalières et tenue du carnet
+2H Aptitude médicale au travail en hauteur
+2E Expérience de grutier sur chantier
+2 Organisation des levages > Planning des levages avec [nombre] équipes
+3Q Concentration, sang-froid, patience
+
+F1605
+2H Habilitation électrique (B0, H0, BR selon les travaux)
+1 Pose de réseaux aériens ou souterrains > Pose et raccordement de [longueur] km de réseau
+1 Travail en hauteur > Montage sur poteaux et en nacelle
+1 Respect des consignes de sécurité > Consignations et balisage
+2H CACES R486 (nacelle) et attestation AIPR
+2D CAP ou bac pro en électricité
+2P Permis B, C ou CE
+2E Expérience en réseaux électriques
+3 Déplacements > Déplacements [régionaux, nationaux]
+3Q Prudence, endurance, esprit d'équipe
+
+I1315
+1 Tirage et raccordement de la fibre > [Nombre] raccordements par jour en [D3, D2, PTO]
+1 Soudure et mesures optiques > Soudure optique et mesures au réflectomètre
+1 Installation chez le client > Installation de la box et explications au client
+1 Compte rendu d'intervention > Photos et comptes rendus dans [application]
+2H Habilitation électrique et travail en hauteur
+2P Permis B
+2E Première expérience en fibre ou en télécoms
+3H CACES R486 (nacelle) ou attestation AIPR
+3Q Autonomie, ponctualité, sens du service
+
+F1201
+1 Préparation et suivi des chantiers > Suivi de [nombre] chantiers, de [montant] à [montant]
+1 Gestion du budget et des délais > Marges et délais tenus : [résultat]
+1 Coordination des équipes et sous-traitants > Coordination de [nombre] entreprises et compagnons
+1 Sécurité et qualité > Plans de prévention, réunions de chantier et réception
+2D BTS bâtiment, licence pro ou diplôme d'ingénieur
+2E Expérience en conduite de travaux
+2P Permis B
+2O MS Project, AutoCAD, logiciel de suivi de chantier
+3 Relation avec les clients et architectes > Réunions avec [maîtres d'ouvrage, architectes]
+3Q Autorité, organisation, négociation
+
+F1202
+1 Organisation du chantier > Organisation de chantiers de [type], durée [durée]
+1 Encadrement des équipes > Encadrement de [nombre] ouvriers et sous-traitants
+1 Suivi des plans, des délais et de la qualité > Lecture de plans, contrôles et avancement
+1 Sécurité > Accueil sécurité, balisage et vérification des protections
+2E Expérience de chef d'équipe ou de chef de chantier
+2D Bac pro ou BTS bâtiment
+2P Permis B
+2 Approvisionnement et matériel > Commandes de matériaux et de matériel
+3H Sauveteur secouriste du travail (SST)
+3Q Leadership, réactivité, sens pratique
+
+F1104
+1O Logiciel de dessin (AutoCAD, Revit, ArchiCAD)
+1 Réalisation de plans > Plans de [type de projet], phases [APS, DCE, EXE]
+1 Relevés et métrés > Relevés sur site et métrés
+1 Respect des normes > Prise en compte de [PMR, RE2020, PLU]
+2D BTS bâtiment ou études et économie de la construction
+2E Expérience en bureau d'études ou en agence
+2 Maquette numérique (BIM) > Maquettes BIM de [nombre] projets
+3 Dossiers administratifs > Dépôt de [nombre] permis de construire
+3Q Précision, organisation, travail en équipe
+
+F1107
+1 Relevés topographiques > Relevés avec [station totale, GPS, scanner 3D]
+1 Implantation de bâtiments et de réseaux > Implantation de [nombre] chantiers
+1 Traitement des données et plans > Plans et calculs sous [Covadis, AutoCAD]
+2D BTS Métiers du géomètre-topographe
+2P Permis B
+2E Expérience en cabinet ou en entreprise de travaux publics
+3 Dossiers fonciers > Bornages et divisions : [nombre] par an
+3O Pilotage de drone
+3Q Précision, autonomie, goût du terrain
+
+F1103
+1H Certification de diagnostiqueur par un organisme accrédité
+1 Diagnostics immobiliers réglementaires > [Nombre] diagnostics par semaine : [DPE, amiante, plomb, gaz, électricité]
+1 Rédaction des rapports > Rapports remis en [délai] dans [Liciel ou autre]
+1 Relation avec les propriétaires et agences > Portefeuille de [nombre] agences et notaires
+2P Permis B
+2D Bac +2 technique du bâtiment
+2E Première expérience dans le bâtiment ou le diagnostic
+3 Audit énergétique > Audits énergétiques réglementaires
+3Q Rigueur, impartialité, pédagogie
+
+F1101
+1D Diplôme d'État d'architecte, avec HMONP pour signer en son nom
+1H Inscription à l'Ordre des architectes
+1 Conception de projets > [Nombre] projets de [logements, équipements, rénovation]
+1 Dossiers de permis de construire et de consultation > Permis de construire et DCE
+1 Suivi de chantier > Suivi de [nombre] chantiers jusqu'à la réception
+2O Revit, ArchiCAD, SketchUp, suite Adobe
+2 Coordination des bureaux d'études > Coordination avec [structure, fluides, économie]
+2E Expérience en agence
+3 Concours et marchés publics > Participation à [nombre] concours
+3Q Créativité, écoute, rigueur
+
+F1120
+1 Métrés et estimation des coûts > Estimations de projets de [montant]
+1 Rédaction des pièces écrites > CCTP, DPGF et analyse des offres
+1 Suivi financier des chantiers > Situations, avenants et décomptes
+2D BTS Management économique de la construction
+2E Expérience en cabinet ou en entreprise
+2O Excel avancé et logiciel de métré
+3 Réglementation et coût global > Études de variantes et de coût global
+3Q Rigueur, analyse, négociation
+
+F1135
+1 Développement d'un portefeuille de clients > Portefeuille de [nombre] clients, chiffre d'affaires de [montant]
+1 Chiffrage et réponse aux appels d'offres > [Nombre] devis ou offres par mois
+1 Suivi des chantiers et des marges > Suivi de [nombre] affaires, marge de [taux] %
+1 Coordination des équipes et sous-traitants > Coordination avec le bureau d'études et les travaux
+2D Bac +2 à bac +5 dans le bâtiment
+2E Expérience en chiffrage ou en conduite de travaux
+2P Permis B
+3 Négociation avec les fournisseurs > Achats négociés : [résultat]
+3Q Sens commercial, organisation, autonomie
+
+F1505
+1 Montage et démontage d'échafaudages > Montage de [surface] m² d'échafaudages [fixes, roulants]
+1 Lecture de plans et de notices > Respect des plans et des notices du fabricant
+1 Travail en hauteur en sécurité > Travail en hauteur avec harnais et ligne de vie
+2H Montage et vérification d'échafaudages (R408)
+2E Expérience sur chantier
+2P Permis B
+3 Déplacements > Déplacements [régionaux, nationaux]
+3Q Force, vigilance, esprit d'équipe
+
+F1502
+1 Assemblage et levage de structures métalliques > Montage de [hangars, bâtiments, passerelles], [tonnage] t
+1 Boulonnage et soudure > Boulonnage au couple et soudure à l'arc
+1 Lecture de plans > Lecture de plans et contrôle des aplombs
+1 Travail en hauteur en sécurité > Travail en hauteur avec nacelle et harnais
+2H CACES R486 (nacelle)
+2D CAP Métallier ou structures métalliques
+2E Expérience de monteur ou de levageur
+3 Bardage et couverture > Pose de bardage et de bacs acier
+3Q Aisance en hauteur, précision, esprit d'équipe
+
+I1203
+1 Petites réparations tous corps d'état > Réparations en [plomberie, électricité, peinture, serrurerie]
+1 Entretien préventif des bâtiments > Entretien de [surface] m² ou [nombre] bâtiments
+1 Suivi des prestataires et des contrôles > Suivi des contrôles réglementaires et des entreprises
+1 Compte rendu des interventions > Demandes traitées dans [logiciel ou cahier]
+2H Habilitation électrique
+2D CAP ou bac pro dans le bâtiment
+2P Permis B
+2E Expérience de maintenance en [école, hôtel, copropriété]
+3 Espaces verts et logistique > Montage de salles, espaces verts, déneigement
+3Q Polyvalence, autonomie, sens du service
+
+F1102
+1 Conception d'aménagements intérieurs > [Nombre] projets par an : [logements, boutiques, bureaux]
+1 Plans, 3D et dossiers techniques > Plans, rendus 3D et descriptifs
+1O AutoCAD, SketchUp, suite Adobe
+1 Suivi de chantier > Suivi de [nombre] chantiers et artisans
+2D Diplôme d'architecte d'intérieur (bac +5)
+2E Portfolio et expérience en agence
+3 Budget et achats > Budgets de [montant], sélection de fournisseurs
+3Q Créativité, écoute, organisation
+
+F1125
+1 Pilotage de la maquette numérique > Maquettes BIM de [nombre] projets, [surface] m²
+1 Conventions et contrôle des modèles > Conventions BIM, détection de conflits
+1O Revit, Navisworks, Solibri
+1 Accompagnement des équipes > Formation de [nombre] utilisateurs
+2D Bac +5 bâtiment ou mastère BIM
+2E Expérience de projeteur ou d'ingénieur
+2 Anglais technique
+3 Exploitation des données > Maquettes DOE et exploitation
+3Q Pédagogie, rigueur, coordination
+
+F1111
+1 Études et dimensionnement > Études de [ouvrages], projets de [montant]
+1 Suivi technique de chantiers > Suivi d'exécution et réponses techniques
+1O Robot, AutoCAD, Revit
+2D Diplôme d'ingénieur en génie civil
+2E Stage long ou expérience en bureau d'études ou travaux
+2 Anglais technique
+2P Permis B
+3 Encadrement > Encadrement de [nombre] projeteurs
+3Q Rigueur, analyse, esprit d'équipe
+
+F1204
+1 Prévention sur les chantiers > [Nombre] visites de chantier par mois
+1 Rédaction des documents obligatoires > PPSPS, plans de prévention et DUERP
+1 Animation et formations sécurité > [Nombre] quarts d'heure sécurité par mois
+1 Suivi des accidents et indicateurs > Taux de fréquence réduit de [taux] %
+2D Bac +2 à bac +5 QSE
+2P Permis B
+2E Expérience dans le bâtiment
+3 Certifications ISO ou MASE > Préparation des audits [ISO, MASE]
+3Q Pédagogie, présence terrain, fermeté
+
+F1205
+1 Direction de plusieurs chantiers > Chiffre d'affaires de [montant], [nombre] chantiers
+1 Management des conducteurs de travaux > Management de [nombre] conducteurs
+1 Résultats, délais et qualité > Marges et délais : [résultat]
+1 Relations avec les maîtres d'ouvrage > Négociation d'avenants et réceptions
+2D Diplôme d'ingénieur ou bac +5 bâtiment
+2E Expérience confirmée en conduite de travaux
+2P Permis B
+3 Développement commercial > Réponse à [nombre] appels d'offres
+3Q Leadership, négociation, anticipation
+
+F1208
+1 Préparation et suivi de chantiers de travaux publics > Chantiers de [VRD, terrassement, ouvrages], [montant]
+1 Gestion du budget et des délais > Marges et délais tenus : [résultat]
+1 Encadrement des équipes et sous-traitants > [Nombre] compagnons et sous-traitants
+1 Sécurité et environnement > DICT, plans de prévention et contrôles
+2D BTS Travaux publics, licence pro ou ingénieur
+2E Expérience en travaux publics
+2H Attestation AIPR concepteur ou encadrant
+2P Permis B
+3O Logiciel de métré et de topographie
+3Q Autorité, organisation, réactivité
+
+F1625
+1 Pose d'agencements > Pose de [cuisines, magasins, stands, bureaux]
+1 Lecture de plans et ajustements > Lecture de plans, découpes et ajustements
+1 Finitions et raccordements simples > Finitions et raccordements [eau, électricité]
+2D CAP Menuisier installateur ou agencement
+2P Permis B
+2E Expérience de pose
+3 Déplacements > Déplacements [régionaux, nationaux]
+3H CACES R489 ou R486
+3Q Précision, soin, autonomie

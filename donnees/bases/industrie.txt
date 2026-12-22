@@ -1,0 +1,522 @@
+# Bases métiers écrites à la main : industrie, maintenance, automobile.
+
+I1304
+1 Maintenance préventive et corrective > Maintenance de [nombre] machines ou lignes : [types]
+1 Diagnostic de pannes > Diagnostic [mécanique, électrique, pneumatique, hydraulique]
+1 Suivi des interventions > Comptes rendus et pièces dans la GMAO [nom]
+1 Respect des règles de sécurité > Consignations et respect des procédures
+2H Habilitation électrique (B1V, BR, BC)
+2D Bac pro ou BTS Maintenance des systèmes
+2E Expérience en maintenance sur site industriel
+2 Automatisme > Lecture de programmes et dépannage d'automates [Siemens, Schneider]
+3 Amélioration continue > Projet mené : [gain de disponibilité, réduction des pannes]
+3 Astreintes ou travail posté > Horaires en [2x8, 3x8, astreintes]
+3Q Méthode, réactivité, travail en équipe
+
+I1309
+2H Habilitation électrique (B1V, B2V, BR, BC)
+1 Dépannage d'installations électriques > Dépannage d'armoires, moteurs et variateurs
+1 Lecture de schémas > Lecture de schémas électriques et mise à jour des plans
+1 Maintenance préventive > Contrôles, thermographie et remplacements programmés
+2D Bac pro MELEC ou BTS Électrotechnique
+2E Expérience en maintenance industrielle
+2 Automatisme > Interventions sur automates [marque]
+3H CACES R486 (nacelle)
+3Q Rigueur, sécurité, réactivité
+
+I1310
+1 Démontage, réparation et remontage de machines > Réparation de [pompes, réducteurs, convoyeurs]
+1 Maintenance préventive > Graissage, alignement et changement de roulements
+1 Lecture de plans mécaniques > Lecture de plans et prise de cotes
+2D CAP ou bac pro en mécanique ou en maintenance
+2E Expérience de mécanicien sur site industriel
+2 Soudure et ajustage > Soudure à l'arc et ajustage de pièces
+3H Habilitation électrique BS ou B0
+3 Horaires postés (2x8 ou 3x8) > Horaires en [2x8, 3x8, week-end]
+3Q Méthode, autonomie, esprit d'équipe
+
+I1335
+1 Dépannage électrique et mécanique > Dépannage de [équipements], [nombre] interventions par semaine
+1 Maintenance préventive > Plan de maintenance suivi dans [GMAO]
+2H Habilitation électrique (B1V, BR, BC)
+2D Bac pro ou BTS en électrotechnique ou maintenance
+2E Expérience en électromécanique
+2 Pneumatique et hydraulique > Interventions sur circuits pneumatiques et hydrauliques
+3P Permis B et déplacements
+3Q Logique, autonomie, réactivité
+
+I1306
+1H Attestation d'aptitude aux fluides frigorigènes (catégorie 1)
+1 Installation de systèmes de froid et de climatisation > Installation de [climatisations, chambres froides, PAC]
+1 Maintenance et dépannage > [Nombre] interventions par semaine, recherche de fuites
+1 Mise en service et réglages > Mise en service, tirage au vide et réglages
+2H Habilitation électrique
+2D CAP, bac pro ou BTS en froid et climatisation
+2P Permis B
+2E Expérience de frigoriste
+3 Astreintes > Astreintes : [fréquence]
+3Q Autonomie, méthode, sens du service
+
+I1316
+1 Maintenance d'installations de chauffage et de climatisation > Maintenance de [nombre] sites : [chaufferies, CTA, climatisations]
+1 Dépannage et réglages > Diagnostic, réglages et remplacement de pièces
+1 Suivi des consommations et des contrats > Relevés, GTB et optimisation énergétique
+2H Attestation d'aptitude aux fluides frigorigènes
+2H Habilitation électrique
+2D Bac pro ou BTS en génie climatique
+2P Permis B
+2E Expérience en exploitation CVC
+3 Traitement de l'eau et légionelle > Traitement d'eau et suivi légionelle
+3Q Autonomie, relation client, rigueur
+
+I1301
+2H Habilitation électrique
+1 Entretien d'ascenseurs > Entretien d'un parc de [nombre] appareils
+1 Dépannage > [Nombre] dépannages par semaine, déblocage de personnes
+1 Contrôle des organes de sécurité > Contrôles réglementaires et carnet d'entretien
+2D Bac pro en électrotechnique ou maintenance
+2P Permis B
+2E Première expérience en maintenance
+3 Astreintes > Astreintes : [fréquence]
+3Q Sang-froid, autonomie, sens du service
+
+H2913
+1 Soudure sur métaux > Soudure [TIG, MIG, MAG, électrode] sur [acier, inox, alu]
+1 Lecture de plans et préparation des pièces > Lecture de plans, pointage et préparation des bords
+1 Contrôle des soudures > Contrôle visuel et reprises, taux de défaut de [taux] %
+1 Respect des règles de sécurité > Ventilation, permis de feu et protections
+2H Licence de soudeur (certification) (EN ISO 9606-1)
+2D CAP ou bac pro en chaudronnerie
+2E Expérience de soudeur en atelier ou sur chantier
+3 Travail en déplacement > Déplacements [régionaux, nationaux]
+3Q Précision, concentration, patience
+
+H2902
+1 Traçage, découpe et mise en forme de tôles > Fabrication de [cuves, trémies, châssis] en [acier, inox]
+1 Assemblage et soudure > Pointage, assemblage et soudure [procédés]
+1 Lecture de plans > Lecture de plans et développés
+1 Utilisation des machines > [Plieuse, cisaille, rouleuse, découpe laser]
+2D CAP, bac pro ou BTS en chaudronnerie
+2E Expérience en atelier de chaudronnerie
+3H Licence de soudeur (certification)
+3 Montage sur site > Montage sur chantier : [secteur]
+3Q Précision, vision dans l'espace, autonomie
+
+H2911
+1 Fabrication d'ouvrages métalliques > Fabrication de [portails, escaliers, verrières]
+1 Pose sur chantier > Pose et réglages chez [clients]
+1 Soudure et assemblage > Soudure [TIG, MIG, arc]
+1 Lecture de plans > Lecture de plans et prise de cotes
+2D CAP Métallier
+2P Permis B
+2E Expérience en serrurerie ou en métallerie
+3 Dépannage et serrurerie > Dépannage de serrures et de portes
+3Q Précision, soin, autonomie
+
+H2914
+1 Traçage et préfabrication de tuyauteries > Préfabrication de réseaux en [acier, inox], diamètres [DN]
+1 Montage sur site > Montage de [longueur] m de tuyauterie
+1 Lecture d'isométriques > Lecture d'isométriques et de plans
+1 Essais et contrôles > Épreuves de pression et contrôles
+2D CAP ou bac pro en chaudronnerie ou tuyauterie
+2E Expérience de tuyauteur industriel
+3H Licence de soudeur (certification) ou habilitation nucléaire
+3 Déplacements > Grands déplacements : [régions]
+3Q Autonomie, précision, esprit d'équipe
+
+H2903
+1 Réglage et conduite de machines-outils > Réglage de [tour, fraiseuse] à commande numérique
+1 Lecture de plans et choix des outils > Lecture de plans, cotes et tolérances de [valeur]
+1 Contrôle des pièces > Contrôle au [pied à coulisse, micromètre, tridimensionnelle]
+1 Entretien de premier niveau > Nettoyage, changement d'outils et graissage
+2D Bac pro Technicien d'usinage ou BTS
+2E Expérience en usinage
+2O Langages ISO, Fanuc, Siemens ou Heidenhain
+3O FAO (Mastercam, TopSolid)
+3Q Précision, méthode, autonomie
+
+H2912
+1 Réglage de machines de production > Réglage de [presses, tours, lignes] en [durée]
+1 Changement de séries > [Nombre] changements de série par semaine
+1 Contrôle qualité des premières pièces > Validation des premières pièces et dérives
+2D Bac pro en productique ou plasturgie
+2E Expérience de régleur
+2 Maintenance de premier niveau > Dépannages simples et suivi des outils
+3 Démarche SMED ou 5S > Temps de changement réduit de [durée]
+3Q Rigueur, réactivité, pédagogie
+
+H2906
+1 Conduite d'une machine de production > Conduite de [type de machine], [cadence] pièces par heure
+1 Contrôle des pièces > Contrôles dimensionnels et visuels
+1 Suivi de la production > Saisie des quantités et des arrêts
+1 Respect des consignes de sécurité > Port des protections et entretien du poste
+2E Première expérience en atelier
+2D CAP ou bac pro industriel
+3 Horaires postés (2x8 ou 3x8) > Horaires en [2x8, 3x8]
+3Q Rigueur, rythme, esprit d'équipe
+
+H2909
+1 Assemblage de pièces ou de sous-ensembles > Assemblage de [nombre] ensembles par jour
+1 Lecture de plans et de fiches > Lecture de plans et de gammes de montage
+1 Utilisation d'outillage > [Visseuse, clé dynamométrique, riveteuse]
+1 Contrôle de conformité > Autocontrôle et signalement des défauts
+2E Première expérience en montage
+2D CAP ou bac pro industriel
+3 Travail en ligne ou posté > Horaires en [2x8, 3x8]
+3Q Dextérité, concentration, rythme
+
+H2605
+1 Câblage et montage de cartes ou d'armoires > Câblage de [armoires, faisceaux, cartes]
+1 Lecture de schémas > Lecture de schémas et de plans de câblage
+1 Soudure et sertissage > Soudure au fer, sertissage et repérage
+1 Contrôle et essais > Tests de continuité et essais
+2D CAP ou bac pro en électrotechnique ou électronique
+2E Expérience en câblage
+2H Norme IPC-A-610 ou habilitation électrique
+3Q Minutie, concentration, organisation
+
+H3302
+1 Conditionnement et emballage de produits > Conditionnement de [nombre] produits par heure
+1 Contrôle visuel des produits > Tri et contrôle des défauts
+1 Étiquetage et palettisation > Étiquetage et mise en palette
+1 Respect des règles d'hygiène et de sécurité > Tenue, hygiène et consignes appliquées
+2E Première expérience en usine ou en intérim
+3H CACES R489
+3 Horaires postés (2x8 ou 3x8) > Horaires en [2x8, 3x8, nuit]
+3Q Rythme, concentration, ponctualité
+
+H2105
+1 Production sur ligne alimentaire > Travail sur ligne : [préparation, découpe, emballage]
+1 Respect des règles d'hygiène HACCP > Tenue, lavage et traçabilité (HACCP)
+1 Contrôle des produits > Contrôle des poids, des dates et de l'aspect
+1 Nettoyage du poste > Nettoyage et désinfection en fin de poste
+2E Première expérience en agroalimentaire
+3 Travail posté ou au froid > Horaires en [2x8, nuit], travail à [température]
+3Q Rythme, propreté, esprit d'équipe
+
+H2102
+1 Conduite d'une ligne de production alimentaire > Conduite d'une ligne de [produit], [cadence] par heure
+1 Réglages et changements de format > Réglages et changements de format
+1 Contrôle qualité et traçabilité > Contrôles et enregistrements (HACCP)
+1 Entretien de premier niveau > Nettoyage et dépannages simples
+2D Bac pro Pilote de ligne de production
+2E Expérience de conducteur de ligne
+3 Animation d'équipe > Animation de [nombre] opérateurs
+3Q Réactivité, rigueur, communication
+
+H2507
+1 Animation d'une équipe de production > Encadrement de [nombre] opérateurs en [2x8, 3x8]
+1 Suivi des objectifs > Suivi de [TRS, rebuts, cadence], résultat [chiffre]
+1 Sécurité et qualité > Causeries sécurité et traitement des non-conformités
+1 Organisation des postes > Affectations, formations et polyvalence
+2E Expérience d'encadrement en production
+2D Bac +2 industriel
+2 Amélioration continue > Chantiers [5S, SMED, Kaizen] : [gain]
+3O ERP ou MES
+3Q Autorité, écoute, réactivité
+
+H2504
+1 Encadrement d'une équipe > Encadrement de [nombre] opérateurs
+1 Organisation et suivi de la production > Planning, cadence et qualité de [ligne ou atelier]
+1 Respect de la sécurité > Consignes, protections et accidents en baisse
+2E Expérience d'opérateur confirmé ou de chef d'équipe
+2D Bac pro ou BTS industriel
+2 Résolution de problèmes > Animation de points quotidiens et plans d'action
+3 Formation des nouveaux > Formation de [nombre] opérateurs
+3Q Exemplarité, écoute, réactivité
+
+H1404
+1 Rédaction de gammes et de modes opératoires > Rédaction de [nombre] gammes de fabrication
+1 Étude et amélioration des postes > Études de temps et d'ergonomie, gain de [taux] %
+1 Industrialisation de nouveaux produits > Lancement de [nombre] produits
+2D BTS ou BUT en génie mécanique ou productique
+2O CAO (SolidWorks, Catia) et Excel
+2E Expérience en bureau des méthodes
+3 Lean manufacturing > Chantiers [5S, VSM, SMED]
+3Q Analyse, pédagogie, organisation
+
+H1402
+1 Conception et amélioration des procédés > Amélioration de [procédé], gain de [montant ou taux]
+1 Industrialisation > Industrialisation de [nombre] produits ou lignes
+1 Pilotage de projets > Budget de [montant] et équipe de [nombre] personnes
+2D Diplôme d'ingénieur ou master en génie industriel
+2 Lean ou Six Sigma > Certification ou pratique : [niveau]
+2E Expérience en méthodes ou en production
+2O ERP, CAO, Minitab
+3 Anglais professionnel
+3Q Analyse, conduite du changement, rigueur
+
+H1528
+1 Contrôles qualité > Contrôle de [nombre] lots ou pièces par semaine
+1 Traitement des non-conformités > Analyse des causes et plans d'action [8D, 5 pourquoi]
+1 Mise à jour des procédures > Rédaction et suivi de [nombre] procédures
+2D BTS ou BUT en qualité, logistique ou mesures physiques
+2E Première expérience en qualité industrielle
+2 Normes ISO 9001 > Préparation d'audits ISO [référence]
+2O Excel et outils de métrologie
+3 Audits internes > Réalisation de [nombre] audits
+3Q Rigueur, diplomatie, sens critique
+
+H1502
+1 Pilotage du système qualité > Système certifié [ISO 9001, IATF, EN 9100]
+1 Audits et certification > Conduite de [nombre] audits
+1 Réduction des coûts de non-qualité > Rebuts ou réclamations réduits de [taux] %
+1 Management d'une équipe qualité > Équipe de [nombre] personnes
+2D Bac +5 en qualité ou ingénierie
+2E Expérience de responsable qualité
+2 Relation avec les clients et fournisseurs > Audits et plans de progrès fournisseurs
+3 Anglais professionnel
+3Q Autorité, pédagogie, analyse
+
+H1303
+1 Prévention des risques professionnels > Mise à jour du document unique (DUERP) de [nombre] postes
+1 Animation sécurité et formations > [Nombre] causeries ou formations par an
+1 Analyse des accidents > Analyses d'accidents et plans d'action, résultat [chiffre]
+1 Suivi réglementaire et environnement > Déchets, contrôles réglementaires et ISO [14001, 45001]
+2D BUT Hygiène, sécurité, environnement ou licence pro QHSE
+2E Première expérience en HSE
+3H Formateur SST ou gestes et postures
+3Q Pédagogie, présence sur le terrain, rigueur
+
+H1203
+1O CAO (SolidWorks, Catia, Inventor)
+1 Conception de pièces et d'ensembles > Conception de [type d'ensembles], [nombre] projets
+1 Plans et nomenclatures > Mise en plan, cotation et nomenclatures
+2D BTS Conception des produits industriels ou licence pro
+2E Expérience en bureau d'études
+2 Calculs et choix de matériaux > Dimensionnement et choix de matériaux
+3 Suivi de fabrication et de prototypes > Suivi des prototypes avec l'atelier
+3 Anglais technique
+3Q Rigueur, créativité, travail en équipe
+
+H1503
+1 Prélèvements et analyses > [Nombre] analyses par jour en [chimie, microbiologie]
+1 Utilisation d'appareils de mesure > Appareils : [HPLC, spectromètre, pH-mètre]
+1 Enregistrement et validation des résultats > Résultats saisis dans [LIMS], validation technique
+2D BTS ou BUT en chimie, biologie ou qualité
+2E Première expérience en laboratoire
+2 Bonnes pratiques de laboratoire > BPL, ISO 17025 ou HACCP
+3 Mise au point de méthodes > Validation de [nombre] méthodes
+3Q Précision, méthode, organisation
+
+I1604
+1 Entretien et révision de véhicules > [Nombre] véhicules par jour : révision, freins, distribution
+1 Diagnostic de pannes > Diagnostic avec [valise ou marque]
+1 Réparation mécanique et électrique > Réparations : [moteur, embrayage, électronique]
+1 Contrôles et essais > Essais et contrôles avant restitution
+2D CAP ou bac pro Maintenance des véhicules
+2E Expérience en garage ou en concession
+2P Permis B
+2H Attestation d'aptitude aux fluides frigorigènes (climatisation)
+3H Habilitation véhicules électriques ou hybrides
+3 Relation client > Explication des travaux au client
+3Q Logique, soin, autonomie
+
+I1613
+1 Entretien de poids lourds et d'autocars > Entretien de [nombre] véhicules : [marques]
+1 Diagnostic et réparation > Diagnostic électronique, freinage et transmission
+1 Préparation au contrôle technique > Préparation aux passages, [taux] % de réussite
+2D CAP ou bac pro Maintenance des véhicules de transport routier
+2E Expérience sur poids lourds
+2P Permis B
+3P Permis C
+3 Dépannage sur route > Dépannages et astreintes
+3Q Endurance, méthode, autonomie
+
+I1606
+1 Redressage et remplacement d'éléments > Redressage au marbre et remplacement d'éléments
+1 Préparation et peinture > Apprêt, teinte et vernis en cabine
+1 Lecture de devis d'expert > Lecture de rapports et respect des temps
+2D CAP Réparation des carrosseries
+2E Expérience en carrosserie
+3 Débosselage sans peinture > Débosselage sans peinture
+3P Permis B
+3Q Soin du détail, patience, autonomie
+
+I1616
+1 Entretien et réparation d'engins > Réparation de [pelles, chargeuses, nacelles]
+1 Diagnostic hydraulique et électrique > Diagnostic hydraulique, électrique et moteur
+1 Dépannage sur chantier > [Nombre] interventions par semaine sur site
+2D Bac pro Maintenance des matériels
+2P Permis B
+2E Expérience sur engins ou matériel agricole
+3H CACES R482
+3Q Autonomie, sens du service, méthode
+
+I1603
+1 Entretien et réparation de matériels agricoles > Réparation de [tracteurs, moissonneuses, robots]
+1 Diagnostic électronique et hydraulique > Diagnostic avec [logiciel de marque]
+1 Dépannage en ferme > Dépannages sur place en saison
+2D CAP ou bac pro Maintenance des matériels agricoles
+2P Permis B
+2E Expérience en concession ou en exploitation
+3 Conseil technique > Mise en main et conseil aux exploitants
+3Q Autonomie, disponibilité, sens du service
+
+I1607
+1 Entretien et réparation de deux-roues > Entretien de [nombre] motos ou scooters par semaine
+1 Diagnostic > Diagnostic moteur, injection et électricité
+1 Contrôles et essais > Essais et contrôles de sécurité
+2D CAP ou bac pro Maintenance des véhicules, option motocycles
+2P Permis A ou A2
+2E Expérience en atelier moto
+3 Vente de pièces et accessoires > Conseil et vente au comptoir
+3Q Passion, soin, relation client
+
+I1619
+1 Réparation et réglage de cycles > [Nombre] vélos réparés par semaine, freins et transmissions
+1 Montage de vélos neufs > Montage et préparation à la livraison
+1 Conseil au client > Diagnostic et devis au comptoir
+2 Vélos à assistance électrique > Diagnostic [Bosch, Shimano], batteries
+2D CQP Technicien cycles
+2E Expérience en atelier vélo
+3 Vente et stock > Gestion du stock de pièces
+3Q Dextérité, pédagogie, organisation
+
+I1617
+1H Agrément préfectoral de contrôleur technique
+1 Contrôle technique de véhicules > [Nombre] contrôles par jour, points réglementaires
+1 Rédaction des procès-verbaux > Procès-verbaux et explications au client
+1 Suivi de la réglementation > Maintien des qualifications et audits
+2D Bac pro Maintenance des véhicules
+2P Permis B
+2E Expérience en mécanique automobile
+3 Tenue de l'agenda et de la caisse > Rendez-vous et encaissements
+3Q Impartialité, rigueur, pédagogie
+
+I1402
+1 Dépannage d'appareils électroménagers > [Nombre] interventions par jour à domicile ou en atelier
+1 Diagnostic et remplacement de pièces > Diagnostic et réparation de [appareils, marques]
+1 Relation client > Conseil et devis chez le client
+2H Habilitation électrique
+2D Bac pro en électronique ou électrotechnique
+2P Permis B
+2E Expérience en service après-vente
+3 Pose et mise en service > Livraison et mise en service
+3Q Pédagogie, autonomie, ponctualité
+
+H1206
+1 Conduite de projets de recherche et développement > Projets R&D : [domaine], budget de [montant]
+1 Essais et prototypes > Conception et essais de [nombre] prototypes
+1 Rédaction technique > Rapports, brevets ou publications : [nombre]
+2D Diplôme d'ingénieur, master ou doctorat
+2O CAO, simulation ou Python
+2 Anglais professionnel
+2E Expérience ou stage long en R&D
+3 Encadrement > Encadrement de [nombre] techniciens ou stagiaires
+3Q Curiosité, méthode, travail en équipe
+
+H2207
+1 Fabrication de meubles et d'agencements > Fabrication de [meubles, bibliothèques, sièges] en [essences]
+1 Assemblages et finitions > Assemblages traditionnels, placage, vernis
+1 Utilisation des machines à bois > Usage de [toupie, raboteuse, scie], en sécurité
+2D CAP ou BMA Ébéniste
+2E Expérience en atelier
+3 Restauration de meubles anciens > Restauration de pièces [époque, style]
+3O Dessin technique ou logiciel 3D
+3Q Précision, sens esthétique, patience
+
+H2402
+1 Piquage et assemblage de vêtements > Piquage de [nombre] pièces par jour, [piqueuse, surjeteuse]
+1 Lecture de fiches techniques > Lecture de fiches techniques et de patrons
+1 Contrôle qualité et finitions > Contrôle et retouches avant livraison
+2D CAP Métiers de la mode
+2E Expérience en atelier de confection
+3 Maroquinerie ou luxe > Travail de [cuir, soie, dentelle]
+3Q Minutie, rythme, régularité
+
+H1211
+1 Mise en place et suivi d'études cliniques > Suivi de [nombre] études, phases [I, II, III]
+1 Monitoring des centres investigateurs > [Nombre] visites de monitoring
+1 Contrôle des données et des documents > Vérification des données sources et classeurs d'étude
+2H Bonnes pratiques cliniques (BPC, ICH-GCP)
+2D Bac +5 scientifique avec formation ARC
+2 Anglais professionnel
+2E Première expérience ou stage en recherche clinique
+3P Permis B et déplacements
+3Q Rigueur, organisation, diplomatie
+
+H1208
+1 Programmation d'automates > Programmation [Siemens, Schneider, Rockwell]
+1 Études et schémas > Analyses fonctionnelles et schémas sur [EPLAN, SEE]
+1 Mise en service sur site > [Nombre] mises en service, réglages et formation
+2D BTS CRSA ou Électrotechnique, licence pro ou ingénieur
+2E Expérience en automatisme
+2H Habilitation électrique
+2 Supervision et robotique > Supervision [WinCC, PCVue], robots [marque]
+3 Anglais technique et déplacements
+3Q Logique, autonomie, réactivité
+
+H1403
+1 Planification de la production > Planning de [nombre] lignes ou ateliers
+1 Suivi des stocks et des approvisionnements > Suivi de [nombre] références
+1 Coordination avec l'atelier et les ventes > Taux de service de [taux] %
+2O ERP (SAP) et Excel avancé
+2D BTS ou BUT en logistique ou productique
+2E Première expérience en ordonnancement
+3 Amélioration des flux > Stocks ou délais réduits de [taux] %
+3Q Organisation, réactivité, communication
+
+H1520
+1 Pilotage de la qualité > Qualité de [produits, lignes], client(s) [secteur]
+1 Analyse de risques et résolution de problèmes > AMDEC, 8D et plans d'actions
+1 Audits > [Nombre] audits internes ou fournisseurs par an
+2D Diplôme d'ingénieur ou master en qualité
+2E Expérience ou stage long en qualité
+2 Normes ISO 9001, IATF ou EN 9100
+2 Anglais professionnel
+3 Statistiques et Six Sigma > SPC, Minitab, niveau [Green Belt]
+3Q Analyse, pédagogie, fermeté
+
+H2502
+1 Direction d'une unité de production > Unité de [nombre] personnes, [volume] par an
+1 Résultats et budget > Budget de [montant], TRS de [taux] %
+1 Sécurité et qualité > Accidents et rebuts en baisse de [taux] %
+1 Amélioration continue > Chantiers Lean : [gain]
+2D Diplôme d'ingénieur ou bac +5
+2E Expérience de management en production
+2 Anglais professionnel
+3 Investissements > Projets de [montant]
+3Q Leadership, décision, présence terrain
+
+H3404
+1 Préparation des surfaces > Sablage, dégraissage et masquage de [pièces]
+1 Application de peinture > Application au pistolet ou en poudre, [nombre] pièces par jour
+1 Contrôle et retouches > Contrôle d'épaisseur et retouches
+2D CAP Peinture industrielle ou carrosserie
+2E Expérience en cabine
+2 Respect des consignes de sécurité > Protections et stockage des produits
+3H CACES R489
+3Q Régularité, soin, concentration
+
+I1102
+1 Pilotage de la maintenance > Maintenance d'un site de [nombre] équipements, budget de [montant]
+1 Fiabilisation des équipements > Pannes réduites de [taux] %, AMDEC et GMAO
+1 Management d'équipe et de prestataires > Équipe de [nombre] techniciens
+2D Diplôme d'ingénieur ou bac +5 en maintenance
+2E Expérience en maintenance industrielle
+2O GMAO et ERP
+2 Anglais technique
+3 Projets d'investissement > Travaux neufs de [montant]
+3Q Analyse, leadership, réactivité
+
+I1602
+1 Entretien et réparation d'aéronefs > Maintenance [en ligne, en base] sur [types d'avions]
+1 Lecture de documentation technique > Application des manuels et traçabilité
+1 Contrôles et essais > Contrôles, essais et remise en service
+2H Licence Part 66 (B1 ou B2)
+2D Bac pro Aéronautique ou mention complémentaire
+2 Anglais technique
+2E Expérience en maintenance aéronautique
+3 Horaires décalés > Horaires de [nuit, week-end]
+3Q Rigueur, honnêteté, esprit d'équipe
+
+I1609
+1 Préparation des supports > Ponçage, mastic et apprêt de [nombre] véhicules par semaine
+1 Mise en teinte et application > Mise en teinte et application en cabine
+1 Finitions > Polissage, raccords et contrôle final
+2D CAP Peinture en carrosserie
+2E Expérience de peintre automobile
+3 Débosselage et redressage > Petits travaux de carrosserie
+3P Permis B
+3Q Soin du détail, patience, sens des couleurs

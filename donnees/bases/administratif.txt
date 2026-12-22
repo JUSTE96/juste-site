@@ -1,0 +1,417 @@
+# Bases métiers écrites à la main : administratif, comptabilité, ressources humaines, droit.
+
+M1607
+1 Accueil téléphonique et physique > [Nombre] appels et visiteurs par jour
+1 Rédaction et mise en forme de documents > Courriers, comptes rendus et présentations
+1 Classement et suivi de dossiers > Suivi de [nombre] dossiers, papier et numérique
+1O Word, Excel et messagerie
+2 Gestion des agendas et des réunions > Agendas de [nombre] personnes et réunions
+2D BTS Support à l'action managériale ou bac pro gestion
+2E Première expérience de secrétariat ou d'assistanat
+3 Facturation et commandes > Devis, factures et commandes de fournitures
+3Q Organisation, discrétion, aisance relationnelle
+
+M1604
+1 Gestion de l'agenda et des déplacements > Agenda et déplacements de [nombre] dirigeants
+1 Préparation des réunions et comptes rendus > Dossiers de réunion et comptes rendus
+1 Filtrage et suivi des demandes > Filtrage des appels et e-mails, suivi des priorités
+1O Word, Excel, PowerPoint et Outlook
+2D BTS Support à l'action managériale
+2E Expérience auprès d'une direction
+2 Anglais professionnel
+3 Suivi budgétaire ou notes de frais > Notes de frais et budgets de [montant]
+3Q Discrétion, anticipation, sang-froid
+
+M1601
+1 Accueil des visiteurs > Accueil de [nombre] visiteurs par jour
+1 Standard téléphonique > [Nombre] appels par jour, orientation et messages
+1 Courrier, badges et salles de réunion > Courrier, badges et réservation de salles
+2E Première expérience de l'accueil
+2 Anglais professionnel
+2O Pack Office
+3 Tâches administratives > Saisie, classement et commandes
+3Q Sourire, présentation soignée, calme
+
+M1602
+1 Accueil et information du public > Accueil de [nombre] usagers par jour
+1 Instruction de dossiers > Instruction de [état civil, urbanisme, aide sociale]
+1 Rédaction d'actes et de courriers > Rédaction d'arrêtés, délibérations et courriers
+2H Concours d'adjoint ou de rédacteur territorial, ou contrat
+2O Pack Office et logiciels métiers
+2E Première expérience en collectivité
+3 Préparation des conseils > Préparation de [conseil municipal, commissions]
+3Q Sens du service public, discrétion, rigueur
+
+M1606
+1 Saisie de données > Saisie de [nombre] fiches ou lignes par jour
+1 Contrôle et correction > Contrôle des données, taux d'erreur de [taux] %
+1O Excel et logiciel de saisie
+2E Première expérience en saisie
+3 Classement et numérisation > Numérisation et archivage de documents
+3Q Rapidité, concentration, discrétion
+
+M1608
+1 Saisie et classement des pièces comptables > Saisie de [nombre] factures par mois
+1 Secrétariat et accueil > Courrier, téléphone et accueil
+1 Facturation et relances > Facturation clients et relances
+1O Logiciel comptable (Sage, EBP, Ciel) et Excel
+2D BTS Comptabilité et gestion ou Gestion de la PME
+2E Première expérience en secrétariat comptable
+3 Préparation de la paie et TVA > Éléments de paie et déclarations de TVA
+3Q Rigueur, polyvalence, discrétion
+
+M1609
+1 Accueil et prise de rendez-vous > [Nombre] appels et patients par jour, agenda sur [Doctolib]
+1 Frappe et envoi de comptes rendus > Comptes rendus sous dictée numérique
+1 Gestion des dossiers et facturation > Dossiers, télétransmission et tiers payant
+2D Titre ou certificat de secrétaire médical
+2 Vocabulaire médical > Spécialités : [cardiologie, radiologie]
+2E Première expérience en cabinet ou à l'hôpital
+2O Logiciel médical et Word
+3 Gestion des urgences > Tri des appels urgents selon les consignes
+3Q Discrétion, calme, empathie
+
+M1612
+1 Rédaction et mise en forme d'actes > Rédaction de [conclusions, contrats, courriers]
+1 Suivi des procédures et des délais > Agenda de [nombre] dossiers, audiences et délais
+1 Accueil et relation avec les clients > Accueil, téléphone et prise de rendez-vous
+2D BTS Collaborateur juriste notarial, licence de droit ou formation de secrétaire juridique
+2O RPVA, logiciel de cabinet et Word
+2E Première expérience en cabinet ou en étude
+3 Facturation > Facturation et relances
+3Q Rigueur, confidentialité, réactivité
+
+M1613
+1 Prise d'appels à distance > [Nombre] appels par jour pour [nombre] clients
+1 Gestion d'agendas et de rendez-vous > Agendas de [nombre] professionnels
+1 Transmission des messages > Messages transmis et urgences signalées
+2O Logiciel de prise de rendez-vous et bureautique
+2E Première expérience d'accueil téléphonique
+3Q Élocution claire, calme, autonomie
+
+M1620
+1 Appui aux campagnes marketing > Appui à [nombre] campagnes par an
+1 Création de supports > Création de [flyers, présentations, e-mails]
+1 Mise à jour du site et des réseaux > [Nombre] publications par semaine
+2O Canva, Pack Office, outil d'e-mailing
+2D Bac +2 à bac +3 en marketing ou communication
+2E Première expérience ou alternance en marketing
+3 Anglais professionnel
+3Q Créativité, organisation, curiosité
+
+M1225
+1 Saisie des pièces comptables > Saisie de [nombre] factures par mois
+1 Rapprochements bancaires > Rapprochements de [nombre] comptes
+1 Suivi des clients et des fournisseurs > Lettrage, règlements et relances
+1O Logiciel comptable (Sage, Cegid, EBP) et Excel
+2D Bac pro ou BTS Comptabilité et gestion
+2E Première expérience ou stage en comptabilité
+3 Déclarations de TVA > Préparation des déclarations de TVA
+3Q Rigueur, discrétion, organisation
+
+M1213
+1 Saisie et contrôle des écritures > Écritures [achats, ventes, banque], [nombre] pièces par mois
+1 Rapprochements et lettrage > Rapprochements bancaires et lettrage de comptes
+1 Déclarations de TVA > Déclarations de TVA pour [nombre] dossiers
+1O Logiciel comptable (Sage, Cegid) et Excel
+2D BTS Comptabilité et gestion ou DCG
+2E Première expérience en cabinet ou en entreprise
+2 Aide à la clôture > Préparation des situations et du bilan
+3Q Rigueur, méthode, esprit d'équipe
+
+M1203
+1 Tenue de la comptabilité > Tenue de [nombre] dossiers ou sociétés
+1 Clôtures et bilan > Clôtures mensuelles et annuelles, liasse fiscale
+1 Déclarations fiscales et sociales > TVA, CFE, IS et DAS2
+1O Logiciel comptable (Sage, Cegid, SAP) et Excel
+2D BTS Comptabilité et gestion, DCG ou licence
+2E Expérience en cabinet ou en entreprise
+3 Paie > Paie de [nombre] salariés
+3 Anglais professionnel
+3Q Rigueur, analyse, respect des délais
+
+M1206
+1 Supervision de la comptabilité > Comptabilité d'une société de [montant] de chiffre d'affaires
+1 Clôtures, bilans et liasses > Clôtures en [nombre] jours
+1 Encadrement de l'équipe > Équipe de [nombre] comptables
+1 Relations avec l'expert-comptable et les auditeurs > Audits et contrôles fiscaux
+2D DCG, DSCG ou master en comptabilité
+2E Expérience en comptabilité générale ou en cabinet
+2O ERP et Excel avancé
+3 Consolidation ou normes IFRS > Reporting de groupe
+3Q Rigueur, management, confidentialité
+
+M1204
+1 Élaboration du budget et des prévisions > Budget de [montant], [nombre] centres de coûts
+1 Tableaux de bord et reporting > Reporting mensuel à [direction]
+1 Analyse des écarts > Analyse des écarts et économies de [montant]
+1O Excel avancé et ERP (SAP, Oracle)
+2D Master en contrôle de gestion ou DSCG
+2E Expérience en contrôle de gestion ou en audit
+2 Anglais professionnel
+3O Power BI ou VBA
+3Q Analyse, pédagogie, esprit de synthèse
+
+M1507
+1 Établissement des bulletins de paie > [Nombre] bulletins par mois, [nombre] conventions collectives
+1 Déclarations sociales (DSN) > DSN mensuelles et événementielles
+1 Administration du personnel > Contrats, absences et soldes de tout compte
+1O Logiciel de paie (Silae, Sage, ADP)
+2D Titre professionnel Gestionnaire de paie ou licence
+2E Expérience en paie, en cabinet ou en entreprise
+2 Veille sociale > Application des évolutions légales
+3Q Rigueur, confidentialité, respect des délais
+
+M1501
+1 Administration du personnel > Dossiers de [nombre] salariés : contrats, absences, visites médicales
+1 Appui au recrutement > Annonces, tri et entretiens : [nombre] recrutements par an
+1 Préparation de la paie > Éléments variables de [nombre] salariés
+2D BTS ou BUT en gestion ou licence RH
+2O SIRH, logiciel de paie et Excel
+2E Première expérience ou alternance en RH
+3 Suivi des formations > Plan de développement des compétences
+3Q Discrétion, écoute, organisation
+
+M1502
+1 Rédaction et diffusion d'annonces > [Nombre] postes ouverts par mois
+1 Sélection et entretiens > [Nombre] entretiens par semaine
+1 Suivi des candidats et des managers > Délai moyen de recrutement de [durée]
+2 Approche directe et réseaux > Sourcing sur [LinkedIn, CVthèques]
+2D Bac +3 à bac +5 en RH ou psychologie
+2O Logiciel de recrutement (ATS)
+2E Première expérience en recrutement
+3 Anglais professionnel
+3Q Écoute, sens du contact, organisation
+
+K1814
+1 Recrutement d'intérimaires > [Nombre] intérimaires en poste par semaine
+1 Relation avec les entreprises > Portefeuille de [nombre] clients
+1 Contrats, paie et suivi > Contrats, relevés d'heures et suivi des missions
+2D Bac +2 en RH ou commerce
+2E Première expérience en intérim ou en commerce
+2P Permis B
+3 Développement commercial > [Nombre] visites de clients par semaine
+3Q Réactivité, énergie, sens du contact
+
+M1505
+1 Élaboration du plan de formation > Plan de formation de [nombre] salariés, budget de [montant]
+1 Organisation des sessions > [Nombre] sessions par an, convocations et bilans
+1 Financements et relations OPCO > Dossiers OPCO et suivi des prises en charge
+2D Bac +3 à bac +5 en RH ou formation
+2E Première expérience en formation
+2O SIRH, LMS et Excel
+3 Ingénierie pédagogique > Conception de parcours : [thèmes]
+3Q Organisation, pédagogie, négociation
+
+M1503
+1 Pilotage de la politique RH > RH d'une entreprise de [nombre] salariés
+1 Dialogue social > Animation du CSE et négociation de [nombre] accords
+1 Recrutement et gestion des compétences > [Nombre] recrutements par an, plans de carrière
+1 Paie et administration du personnel > Supervision d'une équipe de [nombre] personnes
+2D Master en ressources humaines ou en droit social
+2E Expérience de responsable RH
+2 Anglais professionnel
+3 Conduite du changement > Projet mené : [réorganisation, SIRH]
+3Q Leadership, diplomatie, discrétion
+
+M1202
+1 Réalisation d'audits > [Nombre] missions par an, clients de [secteur]
+1 Contrôle des comptes > Tests, revues et contrôle interne
+1 Rédaction de rapports > Rapports et recommandations
+2D Master CCA, DSCG ou école de commerce
+2 Anglais professionnel
+2E Expérience ou stage en cabinet
+2O Excel avancé
+3 Encadrement > Encadrement de [nombre] collaborateurs
+3Q Rigueur, esprit critique, adaptation
+
+M1211
+1D Diplôme d'expertise comptable (DEC)
+1H Inscription à l'Ordre des experts-comptables
+1 Supervision des dossiers clients > Portefeuille de [nombre] clients, [montant] d'honoraires
+1 Conseil en gestion et fiscalité > Conseil en [création, transmission, fiscalité]
+1 Management des collaborateurs > Équipe de [nombre] collaborateurs
+2 Développement du cabinet > [Nombre] nouveaux clients par an
+3 Commissariat aux comptes > Mandats de commissariat aux comptes
+3Q Confiance, analyse, pédagogie
+
+M1205
+1 Pilotage financier > Finances d'une entreprise de [montant] de chiffre d'affaires
+1 Budget, trésorerie et financement > Trésorerie, financements de [montant]
+1 Comptabilité, fiscalité et contrôle de gestion > Supervision de [nombre] personnes
+1 Appui à la direction générale > Reporting et décisions stratégiques
+2D Master finance, DSCG ou école de commerce
+2E Expérience de direction financière ou d'audit
+2 Anglais professionnel
+3 Acquisitions ou levées de fonds > Opération de [montant]
+3Q Stratégie, intégrité, leadership
+
+M1101
+1 Recherche et sélection de fournisseurs > Portefeuille de [montant] d'achats, [nombre] fournisseurs
+1 Négociation des prix et des contrats > Économies de [montant ou taux]
+1 Suivi des performances > Suivi [qualité, coûts, délais]
+2D Bac +5 en achats, commerce ou ingénierie
+2E Expérience en achats
+2 Anglais professionnel
+2O ERP (SAP) et Excel
+3 Achats responsables > Critères RSE dans les appels d'offres
+3Q Négociation, analyse, organisation
+
+K1903
+1 Rédaction de contrats et d'actes > Rédaction de [nombre] contrats par mois
+1 Conseil juridique interne > Conseil en [droit social, commercial, public]
+1 Suivi des contentieux > Suivi de [nombre] contentieux avec les avocats
+2D Master en droit
+2E Expérience ou stage en entreprise ou en cabinet
+2 Anglais juridique
+3 Conformité et RGPD > Mise en conformité [RGPD, Sapin 2]
+3Q Rigueur, synthèse, pédagogie
+
+K1902
+1 Rédaction d'actes > Rédaction d'actes de [vente, succession, prêt]
+1 Constitution et suivi de dossiers > Suivi de [nombre] dossiers
+1 Rendez-vous avec les clients > Rendez-vous de signature et réponses aux clients
+2D BTS Collaborateur juriste notarial ou licence des métiers du notariat
+2E Expérience en office notarial
+2O Genapi ou Fiducial
+3 Droit de la famille ou des affaires > Spécialité : [domaine]
+3Q Rigueur, discrétion, organisation
+
+K1915
+1D Certificat d'aptitude à la profession d'avocat (CAPA)
+1H Inscription au barreau
+1 Conseil et rédaction > Consultations, contrats et assignations en [droit]
+1 Plaidoirie et suivi des procédures > [Nombre] audiences par mois
+1 Relation avec les clients > Portefeuille de [nombre] dossiers
+2 Anglais juridique
+2E Collaboration en cabinet
+3 Spécialisation > Certificat de spécialisation : [matière]
+3Q Éloquence, rigueur, combativité
+
+M1506
+1 Encadrement d'une équipe > Encadrement de [nombre] personnes
+1 Organisation du travail et plannings > Plannings, priorités et suivi de l'activité
+1 Suivi des résultats > Objectifs atteints : [résultat]
+1 Entretiens et montée en compétences > Entretiens annuels et formation
+2E Expérience de responsable d'équipe
+2D Bac +2 ou plus
+3 Conduite du changement > Projet mené : [description]
+3Q Leadership, écoute, organisation
+
+K1406
+1 Organisation des services communaux > Commune de [nombre] habitants
+1 Préparation des conseils et des actes > Délibérations, arrêtés et budget
+1 État civil, élections et urbanisme > État civil, élections et dossiers d'urbanisme
+1 Finances et paie > Budget de [montant], mandats et paies
+2H Concours de rédacteur ou d'attaché territorial
+2E Expérience en collectivité
+2O Logiciels métiers (Berger-Levrault, JVS)
+3 Recherche de subventions > Dossiers de subventions : [montant]
+3Q Polyvalence, discrétion, diplomatie
+
+K1408
+1 Organisation des interventions à domicile > Plannings de [nombre] intervenants
+1 Évaluation des besoins des bénéficiaires > [Nombre] visites d'évaluation par mois
+1 Encadrement des aides à domicile > Encadrement de [nombre] aides à domicile
+1 Suivi administratif et qualité > Dossiers APA et PCH, suivi qualité
+2D BTS SP3S ou DEAMP avec expérience
+2P Permis B
+2E Expérience dans l'aide à domicile
+2O Logiciel de planification
+3 Astreintes > Astreintes : [fréquence]
+3Q Écoute, organisation, réactivité
+
+K1403
+1D Diplôme de niveau 7 en direction d'établissement (CAFDES, master)
+1 Direction d'un établissement > EHPAD ou résidence de [nombre] places
+1 Management et dialogue social > Management de [nombre] salariés
+1 Budget et conventions > Budget de [montant], CPOM et EPRD
+1 Qualité et évaluation > Évaluation HAS et projet d'établissement
+2E Expérience de direction médico-sociale
+2 Relations avec les familles et les tutelles > Conseil de la vie sociale, ARS et Département
+3 Travaux et développement > Projet mené : [extension, ouverture]
+3Q Humanité, décision, gestion
+
+K1901
+1D Diplôme d'études supérieures de notariat (DESN)
+1 Conseil et rédaction d'actes authentiques > Actes de [vente, succession, donation], [nombre] par an
+1 Réception des clients > Rendez-vous de conseil et de signature
+1 Gestion et encadrement de l'office > Encadrement de [nombre] collaborateurs
+2 Nomination par le ministre de la Justice > Nommé par arrêté du [date]
+2O Genapi ou Fiducial
+2E Expérience en office notarial
+3 Spécialité > [Droit rural, affaires, international]
+3Q Impartialité, rigueur, pédagogie
+
+M1102
+1 Définition de la politique d'achats > Achats de [montant] par an
+1 Négociations stratégiques > Économies de [montant ou taux]
+1 Management de l'équipe achats > Équipe de [nombre] acheteurs
+1 Gestion des risques fournisseurs > Panel de [nombre] fournisseurs, plans de continuité
+2D Bac +5 en achats, commerce ou ingénierie
+2E Expérience de management d'acheteurs
+2 Anglais courant
+3 Achats responsables > Politique RSE et décarbonation
+3Q Négociation, stratégie, leadership
+
+M1216
+1 Pilotage des services administratifs > Coordination de [nombre] services
+1 Budget et contrats > Budget de [montant], [nombre] contrats
+1 Appui à la direction et aux instances > Préparation de [conseils, comités]
+1 Management > Encadrement de [nombre] personnes
+2D Bac +5 en droit, gestion ou sciences politiques
+2E Expérience de direction administrative
+3 Conduite de projets > Projet mené : [déménagement, réorganisation]
+3Q Discrétion, organisation, diplomatie
+
+M1508
+1 Entretiens de carrière et bilans > [Nombre] entretiens par mois
+1 Gestion des compétences (GEPP) > Cartographie de [nombre] métiers
+1 Mobilité interne et plans de développement > [Nombre] mobilités accompagnées par an
+2D Master en RH ou en psychologie du travail
+2E Expérience en RH
+2O SIRH et outils d'évaluation
+3H Certification en coaching ou en tests de personnalité
+3Q Écoute, analyse, confidentialité
+
+M1614
+1 Réception et transfert d'appels > [Nombre] appels par jour, standard de [nombre] lignes
+1 Prise de messages et information > Messages transmis et renseignements
+1 Accueil des visiteurs > Accueil, badges et courrier
+2E Première expérience du standard
+2O Standard téléphonique et bureautique
+2 Anglais de base
+3Q Élocution claire, patience, courtoisie
+
+M1220
+1 Gestion du risque client > Encours de [montant], [nombre] clients
+1 Recouvrement et litiges > Délai de paiement réduit de [nombre] jours
+1 Analyse financière des clients > Limites de crédit et assurance-crédit
+2D Bac +5 en finance ou gestion
+2E Expérience en crédit client
+2O ERP et Excel avancé
+2 Anglais professionnel
+3 Management > Équipe de [nombre] personnes
+3Q Négociation, analyse, fermeté
+
+M1201
+1 Analyse de comptes et de marchés > Suivi de [nombre] sociétés ou [secteur]
+1 Modélisation financière > Modèles de valorisation sur Excel
+1 Rédaction de notes et recommandations > [Nombre] notes par mois pour [direction, investisseurs]
+2D Bac +5 en finance
+1 Anglais courant > Anglais, niveau [C1]
+2O Excel avancé, Bloomberg
+2E Stage ou expérience en analyse
+3H Certification CFA
+3Q Synthèse, rigueur, curiosité
+
+K1409
+2D CAFERUIS ou diplôme de niveau 6 du secteur social
+1 Management d'une équipe éducative > Management de [nombre] professionnels
+1 Suivi des projets personnalisés > Garantie de [nombre] projets personnalisés
+1 Planning et gestion des remplacements > Plannings dans [logiciel]
+1 Démarche qualité et évaluation > Évaluation de la structure selon le référentiel HAS
+2E Expérience d'encadrement en établissement social ou médico-social
+2 Partenariats > Relations avec [ASE, ARS, écoles, justice]
+3P Permis B
+3Q Décision, écoute, sens de l'organisation

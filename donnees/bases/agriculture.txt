@@ -1,0 +1,216 @@
+# Bases métiers écrites à la main : agriculture, nature, animaux.
+
+A1208
+1 Création de jardins et plantations > Création de [surface] m² de jardins : [plantations, engazonnement]
+1 Maçonnerie paysagère > Pose de [dallages, murets, terrasses, clôtures]
+1 Entretien des espaces verts > Tonte, taille et désherbage sur [nombre] sites
+1 Utilisation du matériel > [Tondeuse, débroussailleuse, tronçonneuse, mini-pelle]
+2D CAP, bac pro ou BTSA Aménagements paysagers
+2P Permis B
+3P Permis BE
+2E Expérience en entreprise du paysage
+2H Certificat individuel phytosanitaire (Certiphyto)
+3H CACES R482 (catégorie A)
+3Q Sens esthétique, endurance, autonomie
+
+A1203
+1 Tonte, taille et désherbage > Entretien de [surface] m² d'espaces verts
+1 Utilisation et entretien du matériel > [Tondeuse autoportée, taille-haie, souffleur]
+1 Propreté des espaces > Ramassage des feuilles et des déchets
+2D CAP Jardinier paysagiste
+2P Permis B
+2E Première expérience en espaces verts
+3H Certificat individuel phytosanitaire (Certiphyto)
+3 Arrosage et fleurissement > Arrosage automatique et massifs
+3Q Autonomie, endurance, soin
+
+A1209
+1 Taille et élagage d'arbres > Taille [douce, d'entretien] de [nombre] arbres par semaine
+1 Abattage et démontage > Démontage et abattage en sécurité
+1 Travail à la corde et en nacelle > Grimper à la corde, nacelle
+1 Sécurité du chantier > Balisage et vérification du matériel
+2D Certificat de spécialisation Arboriste élagueur
+2P Permis B
+3P Permis BE
+2H CACES R486 (nacelle)
+2E Expérience d'élagueur grimpeur
+3 Diagnostic des arbres > Diagnostic et conseil
+3Q Sang-froid, condition physique, esprit d'équipe
+
+A1419
+1 Travaux agricoles selon les saisons > Travaux : [semis, récolte, taille, élevage]
+1 Conduite et entretien du matériel > Conduite de [tracteur, outils] et entretien courant
+1 Soins aux cultures ou aux animaux > Soins et surveillance : [cultures, animaux]
+2E Première expérience agricole
+2P Permis B
+2D CAP agricole ou bac pro CGEA
+3H Certificat individuel phytosanitaire (Certiphyto)
+3 Travail le week-end en saison > Disponible en saison
+3Q Endurance, polyvalence, autonomie
+
+A1101
+1 Conduite de tracteurs et d'engins > Conduite de [tracteur, moissonneuse, ensileuse]
+1 Travaux de culture et de récolte > [Surface] ha travaillés : [labour, semis, récolte]
+1 Entretien et réglages > Attelage, réglages et entretien courant
+2D CAP ou bac pro Agroéquipement
+2P Permis B
+2E Expérience de conduite agricole
+2H Certificat individuel phytosanitaire (Certiphyto)
+3O Guidage GPS et agriculture de précision
+3Q Vigilance, autonomie, disponibilité
+
+A1401
+1 Cueillette et récolte > Récolte de [fruit ou légume], [poids] kg par jour
+1 Tri et conditionnement > Tri, calibrage et mise en caisse
+1 Respect des consignes de qualité > Cueillette à maturité et sans choc
+2E Première expérience de saison
+2 Travail en extérieur par tous les temps > Disponible de [mois] à [mois]
+3 Taille et éclaircissage > Taille, éclaircissage et palissage
+3Q Endurance, rapidité, soin
+
+A1402
+1 Travaux de plantation, d'entretien et de récolte > Travaux sur [cultures], [surface] ha
+1 Préparation du sol et irrigation > Préparation du sol, irrigation et désherbage
+1 Conditionnement > Tri et préparation des commandes
+2E Première expérience en production végétale
+2P Permis B ou moyen de transport
+3H Certificat individuel phytosanitaire (Certiphyto)
+3 Conduite de tracteur > Conduite de tracteur
+3Q Endurance, régularité, esprit d'équipe
+
+A1403
+1 Alimentation et soins des animaux > Soins quotidiens de [nombre] [vaches, porcs, volailles]
+1 Traite ou suivi de la reproduction > Traite de [nombre] vaches, [robot, salle de traite]
+1 Nettoyage des bâtiments > Curage, paillage et désinfection
+1 Surveillance de la santé > Détection des chaleurs et des maladies
+2E Première expérience en élevage
+2D CAP agricole ou bac pro CGEA
+2P Permis B
+3 Conduite de tracteur > Conduite de tracteur et d'outils
+3Q Sens de l'observation, ponctualité, autonomie
+
+A1418
+1 Travaux de la vigne > Taille, palissage et travaux en vert sur [surface] ha
+1 Vendanges et vinification > Vendanges et suivi de cuves : [volume] hl
+1 Conduite et entretien du matériel > Tracteur enjambeur et entretien
+2D CAP, bac pro ou BTSA Viticulture-œnologie
+2H Certificat individuel phytosanitaire (Certiphyto)
+2E Expérience en viticulture
+3 Vente et dégustation > Accueil au caveau et vente
+3Q Endurance, précision, goût du terroir
+
+A1433
+1 Production de légumes > Production de [cultures] sur [surface], [plein champ, serre]
+1 Semis, plantation et récolte > Planning de cultures et récoltes
+1 Préparation et vente > Préparation de paniers et vente sur [marchés, AMAP]
+2D BPREA ou bac pro en productions horticoles
+2E Expérience en maraîchage
+2P Permis B
+3 Agriculture biologique > Pratiques en agriculture biologique
+3H Certificat individuel phytosanitaire (Certiphyto)
+3Q Endurance, organisation, observation
+
+A1414
+1 Multiplication et culture de plantes > Culture de [nombre] plants : [espèces], sous serre
+1 Entretien des cultures > Rempotage, arrosage et suivi sanitaire
+1 Préparation des commandes > Préparation et étiquetage des commandes
+2D CAP, bac pro ou BTSA Productions horticoles
+2E Première expérience en serre ou en pépinière
+2H Certificat individuel phytosanitaire (Certiphyto)
+3 Conseil et vente > Conseil aux clients
+3Q Soin, observation, régularité
+
+A1201
+1 Abattage et façonnage > Abattage de [volume] m³ par jour
+1 Entretien des peuplements > Débroussaillage et éclaircies
+1 Sécurité du chantier > Protections, périmètres et premiers secours
+1 Entretien de la tronçonneuse > Affûtage et entretien du matériel
+2D CAP ou bac pro forestier
+2P Permis B
+2H Sauveteur secouriste du travail (SST)
+2E Expérience de travail en forêt
+3 Conduite d'engins forestiers > Conduite de [débusqueur, abatteuse]
+3Q Endurance, prudence, autonomie
+
+A1501
+2D Titre d'auxiliaire spécialisé vétérinaire (ASV)
+1 Accueil des clients et des animaux > Accueil de [nombre] clients par jour, prise de rendez-vous
+1 Assistance pendant les soins et chirurgies > Contention, préparation du bloc et réveil
+1 Gestion des stocks et de l'hygiène > Commandes, pharmacie et désinfection
+2 Vente et conseil en alimentation > Conseil en [alimentation, antiparasitaires]
+2E Première expérience en clinique vétérinaire
+3O Logiciel vétérinaire (Vétocom, Dr Veto)
+3Q Empathie, sang-froid, organisation
+
+A1503
+1 Bain, coupe et entretien des animaux > [Nombre] toilettages par jour : [chiens, chats]
+1 Coupes selon les races > Coupes [ciseaux, tondeuse, épilation]
+1 Accueil et conseil > Accueil et conseil d'entretien
+1H Attestation de connaissances pour les animaux de compagnie (ACACED)
+2D CTM ou titre professionnel de toiletteur
+2E Expérience en salon de toilettage
+3 Vente d'accessoires > Vente de produits et d'accessoires
+3Q Douceur, patience, dextérité
+
+A1506
+1 Alimentation et soins quotidiens > Soins de [nombre] animaux : [espèces]
+1 Nettoyage des enclos > Nettoyage et désinfection des installations
+1 Observation du comportement et de la santé > Suivi sanitaire et transmissions au vétérinaire
+2D Formation de soigneur animalier ou bac pro
+2E Expérience en parc, refuge ou élevage
+2 Animation auprès du public > Animations et explications au public
+3P Permis B
+3Q Observation, patience, rigueur
+
+A1426
+1 Séances d'éducation canine > [Nombre] séances par semaine, individuelles ou collectives
+1 Analyse du comportement > Bilans comportementaux et programmes
+1 Conseil aux propriétaires > Transmission des bonnes pratiques
+1H Attestation de connaissances pour les animaux de compagnie (ACACED)
+2D BP Éducateur canin
+2E Expérience auprès de chiens de [profils]
+3 Gestion d'activité > Rendez-vous, devis et réseaux sociaux
+3Q Patience, pédagogie, calme
+
+A1421
+1 Soins quotidiens aux chevaux > Soins de [nombre] chevaux : pansage, alimentation
+1 Entretien des boxes et du matériel > Curage, paillage et sellerie
+1 Sortie et préparation des chevaux > Longe, paddock et préparation aux [cours, courses, concours]
+2D CAP agricole Palefrenier soigneur
+2E Expérience en écurie ou en centre équestre
+2 Équitation > Niveau : [galop]
+3P Permis B, BE apprécié
+3Q Calme, ponctualité, passion du cheval
+
+A1504
+1D Diplôme d'État de docteur vétérinaire
+1H Inscription à l'Ordre des vétérinaires
+1 Consultations et diagnostics > [Nombre] consultations par jour : [animaux]
+1 Chirurgie et soins > Chirurgies : [convenance, orthopédie, urgences]
+1 Conseil et prévention > Vaccinations, prophylaxie et conseil
+2 Gardes et urgences > Gardes : [fréquence]
+2P Permis B
+2O Logiciel vétérinaire
+3 Spécialité > [Imagerie, NAC, équine, rurale]
+3Q Diagnostic, empathie, endurance
+
+A1407
+1 Soins et alimentation du troupeau > Troupeau de [nombre] [vaches laitières, allaitantes]
+1 Traite, reproduction et vêlages > Traite, insémination et [nombre] vêlages par an
+1 Production de fourrages > [Surface] ha de [prairies, maïs, céréales]
+1 Gestion de l'exploitation > Suivi sanitaire, administratif et économique
+2D Bac pro CGEA, BTSA ou BPREA
+2E Expérience en élevage bovin
+2P Permis B
+3 Vente directe ou transformation > Vente de [viande, lait, fromage]
+3Q Observation, endurance, gestion
+
+A1413
+1 Brassage et fermentation > Brassins de [volume] hl, [nombre] recettes
+1 Nettoyage et hygiène > Nettoyage des cuves et règles HACCP
+1 Conditionnement > Embouteillage, enfûtage et étiquetage
+2D Formation de brasseur ou BTS agroalimentaire
+2E Expérience en brasserie
+3 Création de recettes et vente > Création de recettes et vente au bar
+3H CACES R489
+3Q Rigueur, créativité, endurance

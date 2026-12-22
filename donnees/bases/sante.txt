@@ -1,0 +1,772 @@
+# Bases métiers écrites à la main : santé, social, éducation, sport. Mode d'emploi dans LISEZ-MOI.txt (même dossier).
+
+J1501
+1D Diplôme d'État d'aide-soignant (DEAS)
+1 Soins d'hygiène et de confort > Soins d'hygiène et de confort de [nombre] patients par jour
+1 Surveillance de l'état de santé > Prise des constantes et alerte de l'infirmier, service de [spécialité]
+1 Transmissions écrites et orales > Transmissions à chaque relève, dans le logiciel [nom]
+1 Aide aux repas, au lever et aux déplacements > Aide aux repas et transferts avec [lève-malade, verticalisateur]
+2E Première expérience à l'hôpital ou en EHPAD
+2H Formation aux gestes et soins d'urgence (AFGSU 2)
+2 Accompagnement de fin de vie > Accompagnement de fin de vie, en lien avec [équipe mobile, familles]
+3 Prévention des chutes et des escarres > Prévention des escarres : changements de position toutes les [nombre] heures
+3Q Écoute, patience, esprit d'équipe
+
+J1506
+1D Diplôme d'État d'infirmier (DEI)
+1H Inscription à l'Ordre national des infirmiers
+1 Soins infirmiers sur prescription > Soins infirmiers pour [nombre] patients, service de [spécialité]
+1 Préparation et administration des traitements > Préparation et administration des traitements, [perfusions, injections]
+1 Surveillance clinique et transmissions > Surveillance clinique et transmissions ciblées dans [logiciel]
+1 Coordination avec l'équipe soignante > Coordination de [nombre] aides-soignants et lien avec les médecins
+2E Première expérience en service hospitalier
+2H Formation aux gestes et soins d'urgence (AFGSU 2)
+2O Dossier patient informatisé
+3 Encadrement des étudiants > Tutorat de [nombre] étudiants infirmiers par an
+3Q Rigueur, sang-froid, écoute
+
+J1304
+1D Diplôme d'État d'auxiliaire de puériculture (DEAP)
+1 Soins d'hygiène et de confort de l'enfant > Soins quotidiens de [nombre] enfants de [âge]
+1 Préparation et prise des biberons et des repas > Préparation des biberons et accompagnement des repas
+1 Observation de l'enfant et transmissions aux parents > Transmissions quotidiennes aux familles
+1 Ateliers d'éveil > Animation d'ateliers d'éveil : [motricité, peinture, comptines]
+2E Première expérience en crèche ou en maternité
+2 Respect des règles d'hygiène et de sécurité > Application des protocoles d'hygiène de [structure]
+3H Formation aux gestes et soins d'urgence (AFGSU 2)
+3Q Douceur, patience, travail en équipe
+
+J1301
+1 Bionettoyage des chambres et des locaux > Bionettoyage de [nombre] chambres par jour selon les protocoles
+1 Respect des protocoles d'hygiène > Application des protocoles d'hygiène et de tri des déchets de soins
+1 Distribution des repas > Service des repas à [nombre] patients, respect des régimes
+1 Réfection des lits et gestion du linge > Réfection de [nombre] lits par jour
+2E Première expérience à l'hôpital, en clinique ou en EHPAD
+2 Transmissions à l'équipe soignante > Signalement des besoins des patients à l'équipe soignante
+3H Formation HACCP
+3Q Discrétion, rigueur, esprit d'équipe
+
+J1308
+1 Transport des patients en lit, brancard ou fauteuil > Transport de [nombre] patients par jour entre les services
+1 Installation et transfert des patients > Transferts lit-brancard avec [matériel], en sécurité
+1 Accueil et réconfort des patients > Accueil et réassurance des patients avant [examen, bloc]
+1 Entretien et vérification du matériel > Désinfection et vérification des brancards à chaque usage
+2H Formation aux gestes et soins d'urgence (AFGSU)
+2E Première expérience en établissement de santé
+2 Gestion des priorités de transport > Suivi des demandes dans [logiciel ou téléphone de régulation]
+3Q Bienveillance, endurance, ponctualité
+
+J1305
+1D Diplôme d'État d'ambulancier (DEA)
+1P Permis B, avec attestation préfectorale d'aptitude à la conduite d'ambulance
+1 Transport sanitaire des patients > [Nombre] transports sanitaires par jour, programmés et urgents
+1 Prise en charge et surveillance pendant le trajet > Surveillance des patients et gestes de premiers secours
+1 Désinfection et vérification du véhicule > Désinfection et contrôle du matériel à chaque prise de poste
+2 Transmission des informations aux soignants > Transmissions au service d'accueil et à la régulation
+2E Première expérience en transport sanitaire
+3 Connaissance du secteur > Secteur couvert : [ville, département]
+3Q Calme, ponctualité, sens du contact
+
+J1310
+1H Attestation de formation d'auxiliaire ambulancier (70 heures)
+1P Permis B, avec attestation préfectorale d'aptitude
+1 Conduite du véhicule sanitaire > Conduite de VSL et d'ambulance, [nombre] trajets par jour
+1 Aide à l'installation des patients > Installation et accompagnement des patients à mobilité réduite
+1 Entretien du véhicule et du matériel > Désinfection du véhicule après chaque transport
+2 Facturation et bons de transport > Vérification des prescriptions et des bons de transport
+3Q Ponctualité, patience, sens du service
+
+J1307
+1D Brevet professionnel ou DEUST de préparateur en pharmacie
+1 Délivrance des ordonnances sous contrôle du pharmacien > Délivrance de [nombre] ordonnances par jour, sous contrôle du pharmacien
+1 Conseil sur les produits sans ordonnance > Conseil en [parapharmacie, dermocosmétique, matériel]
+1 Tiers payant et facturation > Gestion du tiers payant et des rejets dans [logiciel]
+1 Réception et rangement des commandes > Réception des commandes et suivi des périmés
+2O Logiciel d'officine (LGPI, Winpharma, LEO)
+2 Préparation des doses à administrer > Préparation des piluliers pour [nombre] résidents
+3 Orthopédie et matériel médical > Prise de mesures et essayage : [orthèses, contention]
+3Q Rigueur, discrétion, sens du conseil
+
+J1404
+1D Diplôme d'État de masseur-kinésithérapeute
+1H Inscription à l'Ordre des masseurs-kinésithérapeutes
+1 Bilan et diagnostic kinésithérapique > Bilans et objectifs de rééducation pour [nombre] patients
+1 Séances de rééducation > [Nombre] séances par jour : [orthopédie, neurologie, respiratoire]
+1 Suivi et compte rendu au médecin > Comptes rendus au prescripteur et suivi dans [logiciel]
+2E Expérience en cabinet ou en centre de rééducation
+2 Travail en équipe pluridisciplinaire > Participation aux réunions de synthèse avec [métiers]
+3 Formation complémentaire > Formation : [thérapie manuelle, drainage, sport]
+3Q Écoute, pédagogie, organisation
+
+J1312
+1D Titre d'assistant dentaire
+1 Assistance du praticien au fauteuil > Travail à quatre mains avec [nombre] praticiens
+1 Stérilisation et traçabilité des instruments > Chaîne de stérilisation et traçabilité, [nombre] cycles par jour
+1 Accueil des patients et gestion de l'agenda > Accueil et prise de rendez-vous dans [logiciel]
+2 Devis et télétransmission > Établissement des devis et télétransmission des actes
+2 Gestion des stocks et des commandes > Suivi des stocks et commandes auprès de [nombre] fournisseurs
+2E Première expérience en cabinet dentaire
+3 Assistance en chirurgie et implantologie > Préparation du bloc pour [type d'interventions]
+3Q Organisation, douceur, rigueur
+
+J1405
+1D BTS opticien-lunetier
+1 Conseil et vente d'équipements optiques > Conseil et vente de [nombre] équipements par semaine
+1 Montage et ajustage des lunettes > Montage, ajustage et réparation en atelier
+1 Examen de vue et adaptation en lentilles > Examens de vue et adaptation en lentilles
+1 Tiers payant et relations avec les mutuelles > Tiers payant avec [plateformes ou réseaux]
+2E Expérience en magasin d'optique
+2O Logiciel d'optique (Cosium, Ivoirnet)
+3 Animation de la vitrine et des marques > Mise en valeur des collections [marques]
+3Q Sens du commerce, précision, écoute
+
+J1302
+1D Diplôme de technicien de laboratoire médical (DE ou BTS)
+1 Analyses de biologie médicale > Analyses en [hématologie, biochimie, bactériologie], [nombre] dossiers par jour
+1 Contrôle qualité et validation technique > Contrôles qualité quotidiens et validation technique
+1 Maintenance de premier niveau des automates > Maintenance des automates [marque ou modèle]
+1 Traçabilité des échantillons > Enregistrement et traçabilité dans [logiciel de laboratoire]
+2H Capacité à effectuer des prélèvements sanguins
+2 Démarche d'accréditation ISO 15189 > Participation à l'accréditation ISO 15189
+3Q Rigueur, méthode, esprit d'équipe
+
+J1103
+1D Diplôme d'État de docteur en chirurgie dentaire
+1H Inscription à l'Ordre des chirurgiens-dentistes
+1 Diagnostic et plan de traitement > Examens, diagnostics et plans de traitement de [nombre] patients par semaine
+1 Soins conservateurs et chirurgie courante > Soins conservateurs, [endodontie, extractions]
+1 Prothèse et réhabilitation > Prothèses fixes et amovibles avec [laboratoire]
+2 Tenue du dossier et devis > Dossiers et devis dans [logiciel]
+3 Spécialité > Formation complémentaire : [implantologie, orthodontie, pédodontie]
+3Q Pédagogie, précision, écoute
+
+J1409
+1D Diplôme d'État de pédicure-podologue
+1H Inscription à l'Ordre des pédicures-podologues
+1 Soins de pédicurie > Soins de pédicurie de [nombre] patients par semaine
+1 Bilan podologique et semelles > Bilans podologiques et fabrication d'orthèses plantaires
+1 Suivi des pieds à risque > Suivi de patients diabétiques, grades [2, 3]
+2 Hygiène et stérilisation du matériel > Stérilisation et traçabilité du matériel
+3 Podologie du sport > Prise en charge de sportifs : [discipline]
+3Q Minutie, écoute, organisation
+
+J1412
+1D Diplôme d'État de psychomotricien
+1 Bilan psychomoteur > Bilans psychomoteurs : [enfants, adultes, personnes âgées]
+1 Séances de rééducation psychomotrice > [Nombre] séances individuelles et groupes par semaine
+1 Projet de soin et comptes rendus > Rédaction des comptes rendus et du projet de soin
+2 Travail avec les familles et l'équipe > Lien avec les familles et [équipe, école]
+2E Expérience en [CMP, SESSAD, EHPAD]
+3 Médiations > Médiations : [eau, relaxation, danse]
+3Q Créativité, écoute, observation
+
+J1408
+1D Diplôme d'ostéopathe délivré par un établissement agréé
+1 Consultation et diagnostic ostéopathique > [Nombre] consultations par semaine
+1 Techniques manuelles adaptées > Techniques [structurelles, crâniennes, viscérales]
+1 Orientation vers un médecin si besoin > Orientation des patients vers un médecin en cas de doute
+2 Suivi administratif et prise de rendez-vous > Gestion des dossiers et des rendez-vous dans [logiciel]
+3 Public spécifique > Prise en charge de [sportifs, nourrissons, femmes enceintes]
+3Q Écoute, précision, autonomie
+
+J1401
+1D Diplôme d'État d'audioprothésiste
+1 Bilan auditif et essai d'appareils > Tests auditifs et essais pour [nombre] patients par mois
+1 Réglage et adaptation des appareils > Réglage des appareils [marques]
+1 Suivi des patients appareillés > Suivi de [nombre] patients appareillés
+2 Vente et prise en charge 100 % Santé > Devis et dossiers de prise en charge
+3 Déplacement à domicile ou en EHPAD > Permanences en [EHPAD, centres secondaires]
+3Q Pédagogie, patience, sens du service
+
+J1309
+1 Nettoyage et désinfection des dispositifs médicaux > Traitement de [nombre] plateaux par jour
+1 Recomposition des plateaux opératoires > Recomposition et contrôle des boîtes de [spécialité]
+1 Conduite des autoclaves > Conduite des autoclaves et contrôle des cycles
+1 Traçabilité > Traçabilité dans [logiciel]
+2H Autorisation de conduite des autoclaves
+2E Première expérience au bloc ou en stérilisation
+3Q Rigueur, concentration, esprit d'équipe
+
+K1311
+1 Aide au lever, à la toilette et à l'habillage > Aide au lever, à la toilette et à l'habillage de [nombre] personnes par jour
+1 Préparation des repas et courses > Préparation des repas selon les régimes, courses
+1 Entretien du logement et du linge > Entretien du logement et du linge chez [nombre] bénéficiaires
+1 Accompagnement dans la vie quotidienne > Accompagnement aux rendez-vous, aux sorties et aux démarches
+2D Titre professionnel Assistant de vie aux familles (ADVF) ou DEAES
+2P Permis B et véhicule
+2E Première expérience à domicile
+2 Transmissions à la famille et au service > Cahier de liaison ou application [nom] à chaque passage
+3H Sauveteur secouriste du travail (SST) ou PSC1
+3Q Ponctualité, discrétion, bienveillance
+
+K1302
+1 Accompagnement de personnes dépendantes > Accompagnement de [nombre] personnes âgées ou handicapées
+1 Aide à la toilette et aux transferts > Aide à la toilette et transferts avec [lève-personne]
+1 Préparation et aide à la prise des repas > Préparation et aide aux repas, suivi de l'hydratation
+1 Maintien du lien social > Sorties, lecture, jeux : [activités]
+2D DEAES ou titre professionnel Assistant de vie aux familles
+2P Permis B et véhicule
+2E Expérience auprès de personnes âgées ou handicapées
+3 Accompagnement de la maladie d'Alzheimer > Accompagnement de personnes atteintes de troubles cognitifs
+3Q Patience, respect, fiabilité
+
+K1306
+1D Diplôme d'État d'accompagnant éducatif et social (DEAES)
+1 Aide aux actes de la vie quotidienne > Accompagnement quotidien de [nombre] résidents
+1 Animation d'activités > Ateliers [cuisine, sorties, expression] pour [nombre] personnes
+1 Participation au projet personnalisé > Participation au projet personnalisé de [nombre] résidents
+1 Transmissions à l'équipe > Transmissions écrites et réunions d'équipe
+2E Première expérience en [MAS, FAM, EHPAD, IME]
+2 Prévention des situations de crise > Repérage des signes de tension et apaisement
+3P Permis B
+3Q Empathie, patience, esprit d'équipe
+
+K1304
+1 Entretien du logement > Entretien de [nombre] logements par semaine
+1 Entretien du linge et repassage > Lavage, repassage et rangement du linge
+1 Courses et préparation de repas simples > Courses et repas simples pour [nombre] personnes
+2 Garde ponctuelle d'enfants > Garde de [nombre] enfants : [âges]
+2E Expérience chez des particuliers
+2P Permis B ou moyen de transport
+3 Autonomie dans l'organisation > Organisation autonome des tâches sur [nombre] heures par semaine
+3Q Confiance, discrétion, ponctualité
+
+K1303
+1 Garde et surveillance des enfants > Garde de [nombre] enfants de [âges] au domicile
+1 Sorties d'école et trajets > Sorties d'école et accompagnement aux activités
+1 Repas, bain et coucher > Préparation des repas, bain et coucher
+1 Jeux et activités d'éveil > Activités : [jeux, lecture, sorties]
+2 Aide aux devoirs > Aide aux devoirs, niveau [primaire, collège]
+2E Expérience auprès d'enfants, avec références
+2D CAP Accompagnant éducatif petite enfance (AEPE)
+3H Premiers secours (PSC1)
+3 Anglais ou autre langue > Garde en [langue]
+3Q Fiabilité, douceur, dynamisme
+
+K1310
+1H Agrément d'assistant maternel délivré par le Conseil départemental
+1 Accueil de jeunes enfants à domicile > Accueil de [nombre] enfants de [âges], agrément depuis [année]
+1 Soins, repas et sommeil > Soins, repas et respect du rythme de chaque enfant
+1 Activités d'éveil et sorties > Activités d'éveil et sorties au [relais petite enfance, parc]
+1 Échanges quotidiens avec les parents > Transmissions quotidiennes aux parents
+2H Premiers secours (PSC1)
+2D CAP Accompagnant éducatif petite enfance (AEPE)
+3 Formation continue > Formation : [thème, année]
+3Q Patience, organisation, écoute
+
+K1308
+1D CAP Accompagnant éducatif petite enfance (AEPE)
+1 Accueil des enfants avec l'enseignant > Accueil de [nombre] élèves de maternelle avec l'enseignant
+1 Aide à l'hygiène et à l'habillage > Aide au passage aux toilettes, à l'habillage et à la sieste
+1 Préparation et rangement du matériel > Préparation des ateliers et entretien du matériel
+1 Entretien des locaux > Entretien quotidien de [nombre] classes
+2H Concours d'ATSEM
+2 Surveillance de la cantine et de la garderie > Surveillance du temps de midi, [nombre] enfants
+2E Première expérience en école maternelle
+3H Premiers secours (PSC1)
+3Q Patience, discrétion, esprit d'équipe
+
+K1307
+1D CAP Accompagnant éducatif petite enfance (AEPE)
+1 Accueil des enfants et des familles > Accueil quotidien de [nombre] enfants et de leurs parents
+1 Soins et repas > Changes, repas et endormissement
+1 Animation d'ateliers d'éveil > Ateliers [motricité, musique, lecture]
+1 Hygiène et sécurité des espaces > Désinfection des jeux et des espaces chaque jour
+2E Première expérience en crèche ou micro-crèche
+2 Observation et transmissions > Transmissions à l'équipe et aux familles
+3H Premiers secours (PSC1)
+3Q Douceur, créativité, travail en équipe
+
+K1202
+1D Diplôme d'État d'éducateur de jeunes enfants (DEEJE)
+1 Projet pédagogique de la structure > Rédaction et suivi du projet pédagogique d'une structure de [nombre] berceaux
+1 Accompagnement du développement de l'enfant > Observation et accompagnement de [nombre] enfants
+1 Animation d'activités d'éveil > Ateliers d'éveil : [thèmes]
+1 Soutien aux familles > Entretiens et réunions avec les parents
+2 Encadrement de l'équipe > Encadrement de [nombre] professionnels
+2E Expérience en établissement d'accueil du jeune enfant
+3 Continuité de direction > Relais de direction de [structure]
+3Q Pédagogie, écoute, créativité
+
+K1207
+1D Diplôme d'État d'éducateur spécialisé (DEES)
+1 Accompagnement éducatif individuel et collectif > Accompagnement de [nombre] jeunes ou adultes en [structure]
+1 Projet personnalisé > Rédaction et suivi de [nombre] projets personnalisés
+1 Travail avec les familles et les partenaires > Lien avec les familles, [ASE, école, justice, soins]
+1 Écrits professionnels > Rapports et notes d'évolution pour [juge, ASE, équipe]
+2E Expérience en protection de l'enfance, handicap ou insertion
+2 Gestion des situations de crise > Désamorçage de situations de tension
+2P Permis B
+3 Animation d'ateliers > Ateliers [sport, cuisine, expression]
+3Q Patience, distance professionnelle, esprit d'équipe
+
+K1208
+1D Diplôme d'État de moniteur éducateur (DEME)
+1 Accompagnement de la vie quotidienne > Accompagnement quotidien de [nombre] personnes en [structure]
+1 Animation d'activités éducatives > Ateliers et sorties : [activités]
+1 Participation au projet personnalisé > Suivi de [nombre] projets personnalisés avec l'équipe
+2 Écrits professionnels > Notes et comptes rendus dans [logiciel]
+2E Première expérience en internat, IME, MECS ou foyer
+2P Permis B
+3 Travail en horaires d'internat > Horaires d'internat, soirs et week-ends
+3Q Patience, créativité, fermeté
+
+K1201
+1D Diplôme d'État d'assistant de service social (DEASS)
+1 Accueil et évaluation des situations > Évaluation de [nombre] situations par mois
+1 Accès aux droits > Ouverture de droits : [RSA, logement, handicap, santé]
+1 Accompagnement social individualisé > Suivi de [nombre] personnes ou familles
+1 Rédaction de rapports et signalements > Rapports sociaux et signalements
+2 Travail en réseau > Partenariat avec [CCAS, CAF, associations, bailleurs]
+2P Permis B
+2E Première expérience en polyvalence de secteur
+3 Animation d'actions collectives > Actions collectives : [thème, nombre de participants]
+3Q Écoute, discrétion, organisation
+
+K1225
+1D Diplôme d'État de conseiller en économie sociale familiale (DECESF)
+1 Accompagnement budgétaire > Accompagnement budgétaire de [nombre] ménages
+1 Dossiers de surendettement et aides > Montage de dossiers : [surendettement, FSL, aides]
+1 Accompagnement vers et dans le logement > Suivi logement de [nombre] familles
+1 Animation d'actions collectives > Ateliers [budget, alimentation, énergie]
+2 Travail avec les partenaires > Partenariat avec [bailleurs, CAF, CCAS]
+2P Permis B
+3 Évaluation et écrits > Bilans et rapports sociaux
+3Q Pédagogie, écoute, rigueur
+
+K1305
+1D Diplôme d'État de technicien de l'intervention sociale et familiale (DETISF)
+1 Soutien à la parentalité à domicile > Interventions auprès de [nombre] familles
+1 Aide à l'organisation de la vie quotidienne > Aide à l'organisation du foyer : [repas, linge, budget]
+1 Prévention et protection de l'enfance > Interventions mandatées par [ASE, PMI, CAF]
+1 Écrits et transmissions > Comptes rendus d'intervention et réunions de synthèse
+2P Permis B et véhicule
+2E Première expérience en intervention à domicile
+3 Accompagnement de visites médiatisées > Visites médiatisées : [nombre] par mois
+3Q Discrétion, adaptation, bienveillance
+
+K1801
+1 Entretiens et diagnostic du parcours > [Nombre] entretiens individuels par semaine
+1 Accompagnement vers l'emploi ou la formation > Suivi d'un portefeuille de [nombre] personnes
+1 Relations avec les entreprises et partenaires > Partenariats avec [entreprises, organismes, missions locales]
+1 Suivi administratif des parcours > Suivi dans [logiciel] et bilans pour [financeur]
+2D Titre professionnel Conseiller en insertion professionnelle (CIP)
+2 Animation d'ateliers collectifs > Ateliers [CV, entretien, numérique], [nombre] participants
+2E Première expérience en insertion, recrutement ou formation
+3P Permis B
+3Q Écoute, pédagogie, sens du réseau
+
+K1224
+1 Encadrement technique d'une équipe en insertion > Encadrement de [nombre] salariés en insertion
+1 Organisation et suivi du chantier > Organisation de chantiers de [espaces verts, bâtiment, nettoyage]
+1 Transmission des gestes du métier > Formation aux gestes et à la sécurité
+1 Évaluation des progrès > Bilans individuels avec le conseiller en insertion
+2E Expérience dans le métier enseigné : [métier]
+2P Permis B
+2D Titre professionnel Encadrant technique d'insertion
+3H Sauveteur secouriste du travail (SST)
+3Q Patience, autorité, pédagogie
+
+K1215
+1 Encadrement d'un atelier de travailleurs handicapés > Encadrement de [nombre] travailleurs en ESAT
+1 Organisation de la production > Organisation de la production : [activité, clients]
+1 Développement des compétences de chacun > Suivi des objectifs professionnels de [nombre] personnes
+1 Sécurité et adaptation des postes > Adaptation des postes et respect des règles de sécurité
+2D CAP ou plus dans le métier de l'atelier
+2D Certificat de moniteur d'atelier (CBMA) ou titre MAESHA
+3P Permis B
+3Q Patience, pédagogie, organisation
+
+K1206
+1 Conception et animation de projets > [Nombre] projets d'animation par an : [thèmes, publics]
+1 Encadrement d'une équipe d'animateurs > Encadrement de [nombre] animateurs
+1 Partenariats locaux > Partenariats avec [mairie, écoles, associations]
+1 Suivi du budget et des bilans > Budget de [montant] et bilans aux financeurs
+2D BPJEPS ou DEJEPS
+2E Expérience en centre social, MJC ou collectivité
+2P Permis B
+3 Communication sur les activités > Affiches, réseaux sociaux et programmes
+3Q Créativité, organisation, sens du contact
+
+G1203
+2H BAFA ou équivalent
+1 Accueil et surveillance des enfants > Encadrement de [nombre] enfants de [âges]
+1 Préparation et animation d'activités > Activités [sportives, manuelles, sorties] pour [nombre] enfants
+1 Respect des règles de sécurité > Application de la réglementation des accueils de mineurs
+2 Relation avec les familles > Accueil des parents et transmissions
+2E Première expérience en accueil de loisirs ou périscolaire
+2D BPJEPS ou CAP AEPE
+3H Premiers secours (PSC1)
+3Q Dynamisme, créativité, patience
+
+G1235
+2H BAFA ou équivalent
+1 Encadrement de la vie quotidienne du séjour > Encadrement de [nombre] jeunes de [âges] en séjour
+1 Animation de jeux, veillées et sorties > Veillées, grands jeux et sorties [nature, mer, montagne]
+1 Sécurité des mineurs > Respect des règles de sécurité et des traitements médicaux
+2 Travail en équipe d'animation > Préparation du séjour avec [nombre] animateurs
+3H Surveillant de baignade (BAFA SB)
+3H Premiers secours (PSC1)
+3Q Énergie, responsabilité, bonne humeur
+
+G1237
+1H BAFD, BPJEPS ou diplôme équivalent de direction
+1 Direction de l'accueil de loisirs > Direction d'un accueil de [nombre] enfants
+1 Recrutement et encadrement de l'équipe > Encadrement de [nombre] animateurs
+1 Projet pédagogique > Rédaction et suivi du projet pédagogique
+1 Gestion administrative et budget > Budget de [montant], déclarations et dossiers des familles
+2 Relation avec les familles et la commune > Lien avec les familles et [commune, association]
+2E Expérience de direction ou d'encadrement
+3P Permis B
+3Q Organisation, sens des responsabilités, écoute
+
+G1204
+1D BPJEPS ou licence STAPS
+1H Carte professionnelle d'éducateur sportif
+1 Animation de séances sportives > [Nombre] séances par semaine : [disciplines, publics]
+1 Sécurité des pratiquants > Contrôle du matériel et sécurité de [nombre] participants
+1 Progression et évaluation > Programmes adaptés et suivi des progrès
+2 Encadrement de compétitions et d'événements > Organisation de [tournois, stages]
+2H Premiers secours (PSC1)
+3P Permis B
+3Q Dynamisme, pédagogie, ponctualité
+
+G1217
+1D BPJEPS Activités de la forme ou licence STAPS
+1H Carte professionnelle d'éducateur sportif
+1 Accueil et conseil des adhérents > Accueil et suivi de [nombre] adhérents
+1 Cours collectifs et coaching individuel > [Nombre] cours par semaine : [disciplines]
+1 Programmes d'entraînement > Bilans et programmes personnalisés
+2 Vente d'abonnements > Vente de [nombre] abonnements par mois
+2 Entretien du plateau > Contrôle et entretien des machines
+3H Premiers secours (PSC1)
+3Q Énergie, écoute, sens commercial
+
+G1224
+1D BPJEPS Activités aquatiques et de la natation (AAN)
+1H Carte professionnelle d'éducateur sportif
+1 Surveillance des bassins > Surveillance de bassins, [nombre] baigneurs en pointe
+1 Enseignement de la natation > Cours de natation : [scolaires, adultes, bébés nageurs]
+1 Interventions et premiers secours > Interventions et tenue du registre
+2 Animation aquatique > Cours d'aquagym : [nombre] par semaine
+2H Formation aux premiers secours (PSE1)
+3 Accueil du public > Accueil et respect du règlement
+3Q Vigilance, calme, pédagogie
+
+K2104
+1D Bac
+1 Surveillance des élèves > Surveillance de [nombre] élèves : [cour, permanence, internat]
+1 Suivi des absences et des retards > Suivi des absences dans Pronote ou [logiciel]
+1 Aide aux devoirs > Aide aux devoirs, niveaux [classes]
+1 Prévention des conflits > Médiation et dialogue avec les élèves
+2E Première expérience auprès d'adolescents
+2 Animation de projets > Animation : [foyer, club, ateliers]
+3H Premiers secours (PSC1)
+3Q Autorité, écoute, ponctualité
+
+K2113
+1 Accompagnement d'élèves en situation de handicap > Accompagnement de [nombre] élèves, de [classe] à [classe]
+1 Aide aux apprentissages > Reformulation des consignes, prise de notes, aide à l'organisation
+1 Aide aux gestes de la vie quotidienne > Aide aux déplacements, aux repas et à l'installation
+1 Lien avec l'enseignant et la famille > Échanges avec l'enseignant, la famille et l'ESS
+2D Bac ou DEAES
+2 Connaissance des troubles > Troubles accompagnés : [TSA, dys, moteurs]
+2E Première expérience auprès d'enfants
+3H Premiers secours (PSC1)
+3Q Patience, discrétion, adaptation
+
+K2106
+1D Licence ou master, ou concours de recrutement (CRPE)
+1 Préparation et conduite de la classe > Classe de [niveau], [nombre] élèves
+1 Évaluation des élèves > Évaluations, livrets et suivi des progrès
+1 Adaptation aux besoins des élèves > Différenciation et accompagnement d'élèves [profils]
+1 Relation avec les familles > Réunions et entretiens avec les parents
+2 Projets de classe > Projet [thème] avec [partenaires]
+2E Première expérience d'enseignement ou de remplacement
+3 Outils numériques > Usage de [tableau interactif, ENT]
+3Q Pédagogie, organisation, bienveillance
+
+K2107
+1D Licence dans la discipline, ou CAPES
+1 Préparation et conduite des cours > Cours de [discipline], [nombre] classes de [niveaux]
+1 Évaluation et préparation aux examens > Préparation au [brevet, bac], [nombre] élèves
+1 Suivi des élèves et relation avec les familles > Conseils de classe, suivi et rendez-vous parents
+2 Projets et sorties > Projet [thème] avec [nombre] élèves
+2E Première expérience d'enseignement
+2O ENT et Pronote
+3 Fonction de professeur principal > Professeur principal d'une classe de [niveau]
+3Q Pédagogie, autorité, organisation
+
+K2111
+1 Animation de formations > Animation de formations en [domaine], [nombre] participants
+1 Conception des supports et des parcours > Conception de [nombre] modules : [thèmes]
+1 Évaluation des acquis > Évaluations et bilans, [taux] % de satisfaction
+1 Suivi administratif > Émargements, bilans et dossiers [Qualiopi]
+2E Expérience dans le métier enseigné : [métier]
+2D Titre professionnel Formateur professionnel d'adultes (FPA)
+2 Formation à distance > Classes virtuelles sur [outil]
+3P Permis B
+3Q Pédagogie, aisance à l'oral, écoute
+
+K2110
+1D Titre professionnel Enseignant de la conduite et de la sécurité routière (ECSR) ou BEPECASER
+1H Autorisation d'enseigner délivrée par la préfecture
+1 Leçons de conduite > [Nombre] heures de conduite par semaine
+1 Cours de code et sensibilisation > Séances de code et de sécurité routière
+1 Suivi des élèves jusqu'à l'examen > Suivi de [nombre] élèves, [taux] % de réussite au premier passage
+2 Mention deux-roues ou groupe lourd > Mention [moto, groupe lourd]
+2E Première expérience en auto-école
+3Q Patience, pédagogie, calme
+
+K1104
+1D Master de psychologie, avec titre de psychologue enregistré (RPPS)
+1 Entretiens et suivi psychologique > Suivi de [nombre] patients par semaine : [publics]
+1 Évaluations et bilans > Bilans [cognitifs, projectifs] : [tests]
+1 Travail en équipe pluridisciplinaire > Réunions de synthèse avec [équipe]
+1 Écrits professionnels > Comptes rendus et notes cliniques
+2E Expérience ou stage long en [structure]
+2 Animation de groupes > Groupes de parole : [thème, public]
+3 Approche > Approche [TCC, analytique, systémique]
+3Q Écoute, neutralité, rigueur
+
+K2115
+1H Concours de CPE, ou licence pour un poste de contractuel
+1 Organisation de la vie scolaire > Vie scolaire d'un établissement de [nombre] élèves
+1 Suivi éducatif des élèves > Suivi individuel et entretiens avec les familles
+1 Encadrement des assistants d'éducation > Encadrement de [nombre] assistants d'éducation
+2 Prévention et médiation > Actions contre [harcèlement, décrochage]
+2O Pronote
+3 Projets éducatifs > Projets : [CVL, égalité, santé]
+3Q Autorité, écoute, organisation
+
+J1102
+1D Diplôme d'État de docteur en médecine, avec DES de médecine générale
+1H Inscription à l'Ordre des médecins
+1 Consultations et diagnostic > [Nombre] consultations par jour, en [cabinet, centre de santé, visites]
+1 Prescription et suivi des traitements > Suivi de [nombre] patients, dont [maladies chroniques]
+1 Coordination des soins > Coordination avec [spécialistes, infirmiers, hôpital]
+2 Prévention et éducation à la santé > Vaccination, dépistages et suivi de [publics]
+2O Logiciel médical (Doctolib, Weda, HelloDoc)
+3 Formation complémentaire > DU ou capacité : [gériatrie, urgences, sport]
+3Q Écoute, sens clinique, organisation
+
+J1104
+1D Diplôme d'État de sage-femme
+1H Inscription à l'Ordre des sages-femmes
+1 Suivi de grossesse et consultations > [Nombre] consultations par semaine
+1 Accouchements et surveillance > [Nombre] accouchements par an, maternité de type [1, 2, 3]
+1 Soins à la mère et au nouveau-né > Suivi post-natal en [maternité, à domicile]
+2 Préparation à la naissance > Séances de préparation : [nombre] par mois
+2E Expérience en salle de naissance
+3 Suivi gynécologique > Consultations de gynécologie de prévention et contraception
+3Q Sang-froid, écoute, disponibilité
+
+J1202
+1D Diplôme d'État de docteur en pharmacie
+1H Inscription à l'Ordre des pharmaciens
+1 Analyse et délivrance des ordonnances > Analyse de [nombre] ordonnances par jour
+1 Conseil et accompagnement des patients > Entretiens pharmaceutiques et conseil
+1 Encadrement de l'équipe officinale > Encadrement de [nombre] préparateurs
+2H Formation à la vaccination
+2 Gestion des achats et des stocks > Achats auprès de [laboratoires], stock de [montant]
+2O Logiciel d'officine (LGPI, Winpharma, LEO)
+3 Spécialité > [Orthopédie, nutrition, maintien à domicile]
+3Q Rigueur, écoute, esprit d'équipe
+
+J1303
+1 Accueil et installation des patients > Accueil de [nombre] patients par jour en cabinet
+1 Préparation et assistance pendant la consultation > Prise de constantes et préparation des examens
+1 Gestion administrative > Dossiers, rendez-vous et télétransmission
+2H Certificat de qualification d'assistant médical (CQP)
+2D Diplôme d'aide-soignant ou d'infirmier, ou bac pro du secteur
+2E Expérience en cabinet ou en établissement de santé
+2O Logiciel médical
+3 Dépistage et prévention > Organisation de dépistages et suivi des vaccinations
+3Q Discrétion, organisation, sens de l'accueil
+
+J1306
+1D Diplôme d'État de manipulateur en électroradiologie médicale ou DTS IMRT
+1 Réalisation d'examens d'imagerie > [Nombre] examens par jour : [scanner, IRM, radiologie]
+1 Accueil et installation des patients > Accueil, installation et surveillance des patients
+1 Radioprotection > Règles de radioprotection et suivi des doses
+2E Expérience en [imagerie, radiothérapie, médecine nucléaire]
+2 Injection et pose de voies > Injection de produits de contraste
+2O PACS et RIS
+3 Gardes et astreintes > Gardes : [fréquence]
+3Q Précision, sang-froid, écoute
+
+J1402
+1D BTS Diététique ou BUT option diététique
+1 Bilans et consultations nutritionnelles > [Nombre] consultations par semaine : [publics]
+1 Élaboration de menus et de régimes > Menus et régimes pour [nombre] personnes
+1 Éducation nutritionnelle > Ateliers : [thèmes], [nombre] participants
+2 Travail avec les équipes de soins et la cuisine > Lien avec [médecins, cuisine, restauration]
+2E Expérience à l'hôpital, en EHPAD ou en libéral
+3 Contrôle de l'hygiène alimentaire > Suivi HACCP et enquêtes de satisfaction
+3Q Pédagogie, écoute, rigueur
+
+J1403
+1D Diplôme d'État d'ergothérapeute
+1 Bilans d'autonomie > Bilans de [nombre] patients par mois
+1 Rééducation et réadaptation > Séances individuelles et groupes : [pathologies]
+1 Aménagement du domicile et aides techniques > [Nombre] visites à domicile, préconisations et dossiers
+2 Travail pluridisciplinaire > Réunions de synthèse et comptes rendus
+2P Permis B
+2E Expérience en [SSR, EHPAD, SSIAD, ESA]
+3 Fabrication d'orthèses > Orthèses et petits appareillages
+3Q Créativité, écoute, observation
+
+J1406
+1D Certificat de capacité d'orthophoniste
+1 Bilans orthophoniques > Bilans : [langage oral, écrit, déglutition]
+1 Rééducation > [Nombre] séances par semaine, [enfants, adultes]
+1 Comptes rendus et suivi > Comptes rendus au médecin et suivi avec les familles
+2 Lien avec l'école et les soignants > Lien avec [écoles, neuropédiatres, CMP]
+2E Expérience en libéral ou en établissement
+3 Spécialité > [Autisme, aphasie, bégaiement, surdité]
+3Q Patience, écoute, créativité
+
+J1410
+1D Bac pro, BTM ou BTS en prothèse dentaire
+1 Fabrication de prothèses > Fabrication de [couronnes, bridges, stellites, résine]
+1 Travail d'après empreintes ou fichiers numériques > Modèles, cires et montage
+1 Contrôle et finitions > Ajustage, teinte et polissage
+2O CFAO (Exocad, 3Shape)
+2E Expérience en laboratoire
+3 Céramique > Stratification et maquillage de céramiques
+3Q Minutie, sens esthétique, rigueur
+
+J1502
+1D Diplôme de cadre de santé
+1 Encadrement d'une équipe de soins > Encadrement de [nombre] soignants, service de [nombre] lits
+1 Plannings et gestion des absences > Plannings et remplacements dans [logiciel]
+1 Qualité et sécurité des soins > Certification HAS, audits et événements indésirables
+1 Coordination avec les médecins et les services > Coordination des parcours de soins
+2E Expérience de soignant et de faisant fonction de cadre
+2 Gestion de projet > Projet mené : [réorganisation, nouveau service]
+3 Tutorat et formation > Accueil et formation des nouveaux et des étudiants
+3Q Écoute, décision, organisation
+
+J1503
+1D Diplôme d'État d'infirmier anesthésiste (DEIA)
+1H Inscription à l'Ordre national des infirmiers
+1 Anesthésie sous supervision médicale > [Nombre] anesthésies par semaine : [spécialités]
+1 Surveillance peropératoire et réveil > Surveillance au bloc et en salle de réveil
+1 Contrôle du matériel > Ouverture de salle et contrôle du matériel
+2 Urgences et SMUR > Gardes de [SMUR, urgences]
+2E Expérience au bloc opératoire
+3 Prise en charge de la douleur > Consultations ou protocoles douleur
+3Q Sang-froid, vigilance, esprit d'équipe
+
+J1504
+1D Diplôme d'État d'infirmier de bloc opératoire (DEIBO)
+1H Inscription à l'Ordre national des infirmiers
+1 Rôles de circulant, d'instrumentiste et d'aide opératoire > [Nombre] interventions par semaine : [spécialités]
+1 Hygiène, asepsie et traçabilité > Asepsie, traçabilité et check-list sécurité
+1 Préparation des salles et du matériel > Préparation de salles et gestion des dispositifs
+2E Expérience en [chirurgie]
+2 Astreintes et gardes > Astreintes : [fréquence]
+3 Encadrement > Encadrement d'étudiants et de nouveaux arrivants
+3Q Rigueur, anticipation, sang-froid
+
+J1510
+1D Diplôme d'État d'infirmier (DEI)
+1H Inscription à l'Ordre national des infirmiers
+1 Coordination des soins > Coordination des soins de [nombre] résidents ou patients
+1 Encadrement de l'équipe soignante > Encadrement de [nombre] soignants
+1 Projets de soins et évaluations > Projets personnalisés, GIR et PATHOS
+2 Relations avec les familles et partenaires > Lien avec [médecins, familles, hôpital]
+2E Expérience en gériatrie ou en coordination
+2O Logiciel de soins (Netsoins, Titan)
+3 Plannings > Plannings et remplacements
+3Q Organisation, écoute, leadership
+
+J1511
+1D Diplôme d'État d'infirmier (DEI)
+1H Inscription à l'Ordre national des infirmiers
+1 Accueil et soins des élèves > Établissement(s) de [nombre] élèves, [nombre] passages par jour
+1 Dépistages et suivi de santé > [Nombre] visites de dépistage par an
+1 Éducation à la santé > Actions : [sommeil, sexualité, addictions]
+2 Accueil d'élèves malades ou handicapés > Suivi de [nombre] PAI et PPS
+2H Concours ou contrat de l'Éducation nationale
+2E Expérience hospitalière ou auprès d'adolescents
+3Q Écoute, discrétion, autonomie
+
+K1106
+1 Séances individuelles et collectives > [Nombre] séances par semaine : [publics]
+1 Entretien et adaptation du protocole > Entretiens, objectifs et protocoles adaptés
+2D Titre de sophrologue enregistré au RNCP
+2 Gestion d'activité > Rendez-vous, facturation et communication
+2E Expérience en [cabinet, entreprise, hôpital]
+3 Domaine > [Stress, sommeil, douleur, préparation mentale]
+3Q Écoute, bienveillance, voix posée
+
+K1204
+1 Présence et dialogue dans l'espace public > Présence sur [quartier, réseau de transport]
+1 Prévention et résolution de conflits > [Nombre] médiations par mois
+1 Orientation vers les services et les droits > Orientation vers [CAF, mairie, associations]
+2 Compte rendu et veille > Fiches d'intervention et réunions de quartier
+2D Titre professionnel Médiateur social accès aux droits et services
+2E Première expérience de terrain
+3 Autre langue > [Langue], niveau [niveau]
+3Q Diplomatie, calme, écoute
+
+K1309
+1H Agrément d'assistant familial délivré par le Conseil départemental
+1 Accueil d'enfants confiés > Accueil de [nombre] enfants de [âges] depuis [année]
+1 Accompagnement au quotidien > Scolarité, santé et loisirs
+1 Travail avec l'équipe éducative > Réunions, observations et écrits
+2D Diplôme d'État d'assistant familial (DEAF)
+2P Permis B
+3 Lien avec la famille d'origine > Accompagnement des visites
+3Q Stabilité, patience, affection
+
+K1217
+1 Conception et animation d'activités > [Nombre] activités par semaine pour [publics]
+1 Accompagnement des personnes > Suivi de [nombre] personnes ou jeunes
+1 Bilan des actions > Bilans et comptes rendus aux partenaires
+2D BPJEPS Animation sociale ou DEJEPS
+2E Expérience en [centre social, foyer, EHPAD]
+2P Permis B
+3 Partenariats > Projets avec [associations, écoles, ville]
+3Q Créativité, écoute, dynamisme
+
+K2122
+1 Cours particuliers > Cours de [matières] à [nombre] élèves, niveaux [classes]
+1 Préparation des séances et suivi > Exercices adaptés et bilans aux familles
+1D Bac +2 minimum
+2 Préparation aux examens > Préparation au [brevet, bac], progrès de [nombre] points
+2E Première expérience de soutien scolaire
+3 Cours en ligne > Cours en visioconférence sur [outil]
+3Q Pédagogie, patience, ponctualité
+
+K2101
+1 Analyse des besoins en formation > Audit des besoins de [nombre] entreprises
+1 Conception de parcours > Parcours [présentiel, à distance] : [thèmes]
+1 Vente et suivi des actions > [Nombre] sessions vendues, [montant]
+1 Montage de financements > Dossiers OPCO, CPF et appels d'offres
+2D Bac +3 à bac +5 en formation ou RH
+2E Expérience en formation ou en commerce
+3H Certification Qualiopi (participation à l'audit)
+3Q Écoute, analyse, sens commercial
+
+K2112
+1 Entretiens d'orientation > [Nombre] entretiens par semaine : [publics]
+1 Information sur les métiers et formations > Forums, ateliers et documentation
+1 Passation et analyse de tests > Tests : [intérêts, aptitudes]
+2D Master en psychologie ou en sciences de l'éducation
+2E Expérience en orientation ou en formation
+2 Travail en réseau > Partenariats avec [lycées, missions locales, entreprises]
+3 Bilans de compétences > [Nombre] bilans par an
+3Q Écoute, pédagogie, neutralité
+
+G1201
+1 Accompagnement de groupes > Groupes de [nombre] personnes : [destinations]
+1 Organisation et logistique > Transports, hôtels et imprévus
+1 Commentaires et information > Commentaires en [langues]
+1 Anglais courant > Anglais, niveau [B2, C1]
+2D BTS Tourisme
+2 Autre langue > [Langue], niveau [niveau]
+2E Première expérience d'accompagnement
+3H Premiers secours (PSC1)
+3Q Organisation, bonne humeur, sang-froid

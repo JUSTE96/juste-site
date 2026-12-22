@@ -1,0 +1,345 @@
+# Bases métiers écrites à la main : logistique et transport.
+
+N1103
+1 Préparation de commandes > Préparation de [nombre] lignes par heure en [picking, vocal, scan]
+1 Contrôle des colis avant expédition > Contrôle des quantités et de l'état des colis
+1 Emballage et étiquetage > Emballage, filmage et étiquetage de [nombre] colis par jour
+1 Respect des règles de sécurité > Port des protections et respect des circulations en entrepôt
+2H CACES R489 catégorie 1B
+2O Terminal de scan ou commande vocale
+2E Première expérience en entrepôt
+3 Travail en équipes 2x8 ou 3x8 > Horaires en [2x8, 3x8, nuit]
+3P Permis B ou moyen de transport
+3Q Rapidité, rigueur, esprit d'équipe
+
+N1101
+1H CACES R489 (catégories 1B, 3 et 5)
+1 Chargement et déchargement des camions > Chargement et déchargement de [nombre] camions par jour
+1 Rangement et mise en stock > Stockage en rack jusqu'à [hauteur] m, [nombre] palettes par jour
+1 Respect des règles de sécurité > Vérification du chariot à chaque prise de poste
+1 Suivi des mouvements de stock > Saisie des mouvements dans [WMS ou ERP]
+2 Préparation de commandes > Préparation de commandes au scan
+2E Expérience comme cariste en entrepôt
+2 Inventaires > Inventaires tournants, [fréquence]
+3 Travail en équipes 2x8 ou 3x8 > Horaires en [2x8, 3x8, nuit]
+3Q Vigilance, rigueur, autonomie
+
+N1105
+1 Chargement et déchargement de marchandises > Chargement et déchargement de [type de marchandises], [volume] par jour
+1 Manutention manuelle et avec transpalette > Manutention au transpalette [manuel, électrique]
+1 Tri et rangement > Tri et rangement de [nombre] colis par jour
+1 Respect des règles de sécurité > Gestes et postures, port des protections
+2H CACES R489 catégorie 1B
+2E Première expérience en manutention
+3P Permis B ou moyen de transport
+3Q Endurance, ponctualité, esprit d'équipe
+
+N1110
+1 Réception et contrôle des marchandises > Réception de [nombre] livraisons par jour et contrôle des bons
+1 Rangement et gestion des emplacements > Gestion de [nombre] références
+1 Préparation et sortie des commandes > Préparation des commandes et des sorties d'atelier
+1 Suivi des stocks et inventaires > Inventaires et écarts dans [logiciel]
+2H CACES R489 (catégories 1B, 3 ou 5)
+2O Logiciel de gestion de stock (SAP, WMS, ERP)
+2E Expérience en magasin ou en entrepôt
+3P Permis B
+3Q Organisation, rigueur, sens du service
+
+N1112
+1 Encadrement d'une équipe > Encadrement de [nombre] personnes en entrepôt
+1 Organisation de l'activité et des plannings > Répartition des tâches et plannings
+1 Suivi des indicateurs > Suivi de [productivité, taux d'erreur, délais]
+1 Sécurité et qualité > Causeries sécurité et suivi des non-conformités
+2E Expérience de chef d'équipe ou de référent en logistique
+2O WMS et Excel
+2H CACES R489
+3 Amélioration continue > Projet d'amélioration : [résultat chiffré]
+3Q Autorité, écoute, réactivité
+
+N1113
+1 Préparation des commandes clients > Préparation de [nombre] commandes par jour
+1 Accueil et livraison au véhicule > Remise des commandes à [nombre] clients par jour
+1 Contrôle des dates et de la fraîcheur > Contrôle des dates et respect de la chaîne du froid
+1 Rangement et réassort des rayons > Réassort et rotation des produits
+2O Terminal de scan
+2E Première expérience en grande distribution
+3 Disponibilité le samedi > Travail le samedi et en horaires décalés
+3Q Rapidité, amabilité, rigueur
+
+N1115
+1 Réception, stockage et expédition > Réception, stockage et expédition de [volume] par jour
+1 Préparation et contrôle des commandes > Préparation et contrôle au scan
+1 Suivi informatique des flux > Saisie des flux dans [WMS]
+2H CACES R489 (catégories 1B et 3)
+2 Inventaires > Inventaires tournants et correction des écarts
+2E Première expérience en logistique
+3 Travail en équipe > Travail en [2x8, 3x8]
+3Q Polyvalence, rigueur, autonomie
+
+N1301
+1 Pilotage des flux et du transport > Pilotage de [nombre] commandes par jour et de [nombre] transporteurs
+1 Management d'une équipe > Management de [nombre] personnes
+1 Suivi du budget et des indicateurs > Budget de [montant], taux de service de [taux] %
+1 Organisation de l'entrepôt > Réorganisation d'un entrepôt de [surface] m²
+2D Bac +3 ou plus en logistique ou supply chain
+2E Expérience de responsable ou d'adjoint logistique
+2O ERP et WMS (SAP, Reflex)
+3 Anglais professionnel
+3Q Leadership, organisation, analyse
+
+N1302
+1 Gestion quotidienne de l'entrepôt > Gestion d'un entrepôt de [surface] m² et [nombre] références
+1 Management des équipes > Management de [nombre] personnes en [2x8]
+1 Sécurité et qualité > Baisse des accidents ou des erreurs : [résultat]
+1 Suivi des stocks et inventaires > Taux de fiabilité des stocks de [taux] %
+2O WMS et Excel
+2E Expérience d'encadrement en entrepôt
+2D Bac +2 en logistique
+3H CACES R489
+3Q Organisation, autorité, réactivité
+
+N1303
+1 Suivi des stocks et des besoins > Suivi de [nombre] références et calcul des besoins
+1 Passation et relance des commandes > [Nombre] commandes par semaine auprès de [nombre] fournisseurs
+1 Relation avec les fournisseurs > Suivi des délais et des litiges
+1 Analyse des indicateurs > Baisse des ruptures ou des stocks : [résultat]
+2O ERP (SAP, Sage) et Excel avancé
+2D Bac +2 en logistique, achats ou gestion
+2E Première expérience en approvisionnement
+3 Anglais professionnel
+3Q Rigueur, anticipation, négociation
+
+N4105
+1P Permis B
+1 Livraison de colis et de marchandises > [Nombre] livraisons par jour sur le secteur de [zone]
+1 Chargement et organisation de la tournée > Chargement et optimisation de la tournée
+1 Relation avec les clients > Remise contre signature et gestion des réclamations
+1 Respect du code de la route et entretien du véhicule > Conduite sans accident depuis [durée], contrôle du véhicule
+2O Terminal ou application de livraison
+2E Première expérience en livraison
+3 Port de charges > Port de charges jusqu'à [poids] kg
+3Q Ponctualité, autonomie, courtoisie
+
+N4120
+1P Permis B
+1 Préparation des commandes > Préparation et contrôle de [nombre] commandes avant départ
+1 Livraison et installation chez le client > [Nombre] livraisons par jour, [installation, mise en service]
+1 Encaissement et documents de livraison > Bons de livraison, encaissements et retours
+2 Chargement et arrimage > Chargement au [hayon, transpalette]
+2E Première expérience en livraison ou en entrepôt
+2H CACES R489 catégorie 1B
+3 Connaissance du secteur > Secteur : [ville, département]
+3Q Organisation, sens du service, ponctualité
+
+N4101
+1P Permis C ou permis CE
+1H FIMO ou FCO marchandises à jour
+1H Carte de conducteur (chronotachygraphe)
+1 Conduite d'un poids lourd > Conduite de [porteur, ensemble articulé], [nombre] km par semaine
+1 Chargement, arrimage et livraison > Arrimage et livraison de [type de marchandises]
+1 Respect de la réglementation sociale européenne > Respect des temps de conduite et de repos
+2E Expérience de conducteur poids lourd
+2H Formation ADR (matières dangereuses)
+3 Découchés possibles > Découchés : [nombre] par semaine
+3Q Prudence, autonomie, ponctualité
+
+N4113
+1P Permis CE
+1H FIMO ou FCO marchandises à jour
+1H Carte de conducteur (chronotachygraphe)
+1 Transport national ou international > Liaisons [pays ou régions], [nombre] km par semaine
+1 Documents de transport > CMR, lettres de voiture et formalités
+1 Arrimage et contrôle du chargement > Arrimage et contrôle de [type de fret]
+2H Formation ADR (matières dangereuses)
+2E Expérience en longue distance
+3 Langue étrangère > [Langue], niveau [A2, B1]
+3Q Autonomie, endurance, rigueur
+
+N4103
+1P Permis D
+1H FIMO ou FCO voyageurs à jour
+1H Carte de conducteur (chronotachygraphe)
+1 Conduite en ligne régulière ou scolaire > Conduite sur [lignes, réseau], [nombre] voyageurs par jour
+1 Accueil et information des voyageurs > Accueil, vente de titres et information
+1 Sécurité des voyageurs > Contrôles avant départ et conduite souple
+2E Première expérience de conduite de voyageurs
+2 Horaires décalés > Horaires de [matin, soir, week-end]
+3H Premiers secours (PSC1 ou SST)
+3Q Calme, ponctualité, sens du service
+
+N4102
+1P Permis B hors période probatoire
+1 Transport de personnes > [Nombre] courses par jour sur [secteur]
+1 Accueil et aide aux passagers > Aide à la montée et accompagnement de personnes à mobilité réduite
+1 Ponctualité et choix des itinéraires > Respect des horaires et des consignes de prise en charge
+1 Entretien courant du véhicule > Nettoyage et contrôles du véhicule
+2H Premiers secours (PSC1 ou SST)
+2E Première expérience comme chauffeur
+3 Anglais de base
+3Q Courtoisie, prudence, patience
+
+N4131
+1H Carte professionnelle de conducteur de taxi
+1P Permis B hors période probatoire
+1 Transport de clients > [Nombre] courses par jour à [ville]
+1 Transport médical conventionné > Transport assis professionnalisé, convention CPAM
+1 Encaissement et facturation > Encaissements et facturation [CPAM, entreprises]
+2 Connaissance de la ville > Secteur : [commune de rattachement]
+2H Premiers secours (PSC1)
+3 Anglais de base
+3Q Courtoisie, ponctualité, discrétion
+
+N4112
+1H Carte professionnelle de conducteur VTC
+1P Permis B hors période probatoire
+1 Transport de clients sur réservation > [Nombre] courses par semaine, note de [note] sur [plateforme]
+1 Accueil soigné > Accueil et prise en charge de clients [professionnels, touristes]
+1 Entretien du véhicule > Véhicule entretenu et contrôlé
+2 Anglais > Anglais, niveau [A2, B1, B2]
+2H Premiers secours (PSC1)
+3 Clientèle d'affaires > Clients réguliers : [type]
+3Q Discrétion, ponctualité, élégance
+
+N1102
+1 Emballage et protection du mobilier > Emballage et protection de [volume] m³ par chantier
+1 Portage et chargement > Portage, démontage et chargement
+1 Remontage et mise en place chez le client > Remontage des meubles et état des lieux avec le client
+2P Permis B ou C
+2E Première expérience en déménagement
+2 Utilisation du monte-meubles > Utilisation du [monte-meubles, diable, sangles]
+3 Déplacements > Déplacements [régionaux, nationaux]
+3Q Force, soin, esprit d'équipe
+
+N4104
+1 Livraison de plis et de repas > [Nombre] livraisons par jour à [vélo, scooter]
+1 Respect des délais > Respect des délais de [durée] minutes
+1 Relation client > Remise en main propre et gestion des imprévus
+2P Permis AM ou B selon le véhicule
+2 Connaissance de la ville > Secteur : [quartiers, ville]
+3E Première expérience de coursier
+3Q Rapidité, autonomie, prudence
+
+N4121
+1 Aide au chargement et au déchargement > Aide au chargement de [nombre] livraisons par jour
+1 Port et installation chez le client > Port de charges et installation de [électroménager, meubles]
+1 Contrôle des bons de livraison > Vérification des colis et signature des bons
+2E Première expérience de manutention
+2P Permis B
+3Q Endurance, politesse, ponctualité
+
+M1603
+1 Tri et préparation de la tournée > Tri de [nombre] plis et colis par jour
+1 Distribution du courrier et des colis > Tournée de [nombre] boîtes aux lettres
+1 Relation avec les usagers > Remises contre signature et services de proximité
+2P Permis B
+2 Travail en extérieur > Tournées à [vélo, voiture, pied] par tous les temps
+2E Première expérience de distribution
+3 Vente de services > Présentation des services de [entreprise]
+3Q Ponctualité, honnêteté, sens du contact
+
+N4203
+1 Organisation des tournées > Planification de [nombre] véhicules par jour
+1 Suivi des conducteurs > Suivi de [nombre] conducteurs et de leurs temps de conduite
+1 Gestion des aléas et des litiges > Gestion des retards, litiges et avaries
+1 Relation avec les clients et sous-traitants > Affrètement et suivi auprès de [nombre] clients
+2O TMS et Excel
+2D Bac +2 transport et logistique
+2E Première expérience en exploitation
+3 Anglais professionnel
+3Q Réactivité, négociation, calme
+
+N1201
+1 Recherche de transporteurs > Affrètement de [nombre] lots par jour
+1 Négociation des tarifs > Négociation des prix et marge de [taux] %
+1 Suivi des livraisons > Suivi des enlèvements et des livraisons
+1 Gestion des litiges et documents > CMR, factures et litiges
+2O Bourses de fret (Teleroute, B2PWeb) et TMS
+2E Expérience en affrètement ou en transport
+2 Anglais professionnel
+3D Bac +2 transport et logistique
+3Q Négociation, réactivité, organisation
+
+N1203
+1 Établissement des déclarations en douane > [Nombre] déclarations import et export par semaine
+1 Classement tarifaire et valeur en douane > Classement tarifaire et calcul des droits
+1 Suivi des dossiers clients > Suivi de [nombre] dossiers
+2O Delta IE et logiciel de douane
+2D Bac +2 transport, douane ou commerce international
+2 Anglais professionnel
+2E Première expérience en douane ou en transit
+3 Incoterms et opérateur économique agréé > Pratique des Incoterms et du statut OEA
+3Q Rigueur, réactivité, confidentialité
+
+N4301
+1H Licence européenne de conducteur de train
+1 Conduite et respect de la signalisation > Conduite sur [lignes], [nombre] km par semaine
+1 Vérifications et préparation du train > Essais de frein et préparation au départ
+1 Gestion des incidents > Gestion des incidents selon les procédures
+2 Horaires décalés > Horaires de [nuit, week-end], découchés
+2D Bac ou CAP technique
+3 Information des voyageurs > Annonces et relation avec la régulation
+3Q Concentration, sang-froid, rigueur
+
+N4306
+1 Contrôle et vente des titres de transport > Contrôle de [nombre] voyageurs par service
+1 Accueil et information des voyageurs > Information, orientation et aide aux correspondances
+1 Sécurité du train et des voyageurs > Procédures de départ et de sécurité
+1 Gestion des conflits > Prévention et gestion des tensions
+2D Bac
+2 Anglais de base
+2 Horaires décalés > Horaires de [week-end, soirée]
+3Q Diplomatie, fermeté, présentation soignée
+
+N2101
+1H Attestation de formation à la sécurité (Cabin Crew Attestation)
+1 Sécurité et sûreté à bord > Démonstrations et procédures de sécurité, [compagnie]
+1 Accueil et service à bord > Service de [nombre] passagers, [court, long]-courrier
+1 Anglais courant > Anglais, niveau [B2, C1]
+1H Aptitude à la natation et aptitude médicale > Aptitude médicale de classe 2, natation validée
+2 Vente à bord > Ventes à bord : [résultat]
+3 Autre langue > [Langue], niveau [niveau]
+3Q Calme, présentation soignée, esprit d'équipe
+
+N1210
+1 Organisation des flux > Flux de [nombre] commandes ou palettes par jour
+1 Gestion des stocks et de l'entrepôt > Stock de [nombre] références, écarts de [taux] %
+1 Suivi des transporteurs et des indicateurs > Tableaux de bord et taux de service de [taux] %
+2D Bac +2 à bac +5 en logistique
+2O WMS, ERP et Excel
+2E Expérience en logistique
+3 Encadrement > Encadrement de [nombre] personnes
+3H CACES R489
+3Q Organisation, analyse, réactivité
+
+N1304
+1 Stratégie logistique > Réseau de [nombre] sites, [volume] par an
+1 Budget et contrats > Budget de [montant], contrats transport et prestataires
+1 Management > Management de [nombre] personnes
+1 Performance > Coûts réduits de [taux] %, taux de service de [taux] %
+2D Bac +5 en supply chain
+2E Expérience de direction logistique
+2 Anglais courant
+3 Automatisation ou nouveaux sites > Projet mené : [montant, durée]
+3Q Leadership, vision, négociation
+
+N1202
+1 Organisation du transport international > [Nombre] dossiers par mois : [mer, air, route]
+1 Documents et formalités > Connaissements, LTA, Incoterms et douane
+1 Relation avec les clients et agents > Cotations et suivi de [nombre] clients
+1 Anglais professionnel > Anglais, niveau [B2, C1]
+2D BTS Gestion des transports et logistique associée
+2E Première expérience en transit
+2O TMS et Excel
+3 Facturation et marges > Facturation et marge de [taux] %
+3Q Réactivité, organisation, négociation
+
+N2201
+1 Enregistrement et embarquement > [Nombre] passagers par vacation
+1 Accueil et information des passagers > Accueil, réclamations et passagers à mobilité réduite
+1 Anglais courant > Anglais, niveau [B2]
+1H Badge d'accès à la zone de sûreté
+2O Amadeus Altéa ou autre logiciel d'enregistrement
+2E Première expérience de l'accueil
+2 Horaires décalés > Horaires de [matin, nuit, week-end]
+3 Autre langue > [Langue], niveau [niveau]
+3Q Calme, présentation soignée, rapidité

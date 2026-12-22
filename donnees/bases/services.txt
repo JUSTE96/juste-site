@@ -1,0 +1,254 @@
+# Bases métiers écrites à la main : services, sécurité, propreté, beauté.
+
+K2503
+1H Carte professionnelle délivrée par le CNAPS
+1 Surveillance et contrôle d'accès > Surveillance de [type de site], [nombre] visiteurs par jour
+1 Rondes et gestion des alarmes > Rondes et levées de doute, main courante tenue
+1 Intervention et alerte > Interventions et alerte des secours
+2H SSIAP 1
+2H Sauveteur secouriste du travail (SST)
+2E Première expérience en sécurité
+3 Vidéosurveillance > Exploitation de [nombre] caméras
+3P Permis B
+3Q Vigilance, calme, présentation soignée
+
+K2504
+1H Carte professionnelle délivrée par le CNAPS
+1 Filtrage et contrôle des accès > Filtrage de [nombre] personnes par événement
+1 Prévention et gestion des conflits > Prévention des débordements et médiation
+1 Assistance au public > Orientation et alerte des secours
+2H Sauveteur secouriste du travail (SST)
+2E Première expérience d'événements
+3 Horaires de soirée et de week-end > Disponible en soirée et le week-end
+3Q Calme, vigilance, esprit d'équipe
+
+K2510
+1H Carte professionnelle CNAPS, mention agent cynophile
+1 Surveillance avec un chien > Rondes sur [type de site] avec [race], en binôme depuis [durée]
+1 Rondes et levée de doute > Rondes, levées de doute et main courante
+1 Entretien et entraînement du chien > Entraînement [fréquence] et suivi vétérinaire
+2H Sauveteur secouriste du travail (SST)
+2P Permis B et véhicule adapté
+2E Expérience en sécurité cynophile
+3Q Sang-froid, autonomie, vigilance
+
+K2509
+1H Carte professionnelle délivrée par le CNAPS
+1 Traitement des alarmes > Traitement de [nombre] alarmes par poste
+1 Levée de doute et alerte > Levée de doute audio et vidéo, envoi d'intervenants
+1 Relation avec les clients > Appels aux clients et comptes rendus
+2E Expérience de centre d'appels ou de sécurité
+2O Logiciel de télésurveillance
+3 Horaires de nuit et de week-end > Horaires en [3x8, 12 h]
+3Q Concentration, sang-froid, élocution claire
+
+K2204
+1 Nettoyage de sites industriels > Nettoyage de [ateliers, cuves, machines] sur [surface] m²
+1 Utilisation de machines > [Autolaveuse, haute pression, aspiration]
+1 Respect des consignes de sécurité > Protocoles, protections et produits dosés
+2H CACES R486 ou R489
+2E Expérience en nettoyage industriel
+2P Permis B
+3 Horaires décalés > Horaires de [nuit, matin, week-end]
+3Q Rigueur, endurance, autonomie
+
+K2205
+1 Nettoyage de locaux > Nettoyage de [surface] m² de [bureaux, commerces, écoles] par jour
+1 Respect des protocoles et dosages > Dosage des produits et code couleur
+1 Gestion des déchets et du réassort > Tri des déchets et réassort des sanitaires
+2 Utilisation de la monobrosse ou de l'autolaveuse > Usage de [monobrosse, autolaveuse]
+2E Première expérience en propreté
+2P Permis B ou moyen de transport
+3 Horaires décalés > Horaires de [matin, soir]
+3Q Ponctualité, discrétion, soin
+
+K2202
+1 Lavage de vitres et de façades > Lavage de [surface] m² de vitrerie par jour
+1 Travail en hauteur en sécurité > Travail avec [nacelle, échelle, perche]
+1 Entretien du matériel > Entretien du matériel et dosage des produits
+2P Permis B
+2H CACES R486 (nacelle)
+2E Première expérience en vitrerie
+3 Relation client > Contact avec [nombre] clients par tournée
+3Q Autonomie, équilibre, rapidité
+
+K2303
+1 Collecte des déchets > Collecte de [nombre] points par tournée
+1 Tri et contrôle des bacs > Contrôle du tri et signalement des anomalies
+1 Respect des consignes de sécurité > Protections et règles de circulation autour de la benne
+2E Première expérience physique en extérieur
+2 Horaires matinaux ou de nuit > Prise de poste à [heure]
+3P Permis C et FIMO
+3Q Endurance, ponctualité, esprit d'équipe
+
+K2304
+1 Tri manuel sur chaîne > Tri de [tonnage] t par jour sur chaîne
+1 Respect des consignes de tri et de sécurité > Protections et consignes appliquées
+1 Nettoyage du poste > Nettoyage de la ligne en fin de poste
+2E Première expérience en usine ou en tri
+3H CACES R489 ou R482
+3Q Rythme, concentration, esprit d'équipe
+
+K2318
+1 Accueil et orientation des usagers > Accueil de [nombre] usagers par jour
+1 Contrôle du tri et des bennes > Contrôle du tri et rotation des bennes
+1 Entretien du site > Propreté et sécurité du site
+2 Stockage des déchets dangereux > Rangement des déchets dangereux selon les consignes
+2E Première expérience de contact avec le public
+3H CACES R482 ou SST
+3Q Pédagogie, fermeté, autonomie
+
+K2501
+1 Entretien des parties communes > Entretien de [nombre] cages d'escalier et abords
+1 Surveillance et petites réparations > Rondes, petites réparations et suivi des entreprises
+1 Relation avec les résidents > [Nombre] logements, accueil et réclamations
+2E Expérience de gardien ou d'agent d'entretien
+2D CAP Gardien d'immeubles
+3H Habilitation électrique BS ou SST
+3 États des lieux > États des lieux et gestion des colis
+3Q Disponibilité, discrétion, diplomatie
+
+K2201
+1 Tri, lavage et repassage du linge > Traitement de [poids] kg de linge par jour
+1 Conduite des machines > Conduite de [tunnel, calandre, séchoirs]
+1 Contrôle et pliage > Contrôle, pliage et préparation des expéditions
+2 Respect de l'hygiène (méthode RABC) > Circuit propre et sale respecté (RABC)
+2E Première expérience en blanchisserie
+3 Horaires postés > Horaires en [2x8]
+3Q Rythme, soin, esprit d'équipe
+
+D1202
+1D CAP Coiffure
+1 Coupe, coloration et coiffage > [Nombre] clients par jour : [coupes, couleurs, balayages]
+1 Accueil et diagnostic > Accueil, diagnostic et conseil personnalisé
+1 Hygiène et entretien du poste > Désinfection du matériel et du bac
+2D BP Coiffure
+2E Expérience en salon
+2 Vente de produits > Vente de produits [marques] : [résultat]
+3 Barbe ou chignons > Spécialité : [barbe, chignons, lissage]
+3Q Créativité, écoute, dynamisme
+
+D1216
+1D CAP Coiffure ou CQP Barbier
+1 Taille et rasage de la barbe > [Nombre] clients par jour, taille et rasage à l'ancienne
+1 Coupe homme > Coupes [dégradé, classique, ciseaux]
+1 Hygiène et stérilisation du matériel > Désinfection et lames à usage unique
+2E Expérience en salon ou en barber shop
+2 Conseil et vente de produits > Conseil et vente de soins
+3 Fidélisation > Clientèle suivie : [nombre]
+3Q Précision, sens du contact, style
+
+D1208
+1D CAP Esthétique cosmétique parfumerie
+1 Soins du visage et du corps > [Nombre] soins par jour : [visage, corps, modelages]
+1 Épilations > Épilations [cire, fil], [nombre] par jour
+1 Accueil et conseil > Diagnostic de peau et conseil
+2 Vente de produits > Vente de produits [marques] : [résultat]
+2D BP ou BTS en esthétique
+2E Expérience en institut ou en spa
+3 Techniques complémentaires > [Onglerie, maquillage, extensions de cils]
+3Q Douceur, présentation soignée, écoute
+
+K1743
+1 Surveillance du stationnement et de la voie publique > Contrôle du stationnement sur [secteur]
+1 Constat d'infractions > Constats et procès-verbaux électroniques
+1 Prévention et renseignement du public > Prévention aux abords des écoles, renseignement
+1H Agrément du procureur et assermentation
+2P Permis B
+2E Première expérience de contact avec le public
+3 Opérations funéraires et marchés > Surveillance des marchés et des événements
+3Q Calme, fermeté, courtoisie
+
+K1707
+1H Concours de gardien-brigadier, agréments du procureur et du préfet
+1 Surveillance et îlotage > Patrouilles et îlotage sur [commune]
+1 Application des arrêtés et code de la route > Verbalisation et contrôles routiers
+1 Rédaction d'écrits > Rapports, procès-verbaux et main courante
+2P Permis B
+2E Expérience en police, gendarmerie ou sécurité
+2 Prévention et médiation > Actions de prévention avec [écoles, commerçants]
+3H Formation à l'armement
+3Q Sang-froid, probité, sens du service public
+
+K1745
+1H Concours de sapeur-pompier, ou engagement de volontaire
+1 Interventions de secours et d'incendie > [Nombre] interventions par an : [secours, incendie, accidents]
+1 Secours à victimes > Équipier secours à personne (SUAP), PSE1 et PSE2
+1 Entretien du matériel et de la condition physique > Vérification des engins et sport quotidien
+2P Permis B
+3P Permis C
+2 Prévention > Visites et sensibilisation du public
+3 Spécialité > Spécialité : [plongée, montagne, feux de forêt]
+3Q Courage, discipline, esprit d'équipe
+
+K1711
+1H Concours de surveillant pénitentiaire
+1 Surveillance des personnes détenues > Surveillance d'une unité de [nombre] personnes
+1 Sécurité de l'établissement > Contrôles, fouilles et rondes
+1 Observation et écrits > Observations et comptes rendus d'incident
+2 Gestion des conflits > Désamorçage de situations tendues
+2E Expérience de sécurité ou de contact difficile
+3 Accompagnement vers la réinsertion > Lien avec les services d'insertion
+3Q Sang-froid, autorité, respect
+
+K1708
+1H Concours de gardien de la paix
+1 Patrouilles et interventions > Patrouilles et interventions sur [secteur]
+1 Accueil et prise de plaintes > Accueil du public et rédaction de procédures
+1 Maintien de l'ordre public > Sécurisation d'événements
+2D Bac
+2P Permis B
+2E Expérience de policier adjoint, de réserve ou de sécurité
+3 Langue étrangère > [Langue], niveau [niveau]
+3Q Sang-froid, discipline, sens du service public
+
+K2602
+1D Diplôme national de conseiller funéraire
+1 Accueil et accompagnement des familles > Accompagnement de [nombre] familles par mois
+1 Organisation des obsèques > Organisation complète des obsèques et formalités
+1 Vente de prestations > Devis réglementaires et articles funéraires
+2P Permis B
+2E Expérience de l'accueil ou de la vente
+3 Contrats de prévoyance > [Nombre] contrats obsèques par an
+3Q Empathie, tact, rigueur
+
+K2513
+1 Surveillance et contrôle des entrées > Surveillance de [gymnase, école, stade], [nombre] usagers par jour
+1 Entretien courant et petites réparations > Nettoyage, petites réparations et signalement
+1 Ouverture et fermeture du site > Ouverture, fermeture et alarmes
+2E Première expérience de gardiennage ou d'entretien
+2H Sauveteur secouriste du travail (SST) ou PSC1
+2P Permis B
+3H SSIAP 1
+3Q Fiabilité, vigilance, courtoisie
+
+K2606
+1H Habilitation préfectorale de l'entreprise et diplôme de dirigeant funéraire
+1 Gestion de l'entreprise > Entreprise de [nombre] salariés, [nombre] obsèques par an
+1 Encadrement des équipes > Conseillers, porteurs et maîtres de cérémonie
+1 Relations avec les familles et les mairies > Accompagnement et démarches
+2E Expérience dans le funéraire
+2P Permis B
+3 Développement > Contrats de prévoyance et partenariats
+3Q Tact, organisation, disponibilité
+
+K1603
+1 Accueil et conseil des lecteurs > Accueil de [nombre] lecteurs par jour
+1 Gestion des collections > Fonds de [nombre] documents : achats, catalogage, désherbage
+1 Animations culturelles > [Nombre] ateliers ou rencontres par an
+2D DUT ou licence des métiers du livre
+2H Concours de la filière culturelle
+2O Logiciel de bibliothèque (SIGB)
+3 Médiation numérique > Ateliers et ressources numériques
+3Q Curiosité, accueil, organisation
+
+K1706
+1H Concours ou sélection de la gendarmerie nationale
+1 Patrouilles et interventions > Patrouilles et interventions sur [circonscription]
+1 Accueil et enquêtes > Plaintes, auditions et procédures
+1 Sécurité routière et prévention > Contrôles et actions de prévention
+2D Bac
+2P Permis B
+2E Expérience de gendarme adjoint ou de réserviste
+3 Spécialité > [Montagne, moto, cynophile, enquête]
+3Q Discipline, sang-froid, sens du service public

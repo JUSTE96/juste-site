@@ -354,15 +354,11 @@ def index():
 
 
 def moteur():
-    ent = []
-    for m in DONNEES:
-        cs = coeur(m)
-        ent.append({"nom": " ".join(w if w.isupper() or (len(w) > 1 and w[1].isupper() and w[0].isupper() and w[:2].isupper()) else w.lower() for w in m["nom"].split()), "fiche": m["slug"], "rome": m["code"],
-                    "alias": [masculin(a) for a in m["appellations"]],
-                    "savoirFaire": (cs + autres(m))[:8] if len(cs) < 8 else cs[:8],
-                    "savoirs": savoirs(m)[:6], "savoirEtre": m["savoirEtre"][:3]})
+    """Index léger : retrouver un métier par son nom. Les attentes de chaque métier sont dans moteur/bases/<famille>.json."""
+    ent = [{"nom": " ".join(w if w.isupper() or (len(w) > 1 and w[1].isupper() and w[0].isupper() and w[:2].isupper()) else w.lower() for w in m["nom"].split()),
+            "fiche": m["slug"], "rome": m["code"], "famille": m["famille"], "alias": [masculin(a) for a in m["appellations"]]} for m in DONNEES]
     (RACINE / "moteur" / "metiers.mjs").write_text(
-        "// Repères par métier, tirés du référentiel public ROME 4.0 (France Travail).\n"
+        "// Index des métiers, tiré du référentiel public ROME 4.0 (France Travail).\n"
         "// Fichier généré par outils/fiches-metiers.py : ne pas modifier à la main.\n"
         "export const METIERS = " + json.dumps(ent, ensure_ascii=False, separators=(",", ":")) + ";\n")
 

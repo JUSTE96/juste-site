@@ -50,7 +50,7 @@ function enrichir(texte) {
 
 const DIPLOMES = [
   { niveau: 3, re: /\b(cap|bep)\b/, nom: "CAP ou BEP" },
-  { niveau: 4, re: /\b(bac pro|baccalaureat|bac)\b(?!\s*\+)/, nom: "Bac" },
+  { niveau: 4, re: /\b(bac pro|baccalaureat|bac)\b(?!\s*\+)|\b(brevet professionnel|bp (?!\d))/, nom: "Bac" },
   { niveau: 5, re: /\b(bac\s*\+\s*2|bts|dut|deust)\b/, nom: "Bac +2 (BTS, DUT)" },
   // « but » seul est aussi un mot courant (« dans le but de ») : on ne garde que le diplôme.
   { niveau: 6, re: /\b(bac\s*\+\s*3|licence|bachelor)\b|(?<!\b(le|ce|un|notre|votre|leur|son|mon|au|pour|seul|meme) )\bbut\b(?! (de|d|du|des|est|que|qu|n|c|premier|principal)\b)/, nom: "Bac +3 (licence, bachelor, BUT)" },
@@ -65,9 +65,10 @@ const NOMMES = {
   dcg: /\bdcg\b|diplome de comptabilite et de gestion/, dscg: /\bdscg\b/, cg: /\bcg\b|comptabilite et gestion/,
   sio: /\bsio\b|services informatiques aux organisations/, sisr: /\bsisr\b|solutions d infrastructure/, slam: /\bslam\b/,
   ndrc: /\bndrc\b|negociation et digitalisation/, mco: /\bmco\b|management commercial operationnel/, melec: /\bmelec\b|metiers de l electricite/,
+  bpjeps: /\bbpjeps\b/, dejeps: /\bdejeps\b/, staps: /\bstaps\b/, crpe: /\bcrpe\b/,
 };
-const DIPLOME_NOMME = /\b(deas|deaes|deap|advf|aepe|dcg|dscg|titre professionnel|titre pro|diplome d etat|mention complementaire|brevet professionnel)\b/;
-const DIP_GENERIQUE = new Set("cap bep bac pro bts dut but deust licence bachelor master mba ingenieur doctorat phd diplome diplomes etat titre professionnel formation niveau option ex equivalence general generale specialite filiere domaine superieur obtenu obtention ecole".split(" "));
+const DIPLOME_NOMME = /\b(deas|deaes|deap|advf|aepe|dcg|dscg|titre professionnel|titre pro|diplome d etat|mention complementaire|brevet professionnel|bpjeps|dejeps|certificat de capacite|titre d assistant\w*)\b/;
+const DIP_GENERIQUE = new Set("cap bep bp brevet bac pro bts dut but deust licence bachelor master mba ingenieur doctorat phd diplome diplomes etat titre professionnel formation niveau option ex equivalence general generale specialite filiere domaine superieur obtenu obtention ecole".split(" "));
 
 const LANGUES = ["anglais", "espagnol", "allemand", "italien", "portugais", "arabe", "chinois", "mandarin", "japonais", "neerlandais", "russe", "polonais", "roumain", "turc", "langue des signes"];
 const aLangue = (t, l) => new RegExp(`\\b${l}\\b`).test(t);
@@ -87,12 +88,13 @@ const OUTILS = ["excel", "word", "powerpoint", "pack office", "suite office", "o
   "python", "java", "javascript", "typescript", "react", "angular", "vue", "node", "php", "sql", "power bi", "tableau", "figma", "photoshop", "illustrator", "indesign", "canva",
   "autocad", "revit", "solidworks", "catia", "jira", "notion", "wordpress", "shopify", "git", "docker", "kubernetes", "aws", "azure", "linux", "crm", "erp", "pao", "dao", "wms"];
 
-const PERMIS = /\bpermis\s*(b|c|ce|d|be|poids lourd|vl)?\b|\bvehicule(e)?\b|\bvehicule personnel\b/;
-const HABILITATION = /\b(caces(\s*r?\s*\d+)?|habilitation(s)? electrique(s)?|sst|carte professionnelle|haccp|ssiap\s*\d?|bafa|cqp|fimo|fco|aipr|psc ?1|pse ?[12]|adr)\b/;
+// « Véhicule personnel » est une exigence de mobilité ; « entretien du véhicule » est une tâche.
+const PERMIS = /\bpermis\b(?! (de (construire|demolir|travail|feu|visite)|d (amenager|exploitation))\b)|\bvehicule(e)?\b(?= (personnel|exige|indispensable|obligatoire|souhaite|necessaire|requis|apprecie))|^(un )?vehicule$|\b(avec|et|ou|posseder|disposer d|avoir) (un |votre |son )?vehicule\b(?! (de|du|des)\b)/;
+const HABILITATION = /\b(caces(\s*r?\s*\d+)?|habilitations?( [a-z]+)?|sst|carte (professionnelle|de conducteur)|(formation|attestation|certificat|certification|habilitation) (a la methode |aux regles |aux normes |en )?haccp|haccp a jour|ssiap\s*\d?|bafa|bafd|cqp|fimo|fco|aipr|psc ?1|pse ?[12]|adr|inscription (a l |au )(ordre|barreau|orias)|(agrement|aptitude) \w+|concours|licence europeenne|permis d exploitation|badge d acces|autorisation d enseigner|certification de \w+ par|certification amf|capacite professionnelle|attestation d aptitude|attestation de (formation|collaborateur|connaissances))\b/;
 
 const ATOUT = /\b(un plus|(un|est un|serait un|en) atout|apprecie\w*|bonus|idealement|souhaitable)\b/;
 const SOUHAITEE = /\b(souhaite\w*|de preference|si possible|une premiere experience)\b/;
-const OBLIGATOIRE = /\b(indispensables?|exige(e|s|es)?|obligatoires?|imperati(f|ve|fs|ves)|requis(e|es)?|necessaires?|vous devez|doit|doivent|minimum|au moins|maitris(e|ez|er)|titulaire|vous possedez|vous justifiez|a jour|en cours de validite)\b/;
+const OBLIGATOIRE = /\b(indispensables?|exige(e|s|es)?|obligatoires?|imperati(f|ve|fs|ves)|requis(e|es)?|necessaires?|vous devez|doit|doivent|minimum|au moins|maitris(e|ez|er)|titulaire|vous possedez|vous justifiez|(?<!\b(mise|mettre|tenir|tenue|remise) )a jour|en cours de validite)\b/;
 // « souhaité mais pas obligatoire », « non exigé » : la négation retire le caractère obligatoire.
 const NEGATION = /\b(pas|non|sans etre|ni)\s+(forcement\s+|obligatoirement\s+)?(obligatoire|exige|requis|indispensable|necessaire|imperati)\w*/g;
 // « …, idéalement dans le textile » : la précision qui suit ne change pas le niveau de l'exigence principale.
@@ -105,6 +107,12 @@ const SECTION_MISSIONS = /^(missions?|vos missions|descriptif|description du pos
 const SECTION_AUTRE = /^(avantages?|ce que nous offrons|nous offrons|conditions|remuneration|salaire|informations complementaires|a propos|qui sommes[- ]nous|l entreprise|processus|modalites|lieu|contrat|pourquoi nous rejoindre)\b/;
 // Petits intertitres des offres France Travail (« Expérience », « Formation », « Permis ») : on reste dans le profil.
 const SOUS_RUBRIQUE = /^(experiences?|formations?|permis|langues?|competences|savoirs?( et savoir[- ]faire)?|qualifications?|diplomes?|certifications?)$/;
+// Listes rangées par importance (« Indispensable », « Souhaité », « Un plus ») : l'intertitre donne le niveau des lignes qui suivent.
+const RANG = [
+  [/^((les )?(criteres |competences |points )?(indispensables?|obligatoires?|imperatifs?|exiges?|exigees?)|must have|ce qu il faut absolument)$/, "obligatoire"],
+  [/^((les )?(criteres |competences |points )?(souhaite\w*|attendu\w*)|de preference)$/, "souhaitee"],
+  [/^((les |ce qui serait )?(un |petits? )?plus|(les |vos )?(atouts?|bonus)|nice to have|(criteres |competences )?apprecie\w*|(ce qui )?serait un plus)$/, "atout"],
+];
 // « Salaire : … », « Lieu : … » : une information, pas une attente.
 const INFO = /^(salaire|remuneration|taux horaire|horaires?|lieu( de travail)?|dates?( de debut| de prise de poste)?|type de contrat|contrat|duree( du travail| hebdomadaire)?|publie\w*|reference|statut|avantages?|poste a pourvoir|qualification|secteur d activite|temps de travail)\b/;
 // Sans rubrique « profil » : une phrase qui exprime une attente.
@@ -124,7 +132,6 @@ function marqueur(t) {
   if (SOUHAITEE.test(u)) return "souhaitee";
   return null;
 }
-const niveauDe = (t, dansProfil) => marqueur(t) || (dansProfil ? "souhaitee" : "atout");
 
 /** Coupe une phrase longue en exigences plus courtes (« ; », phrases), puis « Permis B obligatoire, permis C apprécié ». */
 function splitReq(line) {
@@ -151,7 +158,7 @@ function sansOuverture(part) {
 }
 
 function categorie(t) {
-  if (DIPLOMES.some((d) => d.re.test(t)) || DIPLOME_NOMME.test(t) || /\b(diplome|formation (en|de)|ecole)\b/.test(t)) return "diplome";
+  if (DIPLOMES.some((d) => d.re.test(t)) || DIPLOME_NOMME.test(t) || /\b(diplome|formation (en|de)(?! (l|la|s|nouveaux?|\w+ (utilisateurs|salaries)) )|(?<!(sorties?|sortie|devoirs|a l|dans l) (d )?)ecole)\b/.test(t)) return "diplome";
   if (/\b\d+\s*(a\s*\d+\s*)?ans?\b/.test(t) && /experience/.test(t)) return "experience";
   if (/\bexperience\b/.test(t)) return "experience";
   if (LANGUES.some((l) => aLangue(t, l))) return "langue";
@@ -192,23 +199,27 @@ export function profilCible(texte) {
   const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
   const t = fold(raw);
 
-  let section = "inconnue", sous = null;
+  let section = "inconnue", sous = null, rang = null;
+  const rangs = new Map();
   const reqLines = [], missions = [], loose = [];
   for (const l of lines) {
     let c = cleanLine(l); const f = fold(c).replace(/[:\s]+$/, "").trim();
-    if (c.length < 60) { const r = rubrique(c, f); if (r) { section = r; sous = null; continue; } }
+    // Un rang hors rubrique ouvre le profil ; dans les missions ou les avantages, ce n'est pas une exigence.
+    const rg = c.length < 40 && section !== "autre" && RANG.find(([re]) => re.test(f));
+    if (rg) { rang = rg[1]; section = "profil"; sous = null; continue; }
+    if (c.length < 60) { const r = rubrique(c, f); if (r) { section = r; sous = null; rang = null; continue; } }
     // « Missions : accueil… » ou « Salaire : … » sur une seule ligne.
     const deux = c.indexOf(":");
     if (deux > 0 && deux < 40) {
       const tete = fold(c.slice(0, deux)).trim(), reste = c.slice(deux + 1).trim();
       const r = reste && tete.split(" ").length <= 4 ? rubrique(tete + ":", tete) : null;
-      if (r === "profil" || r === "missions") { section = r; sous = null; c = reste; }
+      if (r === "profil" || r === "missions") { section = r; sous = null; rang = null; c = reste; }
       else if (INFO.test(tete) || r === "autre") continue;
     }
     if (SOUS_RUBRIQUE.test(f)) { sous = f; continue; }
-    if (c.length < 4) continue;
+    if (c.length < 3) continue;
     if (sous === "permis" && !/\bpermis\b/.test(fold(c))) c = "Permis " + c;
-    if (section === "profil") reqLines.push(c);
+    if (section === "profil") { reqLines.push(c); if (rang) rangs.set(c, rang); }
     else if (section === "missions") missions.push(c);
     else if (section === "inconnue") loose.push(c);
   }
@@ -222,10 +233,10 @@ export function profilCible(texte) {
       if (!part) continue;
       const f = fold(part);
       // Clé de doublon : les lettres seules comptent (« permis B » n'est pas « permis C »).
-      const cle = fold(part).split(/[^a-z0-9+#]+/).filter((w) => w && !STOP.has(w)).map(stem).sort().join(" ");
+      const cle = fold(part).split(/[^a-z0-9+#]+/).filter((w) => w && !STOP.has(w)).map(stem).sort().join(" ") || (SAVOIR_ETRE.some(([, re]) => re.test(f)) ? f : "");
       if (!cle || vus.has(cle) || (!words(part).length && !/\d\s*(ans?|mois)\b/.test(f) && !SAVOIR_ETRE.some(([, re]) => re.test(f)))) continue;
       vus.add(cle);
-      const niveau = niveauDe(f, true);
+      const niveau = marqueur(f) || rangs.get(line) || "souhaitee";
       const cat = categorie(f);
       const eliminatoire = niveau === "obligatoire" && (cat === "diplome" || cat === "habilitation" || cat === "permis");
       exigences.push({ id: `e${exigences.length + 1}`, texte: part.replace(/[.;,]$/, ""), niveau, categorie: cat, eliminatoire });
@@ -369,7 +380,7 @@ function parSigles(texte, f, tcv, sCV) {
 
 /** Diplôme : niveau, nom (DEAS, BTS SIO…) et spécialité, alternative par alternative (« CAP X ou Bac pro Y »). */
 function parDiplome(e, f, cv) {
-  const lignes = cv.split("\n").map(fold).filter((l) => DIPLOMES.some((d) => d.re.test(l)) || DIPLOME_NOMME.test(l) || /\b(diplome|titre|formation|certificat|cap|bts|licence|master)\b/.test(l) || Object.values(NOMMES).some((re) => re.test(l)));
+  const lignes = cv.split("\n").map(fold).filter((l) => DIPLOMES.some((d) => d.re.test(l)) || DIPLOME_NOMME.test(l) || /\b(diplome|titre|formation|certificat|concours|cap|bts|dts|capes|cqp|bepecaser|licence|master)\b/.test(l) || Object.values(NOMMES).some((re) => re.test(l)));
   const acquis = lignes.filter((l) => !EN_COURS.test(l)).join("\n"), tous = lignes.join("\n");
   const sigles = (String(e.texte).match(/\b[A-Z][A-Z0-9]{1,6}\b/g) || []).map(fold).filter((s) => !PAS_SIGLE.has(s) && !NOMMES[s] && !DIP_GENERIQUE.has(s) && s !== "h" && s !== "f");
   const equivalent = /\bequivalen/.test(f), oblig = e.niveau === "obligatoire" && !equivalent;
@@ -471,7 +482,7 @@ export function ecart(profil, cvTexte) {
       const alts = /\sou\s/.test(f) ? [f, ...f.split(/\s+ou\s+/)] : [f];
       for (const a of alts) {
         const ts = termesDe(a); if (!ts.length && a !== f) continue;
-        const sp = parCaces(a, tcv) || parPermis(a, tcv);
+        const sp = parCaces(a, tcv) || (/\bpermis\b/.test(a) || e.categorie === "permis" ? parPermis(a, tcv) : null);
         let x = sp;
         if (!x) {
           const mots = parMots(ts, sCV), sig = parSigles(e.texte, a, tcv, sCV);
