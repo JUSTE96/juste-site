@@ -14,9 +14,10 @@ export const ficheMetier = (m) => m.fiche || fold(m.nom).replace(/ /g, "-");
 
 /** Fiche métier la plus proche de l'intitulé, ou null si rien de convaincant. */
 export function repereMetier(intitule) {
-  const t = " " + fold(intitule) + " ", mt = new Set(mots(intitule));
+  // Les sigles des annonces, écrits en toutes lettres comme dans le référentiel.
+  const lu = SIGLES.reduce((s, [re, mot]) => s.replace(re, mot), fold(intitule)), t = " " + lu + " ", mt = new Set(mots(lu));
   if (!mt.size) return null;
-  const tete = mots(intitule)[0];
+  const tete = mots(lu)[0];
   let best = null, score = 0;
   for (const m of METIERS) {
     for (const nom of [m.nom, ...m.alias]) {
@@ -29,8 +30,11 @@ export function repereMetier(intitule) {
       if (s > score) { score = s; best = m; }
     }
   }
+  // « Électricien », « Infirmier·e » : un seul mot, le métier de tous les jours passe avant une spécialité.
+  if (mt.size === 1 || (score < 0.9 && mt.size === 2)) { const mot = mots(lu).join(" "), code = !VAGUES.has(mot) && COURANTS[mot], m = code && METIERS.find((x) => x.rome === code); if (m) return m; }
   return score >= 0.6 ? best : null;
 }
+const SIGLES = [[/\bmecano\b/g, "mecanicien automobile"], [/\brh\b/g, "ressources humaines"], [/\b(spl|pl|super lourd)\b/g, "de poids lourd"], [/\bide\b/g, "infirmier"], [/\bvl\b/g, ""], [/\bcommunity manageur\b/g, "community manager"], [/\bmenage de (bureaux|locaux)\b/g, "agent de proprete de locaux"], [/\bouvrier viticole\b/g, "viticulteur"], [/\bnegociateur immobilier\b/g, "conseiller immobilier"], [/\bsecond de cuisine\b/g, "cuisinier"], [/\bcollaborateur comptable\b/g, "comptable"]];
 
 // Mots de tous les jours, pour la recherche seulement : dans une vraie offre, « vendeur » seul ne dit pas de quoi.
 const COURANTS = Object.fromEntries(Object.entries({
@@ -43,7 +47,8 @@ const COURANTS = Object.fromEntries(Object.entries({
   K1708: "policier", K2107: "professeur, prof, enseignant", K2205: "agent d entretien, agent de nettoyage, nettoyage", K2503: "vigile, videur, securite",
   M1604: "assistant", M1607: "secretaire", M1855: "developpeur, developpeur web", N1103: "preparateur", N1110: "logistique", N1105: "docker", N4101: "routier, chauffeur routier", N4105: "chauffeur, livreur",
 }).flatMap(([code, noms]) => noms.split(", ").map((n) => [mots(n).join(" "), code])));
-
+// « vendeur » ou « assistant » seuls restent sans réponse dans une vraie offre.
+const VAGUES = new Set(["vendeur", "assistant", "preparateur", "commercial", "professeur", "enseignant", "ouvrier", "securite", "cuisine", "informatique", "immobilier"].map((x) => mots(x).join(" ")));
 /** Métier tapé dans un champ de recherche : son nom, un mot courant, son début, ou un autre nom qu'on lui donne. */
 export function chercherMetier(saisie) {
   const q = fold(saisie), qm = mots(q).join(" "); if (q.length < 3) return METIERS.find((m) => fold(m.nom) === q) || null;

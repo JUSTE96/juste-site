@@ -138,7 +138,8 @@ Formation
 CACES R489 catégories 1 et 3 (2022)
 Divers
 Permis B` },
-      { nom: "partiel", plafond: false, statuts: ["partielle", ["partielle", "presente"], "absente", "absente"],
+      // Étiquette revue le 24/12/2026 : un CACES R489 catégorie 1 n'autorise pas à conduire un chariot de catégorie 3.
+      { nom: "partiel", plafond: true, statuts: ["absente", ["partielle", "presente"], "absente", "absente"],
         cv: `Théo Caron
 Expériences
 2024 - 2025 Préparateur de commandes, entrepôt Leclerc, Rouen : préparation au scanner, chargement des camions

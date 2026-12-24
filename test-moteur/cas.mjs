@@ -511,6 +511,7 @@ Ponctualité et sens du service.`,
       { re: /2 ans/, niveau: "obligatoire" },
       { re: /adr/, niveau: "atout" },
       { re: /ponctualite/, niveau: "souhaitee" },
+      { re: /carte conducteur/, niveau: ["obligatoire", "souhaitee"], optionnel: true },
     ],
     cvs: [
       { nom: "fort", plafond: false, statuts: ["presente", "presente", "presente", "absente", "presente"],

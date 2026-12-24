@@ -16,12 +16,12 @@ export const STOP = new Set(("les des une un le la de du et en au aux pour par s
 /** Mots d'annonce qui entourent la demande sans la porter : « être à l'aise avec Excel » demande Excel. */
 export const REMPLISSAGE = new Set(("aise notion notions pratique pratiquer utiliser utilisation utilisateur base bases solide solides reel reelle reels reelles vrai vraie parfait parfaite excellent excellente excellentes correct correcte forte fort divers diverses differents differentes environnement contexte tu toi ton ta tes te as es sais savez savoirs connais connaissez aimez aimes aime aimer justifies disposes maitrisez maitrises capable capables apte aptitude aptitudes "
   + "pouvoir peut peux peuvent faut fallait imperativement obligatoirement demande demandee demandes demandees attendu attendue attendus attendues essentiel essentielle essentiels essentielles important importante confirme confirmee confirmes veritable petit petite petits petites deja encore quelques tel telle telles tels jour lie liee lies liees relatif relatifs domaine domaines secteur metier metiers activite "
-  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles").split(/\s+/));
+  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme monde celui celle svp mode traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles").split(/\s+/));
 
 // Même idée sous deux formes : « rigoureux » dans le CV répond à « rigueur » dans l'offre.
 const LEMMES = { rigoureux: "rigueur", rigoureuse: "rigueur", rapide: "rapidite", rapides: "rapidite", souriant: "sourire", souriante: "sourire",
   dynamique: "dynamisme", curieux: "curiosite", curieuse: "curiosite", motive: "motivation", motivee: "motivation",
-  vendeur: "vente", vendeuse: "vente", vendre: "vente", ventes: "vente", vendeurs: "vente", travailler: "travail",
+  vendeur: "vente", vendeuse: "vente", vendre: "vente", vendu: "vente", vends: "vente", ventes: "vente", vendeurs: "vente", travailler: "travail",
   ponctuel: "ponctualite", ponctuelle: "ponctualite", autonome: "autonomie", autonomes: "autonomie", discret: "discretion", discrete: "discretion",
   organise: "organisation", organisee: "organisation", organiser: "organisation", reactif: "reactivite", reactive: "reactivite", patient: "patience", patiente: "patience",
   bienveillant: "bienveillance", bienveillante: "bienveillance", pedagogue: "pedagogie", aimable: "amabilite", polyvalent: "polyvalence", polyvalente: "polyvalence",
@@ -42,6 +42,7 @@ export const racinesDe = (s) => [...new Set(words(s).map(stem))];
 const FAMILLES = [
   [/\bdemenag\w*/, "manutention"],
   [/\b(excel|word|powerpoint|outlook|pack office|suite office|bureautique)\b/, "office pack bureautique informatique"],
+  [/\b(sap|sage|cegid|odoo|navision|divalto|ebp|dynamics|oracle)\b/, "erp"],
   [/\b(salesforce|hubspot|zoho|pipedrive|dynamics)\b/, "crm"],
   [/\b(rh|ressources humaines)\b/, "rh ressources humaines"],
   [/\b(ehpad|geriatri\w*|personnes? agees?|maison de retraite)\b/, "geriatrie ehpad personnes agees"],
@@ -87,6 +88,15 @@ const SYNONYMES = {
   enfance: /\b(jeunes enfants|petite enfance|creches?|micro creches?|puericult\w*|multi accueil|tout petits|bebes?|nourrissons?|maternelles?|atsem)\b/g,
   charcuterie: /\b(charcut\w*|terrines?|pates? (en croute|de campagne|et saucisses?)|saucisses?|boudins?|rillettes?)\b/g,
   personnel: /\b((administration|gestion( administrative)?|dossiers) du personnel|dpae|soldes? de tout compte|contrats? de travail|entrees? et sorties?|adp)\b/g,
+  pelle: /\b(pelles?( a (chenilles|pneus))?|mini ?pelles?|pelleteuses?|pellistes?)\b/g,
+  zinc: /\b(zing\w*|zinc|gouttieres?|noues|solins)\b/g,
+  hauteur: /\b((travail|travaux) en hauteur|harnais|vertige|nacelles?|echafaudages?|cordiste)\b/g,
+  officine: /\b(officine|pharmacies?|pharmaceuti\w*)\b/g,
+  spa: /\b(spas?|thalasso\w*|thalazur|institut de beaute|esthetic\w*)\b/g,
+  garage: /\b(garages?|mecanicien\w* (auto\w*|vl|pl)|centre auto|carrosserie)\b/g,
+  sanitaire: /\b(ambulanc\w*|transports? sanitaires?|vsl|vsav)\b/g,
+  fortinet: /\b(forti\w+)\b/g,
+  scolaire: /\b(scolaires?|ecoles? (primaires?|maternelles?|elementaires?)|colleges?|lycees?|collegiens?|lyceens?)\b/g,
   projet: /\b((conduite|gestion|pilotage|chef\w*|direction|conduire|piloter|gerer)( de| des| du)? projets?|chefferie de projet)\b/g,
   git: /\b(git|github|gitlab)\b/g,
   cyclev: /\b(cycle en v|projets? en v)\b/g,

@@ -5,6 +5,8 @@
 //   questions()    les questions d'entretien que l'offre et l'écart rendent probables
 //   marcheCv()     ce que demandent les offres du moment pour ce métier, et ce que le CV en montre
 import { matchScore } from "./match-score.mjs";
+import { rubriqueCv } from "./lire-cv.mjs";
+import { STOP, REMPLISSAGE, stem, enrichir } from "./mots.mjs";
 
 const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const VIDES = new Set(("les des une pour avec dans sur par aux est sont vous nous votre vos notre nos leur leurs ses son sa "
@@ -28,12 +30,8 @@ export function gains(r) {
   return out;
 }
 
-const TITRES = [
-  ["experience", /^(experiences?( professionnelles?)?|parcours( professionnel)?|emplois?|postes? occupes?)\s*:?$/],
-  ["formation", /^(formations?|diplomes?|etudes|cursus|formation et diplomes?)\s*:?$/],
-  ["competences", /^(competences?( cles| techniques)?|savoir-faire|outils|logiciels|atouts|qualites)\s*:?$/],
-  ["langues", /^langues?\s*:?$/],
-];
+// Le CV peut nommer ses rubriques autrement : « Mes jobs », « Ce que je sais faire », « Logiciels ».
+const MEME = { savoir: "competences", qualites: "competences", permis: "permis" };
 
 /** Points de lisibilité, chacun avec son constat chiffré. */
 export function lisibilite(cv, profil) {
@@ -54,7 +52,7 @@ export function lisibilite(cv, profil) {
       : `Le haut du CV ne reprend pas l'intitulé « ${profil.intitule} ». Si c'est le métier que vous visez et que vous l'avez exercé ou appris, écrivez-le en titre : c'est le premier mot que cherche un logiciel de tri.`);
 
   const trouvees = new Set();
-  for (const l of lignes) { if (l.length > 40) continue; const f = fold(l); for (const [k, re] of TITRES) if (re.test(f)) trouvees.add(k); }
+  for (const l of lignes) { const r = rubriqueCv(l)?.rub; if (r) trouvees.add(MEME[r] || r); }
   const manque = ["experience", "formation", "competences"].filter((k) => !trouvees.has(k));
   const NOMS = { experience: "Expérience", formation: "Formation", competences: "Compétences" };
   ok("rubriques", !manque.length, "Rubriques", !manque.length ? "Expérience, Formation et Compétences sont titrées."
@@ -79,17 +77,22 @@ export function lisibilite(cv, profil) {
   return points;
 }
 
-/** Mots les plus présents dans l'offre (hors mots vides) et ceux qui manquent au CV. */
+/** Mots les plus présents dans l'offre (hors mots vides) et ceux qui manquent au CV, écrits comme dans l'offre. */
 export function motsOffre(offre, cv, max = 14) {
-  const compte = new Map(), forme = new Map();
-  for (const w of mots(offre)) { const r = racine(w); compte.set(r, (compte.get(r) || 0) + 1); if (!forme.has(r) || w.length < forme.get(r).length) forme.set(r, w); }
-  const cvR = new Set(mots(cv).map(racine));
-  const top = [...compte.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, max)
-    .map(([r, n]) => ({ mot: forme.get(r), n, vu: cvR.has(r) }));
+  const compte = new Map(), formes = new Map();
+  for (const brut of String(offre || "").split(/[^\p{L}\p{N}+#]+/u)) {
+    const w = fold(brut); if (w.length < 4 || VIDES.has(w) || STOP.has(w) || REMPLISSAGE.has(w) || /^\d+$/.test(w)) continue;
+    const r = stem(w), mot = brut === brut.toUpperCase() && w.length > 5 ? brut.toLowerCase() : brut.charAt(0).toLowerCase() + brut.slice(1);
+    compte.set(r, (compte.get(r) || 0) + 1); if (!formes.has(r)) formes.set(r, []); formes.get(r).push(brut === brut.toUpperCase() && w.length <= 5 ? brut : mot);
+  }
+  // La forme accentuée passe avant celle des titres en capitales, puis la plus courte.
+  const forme = (l) => [...new Set(l)].sort((a, b) => /[^\x00-\x7F]/.test(b) - /[^\x00-\x7F]/.test(a) || a.length - b.length)[0];
+  const cvS = enrichir(String(cv || "")), top = [...compte.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, max)
+    .map(([r, n]) => ({ mot: forme(formes.get(r)), n, vu: cvS.has(r) }));
   return { mots: top, couverture: top.length ? Math.round((100 * top.filter((m) => m.vu).length) / top.length) : null };
 }
 
-const minus = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+const minus = (t) => (/^\p{Lu}{2}/u.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 /** Questions probables, des plus sûres (un manque obligatoire) aux plus classiques. */
 export function questions(profil, r) {
   const q = [], cs = r?.correspondances || [];

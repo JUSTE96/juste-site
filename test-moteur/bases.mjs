@@ -10,7 +10,7 @@ import { deplier, texteBase, NIVEAUX, lignePour, blancs, insererDansCv, experien
 
 const dossier = new URL("../moteur/bases/", import.meta.url), bases = {};
 for (const f of readdirSync(dossier)) Object.assign(bases, JSON.parse(readFileSync(new URL(f, dossier), "utf8")));
-const remplir = (l) => l.replace(/\[([^\]:]*) : écrivez le vôtre\]/g, (_, t) => t.split(/\s+ou\s+/).pop()).replace(/\[année\] – \[année\]/, "2018 – 2024").replace(/\[année\]/g, "2019").replace(/\[A2, B1, B2, C1\]|\[(B2|C1|A2)[^\]]*\]/g, "C1").replace(/\[[Ll]angues?\]/g, "Anglais").replace(/\[[^\]]*\]/g, "12");
+const remplir = (l) => l.replace(/\[([^\]:]*) : écrivez le vôtre\]/g, (_, t) => { const d = t.split(/\s+ou\s+/).pop(), niv = /^Bac \+\d/.exec(t)?.[0]; return niv && !/bac|bts|but|licence|master/i.test(d) ? `${niv} ${d}` : d; }).replace(/\[année\] – \[année\]/, "2018 – 2024").replace(/\[année\]/g, "2019").replace(/\[A2, B1, B2, C1\]|\[(B2|C1|A2)[^\]]*\]/g, "C1").replace(/\[[Ll]angues?\]/g, "Anglais").replace(/\[[^\]]*\]/g, "12");
 const sans = "Camille Exemple\nExpériences\n2015 – 2016 : bénévole dans une association de quartier, tenue du stand\nCentres d'intérêt\nLecture et randonnée";
 
 const pb = [], bas = [], haut = [];
