@@ -85,6 +85,8 @@ function separerColonnes(lignes) {
 
 /* ---------- découpage ---------- */
 /** Le CV rangé : chaque ligne avec sa rubrique, et les expériences avec leurs dates, leur en-tête et leur texte. */
+// « Jardinerie Gamm Vert, Couzeix » : que des majuscules hors petits mots, c'est un employeur et non une mission.
+const nomPropre = (t) => { const m = String(t).match(/[\p{L}'’]{2,}/gu) || []; return m.length >= 2 && m.length <= 8 && m.every((x) => /^\p{Lu}/u.test(x) || /^(?:de|du|des|la|le|les|et|en|sur|sous|aux?|à|d['’]\p{Lu}.*|l['’]\p{Lu}.*)$/u.test(x)); };
 export function rangerCv(texte) {
   const brutes = separerColonnes(String(texte || "").normalize("NFC").replace(/\t/g, "    ").replace(/\u00a0/g, " ").split(/\r?\n/));
   const L = [], annonce = brutes.some((b) => rubriqueCv(b)?.rub === "experiences"); let rub = null, implicite = false, doux = false, blanc = true, apresTitre = false, tete = 0;   // doux : une rubrique d'une seule ligne ne retient pas les suivantes
@@ -121,7 +123,7 @@ export function rangerCv(texte) {
   if (h < p && L[h].blanc && h > 0 && estPoste(L[h].t) && !estPoste(L[p].d.reste)) for (let k = h; k < p; k++) L[k].rub = "experiences";
 
   const E = L.filter((l) => l.rub === "experiences"), exps = [], mots = (s) => (s.match(/\p{L}{3,}/gu) || []).length;
-  const date = (l) => l.d.spans.length > 0 || (l.d.seule && !l.puce && !l.retrait && mots(l.d.reste) <= 14 && !/\.$/.test(l.t));
+  const date = (l) => l.d.spans.length > 0 || (l.d.seule && !l.puce && !l.retrait && mots(l.d.reste) <= 14 && !/\.$/.test(l.t) && !/%|\bobjectifs?\b|\bmeilleur/i.test(l.t) && (!/\([^)]*\d{4}\)$/.test(l.t) || estPoste(l.t.replace(/\([^)]*\)$/, ""))));
   const D = E.map((l) => date(l) && !/^(dont|y compris)\b/.test(pli(l.t))), seche = (i) => D[i] && !mots(E[i].d.reste), tetes = (l) => !l.puce && !l.retrait && l.t.length <= 90 && !/[.;,]$/.test(l.t);
   const premiere = E.findIndex((_, i) => seche(i)), dateAvant = premiere >= 0 && (premiere === 0 || E[premiere].blanc);
   const pris = new Array(E.length).fill(null);   // en-tête posé sur une autre ligne que la date
@@ -133,6 +135,10 @@ export function rangerCv(texte) {
       else if (apres) { pris[i + 1] = i; if (!estPoste(E[i + 1].t) && i + 2 < E.length && !D[i + 2] && !E[i + 2].blanc && tetes(E[i + 2]) && estPoste(E[i + 2].t)) pris[i + 2] = i; }
     } else if (avant && E[i - 1].blanc && (estPoste(E[i - 1].t) || !estPoste(l.d.reste))) pris[i - 1] = i;
     else if (!estPoste(l.d.reste) && apres && !/\s:\s/.test(l.d.reste) && estPoste(E[i + 1].t) && E[i + 1].t.length <= 70) pris[i + 1] = i;
+    // « Ambulancier        Depuis 05/2021 », puis l'employeur seul sur sa ligne, puis les missions en puces.
+    else if (estPoste(l.d.reste) && apres && !l.puce && !/[,|]|\s[–—-]\s|\bchez\b/.test(l.d.reste) && ((E[i + 2]?.puce && !E[i + 2].blanc) || nomPropre(E[i + 1].t)) && /^[\p{Lu}\d]/u.test(E[i + 1].t) && !/[.;:]$/.test(E[i + 1].t)) pris[i + 1] = i;
+    // « ▪ Cabinet du Dr X, Bron », puis « Assistante dentaire, de janvier 2018 à septembre 2021 » sans puce.
+    else if (estPoste(l.d.reste) && !l.puce && i > 0 && E[i - 1].puce && E[i - 1].blanc && !l.blanc && !D[i - 1] && pris[i - 1] === null && E[i - 1].t.length <= 70) pris[i - 1] = i;
   });
   let cours = null, maison = "";
   E.forEach((l, i) => {
