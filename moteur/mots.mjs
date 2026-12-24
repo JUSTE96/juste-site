@@ -16,7 +16,7 @@ export const STOP = new Set(("les des une un le la de du et en au aux pour par s
 /** Mots d'annonce qui entourent la demande sans la porter : « être à l'aise avec Excel » demande Excel. */
 export const REMPLISSAGE = new Set(("aise notion notions pratique pratiquer utiliser utilisation utilisateur base bases solide solides reel reelle reels reelles vrai vraie parfait parfaite excellent excellente excellentes correct correcte forte fort divers diverses differents differentes environnement contexte tu toi ton ta tes te as es sais savez savoirs connais connaissez aimez aimes aime aimer justifies disposes maitrisez maitrises capable capables apte aptitude aptitudes "
   + "pouvoir peut peux peuvent faut fallait imperativement obligatoirement demande demandee demandes demandees attendu attendue attendus attendues essentiel essentielle essentiels essentielles important importante confirme confirmee confirmes veritable petit petite petits petites deja encore quelques tel telle telles tels jour lie liee lies liees relatif relatifs domaine domaines secteur metier metiers activite "
-  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme monde celui celle svp mode traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles").split(/\s+/));
+  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme monde celui celle svp mode traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles difficulte difficultes evidement quelqu rdv couramment vraiment utilisez utilises habitude habitudes partie non").split(/\s+/));
 
 // Même idée sous deux formes : « rigoureux » dans le CV répond à « rigueur » dans l'offre.
 const LEMMES = { rigoureux: "rigueur", rigoureuse: "rigueur", rapide: "rapidite", rapides: "rapidite", souriant: "sourire", souriante: "sourire",
@@ -26,7 +26,7 @@ const LEMMES = { rigoureux: "rigueur", rigoureuse: "rigueur", rapide: "rapidite"
   organise: "organisation", organisee: "organisation", organiser: "organisation", reactif: "reactivite", reactive: "reactivite", patient: "patience", patiente: "patience",
   bienveillant: "bienveillance", bienveillante: "bienveillance", pedagogue: "pedagogie", aimable: "amabilite", polyvalent: "polyvalence", polyvalente: "polyvalence",
   gerer: "gestion", gere: "gestion", gestionnaire: "gestion", conduire: "conduite", conducteur: "conduite", conductrice: "conduite", conduis: "conduite", rediger: "redaction", redige: "redaction", redactionnel: "redaction", redactionnelles: "redaction",
-  livrer: "livraison", livreur: "livraison", livreuse: "livraison", livraisons: "livraison", peintre: "peinture", peindre: "peinture", lire: "lecture", lis: "lecture", ecrire: "ecriture", ecrit: "ecriture", ecrits: "ecriture",
+  livrer: "livraison", livreur: "livraison", livreuse: "livraison", livraisons: "livraison", peintre: "peinture", peindre: "peinture", lire: "lecture", lis: "lecture", lisez: "lecture", ecrire: "ecriture", ecrit: "ecriture", ecrits: "ecriture",
   souder: "soudure", soudeur: "soudure", soudeuse: "soudure", soudage: "soudure", soudures: "soudure", nettoyer: "nettoyage", encadrer: "encadrement", encadre: "encadrement", coiffeur: "coiffure", coiffeuse: "coiffure", coiffer: "coiffure",
   boucher: "boucherie", bouchere: "boucherie", boulanger: "boulangerie", boulangere: "boulangerie", patissier: "patisserie", patissiere: "patisserie", cuisinier: "cuisine", cuisiniere: "cuisine",
   accompagner: "accompagnement", accompagne: "accompagnement", former: "formation", formateur: "formation", formatrice: "formation", animer: "animation", animateur: "animation", animatrice: "animation", anime: "animation",
@@ -41,7 +41,7 @@ export const racinesDe = (s) => [...new Set(words(s).map(stem))];
 
 const FAMILLES = [
   [/\bdemenag\w*/, "manutention"],
-  [/\b(excel|word|powerpoint|outlook|pack office|suite office|bureautique)\b/, "office pack bureautique informatique"],
+  [/\b(excel|word|powerpoint|outlook|pack office|suite office|bureautique)\b/, "office pack bureautique informatique =ordinateur"],
   [/\b(sap|sage|cegid|odoo|navision|divalto|ebp|dynamics|oracle)\b/, "erp"],
   [/\b(salesforce|hubspot|zoho|pipedrive|dynamics)\b/, "crm"],
   [/\b(rh|ressources humaines)\b/, "rh ressources humaines"],
@@ -65,6 +65,12 @@ const FAMILLES = [
   [/\b(guard|securite|gardiennage|agent de prevention|rondes?|cnaps|ssiap|portier|videur)\b/, "securite surveillance gardiennage"],
 ];
 const SYNONYMES = {
+  eurocode: /\b(eurocodes?( \d)?|ec ?[2-8])\b/g,
+  integration: /\b(integration continue|ci ?\/ ?cd|gitlab ci|github actions|jenkins|fastlane)\b/g,
+  hotellerie: /\b(hotels?|hotellerie|hotelier\w*|gouvernant\w*|femme de chambre|valet de chambre)\b/g,
+  douane: /\b(douan\w*|dedouan\w*|incoterms?|eur ?1|transit(aires?)?)\b/g,
+  ordinateur: /\b(ordis?|ordinateurs?|l informatique|outils? informatiques?|(outils? )?bureautiques?)\b/g,
+  epi: /\b(epi|equipements? de protection|gilet|chaussures de securite|casque|harnais)\b/g,
   proprete: /\b(nettoy\w*|menages?|entretien des (locaux|bureaux|surfaces|chambres|parties communes)|proprete|bio ?nettoyage|agent\w* d entretien|agent\w* de (service|proprete)|hygiene des locaux|technicien\w* de surface|femme de (menage|chambre)|autolaveuse|monobrosse)\b/g,
   caisse: /\b(encaiss\w*|(tenue |gestion |hote\w* )?(de |d )?(la )?caisse|caissi\w*)\b/g,
   rayon: /\b(mise en rayons?|mettre en rayons?|reassort\w*|facing|approvisionnement (des|du) rayons?|remplissage (des|du) rayons?|rayons?)\b/g,
@@ -72,7 +78,7 @@ const SYNONYMES = {
   charges: /\b(port(er)? (de |des )?charges( lourdes)?|charges lourdes|manutention\w*|portage)\b/g,
   picking: /\b(picking|preparat\w* (et \w+ )?de(s)? commandes?)\b/g,
   chariot: /\b(caristes?|chariots?( elevateurs?)?|gerbeurs?|mat retractable)\b/g,
-  equipe: /\b(manag\w*|encadrement|encadr\w*|chef\w* d equipe|responsable d equipe|equipe de \d+|(animation|gestion|direction) d (une )?equipe)\b/g,
+  equipe: /\b(manag\w*|encadrement|encadr\w*|chef\w* d equipe|responsable d equipe|equipe de \d+|(animation|gestion|direction|animer|coordonner|coordination|diriger|motiver) (et \w+ )?(d |l |une |des |les |mes )*equipes?)\b/g,
   redaction: /\b(redact\w*|redig\w*|ecrits? professionnels?|notes? de synthese|notes? d incidents?|rapports?|comptes? rendus?|courriers?|syntheses?|expression ecrite)\b/g,
   client: /\b(relations? clients?|service clients?|contacts? clients?|clients?|clientele|clientes?|sav|(contact|accueil|relation)( avec)?( du| le| de)? public)\b/g,
   paie: /\b(paie|paye|bulletins? de salaire|silae|dsn|variables de paie)\b/g,
@@ -154,7 +160,7 @@ export const sensDe = (f) => { const s = new Set(); for (const [k, re] of Object
 const memo = (fn) => { const m = new Map(); return (t) => { const k = String(t || ""); let v = m.get(k); if (v === undefined) { if (m.size > 3000) m.clear(); m.set(k, v = fn(k)); } return v; }; };
 export const enrichir = memo((texte) => {
   const s = new Set(racinesDe(texte)), t = fold(texte);
-  for (const [re, mots] of FAMILLES) if (re.test(t)) mots.split(" ").forEach((w) => s.add(stem(w)));
+  for (const [re, mots] of FAMILLES) if (re.test(t)) mots.split(" ").forEach((w) => s.add(w[0] === "=" ? w : stem(w)));
   for (const k of sensDe(t)) s.add("=" + k);
   return s;
 });
