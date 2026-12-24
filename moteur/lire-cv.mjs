@@ -88,6 +88,7 @@ function separerColonnes(lignes) {
 /** Le CV rangé : chaque ligne avec sa rubrique, et les expériences avec leurs dates, leur en-tête et leur texte. */
 // « Jardinerie Gamm Vert, Couzeix » : que des majuscules hors petits mots, c'est un employeur et non une mission.
 const nomPropre = (t) => { const m = String(t).match(/[\p{L}'’]{2,}/gu) || []; return m.length >= 2 && m.length <= 8 && m.every((x) => /^\p{Lu}/u.test(x) || /^(?:de|du|des|la|le|les|et|en|sur|sous|aux?|à|d['’]\p{Lu}.*|l['’]\p{Lu}.*)$/u.test(x)); };
+const mots0 = (s) => (String(s || "").match(/\p{L}{3,}/gu) || []).length;
 export function rangerCv(texte) {
   const brutes = separerColonnes(String(texte || "").normalize("NFC").replace(/\t/g, "    ").replace(/\u00a0/g, " ").replace(/^#{1,4}\s+/gm, "").replace(/\*\*/g, "").split(/\r?\n/));
   const L = [], annonce = brutes.some((b) => rubriqueCv(b)?.rub === "experiences"); let rub = null, implicite = false, doux = false, blanc = true, apresTitre = false, tete = 0;   // doux : une rubrique d'une seule ligne ne retient pas les suivantes
@@ -121,7 +122,7 @@ export function rangerCv(texte) {
   for (let i = L.length - 1; i >= 0; i--) if (L[i].rub === "suite") L[i].rub = L[i + 1]?.rub === "experiences" && !L[i + 1].blanc ? "experiences" : "divers";
   // La ligne non datée qui touche la première période, quand le CV n'a pas de titres de rubriques, est l'intitulé du poste.
   const p = L.findIndex((l) => l.rub === "experiences"); let h = p; while (h > 1 && p - h < 2 && !L[h].blanc && L[h - 1].rub === "tete") h--;
-  if (h < p && L[h].blanc && h > 0 && estPoste(L[h].t) && !estPoste(L[p].d.reste)) for (let k = h; k < p; k++) L[k].rub = "experiences";
+  if (h < p && L[h].blanc && h > 0 && (estPoste(L[h].t) || (p - h === 2 && !mots0(L[p].d.reste) && estPoste(L[p - 1].t))) && !estPoste(L[p].d.reste)) for (let k = h; k < p; k++) L[k].rub = "experiences";
 
   const E = L.filter((l) => l.rub === "experiences"), exps = [], mots = (s) => (s.match(/\p{L}{3,}/gu) || []).length;
   const enTeteDatee = (l) => !l.puce && l.d.seule && /^(?:ete |hiver |printemps |automne |saison (?:d \w+ )?)?(?:19|20)\d\d\b[^a-z]{0,3}(?:\([^)]*\))?\s*:/.test(pli(l.t)) && estPoste(l.d.reste);

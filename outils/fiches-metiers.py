@@ -14,7 +14,7 @@ from typographie import desserrer
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
-V_PAGES = "16"          # pages.css?v=… (à garder égal à celui des autres pages)
+V_PAGES = "17"          # pages.css?v=… (à garder égal à celui des autres pages)
 V_OFFRES = "2"          # offres.js?v=…
 V_FICHE_CV = "1"        # fiche-cv.js?v=…
 V_MODELES_CV = "3"      # modeles-cv.css?v=… (à garder égal à celui de modeles.html)

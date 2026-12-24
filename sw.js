@@ -1,6 +1,6 @@
 // JusteCV — service worker : réseau d'abord, copie gardée en secours quand il n'y a pas de connexion.
-const CACHE = "justecv-v11";
-const SOCLE = ["./", "atelier.html", "modeles.html", "suivi.html", "guides.html", "juste.css?v=15", "accueil.css?v=3", "pages.css?v=16", "nuit.css?v=3", "modeles-cv.css?v=3", "nuit.js?v=5", "appli.js?v=1", "assets/icones.svg",
+const CACHE = "justecv-v12";
+const SOCLE = ["./", "atelier.html", "modeles.html", "suivi.html", "guides.html", "juste.css?v=15", "accueil.css?v=3", "pages.css?v=17", "nuit.css?v=3", "modeles-cv.css?v=3", "nuit.js?v=5", "appli.js?v=1", "assets/icones.svg",
   "fonts/lora-latin-wght-normal.woff2", "fonts/schibsted-grotesk-latin-wght-normal.woff2"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SOCLE)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

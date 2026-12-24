@@ -21,8 +21,8 @@ const SAUVE = "juste.modele.v2", PASSE = "juste.atelier";
 /* ---------- lecture du texte d'un CV ---------- */
 /* ---------- état ---------- */
 const PRESETS = {
-  aere: { marge: 20, lh: 1.55, gap: 1.6, gapExp: 1.0, taille: 10.5 },
-  equilibre: { marge: 17, lh: 1.45, gap: 1.25, gapExp: .8, taille: 10 },
+  aere: { marge: 20, lh: 1.42, gap: 1.8, gapExp: 1.2, taille: 10.5 },
+  equilibre: { marge: 17, lh: 1.42, gap: 1.25, gapExp: .8, taille: 10 },
   serre: { marge: 12, lh: 1.3, gap: .85, gapExp: .5, taille: 9.5 },
 };
 // accent et police vides : ceux du modèle. auto : l'espacement suit le texte pour remplir une page sans la dépasser.

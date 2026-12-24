@@ -277,7 +277,7 @@ export function habiller(el, m, r = {}) {
 
 /* ---------- remplir la page ---------- */
 export const A4 = 297 * 96 / 25.4;   // hauteur d'une page A4 en pixels CSS
-const SERRE = { marge: 11, lh: 1.24, gap: .7, gapExp: .4, taille: 8.75 }, NORMAL = { marge: 17, lh: 1.45, gap: 1.25, gapExp: .8, taille: 10 }, AERE = { marge: 19, lh: 1.6, gap: 2.1, gapExp: 1.35, taille: 11 };
+const SERRE = { marge: 11, lh: 1.24, gap: .7, gapExp: .4, taille: 8.75 }, NORMAL = { marge: 17, lh: 1.42, gap: 1.25, gapExp: .8, taille: 10 }, AERE = { marge: 19, lh: 1.42, gap: 2.4, gapExp: 1.7, taille: 11 };
 const PAS = { marge: 1, lh: .01, gap: .05, gapExp: .05, taille: .25 };
 export const espacer = (el, r) => { for (const [k, v] of Object.entries({ "--taille": r.taille + "pt", "--marge": r.marge + "mm", "--lh": r.lh, "--gap": r.gap + "em", "--gap-exp": r.gapExp + "em" })) el.style.setProperty(k, v); };
 /** Hauteur comptée sur le papier : sans les champs vides ni les outils, qui ne s'impriment pas. */

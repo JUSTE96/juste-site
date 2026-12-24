@@ -758,7 +758,7 @@ mark.blanc { background: #ffe9b8; color: #6b4200; padding: 0 .15em; border-radiu
 .cv-exp-tete strong { font-size: 1.06em; }
 .cv-lieu { color: var(--doux); }
 .cv-exp-tete time { margin-left: auto; color: var(--doux); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .95em; }
-.cv-puces { line-height: calc(var(--lh) + .2); }
+.cv-puces { line-height: var(--lh); }
 
 /* Outils d'écran (jamais imprimés) */
 .feuille .outil { font: 600 11px/1 "Schibsted Grotesk", Arial, sans-serif; color: #535a78; background: #f4f1ea; border: 1px dashed #c9c3b8; border-radius: 6px; cursor: pointer; }
