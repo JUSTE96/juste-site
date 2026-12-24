@@ -16,7 +16,7 @@ export const STOP = new Set(("les des une un le la de du et en au aux pour par s
 /** Mots d'annonce qui entourent la demande sans la porter : « être à l'aise avec Excel » demande Excel. */
 export const REMPLISSAGE = new Set(("aise notion notions pratique pratiquer utiliser utilisation utilisateur base bases solide solides reel reelle reels reelles vrai vraie parfait parfaite excellent excellente excellentes correct correcte forte fort divers diverses differents differentes environnement contexte tu toi ton ta tes te as es sais savez savoirs connais connaissez aimez aimes aime aimer justifies disposes maitrisez maitrises capable capables apte aptitude aptitudes "
   + "pouvoir peut peux peuvent faut fallait imperativement obligatoirement demande demandee demandes demandees attendu attendue attendus attendues essentiel essentielle essentiels essentielles important importante confirme confirmee confirmes veritable petit petite petits petites deja encore quelques tel telle telles tels jour lie liee lies liees relatif relatifs domaine domaines secteur metier metiers activite "
-  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme monde celui celle svp mode traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles difficulte difficultes evidement quelqu rdv couramment vraiment utilisez utilises habitude habitudes partie non").split(/\s+/));
+  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme monde celui celle svp mode traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles difficulte difficultes evidement quelqu rdv couramment vraiment utilisez utilises habitude habitudes partie non souvent toujours ideal ideale ecris maison faites fais preuve servir limiter reglementation").split(/\s+/));
 
 // Même idée sous deux formes : « rigoureux » dans le CV répond à « rigueur » dans l'offre.
 const LEMMES = { rigoureux: "rigueur", rigoureuse: "rigueur", rapide: "rapidite", rapides: "rapidite", souriant: "sourire", souriante: "sourire",
@@ -65,6 +65,18 @@ const FAMILLES = [
   [/\b(guard|securite|gardiennage|agent de prevention|rondes?|cnaps|ssiap|portier|videur)\b/, "securite surveillance gardiennage"],
 ];
 const SYNONYMES = {
+  langagec: /\b(langages? c|c embarque|embarque en c|(maitrise|developpement|programmation|notions|bases) (du|en|de) c)(?![\w' .+#-])|\blangages? ?: ?c\b|[,:(] ?c, ?c\+\+|\bc ?(\/|et) ?c\+\+/g,
+  immeuble: /\b(gardien\w* d (immeubles?|une? residence)|gardiennage d immeubles?|concierges?)\b/g,
+  betail: /\b(betes|animaux|troupeaux?|vaches?|bovins?|elevages?|betail|eleveurs?)\b/g,
+  traite: /\b((la|de|salle de|robot de|a la) traites?|traire|(deja|sais|savoir) (trait|traire))\b/g,
+  conflits: /\b(conflits?|desescalade|mediation|tensions?|agressi(f|fs|ve|ves|vite|ons?)|incivilites?)\b/g,
+  texte: /\b(traitements? de textes?|word|libre ?office|open ?office|google docs)\b/g,
+  tao: /\b(tao|trados|memoq|wordfast|multiterm)\b/g,
+  precarite: /\b((publics?|personnes) (eloigne\w*|fragil\w*|vulnerab\w*|precai\w*|en (grande )?difficultes?)( de l emploi)?|insertion( professionnelle| sociale)?|rsa|precarite|sans abri|chrs|iae)\b/g,
+  sourcing: /\b(sourc(er|ing)|cvtheques?|chass(e|er) (de tetes|sur linkedin)|linkedin recruiter|approche directe)\b/g,
+  delai: /\b(delais?|echeances?|dates? limites?)\b/g,
+  btob: /\b(b ?(to|2) ?b|(clients?|clientele|cible|marche) (professionnel\w*|pros?|entreprises?)|aux (pros|professionnels|entreprises)|a des (pros|professionnels)|grands comptes)\b/g,
+  ratios: /\b(food ?cost|ratios? matieres?|couts? matieres?)\b/g,
   eurocode: /\b(eurocodes?( \d)?|ec ?[2-8])\b/g,
   integration: /\b(integration continue|ci ?\/ ?cd|gitlab ci|github actions|jenkins|fastlane)\b/g,
   hotellerie: /\b(hotels?|hotellerie|hotelier\w*|gouvernant\w*|femme de chambre|valet de chambre)\b/g,
@@ -79,7 +91,7 @@ const SYNONYMES = {
   picking: /\b(picking|preparat\w* (et \w+ )?de(s)? commandes?)\b/g,
   chariot: /\b(caristes?|chariots?( elevateurs?)?|gerbeurs?|mat retractable)\b/g,
   equipe: /\b(manag\w*|encadrement|encadr\w*|chef\w* d equipe|responsable d equipe|equipe de \d+|(animation|gestion|direction|animer|coordonner|coordination|diriger|motiver) (et \w+ )?(d |l |une |des |les |mes )*equipes?)\b/g,
-  redaction: /\b(redact\w*|redig\w*|ecrits? professionnels?|notes? de synthese|notes? d incidents?|rapports?|comptes? rendus?|courriers?|syntheses?|expression ecrite)\b/g,
+  redaction: /\b(redact\w*|redig\w*|ecrits? professionnels?|notes? de synthese|notes? d incidents?|rapports?|comptes? rendus?|rendre compte( par ecrit)?|courriers?|syntheses?|expression ecrite)\b/g,
   client: /\b(relations? clients?|service clients?|contacts? clients?|clients?|clientele|clientes?|sav|(contact|accueil|relation)( avec)?( du| le| de)? public)\b/g,
   paie: /\b(paie|paye|bulletins? de salaire|silae|dsn|variables de paie)\b/g,
   bilan: /\b(bilans?|liasses?( fiscales?)?|clotures?( comptables?| mensuelles?| annuelles?)?)\b/g,
@@ -122,7 +134,7 @@ const SYNONYMES = {
   hotel: /\b(pms|opera|mews|fidelio|protel|logiciels? hoteliers?)\b/g,
   entrepot: /\b(wms|(logiciels? de )?gestion d entrepot|reflex|infolog|manhattan)\b/g,
   scan: /\b(scan\w*|douchettes?|pda|terminal (de scan|embarque|portable)|flasher)\b/g,
-  frigo: /\b(frigo\w*|froid|temperature dirigee|chaine du froid)\b/g,
+  frigo: /\b(frigo\w*|froid|temperature dirigee|chaine du froid|relev\w* (de|des) temperatures?)\b/g,
   loin: /\b(decouch\w*|longue distance|national|international|nuits? a l hotel|deplacements?)\b/g,
   articule: /\b(semi( remorque)?s?|spl|super lourds?|ensemble articule|ensemble routier)\b/g,
   plans: /\b((lecture|lire|lis) (de |des |les |d )?(plans?|isos?|isometri\w*)( isometri\w*| d execution)?|plans? (d execution|isometri\w*|techniques?))\b/g,
