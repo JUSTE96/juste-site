@@ -70,7 +70,7 @@
 .questions-entretien b { font-weight: 500; }
 .questions-entretien span { font-size: .9rem; color: var(--s-doux, #5d6072); }
 html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .plan .cas:has(textarea, select)) { background: #ffffff0d; }
-@media print { .approfondi { break-before: page; } .offres-atelier, .plan .cas { display: none; } }
+@media print { .approfondi { break-before: page; } .offres-atelier, .plan .cas, .plan-dit, [data-dedire] { display: none; } }
 /* condition pratique que le CV ne dit pas : ni oui ni non */
 .statut.confirmer { color: var(--s-doux, #5d6072); }
 html[data-nuit] .statut.confirmer { color: #b9bfd6; }

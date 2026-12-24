@@ -41,6 +41,8 @@ export const racinesDe = (s) => [...new Set(words(s).map(stem))];
 
 const FAMILLES = [
   [/\bdemenag\w*/, "manutention"],
+  [/\basvp\b/, "surveillance securite"],
+  [/\bnatation scolaire|\b(cours|lecons?) (de natation|d aqua\w+)/, "enseignement enfants natation"],
   [/\b(chef\w*(?! (de (rang|partie|projets?|chantier|cuisine|produits?)|d (equipe|atelier)))|responsable)\b/, "chef responsable"],
   [/\b(epi|equipements? de protection|gilet|chaussures de securite|casque|securite)\b/, "=consignes"],
   [/\b(excel|word|powerpoint|outlook|pack office|suite office|bureautique)\b/, "office pack bureautique informatique =ordinateur"],
@@ -69,6 +71,9 @@ const FAMILLES = [
 const SYNONYMES = {
   depinfo: /\b((depann\w*|repar\w*) (et \w+ )?(de |d |un |des |les |l )?(ordinateurs?|pc|telephones?|smartphones?|imprimantes?|materiel informatique)|(technicien\w*|assistance|support|maintenance|depannage) (informatique|de proximite|support|utilisateurs?|bureautique)|help ?desk|hotline informatique)\b/g,
   logicielofficine: /\b(lgpi|winpharma|pharmagest|smart ?rx|leo officine|logiciels? d officine)\b/g,
+  cordes: /\b(cordistes?|travaux? (en hauteur )?sur cordes?|acces (sur )?cordes?|catc)\b/g,
+  couture: /\b(coutur\w*|metiers de la mode|piqueu(se|r)s?( plate)?|surjet\w*|modelis(te|me)\w*|retouch(es|euses?|eurs?)|patronnage|confection textile|en confection|confection de (vetements?|robes?|sacs?|costumes?|rideaux))\b/g,
+  coderoute: /\b(code de la route|verbalis\w*|contraventions?|auto.?ecole|securite routiere)\b/g,
   tig: /\b(tig|(procede )?141)\b/g,
   isometrique: /\b((plans?|schemas?|lecture d|lecture de plans?) (iso(metriques?)?)|isometriques?|isos?(?= du bureau))\b/g,
   etatcivil: /\b(etat civil|actes? (de |d )?(naissances?|deces|mariage|etat civil)|livrets? de famille|filiation|pacs|publication des bans|reconnaissances? .{0,12}deces)\b/g,
@@ -159,7 +164,7 @@ const SYNONYMES = {
   caisse: /\b(encaiss\w*|(tenue |gestion |hote\w* )?(de |d )?(la )?caisse|caissi\w*)\b/g,
   rayon: /\b(mise en rayons?|mettre en rayons?|reassort\w*|facing|approvisionnement (des|du) rayons?|remplissage (des|du) rayons?|rayons?)\b/g,
   accueil: /\b(accueil\w*|standard( telephonique)?|receptionn?istes?|reception(?! (de|des|du) (marchandises?|livraisons?|commandes?|colis|stocks?|chantiers?))|renseign\w* (le |les |des |aux |la )?(clients?|clientele|public|visiteurs?|usagers?|patients?))\b/g,
-  charges: /\b(port(er)? (de |des )?charges( lourdes)?|charges lourdes|manutention\w*|portage)\b/g,
+  charges: /\b(port(er)? (de |des )?charges( lourdes)?|charges lourdes|manutention\w*|portage|(cartons|sacs|colis) de \d+ ?kg)\b/g,
   picking: /\b(picking|preparat\w* (et \w+ )?de(s)? commandes?)\b/g,
   chariot: /\b(caristes?|chariots?( elevateurs?)?|gerbeurs?|mat retractable)\b/g,
   equipe: /\b(manag\w*|(repartition|repartir|supervision|superviser|controle|suivi) (et (le )?\w+ )?(du |de |le )?travail (de|d|des)|encadrement|encadr\w*|chef\w* d equipe|responsable d equipe|equipe de \d+|(animation|gestion|direction|animer|coordonner|coordination|diriger|motiver) (et \w+ )?(d |l |une |des |les |mes )*equipes?)\b/g,
@@ -180,7 +185,7 @@ const SYNONYMES = {
   personnel: /\b((administration|gestion( administrative)?|dossiers) du personnel|dpae|soldes? de tout compte|contrats? de travail|entrees? et sorties?|adp)\b/g,
   pelle: /\b(pelles?( a (chenilles|pneus))?|mini ?pelles?|pelleteuses?|pellistes?)\b/g,
   zinc: /\b(zing\w*|zinc|gouttieres?|noues|solins)\b/g,
-  hauteur: /\b((travail|travaux) en hauteur|harnais|vertige|nacelles?|echafaudages?|cordiste)\b/g,
+  hauteur: /\b((travail|travaux) en hauteur|harnais|vertige|nacelles?|echafaudages?)\b/g,
   officine: /\b(officine|pharmacies?|pharmaceuti\w*)\b/g,
   spa: /\b(spas?|thalasso\w*|thalazur|institut de beaute|esthetic\w*)\b/g,
   garage: /\b(garages?|mecanicien\w* (auto\w*|vl|pl)|centre auto|carrosserie)\b/g,
