@@ -14,6 +14,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const NIVEAU = { obligatoire: "Obligatoire", souhaitee: "Souhaitée", atout: "Atout" };
 const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent" };
+// Une condition pratique (horaires, déplacements) que le CV ne dit pas : à confirmer, et elle ne compte pas dans le score.
+const nomStatut = (c) => (c.horsScore ? "À confirmer" : STATUT[c.statut]), classeStatut = (c) => (c.horsScore ? "confirmer" : c.statut);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aller = (el) => { el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
 
@@ -326,15 +328,16 @@ const POIDS = { obligatoire: 3, souhaitee: 2, atout: 1 };
 const cite = (t) => `« ${t} »`;
 function phraseDeTete(r) {
   const cs = r.correspondances, elim = cs.filter((c) => c.eliminatoire && c.statut === "absente");
-  const oblig = cs.filter((c) => c.niveau === "obligatoire" && c.statut === "absente").length;
+  const oblig = cs.filter((c) => c.niveau === "obligatoire" && c.statut === "absente" && !c.horsScore).length;
   if (elim.length === 1) return `Un critère éliminatoire manque : ${cite(elim[0].texte)}. C'est le premier point du plan.`;
   if (elim.length > 1) return `${elim.length} critères éliminatoires manquent : ${elim.map((c) => cite(c.texte)).join(", ")}. Ce sont les premiers points du plan.`;
   if (oblig) return `Il manque ${oblig} exigence${oblig > 1 ? "s" : ""} obligatoire${oblig > 1 ? "s" : ""}.`;
   if (!r.plan.length) return "Toutes les exigences sont visibles dans votre CV.";
-  const n = r.plan.length;
+  const aFaire = r.plan.filter((p) => !p.horsScore), n = aFaire.length;
+  if (!n) return "Rien ne manque dans votre CV. Il reste une condition pratique à confirmer.".replace("une condition pratique", r.plan.length > 1 ? `${r.plan.length} conditions pratiques` : "une condition pratique");
   // Un éliminatoire seulement « en partie » : rien de rassurant, le seul décompte (il est le premier point du plan).
   if (cs.some((c) => c.eliminatoire && c.statut === "partielle")) return `${n} point${n > 1 ? "s" : ""} à travailler.`;
-  const autres = r.plan.every((p) => p.niveau !== "obligatoire");
+  const autres = aFaire.every((p) => p.niveau !== "obligatoire");
   return `Aucune exigence obligatoire ne manque. ${n} point${n > 1 ? "s" : ""}${autres ? ` souhaité${n > 1 ? "s" : ""} ou atout${n > 1 ? "s" : ""}` : ""} à travailler.`;
 }
 
@@ -345,17 +348,18 @@ function afficherEcart(r, avant = null) {
   const sAvant = avant?.score;
   $("e-avant").hidden = !(s && sAvant);
   $("e-avant").textContent = s && sAvant ? `Mesure précédente : ${sAvant.score} %` : "";
-  const statutAvant = new Map((avant?.correspondances || []).map((c) => [c.id, c.statut]));
+  const statutAvant = new Map((avant?.correspondances || []).map((c) => [c.id, c]));
   const etat = (c) => {
-    const st = `<span class="statut ${c.statut}">${STATUT[c.statut]}</span>`, a = statutAvant.get(c.id);
-    return a && a !== c.statut ? `<span class="etat">${st}<small class="avant">avant : ${STATUT[a]}</small></span>` : st;
+    const st = `<span class="statut ${classeStatut(c)}">${nomStatut(c)}</span>`, a = statutAvant.get(c.id);
+    return a && a.statut !== c.statut ? `<span class="etat">${st}<small class="avant">avant : ${nomStatut(a)}</small></span>` : st;
   };
+  const confirmer = r.correspondances.filter((c) => c.horsScore).length;
   $("e-jauge").style.width = s ? `${s.score}%` : "0";
   $("e-detail").innerHTML = `<strong class="detail-tete">${esc(phraseDeTete(r))}</strong> ` + (s
-    ? `${s.presentes} présente${s.presentes > 1 ? "s" : ""}, ${s.partielles} en partie, ${s.absentes} absente${s.absentes > 1 ? "s" : ""} sur ${s.total} exigences.${s.eliminatoires ? ` <b>Score plafonné à 49 %</b> : un critère éliminatoire manque.` : ""}`
+    ? `${s.presentes} présente${s.presentes > 1 ? "s" : ""}, ${s.partielles} en partie, ${s.absentes} absente${s.absentes > 1 ? "s" : ""} sur ${s.total} exigences.${s.eliminatoires ? ` <b>Score plafonné à 49 %</b> : un critère éliminatoire manque.` : ""}${confirmer ? ` ${confirmer} condition${confirmer > 1 ? "s" : ""} pratique${confirmer > 1 ? "s" : ""} à confirmer, hors score.` : ""}`
     : "L'offre contient moins de trois exigences claires : le pourcentage ne serait pas fiable, voici seulement le détail.");
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
-  $("e-jalons").innerHTML = r.correspondances.map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
+  $("e-jalons").innerHTML = r.correspondances.filter((c) => !c.horsScore).map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
   $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}</li>`).join("");
   const commune = phraseCommune(r.plan), g = gains(r);
   r.gains = g;
@@ -574,7 +578,7 @@ function texteDuPlan() {
   if (!dernier) return "";
   const s = dernier.score, l = [...(fictifMesure ? ["CV d'exemple : une personne fictive, pour voir le résultat."] : []),
     `JusteCV : ${profil.intitule}`, s ? `Profil cible couvert à ${s.score} %` : "Détail par exigence", ""];
-  dernier.correspondances.forEach((c) => l.push(`[${STATUT[c.statut]}] ${c.texte}`));
+  dernier.correspondances.forEach((c) => l.push(`[${nomStatut(c)}] ${c.texte}`));
   if (dernier.plan.length) {
     const commune = phraseCommune(dernier.plan);
     l.push("", "Le plan", `Déjà fait ? ${commune}`);

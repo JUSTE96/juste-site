@@ -10,7 +10,7 @@ export const ELIMINATORY_CAP = 49;
 
 /** { score, total, presentes, partielles, absentes } ou null si trop peu d'exigences. */
 export function matchScore(correspondances) {
-  const items = (correspondances || []).filter((c) => c && WEIGHTS[c.exigence] && c.statut in CREDIT);
+  const items = (correspondances || []).filter((c) => c && !c.horsScore && WEIGHTS[c.exigence] && c.statut in CREDIT);
   if (items.length < MIN_ITEMS) return null;
   let possible = 0, earned = 0;
   for (const c of items) { possible += WEIGHTS[c.exigence]; earned += WEIGHTS[c.exigence] * CREDIT[c.statut]; }

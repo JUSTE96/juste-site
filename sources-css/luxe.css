@@ -124,7 +124,7 @@ p { max-width: 62ch; }
 .poids { font: 500 .78rem/1 var(--titre); font-stretch: 115%; color: var(--acier); white-space: nowrap; }
 .statut { font: 500 .8rem/1 var(--titre); font-stretch: 112%; white-space: nowrap; display: inline-flex; align-items: center; gap: .45rem; }
 .statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.statut.presente { color: var(--vert); } .statut.partielle { color: var(--ambre); } .statut.absente { color: var(--corail); }
+.statut.presente { color: var(--vert); } .statut.partielle { color: var(--ambre); } .statut.confirmer { color: var(--acier); } .statut.absente { color: var(--corail); }
 @media (max-width: 860px) { .vitrine { grid-template-columns: 1fr; } .vitrine > section + section { border-left: 0; border-top: 1px solid var(--trait); } }
 
 /* la règle */

@@ -675,14 +675,15 @@ export function ecart(profil, cvTexte) {
   });
 
   // Une condition pratique que le CV ne dit pas (horaires, déplacements) reste à confirmer : elle ne fait pas baisser le score.
-  const score = matchScore(correspondances.filter((c) => !(c.categorie === "condition" && c.statut === "absente"))) || matchScore(correspondances);
+  for (const c of correspondances) c.horsScore = c.categorie === "condition" && c.statut === "absente" && !c.note.startsWith("Votre CV");
+  const score = matchScore(correspondances) || matchScore(correspondances.map((c) => ({ ...c, horsScore: false })));
   const plan = correspondances.filter((c) => c.statut !== "presente").map((c) => ({
-    id: c.id, texte: c.texte, statut: c.statut, niveau: c.niveau, eliminatoire: c.eliminatoire,
+    id: c.id, texte: c.texte, statut: c.statut, niveau: c.niveau, eliminatoire: c.eliminatoire, horsScore: c.horsScore,
     siDejaFait: dejaFait(c),
     sinon: piste(c),
   }));
   const poids = { obligatoire: 0, souhaitee: 1, atout: 2 };
-  plan.sort((a, b) => (b.eliminatoire - a.eliminatoire) || (poids[a.niveau] - poids[b.niveau]));
+  plan.sort((a, b) => (a.horsScore - b.horsScore) || (b.eliminatoire - a.eliminatoire) || (poids[a.niveau] - poids[b.niveau]));
   return { correspondances, score, plan, anneesCV: ansCV, niveauCV: nivCV };
 }
 
