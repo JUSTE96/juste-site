@@ -9,6 +9,7 @@ import { compter } from "./moteur/compte.mjs";
 import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/approfondir.mjs";
 import { METIERS } from "./moteur/metiers.mjs";
 import { matchScore } from "./moteur/match-score.mjs";
+import { lireSeance, bilan } from "./moteur/partage.mjs";
 import { chargerOffres, ilya } from "./offres.js?v=2";
 
 const $ = (id) => document.getElementById(id);
@@ -410,6 +411,7 @@ function afficherEcart(r, avant = null) {
         `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}<div class="cas" data-id="${esc(p.id)}">${BOUTONS_CAS}</div></li>`).join("")}</ol>`
     : `<ol class="plan"><li><h4>Votre CV couvre tout le profil cible.</h4><p>Vérifiez que chaque ligne est appuyée par un exemple concret, puis postulez.</p></li></ol>`;
   approfondir(r);
+  majBilan();
 }
 
 /* ---------- analyse approfondie : lisibilité, mots de l'offre, marché, entretien ---------- */
@@ -658,6 +660,43 @@ $("copier").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(texteDuPlan()); $("aide-actions").textContent = "Plan copié. Collez-le dans vos notes ou dans un message."; }
   catch { $("aide-actions").textContent = "La copie n'a pas marché. Utilisez « Imprimer ou enregistrer en PDF »."; }
 });
+/* ---------- atelier collectif : l'offre arrive dans l'adresse (#seance=…), le bilan repart dans un lien ---------- */
+// Rien n'est envoyé : ce qui suit le « # » reste dans le navigateur, et c'est la personne qui transmet son bilan, si elle le veut.
+let laSeance = null, lienBilan = "";
+const estSeance = (texte) => !!laSeance && String(texte || "").trim() === laSeance.offre.trim();
+function direSeance() {
+  const n = $("note-seance"), on = estSeance($("offre").value); n.hidden = !on;
+  n.textContent = on ? `Séance${laSeance.nom ? ` « ${laSeance.nom} »` : ""} : voici ce que demande l'offre choisie pour le groupe. Il ne manque que votre CV, et il ne quittera pas cet appareil.` : "";
+}
+$("offre").addEventListener("input", direSeance);
+async function majBilan() {
+  const on = !!dernier && estSeance(offreAssemblee); $("e-bilan").hidden = !on; if (!on) return;
+  const r = dernier, prenom = $("b-prenom").value, apercu = [`Prénom : ${prenom.trim() || "(anonyme)"}`, `Poste : ${profil.intitule}`, ...(r.score ? [`Profil cible couvert à ${r.score.score} %`] : []), "", ...r.correspondances.map((c) => `${nomStatut(c)} : ${c.texte}`)];
+  $("b-apercu").textContent = apercu.join("\n");
+  // Le lien est prêt avant le clic : Safari refuse une copie qui attend un calcul.
+  const code = await bilan(prenom, profil.intitule, r);
+  if (dernier === r && $("b-prenom").value === prenom) lienBilan = new URL(`groupes.html#bilan=${code}`, location.href).href;
+}
+$("b-prenom").addEventListener("input", majBilan);
+$("b-partager").hidden = !navigator.share;
+$("b-copier").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lienBilan); $("b-aide").textContent = "Bilan copié. Collez-le dans la messagerie du groupe pour le rendre."; }
+  catch { $("b-aide").innerHTML = `La copie n'a pas marché. Copiez ce lien : <input class="lien-brut" readonly aria-label="Lien du bilan" value="${esc(lienBilan)}">`; $("b-aide").querySelector("input").select(); }
+});
+$("b-partager").addEventListener("click", () => { navigator.share({ title: "Mon bilan d'atelier CV", url: lienBilan }).catch(() => {}); });
+(async () => {
+  const code = location.hash.match(/^#seance=(.+)$/)?.[1];
+  if (!code) { try { laSeance = JSON.parse(sessionStorage.getItem("juste.seance") || "null"); } catch {} direSeance(); return; }
+  history.replaceState(null, "", location.pathname + location.search);
+  try { laSeance = await lireSeance(code); }
+  catch (e) {
+    $("aide-offre").textContent = e.message === "navigateur" ? "Ce navigateur est trop ancien pour ouvrir ce lien. Mettez-le à jour, ou demandez le texte de l'offre et collez-le ici."
+      : "Ce lien de séance est incomplet. Demandez à le recevoir à nouveau, ou collez le texte de l'offre ici."; return;
+  }
+  try { sessionStorage.setItem("juste.seance", JSON.stringify(laSeance)); } catch {}
+  $("offre").value = laSeance.offre; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir(); direSeance();
+  assembler($("assembler"), true);
+})();
 $("imprimer").addEventListener("click", () => window.print());
 $("recommencer").addEventListener("click", () => {
   profil = null; dernier = null; metier = null; base = null; offreAssemblee = null; cvMesure = null;

@@ -216,16 +216,3 @@ mark.blanc { background: #ffe9b8; color: #6b4200; padding: 0 .15em; border-radiu
   .cv-exp-outils { position: static; flex-direction: row; margin: 0 0 .3em; }
 }
 @media (prefers-reduced-motion: reduce) { .feuille [data-k], .feuille .outil, .cv-exp-outils { transition: none; } }
-
-/* Impression : la feuille seule, à sa vraie taille ; les rubriques et champs vides ne s'impriment pas. */
-@media print {
-  @page { size: A4; margin: 0; }
-  html, body { background: #fff !important; }
-  body::before, body::after { display: none !important; }
-  body > *:not(main), .sr-lien, .ciel-btn, main .wrap > :not(.studio), .studio-reglages, .modele-barre, .studio-apercu > p, .ecran, .sauts { display: none !important; }
-  main, main .wrap, .studio, .studio-apercu, .feuille-cadre { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; box-shadow: none !important; border: 0 !important; height: auto !important; overflow: visible !important; }
-  .feuille { transform: none !important; min-height: calc(var(--pages, 1) * 297mm - .25mm); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .feuille :is(.a-completer, .a-completer + .sep, .sep:not(:has(~ .pret))), .feuille [data-k]:empty, .cv-vide, .feuille li:has(> :empty:only-child) { display: none !important; }
-  .feuille li[data-k]:empty { display: none !important; }
-  .feuille [data-k] { box-shadow: none !important; }
-}

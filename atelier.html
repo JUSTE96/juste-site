@@ -19,10 +19,10 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="juste.css?v=16">
+<link rel="stylesheet" href="juste.css?v=18">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="nuit.css?v=3">
-<script src="nuit.js?v=5"></script>
+<script src="nuit.js?v=6"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,7 +42,7 @@
       <a href="atelier.html" aria-current="page">Atelier</a>
       <a href="./#prix">Prix</a>
     </nav>
-    <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html" aria-current="page">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+    <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html" aria-current="page">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
   </div>
 </header>
 
@@ -92,6 +92,7 @@
       </div>
       <div class="etape-droite">
         <div class="bandeau-perime" id="p-perime" role="status"></div>
+        <p class="note-accueil note-seance" id="note-seance" role="status" hidden></p>
         <p class="note-base" id="p-base" hidden><b>Base métier, pas une annonce.</b> Ce sont les attentes habituelles. Dès que vous avez une offre, collez-la : elle fixe les vraies exigences.</p>
         <div class="piece">
           <div class="piece-tete">
@@ -151,6 +152,15 @@
         <ul class="lignes correspondances" id="e-lignes"></ul>
         <h3 class="petit-titre plan-titre">Le plan</h3>
         <div class="plan-bloc" id="e-plan"></div>
+        <div class="bilan" id="e-bilan" hidden>
+          <h3 class="petit-titre" id="b-titre">Rendre mon bilan</h3>
+          <p>La personne qui anime la séance voit quels points travailler avec le groupe. Votre CV, lui, reste ici : le bilan ne contient que les demandes de l'offre et leur statut.</p>
+          <label for="b-prenom" class="etiquette">Prénom ou initiales, si vous voulez</label>
+          <input id="b-prenom" type="text" maxlength="40" autocomplete="off" placeholder="Laissez vide pour rester anonyme">
+          <details class="bilan-voir"><summary>Voir exactement ce qui sera partagé</summary><pre id="b-apercu"></pre></details>
+          <div class="barre"><button class="btn plein" id="b-copier" type="button">Copier mon bilan</button><button class="btn" id="b-partager" type="button" hidden>Partager</button></div>
+          <p class="aide" id="b-aide" role="status">Le bouton copie un lien. Collez-le dans la messagerie du groupe : rien ne part tout seul.</p>
+        </div>
         <div class="approfondi" id="e-approfondi">
           <h3 class="petit-titre">Ce qu'un recruteur voit d'abord</h3>
           <p class="aide">Six points comptés sur votre CV, sans rien deviner.</p>
@@ -162,6 +172,7 @@
           <h3 class="petit-titre">Questions probables en entretien</h3>
           <p class="aide">Tirées de l'offre et de votre écart. Préparez pour chacune un exemple vrai : la situation, ce que vous avez fait, le résultat.</p>
           <ol class="questions-entretien" id="e-questions"></ol>
+          <p class="barre vers-entretien"><a class="btn" id="vers-entretien" href="entretien.html#atelier">M'entraîner à répondre à voix haute</a></p>
         </div>
         <div class="actions-resultat">
           <button class="btn plein" id="corriger" type="button">Corriger mon CV et re-mesurer</button>
@@ -194,6 +205,8 @@
         <a href="atelier.html">Atelier</a>
         <a href="app/">Analyse complète</a>
         <a href="suivi.html">Suivi des candidatures</a>
+        <a href="entretien.html">Entraînement à l'entretien</a>
+        <a href="groupes.html">Atelier pour un groupe</a>
         <a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a>
       </div>
       <div>
@@ -215,7 +228,7 @@
     <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
   </div>
 </footer>
-<script type="module" src="atelier.js?v=9"></script>
+<script type="module" src="atelier.js?v=10"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

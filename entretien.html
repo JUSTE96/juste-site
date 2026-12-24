@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entraînement à l'entretien – JusteCV</title>
+<meta name="description" content="Entraînez-vous à l'entretien à voix haute, avec les questions tirées de l'offre et de votre CV. Gratuit, sans compte : l'enregistrement reste sur votre appareil.">
+<link rel="canonical" href="https://justecv.fr/entretien.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="JusteCV">
+<meta property="og:url" content="https://justecv.fr/entretien.html">
+<meta property="og:title" content="Entraînement à l'entretien – JusteCV">
+<meta property="og:description" content="Entraînez-vous à l'entretien à voix haute, avec les questions tirées de l'offre et de votre CV. Gratuit, sans compte : l'enregistrement reste sur votre appareil.">
+<meta property="og:image" content="https://justecv.fr/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f7f4ef">
+<link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css?v=19">
+<link rel="stylesheet" href="seance.css?v=1">
+<link rel="stylesheet" href="nuit.css?v=3">
+<script>document.documentElement.classList.add("js")</script>
+<script src="nuit.js?v=6"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JusteCV">
+<script src="appli.js?v=1" defer></script>
+</head>
+<body>
+<a class="sr-lien" href="#contenu">Aller au contenu</a>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
+  <nav class="nav-links" aria-label="Pages"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="./#prix">Prix</a></nav>
+  <a class="btn btn-primary btn-sm nav-cta" href="atelier.html">Mesurer une offre</a>
+  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+</div></header>
+<main id="contenu"><div class="wrap">
+  <p class="eyebrow">Entraînement à l'entretien</p>
+  <h1>Répondez à voix haute, avant le vrai entretien.</h1>
+  <p class="lede">Les questions viennent de l'offre et de votre CV. Vous répondez, vous vous réécoutez, vous cochez ce qui tient. Votre voix reste sur cet appareil.</p>
+  <ul class="faits"><li>Rien n'est envoyé</li><li>Aucune réponse toute faite</li><li>Avec ou sans micro</li></ul>
+
+  <section class="card seance-bloc" id="poste" aria-labelledby="t-poste" tabindex="-1">
+    <div class="card-head"><h2 id="t-poste">Le poste visé</h2><p class="small muted">Collez l'annonce, ou choisissez un métier si vous n'en avez pas encore.</p></div>
+    <noscript><p class="alerte">L'entraînement se passe dans votre navigateur : il a besoin de JavaScript.</p></noscript>
+    <form class="form seance-form" id="i-form" autocomplete="off">
+      <label class="full" for="i-offre">L'offre <textarea id="i-offre" rows="7" aria-describedby="i-aide" placeholder="Collez ici le texte de l'annonce, rubriques comprises."></textarea></label>
+      <label class="full">Ou un métier <input id="i-metier" type="search" list="i-metiers" placeholder="Cariste, vendeuse…"></label>
+      <datalist id="i-metiers"></datalist>
+      <details class="full cv-bloc" id="i-cv-bloc"><summary>Ajouter mon CV, pour des questions sur mes propres points faibles</summary><label class="sr-seul" for="i-cv">Texte du CV</label><textarea id="i-cv" rows="6" placeholder="Collez ici le texte de votre CV. Il n'est envoyé nulle part."></textarea></details>
+      <div class="full form-actions"><button class="btn btn-primary" type="submit">Préparer mes questions</button></div>
+    </form>
+    <p class="small aide-ligne" id="i-aide" role="status"></p>
+  </section>
+
+  <section class="salle" id="salle" aria-labelledby="q-texte" tabindex="-1" hidden>
+    <div class="salle-tete"><p class="eyebrow" id="q-rang"></p><p class="small muted" id="q-poste"></p></div>
+    <div class="q-avance" id="q-avance" aria-hidden="true"></div>
+    <h2 class="q-texte" id="q-texte"></h2>
+    <div class="q-outils"><details id="q-aide"><summary>Un repère pour répondre</summary><p id="q-aide-texte"></p></details><button type="button" class="q-ecouter" id="q-ecouter" hidden>Écouter la question</button></div>
+    <div class="micro">
+      <p class="q-temps" id="q-temps">0:00</p>
+      <div class="q-niveau" id="q-niveau" aria-hidden="true" hidden><i></i></div>
+      <div class="barre-btn"><button class="btn btn-primary" type="button" id="q-micro">Répondre à voix haute</button><button class="btn btn-ghost" type="button" id="q-chrono">Répondre sans micro</button><button class="btn btn-primary" type="button" id="q-fin" hidden>J'ai terminé</button></div>
+      <p class="small muted" id="q-etat" role="status"></p>
+    </div>
+    <div class="reponse" id="q-reponse" tabindex="-1" hidden>
+      <p id="q-mesure"></p>
+      <audio id="q-son" controls preload="metadata" aria-label="Votre réponse"></audio>
+      <fieldset class="relire"><legend>Réécoutez-vous, puis cochez ce qui est vrai</legend><div id="q-relire"></div></fieldset>
+      <label for="q-notes">À garder pour le jour J</label>
+      <textarea id="q-notes" rows="3" placeholder="Un chiffre, un nom, une date à ne pas oublier"></textarea>
+    </div>
+    <div class="salle-pied"><button class="btn btn-ghost" type="button" id="q-avant">Précédente</button><button class="btn" type="button" id="q-suivante">Question suivante</button></div>
+  </section>
+
+  <section class="card bilan-entretien" id="bilan" aria-labelledby="t-bilan" tabindex="-1" hidden>
+    <div class="card-head"><h2 id="t-bilan">Mon bilan</h2><p id="b-phrase"></p></div>
+    <ol id="b-liste"></ol>
+    <div class="barre-btn"><button class="btn btn-primary" type="button" id="b-imprimer">Imprimer mon bilan</button><button class="btn btn-ghost" type="button" id="b-autre">Préparer un autre poste</button></div>
+    <p class="small muted">Rien n'est gardé : en quittant la page, les enregistrements et les notes s'effacent.</p>
+  </section>
+
+  <section class="seance-texte" aria-labelledby="t-tenir">
+    <h2 id="t-tenir">Trois choses qui font tenir une réponse</h2>
+    <ol class="deroule">
+      <li><b>1</b><div><h3>Une situation, pas une qualité</h3><p>« Je suis rigoureux » ne se vérifie pas. « En mars, j'ai repéré une erreur de 40 colis avant le départ du camion » se vérifie.</p></div></li>
+      <li><b>2</b><div><h3>Ce que vous avez fait, vous</h3><p>Dites « j'ai » plutôt que « on a ». Le recruteur cherche votre part dans le résultat.</p></div></li>
+      <li><b>3</b><div><h3>Un manque dit franchement</h3><p>« Je ne connais pas ce logiciel, j'utilise tel autre » vaut mieux qu'un oui que la première semaine démentira.</p></div></li>
+    </ol>
+    <p class="muted">En France, les questions posées en entretien doivent avoir un lien direct avec l'emploi ou vos aptitudes (article L1221-6 du code du travail). Santé, projet d'enfant, religion, opinions : vous n'avez pas à répondre.</p>
+  </section>
+
+  <div class="cta">
+    <h2>Pas encore mesuré votre CV ?</h2>
+    <p class="muted">L'atelier compare l'offre et votre CV, demande par demande. Les questions les plus probables viennent de ce qui manque.</p>
+    <div class="chips"><a class="btn btn-primary" href="atelier.html">Ouvrir l'atelier</a> <a class="btn btn-ghost" href="guides.html#entretien">Lire le guide de l'entretien</a></div>
+  </div>
+</div></main>
+<footer class="pied-site"><div class="wrap pied-grille">
+  <div class="pied-tete"><a class="pied-marque" href="./" aria-label="JusteCV, accueil">Juste<span>CV</span></a><p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p></div>
+  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html" aria-current="page">Entraînement à l'entretien</a><a href="groupes.html">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
+  <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+</div><div class="wrap"><p class="src">L'offre, le CV et votre voix restent dans ce navigateur : rien n'est envoyé à JusteCV.</p></div></footer>
+<script type="module" src="entretien.js?v=1"></script>
+</body>
+</html>

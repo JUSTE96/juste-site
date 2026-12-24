@@ -29,7 +29,7 @@ def capitales(x):
 
 
 DONNEES = [capitales(m) for m in json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]]
-V_PAGES = "18"          # pages.css?v=… (à garder égal à celui des autres pages)
+V_PAGES = "19"          # pages.css?v=… (à garder égal à celui des autres pages)
 V_OFFRES = "2"          # offres.js?v=…
 V_FICHE_CV = "1"        # fiche-cv.js?v=…
 V_MODELES_CV = "3"      # modeles-cv.css?v=… (à garder égal à celui de modeles.html)
@@ -147,7 +147,7 @@ TETE = """<!DOCTYPE html>
 <link rel="stylesheet" href="../pages.css?v={vp}">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="../nuit.css?v=3">
-<script src="../nuit.js?v=5"></script>
+<script src="../nuit.js?v=6"></script>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -159,13 +159,13 @@ TETE = """<!DOCTYPE html>
   <a class="logo" href="../" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
   <nav class="nav-links" aria-label="Pages"><a href="../metiers.html" aria-current="page">Métiers</a><a href="../modeles.html">Modèles</a><a href="../guides.html">Guides</a><a href="../suivi.html">Suivi</a><a href="../atelier.html">Atelier</a><a href="../#prix">Prix</a></nav>
   <a class="btn btn-primary btn-sm nav-cta" href="../atelier.html">Mesurer une offre</a>
-  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="../">Accueil</a><a href="../atelier.html">Atelier</a><a href="../modeles.html">Modèles de CV</a><a href="../app/">Analyse complète</a><a href="../metiers.html" aria-current="page">Métiers</a><a href="../guides.html">Guides</a><a href="../suivi.html">Suivi</a><a href="../#prix">Prix</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="../">Accueil</a><a href="../atelier.html">Atelier</a><a href="../modeles.html">Modèles de CV</a><a href="../app/">Analyse complète</a><a href="../metiers.html" aria-current="page">Métiers</a><a href="../guides.html">Guides</a><a href="../suivi.html">Suivi</a><a href="../entretien.html">Entretien</a><a href="../groupes.html">Pour un groupe</a><a href="../#prix">Prix</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
 </div></header>
 """
 
 PIED = """<footer class="pied-site"><div class="wrap pied-grille">
   <div class="pied-tete"><a class="pied-marque" href="../" aria-label="JusteCV, accueil">Juste<span>CV</span></a><p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p></div>
-  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="../atelier.html">Atelier</a><a href="../app/">Analyse complète</a><a href="../suivi.html">Suivi des candidatures</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="../metiers.html">Métiers</a><a href="../modeles.html">Modèles de CV</a><a href="../guides.html">Guides</a><a href="../#apropos">À propos</a><a href="../#faq">Questions</a></div><div><h2>Cadre</h2><a href="../mentions-legales.html">Mentions légales</a><a href="../cgv.html">CGV</a><a href="../confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
+  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="../atelier.html">Atelier</a><a href="../app/">Analyse complète</a><a href="../suivi.html">Suivi des candidatures</a><a href="../entretien.html">Entraînement à l'entretien</a><a href="../groupes.html">Atelier pour un groupe</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="../metiers.html">Métiers</a><a href="../modeles.html">Modèles de CV</a><a href="../guides.html">Guides</a><a href="../#apropos">À propos</a><a href="../#faq">Questions</a></div><div><h2>Cadre</h2><a href="../mentions-legales.html">Mentions légales</a><a href="../cgv.html">CGV</a><a href="../confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
   <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
 </div><div class="wrap"><p class="src">Données : ROME 4.0 version 62 (France Travail, <a href="https://www.data.gouv.fr/fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome/" target="_blank" rel="noopener">Licence Ouverte</a>), offres d'emploi publiées par France Travail, RNCP (France compétences), enquête BMO 2026. Pages générées automatiquement, sans IA, à partir de ces données. JusteCV utilise une IA pour l'analyse des offres : relisez toujours votre CV avant de l'envoyer.</p></div></footer>
 <script src="../passage.js?v=5" defer></script>
@@ -361,6 +361,7 @@ def bloc_entretien(m):
         <h2>Préparer l'entretien</h2>
         <p class="muted small">Questions tirées des attendus du métier. Préparez pour chacune un exemple vrai, en trois temps : la situation, ce que vous avez fait, le résultat.</p>
         <ol class="conseils questions">{questions(m)}</ol>
+        <p class="vers-entretien"><a class="btn btn-ghost btn-sm" href="../entretien.html?metier={m["slug"]}">M'entraîner à voix haute</a></p>
       </section>
 '''
 
@@ -544,6 +545,19 @@ def completer(m, s):
     return s
 
 
+def relier(m, s):
+    """Fiches écrites avant ce générateur : entraînement à l'entretien et atelier de groupe, dans le menu, le pied et le bloc entretien."""
+    if "groupes.html" not in s:
+        s = s.replace('<a href="../suivi.html">Suivi des candidatures</a>', '<a href="../suivi.html">Suivi des candidatures</a><a href="../entretien.html">Entraînement à l\'entretien</a><a href="../groupes.html">Atelier pour un groupe</a>')
+        i = s.index('aria-label="Pages (mobile)"')
+        s = s[:i] + s[i:].replace('<a href="../suivi.html">Suivi</a>', '<a href="../suivi.html">Suivi</a><a href="../entretien.html">Entretien</a><a href="../groupes.html">Pour un groupe</a>', 1)
+    if 'class="vers-entretien"' not in s:
+        a = s.index('id="entretien"'); b = s.index("</section>", a)
+        bouton = bloc_entretien(m); bouton = bouton[bouton.index('        <p class="vers-entretien">'):bouton.index("      </section>")]
+        s = s[:b].rstrip(" ") + bouton + "      " + s[b:]
+    return s
+
+
 def accents_page(s):
     """Fiches écrites avant ce générateur : même règle des capitales, sur le texte affiché seulement (ni balises, ni scripts)."""
     morceaux = re.split(r"(<(?:script|style)\b[\s\S]*?</(?:script|style)>)", s)
@@ -558,7 +572,7 @@ def main():
     for m in DONNEES:
         f = d / f"{m['slug']}.html"
         if m["code"] in EXISTANTS and f.exists():
-            f.write_text(accents_page(poser_base(m, completer(m, desserrer(f.read_text())))))
+            f.write_text(accents_page(poser_base(m, relier(m, completer(m, desserrer(f.read_text()))))))
         else:
             f.write_text(poser_base(m, page(m))); neuves += 1
     index(); sitemap()

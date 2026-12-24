@@ -95,6 +95,10 @@
     if (nuit) allumer();
   };
 
+  /* ---------- papier : toujours en jour, sinon l'encre claire de la nuit s'imprime sur du blanc ---------- */
+  addEventListener("beforeprint", () => html.removeAttribute("data-nuit"));
+  addEventListener("afterprint", () => html.toggleAttribute("data-nuit", nuit));
+
   /* ---------- bouton ---------- */
   const pret = () => {
     const b = document.createElement("button");

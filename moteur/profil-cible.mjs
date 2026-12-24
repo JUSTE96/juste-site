@@ -238,7 +238,7 @@ function nettoyerTitre(s, long = false) {
   const deux = /^(\p{L}{5,})(.*?)\s*(?:\/|\bou\b|\bet\b)\s*(\p{L}{5,})(.*)$/iu.exec(t); if (deux && fold(deux[1]).slice(0, 5) === fold(deux[3]).slice(0, 5)) t = deux[2].trim().length > 1 ? deux[1] + deux[2] : deux[1].replace(/s$/, "") + deux[4];
   t = t.replace(/[\s,;:!?./–—-]+$/, "").replace(/^[\s,;:!?./–—-]+/, "").replace(/\s+/g, " ").trim();
   // Tout en capitales : on ne garde que les sigles.
-  if ((t.match(/\p{Lu}/gu) || []).length > (t.match(/\p{Ll}/gu) || []).length && t.length > 5) t = t.split(" ").map((w) => (SIGLES_TITRE.test(w) || /\d/.test(w) ? w : w.toLowerCase())).join(" ");
+  if ((t.match(/\p{Lu}/gu) || []).length > (t.match(/\p{Ll}/gu) || []).length && t.length > 5) t = t.split(" ").map((w) => (SIGLES_TITRE.test(w) || /\d|^\([A-Z]{2,5}\)$/.test(w) ? w : w.toLowerCase())).join(" ");
   return (long || t.length <= 80) && t.length > 2 ? t.charAt(0).toUpperCase() + t.slice(1) : "";
 }
 const estTitre = (x) => (estPoste(fold(x)) ? 2 : 0) - (PAS_TITRE.test(fold(x)) ? 1 : 0);
@@ -247,7 +247,8 @@ function intitule(lines) {
   let best = "", note = 0;
   const voir = (brut, n) => { const t = nettoyerTitre(brut); if (!t || t.length < 3 || (t.length < 5 && !estPoste(fold(t))) || /@|\bhttps?\b/.test(t)) return; const v = n + (estPoste(fold(t)) ? 5 : 0) - (PAS_TITRE.test(fold(t)) ? 4 : 0) - (t.split(" ").length > 9 ? 2 : 0); if (v > note) { best = t; note = v; } };
   lines.slice(0, 25).forEach((l, i) => {
-    const c = cleanLine(l), f = fold(c); if (!c) return;
+    // Fil d'Ariane d'un site carrière (« Carrières > Fonctions support > Documentation ») : jamais l'intitulé.
+    const c = cleanLine(l), f = fold(c); if (!c || /\S\s*[>›]\s*\S.*\S\s*[>›]\s*\S/.test(l)) return;
     const hf = /\b[hf]\s?[\/.]\s?[hf]\b/i.test(c), court = c.length <= (/^une?\b/i.test(c) ? 150 : 95) && !/[.:]$/.test(c), loin = Math.min(i, 12) * 0.25;
     if (i < 14 && court && !(SECTION_PROFIL.test(f) && !hf) && !SECTION_MISSIONS.test(f) && (hf || !BRUIT.test(f)) && !/^(bonjour|coucou|hello|salut|rejoi|nous recrutons|on recrute|postul|depuis|chez nous)/.test(f) && !/\brecrute(nt|z)?\W*$/.test(f)) voir(c, (hf ? 6 : i ? 0.5 : 3) - loin);
     const m = /^(?:(?:nous |on )?recrut(?:ons|e)|nous recherchons|recrutement|poste(?: à pourvoir| proposé| recherché)?|intitulé(?: du poste| de l['’]offre)?|fiche de poste|offre d['’]emploi|métier|emploi|fonction)\s*[:–-]\s*(.{4,90})/iu.exec(c); if (m) voir(m[1], 7 - loin);
@@ -364,7 +365,7 @@ export function profilCible(texte) {
       if (/^(ca )?(c est|ce serait|ca serait|cela serait) /.test(f) && marqueur(f) && !idees(f.replace(new RegExp(ATOUT.source, "g"), " ").replace(new RegExp(FORT.source, "g"), " ").replace(/\brien\b|\bplus\b|\bca\b|\bbase\b|\bpeine\b|\bmeme\b/g, " ")).length) { const d = exigences[exigences.length - 1]; if (d) { d.niveau = marqueur(f); d.eliminatoire = false; } continue; }
       // « 3 ans d'expérience, c'est indispensable pour être autonome » : un avis sur la demande d'avant, pas une demande de plus.
       if (/^c est (absolument |vraiment |tres )?(indispensable|obligatoire|necessaire|imperatif|important|essentiel) (pour|car|afin|parce|vu)\b/.test(f)) { const d = exigences[exigences.length - 1]; if (d) { d.niveau = marqueur(f) || d.niveau; continue; } }
-      if (/\S@\S/.test(part) || /^(votre |ton |un )?(cv|dossier de candidature|candidature) (a|et|avec|par)\b/.test(f)) continue;
+      if (/\S@\S/.test(part) || /^(votre |ton |un |le )?((cv|dossier de candidature|candidature) (a|et|avec|par)|dossier( de candidature| complet)?[\s,:]+(cv|lettre)|cv[\s,]+(lettre|pretentions))\b/.test(f)) continue;
       if (BRUIT.test(f) || (PAIE.test(f) && !ATTENTE.test(f) && !FORT.test(f))) continue;
       // Clé de doublon : les lettres seules comptent (« permis B » n'est pas « permis C »).
       const cle = f.split(/[^a-z0-9+#]+/).filter((w) => w && !STOP.has(w)).map(stem).sort().join(" ") || (qual || /experience/.test(f) ? f : "");

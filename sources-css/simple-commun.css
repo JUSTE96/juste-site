@@ -82,3 +82,11 @@ html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --
 @media (max-width: 860px) { :is(footer.pied-site, footer.pied, #s_) nav a { min-height: 44px; } :is(footer.pied-site, footer.pied, #s_) { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); } }
 @media (max-width: 520px) { :is(footer.pied-site, footer.pied, #s_) nav { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { :is(header.nav, header.tete, #s_) > :is(.wrap, .cadre) > nav a, :is(header.nav, header.tete, #s_) .nav-cta { transition: none; } }
+
+/* ---------- imprimer une page : le texte, à l'encre, sans les commandes (nuit.js repasse en jour le temps de l'impression) ---------- */
+@media print {
+  *, *::before, *::after { transition: none !important; }
+  .sr-lien, .sauts, .nav, .barre-lecture, footer, .bouton-lien, .btn, .card form { display: none !important; }
+  main { padding-top: 0 !important; }
+  h1, h2, h3 { break-after: avoid; } li, .card, figure { break-inside: avoid; }
+}

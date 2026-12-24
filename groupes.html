@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier CV pour un groupe – JusteCV</title>
+<meta name="description" content="Écoles, CFA, missions locales : préparez un atelier CV avec un QR code. Chacun mesure son CV, vous voyez ce qui manque au groupe, sans recevoir un seul CV.">
+<link rel="canonical" href="https://justecv.fr/groupes.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="JusteCV">
+<meta property="og:url" content="https://justecv.fr/groupes.html">
+<meta property="og:title" content="Atelier CV pour un groupe – JusteCV">
+<meta property="og:description" content="Écoles, CFA, missions locales : préparez un atelier CV avec un QR code. Chacun mesure son CV, vous voyez ce qui manque au groupe, sans recevoir un seul CV.">
+<meta property="og:image" content="https://justecv.fr/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f7f4ef">
+<link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css?v=19">
+<link rel="stylesheet" href="seance.css?v=1">
+<link rel="stylesheet" href="nuit.css?v=3">
+<script>document.documentElement.classList.add("js")</script>
+<script src="nuit.js?v=6"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JusteCV">
+<script src="appli.js?v=1" defer></script>
+</head>
+<body>
+<a class="sr-lien" href="#contenu">Aller au contenu</a>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
+  <nav class="nav-links" aria-label="Pages"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="./#prix">Prix</a></nav>
+  <a class="btn btn-primary btn-sm nav-cta" href="atelier.html">Mesurer une offre</a>
+  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+</div></header>
+<main id="contenu"><div class="wrap">
+  <p class="eyebrow">Écoles, CFA, missions locales, associations</p>
+  <h1>Un atelier CV pour tout un groupe.</h1>
+  <p class="lede">Choisissez une offre et projetez le QR code. Chacun mesure son propre CV, sur son téléphone ou un ordinateur. Vous voyez ensuite ce qui manque le plus au groupe, sans recevoir un seul CV.</p>
+  <ul class="faits"><li>Sans compte ni installation</li><li>Aucun CV transmis</li><li>Gratuit pendant la bêta</li></ul>
+
+  <section class="card seance-bloc" id="preparer" aria-labelledby="t-preparer">
+    <div class="card-head"><h2 id="t-preparer">1. Préparer la séance</h2><p class="small muted">Une annonce réelle, proche de ce que le groupe cherche, donne la meilleure séance.</p></div>
+    <noscript><p class="alerte">Cette page prépare tout dans votre navigateur : elle a besoin de JavaScript.</p></noscript>
+    <form class="form seance-form" id="s-form" autocomplete="off">
+      <label class="full">Nom de la séance, facultatif <input id="s-nom" maxlength="60" placeholder="Atelier CV du mardi"></label>
+      <label class="full" for="s-offre">L'offre à travailler <textarea id="s-offre" rows="9" aria-describedby="s-aide" placeholder="Collez ici le texte complet de l'annonce, rubriques comprises."></textarea></label>
+      <label>Ou partir d'un métier <input id="s-metier" type="search" list="s-metiers" placeholder="Vendeur, aide-soignante…"></label>
+      <label>Ou prendre une offre d'exemple <select id="s-exemple"><option value="">Choisir…</option></select></label>
+      <datalist id="s-metiers"></datalist>
+      <div class="full form-actions"><button class="btn btn-primary" type="submit">Préparer la séance</button></div>
+    </form>
+    <p class="small aide-ligne" id="s-aide" role="status"></p>
+
+    <div class="seance-resultat" id="s-resultat" tabindex="-1" hidden>
+      <div class="seance-partage">
+        <div class="qr-bloc" id="s-qr-bloc"><div class="qr" id="s-qr"></div><button class="btn btn-sm" type="button" id="s-projeter">Projeter en grand</button><p class="small muted" id="s-dense" hidden>Ce QR code est dense : l'offre est longue. Essayez-le depuis le fond de la salle, et gardez le lien sous la main.</p></div>
+        <div class="lien-bloc">
+          <h3 id="s-titre"></h3>
+          <p class="muted" id="s-compte"></p>
+          <label for="s-lien">Le lien de la séance</label>
+          <input id="s-lien" readonly>
+          <div class="barre-btn"><button class="btn btn-primary" type="button" id="s-copier">Copier le lien</button><a class="btn btn-ghost" id="s-ouvrir" href="atelier.html" target="_blank" rel="noopener">Ouvrir comme un participant</a></div>
+          <p class="small muted" id="s-lien-aide" role="status"></p>
+        </div>
+      </div>
+      <details class="demandes"><summary>Relire ce que l'outil a compris de l'offre</summary><ul id="s-demandes"></ul><p class="small muted">Une demande manque ou est de trop ? Corrigez le texte de l'offre ci-dessus, puis préparez à nouveau la séance.</p></details>
+    </div>
+  </section>
+
+  <section class="card seance-bloc" id="rassembler" aria-labelledby="t-rassembler">
+    <div class="card-head"><h2 id="t-rassembler">2. Rassembler les bilans</h2><p class="small muted">À la fin, chaque participant peut copier son bilan : un lien, sans son CV. Ouvrez les liens reçus, ou collez-les ici tous ensemble.</p></div>
+    <form class="form seance-form" id="r-form" autocomplete="off">
+      <label class="full" for="r-texte">Les bilans reçus <textarea id="r-texte" rows="4" aria-describedby="r-aide" placeholder="Collez ici les messages ou les liens, les uns à la suite des autres."></textarea></label>
+      <div class="full form-actions"><button class="btn btn-primary" type="submit">Ajouter ces bilans</button><button class="btn btn-ghost" type="button" id="r-exemple">Voir un relevé d'exemple</button></div>
+    </form>
+    <p class="small aide-ligne" id="r-aide" role="status"></p>
+    <p class="muted" id="r-vide">Aucun bilan pour l'instant. Dès le premier, vous verrez ici les points à reprendre, du plus urgent au moins urgent.</p>
+    <div class="groupe" id="r-resultat" tabindex="-1" hidden>
+      <p class="fictif" id="r-fictif" hidden><b>Exemple fictif.</b> Une offre inventée et douze CV inventés, mesurés par le même outil que les vrais.</p>
+      <h3 id="r-poste"></h3>
+      <div class="stats" id="r-compte"></div>
+      <p id="r-phrase"></p>
+      <p class="small muted" id="r-autres" hidden></p>
+      <p class="releve-legende" aria-hidden="true"><span data-s="absente">Absent</span><span data-s="partielle">En partie</span><span data-s="presente">Présent</span><span data-s="confirmer" id="r-legende-confirmer">À confirmer</span></p>
+      <ol class="releve" id="r-lignes"></ol>
+      <details class="personnes"><summary id="r-personnes-titre"></summary><ul id="r-personnes"></ul></details>
+      <div class="barre-btn"><button class="btn" type="button" id="r-imprimer">Imprimer</button><button class="btn" type="button" id="r-csv">Exporter en CSV</button><button class="btn btn-ghost" type="button" id="r-effacer">Tout effacer</button><button class="btn btn-primary" type="button" id="r-fermer" hidden>Fermer l'exemple</button></div>
+      <p class="small muted">Les bilans sont gardés dans ce navigateur jusqu'à ce que vous les effaciez. Sur un poste partagé, effacez-les en partant.</p>
+    </div>
+  </section>
+
+  <section class="seance-texte" aria-labelledby="t-deroule">
+    <h2 id="t-deroule">Une séance d'une heure, pas à pas</h2>
+    <ol class="deroule">
+      <li><b>10 min</b><div><h3>Lire l'offre ensemble</h3><p>Avant d'ouvrir l'outil, chacun souligne ce qui est obligatoire. Comparez ensuite avec ce que JusteCV a relevé : les écarts font déjà parler.</p></div></li>
+      <li><b>15 min</b><div><h3>Mesurer son CV</h3><p>Chacun scanne le QR code et ajoute son CV. Ceux qui n'en ont pas partent de la trame du métier proposée à l'étape 3.</p></div></li>
+      <li><b>20 min</b><div><h3>Corriger ce qui est vrai</h3><p>Chaque point du plan pose la même question : est-ce déjà fait ? Si oui, on l'écrit avec un fait. Sinon, on ne l'écrit pas.</p></div></li>
+      <li><b>10 min</b><div><h3>Reprendre à voix haute</h3><p>À deux, avec les <a href="entretien.html">questions d'entretien</a> tirées de la même offre. L'un répond, l'autre coche les points de relecture.</p></div></li>
+      <li><b>5 min</b><div><h3>Rendre son bilan</h3><p>Ceux qui le veulent copient leur bilan. Vous repartez avec les deux ou trois points à travailler la fois suivante.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="seance-texte deux" aria-labelledby="t-recu">
+    <h2 id="t-recu">Ce que vous recevez, et ce que vous ne recevez pas</h2>
+    <div class="colonnes">
+      <div><h3>Dans un bilan</h3><ul><li>Les demandes de l'offre et leur statut : présent, en partie, absent</li><li>Le pourcentage du profil couvert</li><li>Un prénom ou des initiales, seulement si la personne en écrit</li></ul></div>
+      <div><h3>Jamais dans un bilan</h3><ul><li>Le CV, ni une seule de ses lignes</li><li>Les coordonnées, l'âge, l'adresse</li><li>Une note sur la personne : le pourcentage mesure un texte face à une annonce</li></ul></div>
+    </div>
+    <p class="muted">L'offre et les bilans voyagent dans la partie de l'adresse placée après le « # » : le navigateur ne l'envoie pas au site. C'est le participant qui transmet son bilan, par le moyen de son choix.</p>
+  </section>
+
+  <section class="seance-texte" aria-labelledby="t-questions">
+    <h2 id="t-questions">Questions fréquentes</h2>
+    <details><summary>Un téléphone suffit-il ?</summary><p>Oui, avec un navigateur à jour. Le CV peut être un PDF, un fichier Word ou un texte collé. Pour corriger le CV confortablement, un ordinateur reste préférable.</p></details>
+    <details><summary>L'outil peut-il se tromper ?</summary><p>Oui. Il compare des mots et des synonymes : une compétence dite autrement peut lui échapper. Chacun peut alors indiquer la ligne de son CV qui le prouve, et elle est comptée. C'est un support de discussion, pas un correcteur automatique.</p></details>
+    <details><summary>Et les participants qui n'ont pas de CV ?</summary><p>L'étape 3 propose la trame du métier, avec des lignes à compléter. Elle s'ouvre dans l'<a href="modeles.html">éditeur de CV</a>, gratuit lui aussi.</p></details>
+    <details><summary>Puis-je garder les bilans ?</summary><p>Oui, sur votre appareil. Un bilan avec un prénom est une donnée personnelle : gardez-le le temps utile, selon les règles de votre établissement, puis effacez-le avec le bouton prévu. Pour un groupe, un relevé sans prénom suffit le plus souvent.</p></details>
+    <details><summary>Combien cela coûte-t-il à un établissement ?</summary><p>Rien aujourd'hui : JusteCV est en bêta gratuite et aucune licence n'est en vente. Si une offre pour les établissements voit le jour, elle sera annoncée ici avant toute facturation.</p></details>
+  </section>
+
+  <div class="cta">
+    <h2>Vous animez des ateliers CV ?</h2>
+    <p class="muted">Essayez une séance, puis dites-nous ce qui a manqué. Les retours d'animateurs décident de la suite de cette page.</p>
+    <div class="chips"><a class="btn btn-primary" href="#preparer">Préparer une séance</a> <a class="btn btn-ghost" href="mailto:contact@justecv.fr?subject=Atelier%20CV%20pour%20un%20groupe">Écrire à contact@justecv.fr</a></div>
+  </div>
+</div>
+<dialog class="grand" id="grand" aria-labelledby="g-nom"><div class="grand-corps"><p class="grand-nom" id="g-nom"></p><p class="grand-poste" id="g-poste"></p><div class="qr" id="g-qr"></div><p class="grand-aide">Scannez avec l'appareil photo, puis ajoutez votre CV. Il reste sur votre téléphone.</p><button class="btn" type="button" id="g-fermer">Fermer</button></div></dialog>
+</main>
+<footer class="pied-site"><div class="wrap pied-grille">
+  <div class="pied-tete"><a class="pied-marque" href="./" aria-label="JusteCV, accueil">Juste<span>CV</span></a><p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p></div>
+  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html">Entraînement à l'entretien</a><a href="groupes.html" aria-current="page">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
+  <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+</div><div class="wrap"><p class="src">L'offre et les bilans restent dans les navigateurs : rien n'est envoyé à JusteCV.</p></div></footer>
+<script type="module" src="groupes.js?v=1"></script>
+</body>
+</html>

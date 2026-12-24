@@ -74,3 +74,19 @@ html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .pl
 /* condition pratique que le CV ne dit pas : ni oui ni non */
 .statut.confirmer { color: var(--s-doux, #5d6072); }
 html[data-nuit] .statut.confirmer { color: #b9bfd6; }
+
+/* atelier collectif : la séance en tête du profil cible, le bilan à rendre après le plan */
+.note-seance[hidden], .bilan[hidden] { display: none; }
+:is(.page-atelier, #s_) .note-seance { display: block; padding: .8rem 1rem; background: none; border: 1px solid var(--s-encre, #15172b); color: var(--s-encre, #15172b); font-weight: 500; }
+.bilan { display: grid; gap: .7rem; margin-top: 2rem; padding: 1.4rem 1.5rem 1.5rem; border: 1px solid var(--s-encre, #15172b); }
+.bilan > * { margin: 0; }
+.bilan .etiquette { margin-top: .3rem; }
+.bilan input { width: 100%; max-width: 26rem; min-height: 46px; padding: 0 .8rem; box-sizing: border-box; border: 1px solid var(--s-fil, #15172b1f); background-color: var(--a-feuille, #fff); color: var(--s-encre, #15172b); font: inherit; }
+.bilan input:focus-visible { outline: 2px solid var(--s-encre, #15172b); outline-offset: 1px; }
+.bilan input.lien-brut { max-width: none; margin-top: .4rem; }
+.bilan-voir summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; }
+.bilan-voir pre { margin: .3rem 0 0; padding: .9rem 1rem; border-left: 2px solid var(--s-encre, #15172b); font: 400 .9rem/1.6 var(--s-texte, sans-serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bilan .aide { min-height: 1.5em; }
+.vers-entretien { margin-top: 1.2rem; }
+@media (max-width: 640px) { .bilan { padding: 1.1rem 1rem 1.2rem; } .bilan .btn { width: 100%; justify-content: center; } }
+@media print { .bilan, .note-seance, .vers-entretien { display: none !important; } }
