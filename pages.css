@@ -876,6 +876,18 @@ mark.blanc { background: #ffe9b8; color: #6b4200; padding: 0 .15em; border-radiu
 
 /* préparer l'entretien */
 .questions li { margin-bottom: .55rem; }
+
+/* ---------- qui recrute en 2026 (enquête BMO) : trois chiffres et cinq régions ---------- */
+.chiffres-2026 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 1.1rem 0 1.6rem; border: 1px solid var(--line); background: var(--line); }
+.chiffres-2026 > div { display: flex; flex-direction: column; justify-content: space-between; gap: .5rem; padding: 1rem 1.1rem; background: var(--surface); }
+.chiffres-2026 dt { color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.chiffres-2026 dd { margin: 0; font: 400 clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem)/1.1 var(--display, var(--body)); }
+.chiffres-2026 dd small { display: block; margin-top: .3rem; color: var(--muted); font: 400 .8rem/1.35 var(--body); }
+.regions-2026 { list-style: none; margin: .5rem 0 1.2rem; padding: 0; display: grid; gap: .7rem; }
+.regions-2026 li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; margin: 0; padding: 0; font-size: .95rem; }
+.regions-2026 b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.regions-2026 li::after { content: ""; grid-column: 1 / -1; width: var(--part); height: 6px; background: var(--fg); border-radius: 0 4px 4px 0; opacity: .82; }
+@media (max-width: 560px) { .chiffres-2026 { grid-template-columns: 1fr; } .chiffres-2026 > div { padding: .8rem 1rem; } }
 /* JusteCV, couche « base métier » : la rubrique « La base du métier » des fiches (metiers/*.html)
    et l'index replié par famille de metiers.html. Placée avant pages-simple.css. */
 

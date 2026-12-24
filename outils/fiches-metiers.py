@@ -14,7 +14,7 @@ from typographie import desserrer
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
-V_PAGES = "15"          # pages.css?v=… (à garder égal à celui des autres pages)
+V_PAGES = "16"          # pages.css?v=… (à garder égal à celui des autres pages)
 V_OFFRES = "2"          # offres.js?v=…
 V_FICHE_CV = "1"        # fiche-cv.js?v=…
 V_MODELES_CV = "2"      # modeles-cv.css?v=… (à garder égal à celui de modeles.html)
@@ -256,18 +256,57 @@ def bloc_cv_lettre(m):
 '''
 
 
+BMO = json.loads((RACINE / "outils" / "bmo-2026.json").read_text())   # rapprochement métier / famille fait à la main
+nombre = lambda n: f"{n:,}".replace(",", "\u202f")
+
+
+def part(bornes, total):
+    """« 57 % », ou « 57 à 60 % » quand l'enquête masque de petits effectifs."""
+    a, b = (round(100 * x / total) for x in bornes)
+    return f"{a} %" if a == b else f"{a} à {b} %"
+
+
+def bloc_marche(m):
+    """Enquête Besoins en main-d'œuvre 2026 : combien d'embauches prévues, avec quelle difficulté, dans quelles régions."""
+    code = BMO["metiers"].get(m["code"])
+    if not code:
+        return ""
+    x = BMO["familles"][code]; n = x["projets"]; dur = x["difficiles"][0] / n; sais = x["saisonniers"][0] / n
+    haut = x["regions"][0][1]
+    regions = "".join(f'<li style="--part:{100 * v / haut:.1f}%"><span>{e(r)}</span><b>{nombre(v)}</b></li>' for r, v in x["regions"])
+    lire = ["Plus d'une embauche sur deux est jugée difficile, davantage que la moyenne de tous les métiers." if dur >= .5
+            else "La difficulté à recruter est plus faible que la moyenne : la correspondance avec l'annonce compte d'autant plus." if dur < .36
+            else "La difficulté à recruter est proche de la moyenne de tous les métiers."]
+    if sais >= .4:
+        lire.append("Beaucoup de contrats sont saisonniers : écrivez vos dates de disponibilité dans le CV.")
+    return f'''      <section class="card marche-2026" id="recrutement">
+        <h2>Qui recrute en 2026</h2>
+        <p class="muted small">Les embauches que les employeurs ont prévues dans l'année pour la famille de métiers « {e(x["nom"])} ». Ce sont des intentions, pas des annonces ouvertes.</p>
+        <dl class="chiffres-2026"><div><dt>Embauches prévues en France</dt><dd>{nombre(n)}</dd></div><div><dt>Jugées difficiles par les employeurs</dt><dd>{part(x["difficiles"], n)}<small>44 % tous métiers confondus</small></dd></div><div><dt>Emplois saisonniers</dt><dd>{part(x["saisonniers"], n)}</dd></div></dl>
+        <h3>Où il y en a le plus</h3>
+        <ol class="regions-2026">{regions}</ol>
+        <p class="small">{" ".join(lire)}</p>
+        <p class="src">Source : <a href="https://statistiques.francetravail.org/bmo" target="_blank" rel="noopener">enquête Besoins en main-d'œuvre 2026</a> (France Travail, Licence Ouverte). Rapprochement avec la famille de métiers fait par JusteCV.{" Une fourchette s'affiche quand l'enquête masque de petits effectifs." if " à " in part(x["difficiles"], n) + part(x["saisonniers"], n) else ""}</p>
+      </section>
+'''
+
+
 LETTRES = {}   # rempli par main() : la lettre se tire de moteur/metiers.mjs, écrit d'abord
 
 
 def poser_base(m, s):
     """Pose ou remplace les rubriques « base » et « CV et lettre » d'une fiche (devant les mots-clés), leurs liens rapides, leur script et la note du pied."""
-    s = re.sub(r' *<section class="card (?:base-prete" id="base"|cv-fiche" id="cv-lettre")[^>]*>.*?</section>\n', "", s, flags=re.S)
+    s = re.sub(r' *<section class="card (?:base-prete" id="base"|cv-fiche" id="cv-lettre"|marche-2026" id="recrutement")[^>]*>.*?</section>\n', "", s, flags=re.S)
     a = s.index('<section class="card" id="mots-cles">')
-    s = s[:a].rstrip(" ") + bloc_base(m) + bloc_cv_lettre(m) + "      " + s[a:]
+    s = s[:a].rstrip(" ") + bloc_base(m) + bloc_cv_lettre(m) + bloc_marche(m) + "      " + s[a:]
     if '<a href="#base">' not in s:
         s = s.replace('<a href="#direct">Offres du moment</a>', '<a href="#base">La base du métier</a><a href="#direct">Offres du moment</a>', 1)
     if '<a href="#cv-lettre">' not in s:
         s = s.replace('<a href="#base">La base du métier</a>', '<a href="#base">La base du métier</a><a href="#cv-lettre">CV et lettre</a>', 1)
+    if m["code"] in BMO["metiers"] and '<a href="#recrutement">' not in s:
+        s = s.replace('<a href="#mots-cles">Mots-clés</a>', '<a href="#recrutement">Qui recrute</a><a href="#mots-cles">Mots-clés</a>', 1)
+    # L'ancienne ligne « Marché : caristes… » de deux fiches est remplacée par cette rubrique.
+    s = re.sub(r'<p class="muted">Marché\b[^<]*<span class="src">.*?</span></p>\s*', "", s, flags=re.S)
     s = re.sub(r'<script type="module" src="\.\./fiche-cv\.js[^>]*></script>\n', "", s)
     s = s.replace("</body>", f'<script type="module" src="../fiche-cv.js?v={V_FICHE_CV}"></script>\n</body>', 1)
     if NOTE_BASE not in s:

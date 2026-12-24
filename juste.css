@@ -1194,6 +1194,9 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .questions-entretien span { font-size: .9rem; color: var(--s-doux, #5d6072); }
 html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .plan .cas:has(textarea)) { background: #ffffff0d; }
 @media print { .approfondi { break-before: page; } .offres-atelier, .plan .cas { display: none; } }
+/* condition pratique que le CV ne dit pas : ni oui ni non */
+.statut.confirmer { color: var(--s-doux, #5d6072); }
+html[data-nuit] .statut.confirmer { color: #b9bfd6; }
 /* JusteCV, couche « simple » de l'atelier : le papier, l'encre et les boutons de l'accueil.
    Avant-dernière couche de juste.css (qui ne sert plus qu'à atelier.html) ; l'en-tête et le pied sont dans simple-commun.css.
    « #s_ » : voir simple-commun.css. */
