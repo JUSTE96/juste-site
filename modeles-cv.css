@@ -730,6 +730,7 @@ button.cv-photo:focus-visible { outline: 2px solid #3b4fd8; outline-offset: 2px;
   .cv-main { padding: 6mm calc(var(--m) * .5) var(--m) var(--m); } .cv-cote { padding: 6mm var(--m) var(--m) calc(var(--m) * .3); }
   & h2 { width: fit-content; border: 0; padding: .12em 0 .38em; font: 800 1.45em/1 var(--ft); letter-spacing: -.02em; text-transform: none; background: linear-gradient(135deg, var(--second) 25%, #0000 0) 0 100% / .5em .25em repeat-x, linear-gradient(225deg, var(--second) 25%, #0000 0) 0 100% / .5em .25em repeat-x; } .cv-cote h2 { background-image: radial-gradient(circle, var(--accent) 38%, #0000 42%); background-size: .3em .3em; background-position: 0 100%; }
 }
+.feuille[data-modele="ticket"] .cv-rub .lettre-corps > .lettre-signe { color: color-mix(in srgb, var(--accent-t, var(--accent)) 82%, #1c1c20); }
 .feuille[data-modele="ticket"] { --lh: 1.3; background: var(--second); padding: 24mm 26mm 41mm; --encre: #1c1c20;
   .papier { position: absolute; left: 14mm; right: 14mm; top: 39mm; bottom: 39mm; background: #fff; } .blanc { fill: #fff; } .cv-decor rect { fill: #1c1c20; }
   .cv-tete { text-align: center; padding-bottom: 1.1em; border-bottom: .5mm dashed #1c1c20; background: #fff; } .cv-nom { font: 800 2.9em/1.05 var(--ft); letter-spacing: -.06em; } .cv-titre { font-size: 1.25em; margin: .5em 0 .4em; } .cv-contact { color: var(--encre); font-size: .9em; }
