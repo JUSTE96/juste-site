@@ -16,7 +16,7 @@ export const STOP = new Set(("les des une un le la de du et en au aux pour par s
 /** Mots d'annonce qui entourent la demande sans la porter : « être à l'aise avec Excel » demande Excel. */
 export const REMPLISSAGE = new Set(("aise notion notions pratique pratiquer utiliser utilisation utilisateur base bases solide solides reel reelle reels reelles vrai vraie parfait parfaite excellent excellente excellentes correct correcte forte fort divers diverses differents differentes environnement contexte tu toi ton ta tes te as es sais savez savoirs connais connaissez aimez aimes aime aimer justifies disposes maitrisez maitrises capable capables apte aptitude aptitudes "
   + "pouvoir peut peux peuvent faut fallait imperativement obligatoirement demande demandee demandes demandees attendu attendue attendus attendues essentiel essentielle essentiels essentielles important importante confirme confirmee confirmes veritable petit petite petits petites deja encore quelques tel telle telles tels jour lie liee lies liees relatif relatifs domaine domaines secteur metier metiers activite "
-  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles").split(/\s+/));
+  + "ete une si vous meme ici tres peu assez faut simple simples principal principaux general generale rappel personne personnes gens quotidien quotidienne propre propres sait souhaitable permettant permettre maniere facon minimum nombreux nombreuses chaque travailler travaillez travailles contre pendant partir face besoin besoins point points pluridisciplinaire pluridisciplinaires fine pouvez venir compatible fonction suivi appris apprendre gestes geste reste montre juste quand regarde regardez evidemment milieu qu soit derriere fera feront difference peur accepter acceptez acceptes occasionnel occasionnelle 1er 1ere 2e 2eme traditionnel traditionnelle artisanal artisanale classique moderne pro professionnel professionnelle professionnels professionnelles").split(/\s+/));
 
 // Même idée sous deux formes : « rigoureux » dans le CV répond à « rigueur » dans l'offre.
 const LEMMES = { rigoureux: "rigueur", rigoureuse: "rigueur", rapide: "rapidite", rapides: "rapidite", souriant: "sourire", souriante: "sourire",
@@ -40,13 +40,14 @@ export const stem = (x) => { const w = metierDe(x); const v = w.replace(/(s|x)$/
 export const racinesDe = (s) => [...new Set(words(s).map(stem))];
 
 const FAMILLES = [
-  [/\b(excel|word|powerpoint|outlook)\b/, "office pack bureautique informatique"],
+  [/\bdemenag\w*/, "manutention"],
+  [/\b(excel|word|powerpoint|outlook|pack office|suite office|bureautique)\b/, "office pack bureautique informatique"],
   [/\b(salesforce|hubspot|zoho|pipedrive|dynamics)\b/, "crm"],
   [/\b(rh|ressources humaines)\b/, "rh ressources humaines"],
   [/\b(ehpad|geriatri\w*|personnes? agees?|maison de retraite)\b/, "geriatrie ehpad personnes agees"],
   [/\b(creches?|micro creches?|multi accueil|petite enfance|puericultu\w*|assistante? maternel\w*|jeunes enfants|atsem|maternelle)\b/, "jeunes enfants petite enfance creche"],
   [/\b(entrepots?|logistique|preparat\w* de commandes|cariste|magasinier)\b/, "entrepot logistique"],
-  [/\b(informatique|developpe\w*|logiciels?|numerique|programmation|web|full stack|front|back|react|javascript|php|python)\b/, "informatique developpement"],
+  [/\b(informatique|developpe\w*|logiciels?|numerique|programmation|web|si|systemes? d informations?|ordinateurs?|full stack|front|back|react|javascript|php|python)\b/, "informatique developpement"],
   [/\b(restaurants?|restauration|brasserie|bistrot|pizzeria|creperie|traiteur|cuisine|cuisinier\w*|commis|serveu\w*|plongeu\w*|chef\w* de (rang|partie))\b/, "restauration"],
   [/\b(chantiers?|btp|batiment|gros oeuvre|macon\w*|travaux publics|vrd|coffr\w*|charpent\w*|couvreur|plaquiste|electricien)\b/, "chantier btp batiment"],
   [/\b(magasins?|boutiques?|commerce|vente|vendeu\w*)\b/, "vente commerce magasin"],
@@ -56,7 +57,7 @@ const FAMILLES = [
   [/\b(tig|mig|mag|arc|semi auto)\b(?=.*soud|.*inox|.*acier)|\bsoud\w*/, "soudure"],
   [/\b(ecole|college|lycee|scolaire|classe|eleves?)\b/, "scolaire ecole enseignement"],
   [/\b(usine|laiterie|abattoir|ligne (de production|de conditionnement|automatisee?s?)|production|agroalimentaire|conditionnement|3x8|2x8)\b/, "industrie industriel production usine"],
-  [/\b(agroalimentaire|agro ?alimentaire|laiterie|fromagerie|abattoir|industrie alimentaire)\b/, "alimentaire agroalimentaire"],
+  [/\b(alimentaire|agroalimentaire|agro ?alimentaire|laiteries?|fromageries?|abattoirs?|industrie alimentaire)\b/, "alimentaire agroalimentaire"],
   [/\b(mairie|communaute (de communes|d agglomeration)|agglomeration|conseil (departemental|regional)|departement|prefecture|metropole|collectivite\w*|ville de)\b/, "collectivite territoriale territorial administration publique"],
   [/\b(tableaux? croises?|tcd|recherchev|vlookup|macros?|vba)\b/, "excel tableaux croises dynamiques"],
   [/\b(camion|poids lourds?|spl|pl\b|semi|porteur|fco|fimo)\b/, "conduite poids lourd routier"],
@@ -67,12 +68,12 @@ const SYNONYMES = {
   caisse: /\b(encaiss\w*|(tenue |gestion |hote\w* )?(de |d )?(la )?caisse|caissi\w*)\b/g,
   rayon: /\b(mise en rayons?|mettre en rayons?|reassort\w*|facing|approvisionnement (des|du) rayons?|remplissage (des|du) rayons?|rayons?)\b/g,
   accueil: /\b(accueil\w*|standard( telephonique)?|receptionn?istes?|reception(?! (de|des|du) (marchandises?|livraisons?|commandes?|colis|stocks?|chantiers?))|renseign\w* (le |les |des |aux |la )?(clients?|clientele|public|visiteurs?|usagers?|patients?))\b/g,
-  charges: /\b(port(er)? (de |des )?charges( lourdes)?|charges lourdes|manutention\w*|demenag\w*|portage)\b/g,
-  picking: /\b(picking|preparat\w* de(s)? commandes?)\b/g,
-  chariot: /\b(caristes?|chariots?( elevateurs?)?|transpalettes?|gerbeurs?|mat retractable)\b/g,
+  charges: /\b(port(er)? (de |des )?charges( lourdes)?|charges lourdes|manutention\w*|portage)\b/g,
+  picking: /\b(picking|preparat\w* (et \w+ )?de(s)? commandes?)\b/g,
+  chariot: /\b(caristes?|chariots?( elevateurs?)?|gerbeurs?|mat retractable)\b/g,
   equipe: /\b(manag\w*|encadrement|encadr\w*|chef\w* d equipe|responsable d equipe|equipe de \d+|(animation|gestion|direction) d (une )?equipe)\b/g,
   redaction: /\b(redact\w*|redig\w*|ecrits? professionnels?|notes? de synthese|notes? d incidents?|rapports?|comptes? rendus?|courriers?|syntheses?|expression ecrite)\b/g,
-  client: /\b(relations? clients?|service clients?|contacts? clients?|clients?|clientele|clientes?|sav)\b/g,
+  client: /\b(relations? clients?|service clients?|contacts? clients?|clients?|clientele|clientes?|sav|(contact|accueil|relation)( avec)?( du| le| de)? public)\b/g,
   paie: /\b(paie|paye|bulletins? de salaire|silae|dsn|variables de paie)\b/g,
   bilan: /\b(bilans?|liasses?( fiscales?)?|clotures?( comptables?| mensuelles?| annuelles?)?)\b/g,
   chauffage: /\b(chauffag\w*|chaudieres?|pompes? a chaleur|pac|cvc|clim\w*)\b/g,
@@ -84,8 +85,13 @@ const SYNONYMES = {
   handicap: /\b(handicap\w*|autis\w*|ime|itep|esat|polyhandicap\w*)\b/g,
   ados: /\b(ados?|adolescents?|jeunes( majeurs)?(?! (enfants?|diplome\w*|conduct\w*|pousses?|parents?))|mineurs?|mecs|15 18 ans|12 17 ans)\b/g,
   enfance: /\b(jeunes enfants|petite enfance|creches?|micro creches?|puericult\w*|multi accueil|tout petits|bebes?|nourrissons?|maternelles?|atsem)\b/g,
+  charcuterie: /\b(charcut\w*|terrines?|pates? (en croute|de campagne|et saucisses?)|saucisses?|boudins?|rillettes?)\b/g,
+  personnel: /\b((administration|gestion( administrative)?|dossiers) du personnel|dpae|soldes? de tout compte|contrats? de travail|entrees? et sorties?|adp)\b/g,
+  projet: /\b((conduite|gestion|pilotage|chef\w*|direction|conduire|piloter|gerer)( de| des| du)? projets?|chefferie de projet)\b/g,
+  git: /\b(git|github|gitlab)\b/g,
+  cyclev: /\b(cycle en v|projets? en v)\b/g,
   galerie: /\b(centres? commercia(l|ux)|galeries? marchandes?)\b/g,
-  image: /\b(photos?|videos?|capcut|premiere pro|reels?|montage video|stories|tournages?|tournes?)\b/g,
+  image: /\b(photos?|videos?|premiere pro|reels?|montage video|stories|tournages?|tournes?)\b/g,
   reseaux: /\b(reseaux sociaux|instagram|insta|facebook|tiktok|community manag\w*|meta ads|facebook ads)\b/g,
   assistance: /\b(support( n\d| technique| utilisateurs?| informatique)?|help ?desk|hotline|assistance( aux| technique)?( utilisateurs)?|tickets?|glpi)\b/g,
   annuaire: /\b(active directory|ad(?! hoc)|azure ad|entra( id)?|comptes ad)\b/g,
@@ -107,7 +113,7 @@ const SYNONYMES = {
   gms: /\b(grande distribution|gms|grandes? surfaces?|hypers?|hypermarches?|supermarches?|carrefour|leclerc|auchan|intermarche|lidl|aldi|casino|monoprix|super u|hyper u)\b/g,
   mode: /\b(prets? a porter|vetements?|habillement|collections?|textiles?|boutique de mode|jennyfer|camaieu|zara|kiabi|celio)\b/g,
   merch: /\b(merch\w*|vitrines?|implantation( des collections| des produits)?|facing)\b/g,
-  medical: /\b(medica(l|le|ux|les)|medicaux|cabinet (medical|dentaire|de kine\w*|de radiologie)|imagerie|polyclinique|clinique|patients?|doctolib|medecins?)\b/g,
+  medical: /\b(medica(l|le|ux|les)|medicaux|cabinet (medical|dentaire|de kine\w*|de radiologie)|imagerie|polyclinique|clinique|patients?|medecins?)\b/g,
   teletrans: /\b(teletransmission|sesam|vitale|carte vitale|fse|feuilles? de soins)\b/g,
   immo: /\b(immobili\w*|mandats?|transactions?( immobilieres?)?|agence immobiliere|locations?)\b/g,
   prospection: /\b(prospect\w*|phoning|porte a porte|demarch\w*)\b/g,
@@ -135,17 +141,18 @@ const SYNONYMES = {
 // Un sens lu dans un texte devient un mot commun aux deux textes, noté « =sens ».
 export const sensDe = (f) => { const s = new Set(); for (const [k, re] of Object.entries(SYNONYMES)) { re.lastIndex = 0; if (re.test(f)) s.add(k); } return s; };
 /** Racines d'un texte, enrichies des équivalences sûres. */
-export function enrichir(texte) {
+const memo = (fn) => { const m = new Map(); return (t) => { const k = String(t || ""); let v = m.get(k); if (v === undefined) { if (m.size > 3000) m.clear(); m.set(k, v = fn(k)); } return v; }; };
+export const enrichir = memo((texte) => {
   const s = new Set(racinesDe(texte)), t = fold(texte);
   for (const [re, mots] of FAMILLES) if (re.test(t)) mots.split(" ").forEach((w) => s.add(stem(w)));
   for (const k of sensDe(t)) s.add("=" + k);
   return s;
-}
+});
 /** Les idées d'une exigence : chaque groupe est vu si l'un de ses mots est dans le CV. « Lecture de plans » compte pour une idée. */
-export function idees(texte) {
+export const idees = memo((texte) => {
   let f = fold(texte); const l = [];
   for (const [k, re] of Object.entries(SYNONYMES)) { re.lastIndex = 0; const m = f.match(re); if (m) { l.push(["=" + k]); f = f.replace(re, " "); } }
   for (const w of new Set(words(f).filter((w) => !REMPLISSAGE.has(w)).map(stem))) l.push([w]);
   return l;
-}
+});
 export const vues = (l, s) => l.filter((g) => g.some((w) => s.has(w))).length;

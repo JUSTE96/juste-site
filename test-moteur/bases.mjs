@@ -1,5 +1,5 @@
 // Contrôle des bases métiers (moteur/bases/*.json) avec le vrai moteur.
-// Usage : node test-moteur/bases.mjs [--detail]
+// Usage : node test-moteur/bases.mjs [--detail] [--part 1/4]
 // Pour chaque métier : l'offre type est relue sans perte (nombre d'attentes, niveaux, éliminatoires), son intitulé retrouve
 // le métier, un CV fait des lignes remplies couvre le profil, un CV sans rapport reste bas, chaque attente a une ligne prête.
 import { readFileSync, readdirSync } from "node:fs";
@@ -14,7 +14,9 @@ const remplir = (l) => l.replace(/\[([^\]:]*) : écrivez le vôtre\]/g, (_, t) =
 const sans = "Camille Exemple\nExpériences\n2015 – 2016 : bénévole dans une association de quartier, tenue du stand\nCentres d'intérêt\nLecture et randonnée";
 
 const pb = [], bas = [], haut = [];
-for (const m of METIERS) {
+// --part 2/4 : un quart des métiers, pour lancer le contrôle en parallèle.
+const [part, sur] = (process.argv[process.argv.indexOf("--part") + 1] || "").split("/").map(Number), aLire = process.argv.includes("--part") ? METIERS.filter((_, i) => i % sur === part - 1) : METIERS;
+for (const m of aLire) {
   const brut = bases[m.rome]; if (!brut) { pb.push(`${m.rome} ${m.nom} : pas de base`); continue; }
   const b = deplier(brut), texte = texteBase(m, b), p = profilCible(texte);
   if (p.exigences.length !== b.length) pb.push(`${m.rome} ${m.nom} : ${b.length} attentes, ${p.exigences.length} lues (${b.filter((x) => !p.exigences.some((e) => e.texte === x.texte)).map((x) => x.texte).join(" | ")})`);
@@ -65,7 +67,7 @@ for (const [q, code] of Object.entries({ vendeuse: "D1214", "caissière": "D1505
 if (chercherMetier("zzzzz") || repereMetier("Dresseur de licornes")) pb.push("recherche : un métier inventé ne doit rien donner");
 
 const moy = (t) => Math.round(t.reduce((a, b) => a + b, 0) / t.length);
-console.log(`${METIERS.length} métiers, ${Object.values(bases).reduce((n, b) => n + b.length, 0)} attentes, ${Object.values(bases).flat().filter((x) => blancs(x[3]).length).length} lignes avec des blancs`);
+console.log(`${aLire.length} métiers lus, ${Object.values(bases).reduce((n, b) => n + b.length, 0)} attentes, ${Object.values(bases).flat().filter((x) => blancs(x[3]).length).length} lignes avec des blancs`);
 console.log(`CV fait des lignes de la base : ${moy(haut)} % en moyenne (minimum ${Math.min(...haut)}). CV sans rapport : ${moy(bas)} % (maximum ${Math.max(...bas)})`);
 console.log(pb.length ? `${pb.length} écarts :\n` + (process.argv.includes("--detail") ? pb : pb.slice(0, 40)).map((x) => `  - ${x}`).join("\n") : "Aucun écart.");
 process.exitCode = pb.length ? 1 : 0;
