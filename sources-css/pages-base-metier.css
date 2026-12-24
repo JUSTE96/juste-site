@@ -12,6 +12,18 @@ html[data-nuit] .base-lignes input { color-scheme: dark; }
 .base-prete .chips { margin-top: 1.4rem; }
 @media (max-width: 640px) { .base-liste li { grid-template-columns: 1fr; } }
 
+/* fiche : trois CV et une lettre dessinés pour le métier, puis le texte de la lettre */
+.cv-fiche-liste { --kv: .2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 1.1rem; margin: 1.3rem 0 2.2rem; }
+.cv-apercu { display: block; color: inherit; text-decoration: none; } .cv-apercu:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; }
+.cv-apercu b { display: block; margin-top: .7rem; font: 500 1.02rem/1.3 var(--display); } .cv-apercu small { color: var(--muted); font-size: .84rem; }
+.cv-apercu .cm-vue > .feuille { opacity: 0; transition: opacity .35s; } .cv-apercu .cm-vue > .feuille.prete { opacity: 1; }
+@media (hover: hover) { .cv-apercu:hover .cm-vue { transform: translateY(-4px); } .cv-apercu:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; } }
+.sans-apercu .cm-vue { display: none; }
+.lettre-exemple { margin: .8rem 0 1.2rem; padding: clamp(1.2rem, 3vw, 2.2rem); border: 1px solid var(--line); background: var(--surface); font: 400 1.02rem/1.65 var(--display); }
+.lettre-exemple p { margin: 0 0 .9em; } .lettre-exemple p:last-child { margin: 0; } .cv-fiche mark.blanc { background: none; color: var(--fg); padding: 0; border-bottom: 1px dashed currentColor; } .cv-fiche .chips { margin-top: 1.4rem; }
+@media (max-width: 640px) { .cv-fiche-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .cv-apercu .cm-vue > .feuille { transition: none; } }
+
 /* index : onze familles, une ligne chacune ; dépliée, une liste serrée. Les résultats de recherche gardent leurs cartes. */
 .familles { margin: clamp(1.8rem, 4vw, 3rem) 0 0; border-top: 1px solid var(--line); }
 details.famille { margin: 0; border-bottom: 1px solid var(--line); }

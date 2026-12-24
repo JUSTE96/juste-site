@@ -5,11 +5,12 @@
 // dès la première correction, la page garde la trace de ce qui vient de l'exemple et le signale avant le PDF. Rien d'inventé ne part sans qu'on l'ait dit.
 import { EXEMPLES_CV } from "./moteur/exemples-cv.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
-import { MODELES, GENRES, COULEURS, POLICES, SECTIONS, PUCES, BLANC, A4, modele, estDuGenre, estACote, rendreFeuille, habiller, espacer, ajusterPage, hauteurPapier, coupures, sortePhoto, enListe, enDuo, bouton, esc } from "./moteur/modeles-cv.mjs";
+import { MODELES, GENRES, COULEURS, POLICES, SECTIONS, PUCES, BLANC, A4, modele, estDuGenre, estACote, rendreFeuille, rendreLettre, habiller, espacer, ajusterPage, hauteurPapier, coupures, sortePhoto, enListe, enDuo, bouton, esc } from "./moteur/modeles-cv.mjs";
 import { METIERS } from "./moteur/metiers.mjs";
 import { chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
 import { chargerBase, nomMetier } from "./moteur/bases.mjs";
-import { cvDuMetier, accorder, enTenue } from "./moteur/cv-metier.mjs";
+import { cvDuMetier, accorder, enTenue, DOMAINE } from "./moteur/cv-metier.mjs";
+import { ecrireLettre, texteDuCv } from "./moteur/lettre.mjs";
 
 const $ = (id) => document.getElementById(id);
 const maj = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -71,7 +72,8 @@ const PRESETS = {
 };
 // accent et police vides : ceux du modèle. auto : l'espacement suit le texte pour remplir une page sans la dépasser.
 const REGLAGES = () => ({ modele: MODELES[0].id, accent: null, police: null, auto: true, ...PRESETS.equilibre });
-let etat = { v: 3, cv: vide(), ordre: Object.keys(SECTIONS), caches: [], titres: {}, places: {}, photo: {}, dessin: null, base: null, reglages: REGLAGES(), source: "exemple", ref: null };   // ref : le CV d'exemple dont on est parti
+// doc : la feuille montre le CV ou la lettre. lettre : vide tant que la personne n'y a pas touché, elle suit alors le CV ; espace : ses réglages à elle.
+let etat = { v: 3, doc: "cv", lettre: null, offre: "", face: false, espace: { auto: true, ...PRESETS.equilibre }, cv: vide(), ordre: Object.keys(SECTIONS), caches: [], titres: {}, places: {}, photo: {}, dessin: null, base: null, reglages: REGLAGES(), source: "exemple", ref: null };   // ref : le CV d'exemple dont on est parti
 
 const feuille = $("feuille"), cadre = $("feuille-cadre");
 let minuteur = 0, avecMoi = false;   // avecMoi : la galerie montre le CV de la personne
@@ -80,10 +82,25 @@ const garder = () => { clearTimeout(minuteur); minuteur = setTimeout(ecrire, 400
 addEventListener("pagehide", () => { if (minuteur) ecrire(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && minuteur) ecrire(); });
 
+/* ---------- la lettre : écrite depuis le CV de la feuille, et l'annonce s'il y en a une ---------- */
+const enLettre = () => etat.doc === "lettre", espace = () => (enLettre() ? etat.espace : etat.reglages);
+const cleLettre = () => { let n = 5381; for (const c of JSON.stringify([etat.cv, etat.offre])) n = (n * 33 ^ c.charCodeAt(0)) >>> 0; return n; };   // l'empreinte de ce dont la lettre est tirée
+let brouillon = null;
+function ecrite() {
+  const cle = cleLettre(); if (brouillon?.cle !== cle) brouillon = { cle, ...ecrireLettre(etat.cv, { offre: etat.offre, famille: METIERS.find((m) => m.rome === etat.base?.rome)?.famille }) };
+  return brouillon;
+}
+const lettre = () => etat.lettre || ecrite().lettre;
+/** À la première correction, la lettre cesse de suivre le CV : rien de ce que la personne écrit n'est repris. */
+function figer() { if (!etat.lettre) { etat.lettreCle = cleLettre(); etat.lettre = structuredClone(ecrite().lettre); } }
+/** Champ de la feuille : dans le CV, sauf les titres de rubriques et la lettre. */
+const racine = (k) => (/^(titres|lettre)\./.test(k) ? k : "cv." + k);
+
 /* ---------- rendu de la feuille ---------- */
 const actuel = () => modele(etat.reglages.modele);
 function rendre(focus) {
-  feuille.innerHTML = rendreFeuille(actuel(), etat) + '<div class="sauts ecran" aria-hidden="true"></div>';
+  feuille.dataset.doc = etat.doc;
+  feuille.innerHTML = (enLettre() ? rendreLettre(actuel(), etat, lettre(), true, etat.face) : rendreFeuille(actuel(), etat)) + '<div class="sauts ecran" aria-hidden="true"></div>';
   appliquer(); ajusterAuto(); rendreRubriques(); majExperiences(); majPhoto();
   if (focus) { const el = feuille.querySelector(`[data-k="${focus}"]`); if (el) { el.focus(); placerFin(el); } }
 }
@@ -91,11 +108,10 @@ function placerFin(el) { const r = document.createRange(); r.selectNodeContents(
 
 /* ---------- réglages : variables CSS de la feuille, mesure et échelle ---------- */
 function appliquer() {
-  const r = etat.reglages;
-  habiller(feuille, actuel(), r); espacer(feuille, r); feuille.dataset.photo = sortePhoto(etat);
+  habiller(feuille, actuel(), etat.reglages); espacer(feuille, espace()); feuille.dataset.photo = sortePhoto(etat);
   synchroniserControles(); mesurer();
 }
-function ajusterAuto() { if (etat.reglages.auto) { Object.assign(etat.reglages, ajusterPage(feuille).reglages); synchroniserControles(); mesurer(); } }
+function ajusterAuto() { if (espace().auto) { Object.assign(espace(), ajusterPage(feuille).reglages); synchroniserControles(); mesurer(); } }
 let agrandi = false;
 function mesurer() {
   const h = hauteurPapier(feuille), coupe = h <= A4 + 2 ? [] : coupures(feuille), pages = h <= A4 + 2 ? 1 : Math.max(2, coupe.length + 1);
@@ -118,8 +134,8 @@ document.fonts?.ready.then(() => { ajusterAuto(); mesurer(); });
 // Ajuster : tout l'espace de la page, sans la dépasser ni descendre sous des tailles lisibles.
 function ajuster() {
   const { reglages, tient } = ajusterPage(feuille, true);
-  Object.assign(etat.reglages, reglages, { auto: tient }); appliquer(); garder();
-  annoncer(tient ? "Le CV tient maintenant sur une page." : "Même resserré, le CV dépasse une page : retirez une ligne ou une rubrique.");
+  Object.assign(espace(), reglages, { auto: tient }); appliquer(); garder(); const quoi = enLettre() ? "la lettre" : "le CV";
+  annoncer(tient ? `${maj(quoi)} tient maintenant sur une page.` : `Même resserré, ${quoi} dépasse une page : retirez ${enLettre() ? "un paragraphe" : "une ligne ou une rubrique"}.`);
 }
 
 /* ---------- édition sur la feuille ---------- */
@@ -130,12 +146,13 @@ feuille.addEventListener("input", (e) => {
   faitMien();
   if (k.startsWith("titres.")) etat.titres[k.slice(7)] = t.trim();
   else if (PUCES.has(k)) etat.cv[k] = t.split(/\s*[·,;]\s*/).map((x) => x.trim()).filter(Boolean);
-  else { const { parent, cle } = chemin(k.startsWith("titres") ? k : "cv." + k); parent[cle] = t; }
+  else { if (k.startsWith("lettre.")) figer(); const { parent, cle } = chemin(racine(k)); parent[cle] = t; }
   const rub = el.closest(".cv-rub");   // une rubrique sans texte ne s'imprime pas
   if (rub) rub.classList.toggle("cv-vide", ![...rub.querySelectorAll("[data-k]:not([data-k^='titres'])")].some((x) => x.textContent.trim()));
   // Un blanc rempli perd son surlignage, et sa ligne redevient imprimable.
   el.querySelectorAll("mark.blanc").forEach((m) => { if (!BLANC.test(m.textContent)) m.classList.remove("blanc"); });
   if (el.matches(".a-completer") || el.querySelector(".a-completer")) [el, ...el.querySelectorAll(".a-completer")].forEach((x) => { if (x.matches(".a-completer") && !BLANC.test(x.textContent)) x.classList.replace("a-completer", "pret"); });
+  if (k === "nom") { const s = feuille.querySelector(".lettre-signe"); if (s) s.textContent = t; }
   if (k === "nom") etat.dessin = null;   // le nom change : le portrait du personnage s'en va
   if (k === "nom" && feuille.querySelector(".cv-photo")) majInitiales();
   if (/\.(poste|lieu)$/.test(k)) majExperiences();
@@ -151,6 +168,7 @@ feuille.addEventListener("focusout", (e) => {
   const k = el.dataset.k; touche = null;
   if (el.matches(".cv-puces, .cv-contact")) el.innerHTML = enListe(PUCES.has(k) ? etat.cv[k].join(" · ") : etat.cv.contact, k);
   else if (k === "nom" && actuel().duo) el.innerHTML = enDuo(etat.cv.nom);
+  if (enLettre() && !etat.lettre && !k.startsWith("lettre.")) { const vers = e.relatedTarget?.closest?.("#feuille [data-k]")?.dataset.k; requestAnimationFrame(() => { rendre(vers); direEtat(); }); }   // l'objet et la date suivent le métier et la ville
   direEtat();
 });
 // Un clic sur un blanc, ou sur un texte de l'exemple, le sélectionne en entier : il suffit de taper. Un second clic place le curseur.
@@ -165,14 +183,14 @@ feuille.addEventListener("click", (e) => {
 });
 feuille.addEventListener("keydown", (e) => {
   const el = e.target.closest?.("[data-k]"); if (!el) return;
-  const k = el.dataset.k, p = k.split("."), estLigne = el.tagName === "LI";
+  const k = el.dataset.k, p = k.split("."), estLigne = el.matches("li, .lettre-p"); if (estLigne && k.startsWith("lettre.") && /^(Enter|Backspace)$/.test(e.key) && (e.key === "Enter" || !el.textContent)) figer();
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     if (!estLigne) return;                                   // un nom, un titre, une date : une seule ligne
-    const j = Number(p.pop()), tab = chemin("cv." + p.join(".") + ".x").parent;
+    const j = Number(p.pop()), tab = chemin(racine(p.join(".") + ".x")).parent;
     faitMien(); tab.splice(j + 1, 0, ""); garder(); rendre(`${p.join(".")}.${j + 1}`);
   } else if (e.key === "Backspace" && estLigne && !el.textContent) {
-    const j = Number(p.pop()), tab = chemin("cv." + p.join(".") + ".x").parent;
+    const j = Number(p.pop()), tab = chemin(racine(p.join(".") + ".x")).parent;
     if (tab.length <= 1) return;
     e.preventDefault(); faitMien(); tab.splice(j, 1); garder(); rendre(`${p.join(".")}.${Math.max(0, j - 1)}`);
   }
@@ -209,7 +227,7 @@ onglets.forEach((o, i) => {
   o.addEventListener("click", () => ouvrir(o));
   o.addEventListener("keydown", (e) => {
     const d = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: onglets.length - 1 - i }[e.key];
-    if (d !== undefined) { e.preventDefault(); ouvrir(onglets[(i + d + onglets.length) % onglets.length], true); }
+    if (d !== undefined) { e.preventDefault(); const l = onglets.filter((x) => !x.hidden); ouvrir(l[(l.indexOf(o) + (e.key === "Home" ? -l.indexOf(o) : e.key === "End" ? l.length - 1 - l.indexOf(o) : d) + l.length) % l.length], true); }
   });
 });
 
@@ -221,7 +239,7 @@ function exemplePour(id) {
 }
 function prendreExemple(id = actuel().id) {
   const d = exemplePour(id);
-  Object.assign(etat, { cv: structuredClone(d.cv), ref: structuredClone(d.cv), dessin: d.dessin, source: "exemple", titres: {}, base: pour ? { rome: pour.m.rome, titre: pour.titre, coches: structuredClone(d.poses) } : null });
+  Object.assign(etat, { cv: structuredClone(d.cv), ref: structuredClone(d.cv), dessin: d.dessin, source: "exemple", titres: {}, base: pour ? { rome: pour.m.rome, titre: pour.titre, coches: structuredClone(d.poses) } : null, lettre: null });
 }
 const marquerExemple = () => { $("galerie-mien").hidden = etat.source !== "vous" || !etat.cv.nom; };
 /** La première correction fait de l'exemple le CV de la personne : changer de modèle ne l'écrase plus. */
@@ -236,12 +254,22 @@ function connus() { if (vientDe !== etat.ref) { vientDe = etat.ref; textesRef = 
 /** Champs de la feuille où il reste un texte de l'exemple. */
 function restes() {
   if (etat.source !== "vous" || !etat.ref) return [];
+  if (enLettre()) return restesLettre();
   const c = connus(), l = champs(etat.cv).filter(([k, v]) => !etat.caches.includes(k.split(".")[0]) && v.some((x) => x && x.trim() !== etat.cv.titre && c.has(x.trim()))).map(([k]) => k);
   if (etat.dessin && actuel().photo && !etat.photo?.src) l.push("portrait");
   return l;
 }
+/** Dans la lettre, un texte de l'exemple se retrouve au milieu d'une phrase : on le cherche mot pour mot, sans tenir compte de la ponctuation. */
+const plat = (t) => ` ${String(t || "").toLowerCase().replace(/[^a-zà-ÿœ0-9@']+/g, " ").trim()} `;
+function restesLettre() {
+  const c = connus(), l = lettre(), mots = [...c].filter((x) => x.length > 3 && x !== etat.cv.titre).map(plat), dit = (t) => { const p = plat(t); return mots.some((m) => p.includes(m)); };
+  const r = [["nom", etat.cv.nom], ...["debut", etat.face && l.pairs.length ? "" : "preuves", "suite"].filter(Boolean).flatMap((k) => l[k].map((t, i) => [`lettre.${k}.${i}`, t])), ...(etat.face ? l.pairs.map((p, i) => [`lettre.pairs.${i}.1`, p[1]]) : [])].filter(([, t]) => dit(t)).map(([k]) => k);
+  if (String(etat.cv.contact || "").split(" · ").some((x) => c.has(x.trim()))) r.push("contact");
+  if (etat.dessin && actuel().photo && !etat.photo?.src) r.push("portrait");
+  return r;
+}
 $("modele-exemple").addEventListener("click", () => {
-  if (etat.source === "vous" && !confirm("Remettre l'exemple ? Vos corrections sur la feuille seront perdues.")) return;
+  if (etat.source === "vous" && !confirm(`Remettre l'exemple ? Vos corrections sur la feuille${etat.lettre ? " et sur la lettre" : ""} seront perdues.`)) return;
   prendreExemple(); marquerExemple(); rendre(); garder(); direEtat(); rendreBase(); annoncer("Exemple remis sur la feuille.");
 });
 
@@ -250,13 +278,13 @@ $("modele-remplir").addEventListener("click", () => {
   const t = $("modele-cv").value.trim(), aide = $("modele-aide");
   if (t.split(/\s+/).length < 15) { aide.textContent = "Collez au moins quelques lignes de votre CV : nom, expériences, formation."; aide.classList.add("erreur"); $("modele-cv").focus(); return; }
   aide.classList.remove("erreur"); aide.textContent = "Une rubrique par titre (Expériences, Formation, Compétences…), une expérience par ligne qui commence par ses dates.";
-  if (etat.source === "vous" && !confirm("Remplacer le CV de la feuille par ce texte ? Vos corrections sur la feuille seront perdues.")) return;
-  etat.cv = lireCv(t); etat.source = "vous"; etat.ref = null; etat.dessin = null; etat.titres = {}; if (etat.base) etat.base.coches = {}; marquerExemple(); rendre(); garder(); direEtat(); rendreBase();
+  if (etat.source === "vous" && !confirm(`Remplacer le CV de la feuille par ce texte ? Vos corrections sur la feuille${etat.lettre ? " et sur la lettre" : ""} seront perdues.`)) return;
+  etat.cv = lireCv(t); etat.lettre = null; etat.source = "vous"; etat.ref = null; etat.dessin = null; etat.titres = {}; if (etat.base) etat.base.coches = {}; marquerExemple(); rendre(); garder(); direEtat(); rendreBase();
   document.querySelector(".modele-barre").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
 });
 $("modele-vider").addEventListener("click", () => {
-  if (!confirm("Repartir d'une feuille vide ?")) return;
-  etat.cv = vide(); etat.cv.experiences.push({ poste: "", lieu: "", dates: "", details: [""] }); etat.source = "vous"; etat.ref = null; etat.dessin = null; etat.titres = {}; if (etat.base) etat.base.coches = {};
+  if (!confirm(`Repartir d'une feuille vide ?${etat.lettre || etat.offre ? " La lettre et l'annonce collée seront effacées aussi." : ""}`)) return;
+  etat.lettre = null; etat.offre = ""; $("lettre-offre").value = ""; etat.cv = vide(); etat.cv.experiences.push({ poste: "", lieu: "", dates: "", details: [""] }); etat.source = "vous"; etat.ref = null; etat.dessin = null; etat.titres = {}; if (etat.base) etat.base.coches = {};
   marquerExemple(); rendre("nom"); garder(); direEtat(); rendreBase();
 });
 
@@ -357,15 +385,8 @@ for (const c of champsMetier) {
 }
 
 /* ---------- vers l'atelier : comparer ce CV à une offre ---------- */
-function texteDuCv() {
-  const cv = etat.cv, bon = (t) => t && t.trim() && !BLANC.test(t), l = [cv.nom, cv.titre, cv.contact, cv.profil].filter(bon);
-  const rub = (id, lignes) => { if (lignes.length && !etat.caches.includes(id)) l.push("", { experiences: "Expériences", divers: "Informations utiles" }[id] || SECTIONS[id], ...lignes); };
-  rub("experiences", cv.experiences.filter((x) => x.poste || x.details.some(bon)).flatMap((x) => [`${x.dates ? x.dates.replace(/Aujourd/, "aujourd") + " : " : ""}${[x.poste, x.lieu].filter(bon).join(", ")}`, ...x.details.filter(bon).map((d) => `- ${d}`)]));
-  rub("formation", cv.formation.filter(bon)); rub("competences", cv.competences.filter(bon)); rub("qualites", cv.qualites.filter(bon)); rub("langues", cv.langues.filter(bon)); rub("divers", cv.divers.filter(bon));
-  return l.join("\n").trim();
-}
 const comparer = () => {
-  const cv = texteDuCv(); let offre = "";
+  const cv = texteDuCv(etat.cv, etat.caches); let offre = "";
   try { offre = JSON.parse(sessionStorage.getItem(PASSE) || "null")?.offre || ""; } catch { /* */ }
   // Au retour, ce même texte ne doit pas écraser la feuille.
   etat.texteVenu = cv; ecrire();
@@ -380,10 +401,8 @@ let genre = "tous", toutVoir = false;
 galerie.innerHTML = MODELES.map((m) => `<label class="cm" data-id="${m.id}"><input type="radio" name="modele" value="${m.id}"><span class="cm-vue" aria-hidden="true"></span><span class="cm-nom"><b>${esc(m.nom)}</b><small></small></span></label>`).join("");
 const cartes = [...galerie.children];
 // Le métier choisi fait passer devant les modèles dessinés pour son domaine.
-const DEVANT = { sante: ["soin", "aquarelle", "rosee", "halo", "lagune"], batiment: ["pinceau", "citron", "treillis", "plan", "bauhaus"], restauration: ["damier", "tropical", "a-la-carte", "retro", "terracotta"], logistique: ["bordereau", "quartier", "citron", "badge", "atlas"], numerique: ["terminal", "fenetre", "minuit", "bento", "pop"],
-  administratif: ["registre", "atlas", "ruban", "classique", "treillis"], banque: ["registre", "atlas", "carte-visite", "duo", "treillis"], commerce: ["vitrine", "ticket", "couture", "aurore", "magazine"], industrie: ["plan", "paquet", "citron", "moderne", "treillis"], agriculture: ["jardin", "botanique", "terracotta", "cretes", "soleil"], services: ["badge", "terrain", "passeport", "confettis", "halo"] };
 function ranger() {
-  const d = (pour && DEVANT[pour.m.famille]) || [], rang = (c) => { const i = d.indexOf(c.dataset.id); return i < 0 ? d.length : i; };
+  const d = (pour && DOMAINE[pour.m.famille]) || [], rang = (c) => { const i = d.indexOf(c.dataset.id); return i < 0 ? d.length : i; };
   galerie.append(...[...cartes].sort((a, b) => rang(a) - rang(b)));
   for (const c of cartes) { const m = modele(c.dataset.id); c.querySelector("small").textContent = pour ? m.pour || m.note : EXEMPLES_CV.find((x) => x.id === m.id).intitule; }
   trier();
@@ -396,7 +415,8 @@ const premieres = (m) => Promise.all([m.titre, m.texte].flatMap((f) => [400, 700
 function dessiner(c) {
   const m = modele(c.dataset.id), d = exemplePour(m.id), f = document.createElement("div");
   const e = avecMoi ? { ...etat, dessin: null } : { cv: d.cv, dessin: d.dessin, ordre: Object.keys(SECTIONS), caches: [] };
-  f.className = "feuille"; f.dataset.photo = sortePhoto(e); habiller(f, m); f.innerHTML = rendreFeuille(m, e, false);
+  f.className = "feuille"; f.dataset.doc = etat.doc; f.dataset.photo = sortePhoto(e); habiller(f, m);
+  f.innerHTML = enLettre() ? rendreLettre(m, e, avecMoi ? lettre() : ecrireLettre(e.cv, { remplie: true }).lettre, false, avecMoi && etat.face) : rendreFeuille(m, e, false);
   c.querySelector(".cm-vue").replaceChildren(f); ajusterPage(f); premieres(m).then(() => { if (f.isConnected) { ajusterPage(f); f.classList.add("prete"); } });
 }
 const file = [], suivant = () => { dessiner(file[0]); file.shift(); if (file.length) setTimeout(suivant); };   // un aperçu à la fois : la page répond pendant qu'ils se dessinent
@@ -431,17 +451,17 @@ $("choix-police").insertAdjacentHTML("beforeend", [["", "Du modèle", "Comme il 
 for (const cle of ["accent", "police"]) document.querySelectorAll(`input[name="${cle}"]`).forEach((r) => r.addEventListener("change", () => { etat.reglages[cle] = r.value || null; appliquer(); ajusterAuto(); garder(); }));
 $("accent-libre").addEventListener("input", (e) => { etat.reglages.accent = e.target.value; appliquer(); garder(); });
 const curseurs = { taille: ["modele-taille", (v) => `${String(v).replace(".", ",")} pt`], marge: ["modele-marge", (v) => `${v} mm`], lh: ["modele-lh", (v) => String(v).replace(".", ",")], gap: ["modele-gap", (v) => String(v).replace(".", ",")], gapExp: ["modele-gapexp", (v) => String(v).replace(".", ",")] };
-for (const [cle, [id]] of Object.entries(curseurs)) $(id).addEventListener("input", (e) => { etat.reglages[cle] = Number(e.target.value); etat.reglages.auto = false; appliquer(); garder(); });
-document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { Object.assign(etat.reglages, PRESETS[b.dataset.preset], { auto: false }); appliquer(); garder(); annoncer(`Espacement « ${b.textContent.trim()} » appliqué.`); }));
-$("modele-auto").addEventListener("change", (e) => { etat.reglages.auto = e.target.checked; ajusterAuto(); appliquer(); garder(); });
+for (const [cle, [id]] of Object.entries(curseurs)) $(id).addEventListener("input", (e) => { Object.assign(espace(), { [cle]: Number(e.target.value), auto: false }); appliquer(); garder(); });
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { Object.assign(espace(), PRESETS[b.dataset.preset], { auto: false }); appliquer(); garder(); annoncer(`Espacement « ${b.textContent.trim()} » appliqué.`); }));
+$("modele-auto").addEventListener("change", (e) => { espace().auto = e.target.checked; ajusterAuto(); appliquer(); garder(); });
 $("modele-ajuster").addEventListener("click", ajuster);
 function synchroniserControles() {
   const r = etat.reglages, m = actuel();
   for (const [nom, v] of [["modele", m.id], ["accent", r.accent || ""], ["police", r.police || ""]]) { const x = [...document.querySelectorAll(`input[name="${nom}"]`)].find((y) => y.value === v); document.querySelectorAll(`input[name="${nom}"]:checked`).forEach((y) => { y.checked = false; }); if (x) x.checked = true; }
   const libre = r.accent && !COULEURS.some(([c]) => c === r.accent); $("accent-libre").parentElement.classList.toggle("choisie", !!libre); if (libre) $("accent-libre").value = r.accent;
   $("choix-couleur").style.setProperty("--du-modele", m.accent);
-  $("modele-nom").textContent = m.nom; $("modele-auto").checked = r.auto;
-  for (const [cle, [id, fmt]] of Object.entries(curseurs)) { $(id).value = r[cle]; $(id + "-v").textContent = fmt(r[cle]); }
+  $("modele-nom").textContent = m.nom; const x = espace(); $("modele-auto").checked = x.auto;
+  for (const [cle, [id, fmt]] of Object.entries(curseurs)) { $(id).value = x[cle]; $(id + "-v").textContent = fmt(x[cle]); }
 }
 
 /* ---------- photo : gardée dans ce navigateur, jamais envoyée ---------- */
@@ -496,6 +516,62 @@ $("modele-rubriques").addEventListener("click", (e) => {
 
 // Barre de l'aperçu
 $("modele-pdf").addEventListener("click", () => { document.activeElement?.blur(); verifier(() => window.print(), "enregistrer"); });
+// Le navigateur propose le titre de la page comme nom de fichier : « CV Camille Martin, barman ».
+const nomFichier = () => { const l = enLettre(), qui = etat.cv.nom.trim(), quoi = (l && lettre().a.find((x) => x && !BLANC.test(x))) || etat.cv.titre.trim(); return [`${l ? "Lettre" : "CV"} ${qui}`.trim(), quoi].filter(Boolean).join(", ").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").slice(0, 90); };
+$("modele-word").addEventListener("click", () => verifier(async () => {
+  const dit = $("modele-word-dit"); dit.hidden = false;
+  try {
+    const { fichierWord } = await import("./moteur/docx.mjs"), nom = nomFichier(), a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([fichierWord(actuel(), etat, enLettre() ? lettre() : null, etat.face, nom)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+    a.download = nom + ".docx"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    dit.textContent = `« ${nom}.docx » est enregistré : une colonne, sans décor ni photo, facile à modifier. Pour garder le modèle, prenez le PDF.`;
+  } catch { dit.textContent = "Le fichier Word ne s'est pas créé. Vérifiez votre connexion et réessayez."; }
+}, "enregistrer"));
+const titrePage = document.title;
+addEventListener("beforeprint", () => { document.title = nomFichier(); }); addEventListener("afterprint", () => { document.title = titrePage; });
+
+/* ---------- CV ou lettre ---------- */
+function montrerDoc() {
+  const l = enLettre(); $("doc-cv").setAttribute("aria-pressed", !l); $("doc-lettre").setAttribute("aria-pressed", l); $("t-apercu").textContent = l ? "Votre lettre" : "Votre CV";
+  $("contenu-cv").hidden = l; $("contenu-lettre").hidden = !l; $("o-rubriques").hidden = l; $("modele-gapexp").parentElement.hidden = l;
+  if (l && $("o-rubriques").getAttribute("aria-selected") === "true") ouvrir(onglets[0]);
+}
+function passerA(d) { if (etat.doc === d) return; etat.doc = d; montrerDoc(); rendre(); garder(); direEtat(); direLettre(); redessiner(); annoncer(d === "lettre" ? "La feuille montre la lettre." : "La feuille montre le CV."); }
+$("doc-cv").addEventListener("click", () => passerA("cv")); $("doc-lettre").addEventListener("click", () => passerA("lettre"));
+/** Ce que la lettre reprend de l'annonce, et ce qu'elle laisse de côté parce que le CV ne le dit pas. */
+function direLettre() {
+  if (!enLettre()) return;
+  const b = ecrite().bilan, perimee = etat.lettre && etat.lettreCle !== cleLettre(), pair = lettre().pairs.length, bloc = (titre, l, cls) => (l.length ? `<h3>${titre}</h3><ul class="${cls}">${l.map((x) => `<li>${esc(x.exigence)}${x.niveau === "obligatoire" && cls !== "oui" ? " <small>obligatoire</small>" : ""}${cls === "non" ? ` <button type="button" class="lien" data-parler="${esc(x.exigence)}">En parler<span class="sr-only"> dans la lettre : ${esc(x.exigence)}</span></button>` : ""}</li>`).join("")}</ul>` : "");
+  $("lettre-bilan").innerHTML = (etat.source === "exemple" ? `<p class="m-note">Cette lettre part du CV d'exemple. <button type="button" class="lien" id="lettre-vers-cv">Mettre d'abord mon CV</button></p>` : "")
+    + (b ? `<div class="bilan">${bloc("Dans la lettre", b.prouvees, "oui")}${b.prouvees.length ? "" : `<p class="m-note">Le CV ne prouve encore aucune exigence de cette annonce : la lettre raconte le parcours, sans rien promettre.</p>`}${bloc("À préciser dans le CV", b.floues, "flou")}${bloc("Pas dans le CV, donc pas écrit", b.absentes, "non")}</div>` : "");
+  $("lettre-face-l").hidden = !pair; $("lettre-face").checked = etat.face && !!pair;
+  $("lettre-ecrire").textContent = etat.lettre ? "Réécrire la lettre" : "Écrire la lettre";
+  $("lettre-perimee").hidden = !perimee; $("lettre-perimee").textContent = perimee ? "Le CV ou l'annonce a changé depuis. Vos corrections sont gardées ; « Réécrire la lettre » repart du CV actuel." : "";
+}
+$("lettre-bilan").addEventListener("click", (e) => {
+  if (e.target.id === "lettre-vers-cv") { passerA("cv"); $("modele-cv").focus(); }
+  const quoi = e.target.closest("[data-parler]")?.dataset.parler; if (!quoi) return;
+  // Ce qui manque se dit dans la lettre, avec les mots de la personne : le paragraphe ne s'imprime pas tant que le blanc n'est pas rempli.
+  const debut = `Un point de votre annonce me manque : ${quoi.charAt(0).toLowerCase() + quoi.slice(1)}.`, deja = lettre().suite.findIndex((t) => t.startsWith(debut)), i = Math.max(deja, 0);
+  if (deja < 0) { figer(); etat.lettre.suite.unshift(`${debut} [Ce qui le compense, ou ce que vous prévoyez et quand]`); rendre(); garder(); direEtat(); direLettre(); annoncer("Un paragraphe attend votre réponse sur la feuille."); }
+  if (matchMedia("(max-width: 960px)").matches) feuille.querySelector(`[data-k="lettre.suite.${i}"]`)?.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "center" });
+  const trou = feuille.querySelector(`[data-k="lettre.suite.${i}"] .blanc`); if (trou) { feuille.querySelector(`[data-k="lettre.suite.${i}"]`).focus({ preventScroll: true }); getSelection().selectAllChildren(trou); }
+});
+$("lettre-ecrire").addEventListener("click", () => {
+  if (etat.lettre && !confirm("Réécrire la lettre ? Vos corrections sur la lettre seront perdues.")) return;
+  etat.offre = $("lettre-offre").value.trim().slice(0, 30000); etat.lettre = null; rendre(); garder(); direEtat(); direLettre();
+  const b = ecrite().bilan; annoncer(b ? `Lettre écrite : ${b.prouvees.length} exigence${b.prouvees.length > 1 ? "s" : ""} de l'annonce, prouvée${b.prouvees.length > 1 ? "s" : ""} par le CV.` : "Lettre écrite depuis le CV.");
+  if (matchMedia("(max-width: 960px)").matches) allerFeuille();
+});
+$("lettre-face").addEventListener("change", (e) => { etat.face = e.target.checked; rendre(); garder(); direEtat(); });
+function texteLettre() {
+  const l = lettre(), bon = (x) => x && x.trim() && !BLANC.test(x), p = (t) => t.replace(/\u00a0/g, " ");
+  return [l.a.filter(bon).join("\n"), l.date, `Objet : ${l.objet.charAt(0).toLowerCase() + l.objet.slice(1)}`, l.salut, ...l.debut, ...(etat.face && l.pairs.length ? [l.pairs.map(([x, y]) => `- ${x} : ${y}`).join("\n")] : l.preuves), ...l.suite, l.fin, etat.cv.nom].filter(bon).map(p).join("\n\n");
+}
+$("lettre-copier").addEventListener("click", () => verifier(async () => {
+  let ok = true; try { await navigator.clipboard.writeText(texteLettre()); } catch { ok = false; }
+  $("lettre-copie").textContent = ok ? "Texte copié, sans les lignes qui ont encore un blanc." : "Le navigateur a refusé la copie. Sélectionnez le texte sur la feuille.";
+}, "copier"));
 
 /* ---------- avant de partir : ce qui reste de l'exemple ---------- */
 const boiteRestes = $("restes"); let ensuite = null;
@@ -512,6 +588,7 @@ $("restes-voir").addEventListener("click", () => { boiteRestes.close(); montrer(
 $("restes-vrai").addEventListener("click", () => { boiteRestes.close(); etat.ref = null; garder(); direEtat(); ensuite?.(); });
 $("restes-retirer").addEventListener("click", () => {
   boiteRestes.close();
+  if (etat.lettre) { const l = etat.lettre; for (const k of restesLettre().filter((x) => x.startsWith("lettre."))) { const { parent, cle } = chemin(k); parent[cle] = null; } for (const k of ["debut", "preuves", "suite"]) l[k] = l[k].filter((x) => x !== null); l.pairs = l.pairs.filter((p) => p[1] !== null); if (!l.preuves.length) l.preuves.push(""); }
   const c = connus(), bon = (x) => x && (!c.has(x.trim()) || x.trim() === etat.cv.titre), t = (x) => (bon(x) ? x : ""), cv = etat.cv;
   cv.nom = t(cv.nom); cv.profil = t(cv.profil); cv.contact = cv.contact.split(" · ").filter(bon).join(" · ");
   cv.experiences = cv.experiences.map((e) => ({ poste: c.has(e.poste.trim()) && !bon(e.lieu) && !e.details.some(bon) ? "" : t(e.poste), lieu: t(e.lieu), dates: t(e.dates), details: e.details.filter(bon) })).filter((e) => e.poste || e.lieu || e.details.length);
@@ -530,8 +607,9 @@ function direEtat() {
   const n = feuille.querySelectorAll(".cv-vide").length, trous = feuille.querySelectorAll("mark.blanc").length, r = restes(), pl = (x) => (x > 1 ? "s" : "");
   feuille.querySelectorAll(".reste").forEach((x) => x.classList.remove("reste"));
   for (const k of r) feuille.querySelector(k === "portrait" ? ".cv-photo" : `[data-k="${k}"]`)?.classList.add("reste");
-  $("modele-mesurer").hidden = etat.source !== "vous"; $("modele-restes").hidden = !r.length; if (!r.length) montrer(false);
+  $("modele-mesurer").hidden = etat.source !== "vous" || enLettre(); $("modele-restes").hidden = !r.length; if (!r.length) montrer(false);
   $("modele-etat").textContent = trous ? `${trous} blanc${pl(trous)} à remplir, surligné${pl(trous)} sur la feuille. Une ligne qui en garde un ne s'imprime pas.`
+    : enLettre() && !(r.length && etat.source === "vous") ? (etat.source === "exemple" ? "Lettre écrite avec le CV d'exemple. " : "Votre lettre, gardée dans ce navigateur seulement. ") + "Cliquez sur un texte pour le changer ; Entrée ajoute un paragraphe."
     : etat.source === "exemple" ? "Exemple fictif, déjà rempli. Cliquez sur un texte et tapez le vôtre à la place ; Entrée ajoute une ligne."
     : r.length ? `Il reste ${r.length} texte${pl(r.length)} de l'exemple à remplacer.`
     : "Votre CV, gardé dans ce navigateur seulement. " + (n ? `${n} rubrique${pl(n)} vide${pl(n)} : elle${pl(n)} ne s'imprime${n > 1 ? "nt" : ""} pas.` : "Entrée ajoute une ligne.");
@@ -550,12 +628,16 @@ const venu = passe?.cv?.trim(), params = new URLSearchParams(location.search), d
 if (demande) etat.reglages.modele = demande.id;
 const nouveau = venu && venu.split(/\s+/).length >= 15 && venu !== garde?.texteVenu && !DOMAINES.some((d) => d.cv.trim() === venu);   // un CV d'exemple de l'atelier ne remplace rien
 if (nouveau) {
+  if (etat.ref) etat.lettre = null;   // cette lettre-là racontait encore l'exemple
   etat.cv = lireCv(venu); etat.titres = {}; etat.texteVenu = venu; etat.dessin = null; etat.ref = null; etat.source = "vous"; $("modele-cv").value = venu;
 }
 const voulu = params.get("metier"), venuDe = METIERS.find((m) => (voulu ? ficheMetier(m) === voulu : m.rome === etat.base?.rome));   // fiche métier, atelier, ou brouillon gardé
 if (etat.source === "exemple") prendreExemple();
-marquerExemple(); rendre(); direEtat(); garder(); ecrireMetier(); ranger(); for (const c of cartes) guetteur.observe(c);
+if (params.get("doc")) etat.doc = params.get("doc") === "lettre" ? "lettre" : "cv";
+if (enLettre() && params.get("doc") && passe?.offre?.trim()) etat.offre = passe.offre.trim().slice(0, 30000);   // l'annonce mesurée dans l'atelier
+$("lettre-offre").value = etat.offre || passe?.offre || "";
+montrerDoc(); marquerExemple(); rendre(); direEtat(); direLettre(); garder(); ecrireMetier(); ranger(); for (const c of cartes) guetteur.observe(c);
 let largeur = galerie.clientWidth; addEventListener("resize", () => { if (Math.abs(galerie.clientWidth - largeur) > 40) { largeur = galerie.clientWidth; trier(); } });
-if (voulu || demande) history.replaceState(null, "", location.pathname + location.hash);
-if (voulu || nouveau) requestAnimationFrame(() => document.querySelector(".studio").scrollIntoView({ block: "start" }));   // la personne arrive avec un métier ou un CV : droit à l'éditeur
+if (voulu || demande || params.get("doc")) history.replaceState(null, "", location.pathname + location.hash);
+if (voulu || nouveau || params.get("doc")) requestAnimationFrame(() => document.querySelector(".studio").scrollIntoView({ block: "start" }));   // la personne arrive avec un métier ou un CV : droit à l'éditeur
 if (venuDe) choisirMetier(venuDe, voulu ? "" : etat.base?.titre, true); else rendreBase();

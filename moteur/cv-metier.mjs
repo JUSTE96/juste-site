@@ -10,6 +10,10 @@ const premiere = (t) => { const sans = t.replace(/\([^)]*\)/g, (x) => "_".repeat
 const outils = (t) => t.replace(/\s*\([^)]*\)/g, "").split(/\s*,\s*/).map(maj).filter(Boolean);
 const TENUES = { sante: ["blouse", "#3f8f8a"], batiment: ["gilet", "#f26b1d"], logistique: ["gilet", "#f2b705"], industrie: ["polo", "#2f5d7c"], restauration: ["tablier", "#7a3b2e"], agriculture: ["chemise", "#5f7f58"], banque: ["costume", "#28324d"], administratif: ["chemise", "#8fb4c9"], commerce: ["polo", "#7a1f2b"], numerique: ["hoodie", "#3b3f4c"], services: ["chemise", "#6a7fb0"] };
 
+/** Les modèles dessinés pour un domaine, dans l'ordre où on les propose. */
+export const DOMAINE = { sante: ["soin", "aquarelle", "rosee", "halo", "lagune"], batiment: ["pinceau", "citron", "treillis", "plan", "bauhaus"], restauration: ["damier", "tropical", "a-la-carte", "retro", "terracotta"], logistique: ["bordereau", "quartier", "citron", "badge", "atlas"], numerique: ["terminal", "fenetre", "minuit", "bento", "pop"],
+  administratif: ["registre", "atlas", "ruban", "classique", "treillis"], banque: ["registre", "atlas", "carte-visite", "duo", "treillis"], commerce: ["vitrine", "ticket", "couture", "aurore", "magazine"], industrie: ["plan", "paquet", "citron", "moderne", "treillis"], agriculture: ["jardin", "botanique", "terracotta", "cretes", "soleil"], services: ["badge", "terrain", "passeport", "confettis", "halo"] };
+
 /** L'intitulé tel que la personne l'accorde : « infirmière » pour infirmier en soins généraux donne « Infirmière en soins généraux ». */
 export function accorder(metier, saisie = "", complete = false) {
   const nom = nomMetier(metier), t = String(saisie).trim().replace(/\s+/g, " "), a = nom.split(" "), b = t.split(" ");

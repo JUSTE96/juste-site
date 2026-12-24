@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Génère les fiches métiers à partir de donnees/rome-metiers.json (ROME 4.0, France Travail, Licence Ouverte).
 
-  python3 outils/fiches-metiers.py
+  python3 outils/fiches-metiers.py   (demande aussi node, pour les lettres)
 
 Écrit : metiers/<slug>.html (une page par métier), la liste de metiers.html (entre le chapeau et l'encart final),
 moteur/metiers.mjs (repères de l'atelier) et les adresses des fiches dans sitemap.xml.
 Les repères viennent du référentiel, mis en forme par les règles ci-dessous. La rubrique « La base du métier » vient de donnees/bases/ :
 une trame écrite avec l'aide d'une IA, à relire et à confirmer par la personne (voir donnees/bases/LISEZ-MOI.txt).
 """
-import html, json, re, pathlib, unicodedata
+import html, json, re, pathlib, subprocess, unicodedata
 
 from typographie import desserrer
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
-V_PAGES = "14"          # pages.css?v=… (à garder égal à celui des autres pages)
+V_PAGES = "15"          # pages.css?v=… (à garder égal à celui des autres pages)
 V_OFFRES = "2"          # offres.js?v=…
+V_FICHE_CV = "1"        # fiche-cv.js?v=…
+V_MODELES_CV = "2"      # modeles-cv.css?v=… (à garder égal à celui de modeles.html)
 CHROME = "https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl"
 
 FAMILLES = [
@@ -235,13 +237,39 @@ def bloc_base(m):
 '''
 
 
+def bloc_cv_lettre(m):
+    """Trois CV et une lettre du métier (dessinés par fiche-cv.js), et le texte d'une lettre à trous (outils/lettres-metiers.mjs)."""
+    blanc = lambda t: re.sub(r"\[[^\]]*\]", lambda mo: f'<mark class="blanc">{mo.group(0)}</mark>', e(t))
+    x, slug, dn = LETTRES[m["code"]], m["slug"], de(m["nom"])
+    vue = lambda i, n, doc, quoi: (f'<a class="cv-apercu" data-modele="{i}" data-doc="{doc}" href="../modeles.html?metier={slug}&amp;modele={i}{"&amp;doc=lettre" if doc == "lettre" else ""}">'
+                                   f'<span class="cm-vue" aria-hidden="true"></span><b><span class="sr-only">Modèle </span>{e(n)}</b><small>{quoi}</small></a>')
+    vues = "".join(vue(i, n, "cv", "CV") for i, n in x["modeles"]) + vue(*x["modeles"][0], "lettre", "Lettre assortie")
+    return f'''      <section class="card cv-fiche" id="cv-lettre" data-rome="{m["code"]}" data-nom="{e(m["nom"])}" data-famille="{m["famille"]}" data-css="../modeles-cv.css?v={V_MODELES_CV}">
+        <h2>CV et lettre {e(dn)}, déjà écrits</h2>
+        <p class="muted small">Chaque modèle arrive rempli pour ce métier : ouvrez celui qui vous plaît, remplacez les textes par les vôtres, enregistrez en PDF ou en Word. Gratuit, sans compte.</p>
+        <div class="cv-fiche-liste">{vues}</div>
+        <h3>Exemple de lettre de motivation {e(dn)}</h3>
+        <div class="lettre-exemple">{"".join(f"<p>{blanc(t)}</p>" for t in x["textes"])}</div>
+        <p class="muted small">Cet exemple suit la base du métier. Dans l'éditeur, la lettre part de votre CV, et de l'annonce si vous la collez : elle ne reprend que ce que votre CV prouve.</p>
+        <div class="chips"><a class="btn btn-primary btn-sm" href="../modeles.html?metier={slug}&amp;doc=lettre">Écrire ma lettre</a> <a class="btn btn-ghost btn-sm" href="../modeles.html?metier={slug}">Voir tous les modèles</a></div>
+      </section>
+'''
+
+
+LETTRES = {}   # rempli par main() : la lettre se tire de moteur/metiers.mjs, écrit d'abord
+
+
 def poser_base(m, s):
-    """Pose ou remplace la rubrique « base » d'une fiche (devant les mots-clés), son lien rapide et la note du pied."""
-    s = re.sub(r' *<section class="card base-prete" id="base">.*?</section>\n', "", s, flags=re.S)
+    """Pose ou remplace les rubriques « base » et « CV et lettre » d'une fiche (devant les mots-clés), leurs liens rapides, leur script et la note du pied."""
+    s = re.sub(r' *<section class="card (?:base-prete" id="base"|cv-fiche" id="cv-lettre")[^>]*>.*?</section>\n', "", s, flags=re.S)
     a = s.index('<section class="card" id="mots-cles">')
-    s = s[:a].rstrip(" ") + bloc_base(m) + "      " + s[a:]
+    s = s[:a].rstrip(" ") + bloc_base(m) + bloc_cv_lettre(m) + "      " + s[a:]
     if '<a href="#base">' not in s:
         s = s.replace('<a href="#direct">Offres du moment</a>', '<a href="#base">La base du métier</a><a href="#direct">Offres du moment</a>', 1)
+    if '<a href="#cv-lettre">' not in s:
+        s = s.replace('<a href="#base">La base du métier</a>', '<a href="#base">La base du métier</a><a href="#cv-lettre">CV et lettre</a>', 1)
+    s = re.sub(r'<script type="module" src="\.\./fiche-cv\.js[^>]*></script>\n', "", s)
+    s = s.replace("</body>", f'<script type="module" src="../fiche-cv.js?v={V_FICHE_CV}"></script>\n</body>', 1)
     if NOTE_BASE not in s:
         s = re.sub(r"Pages générées automatiquement, sans IA, à partir de ces données\.", "Pages générées automatiquement à partir de ces données. " + NOTE_BASE, s)
     return s
@@ -449,19 +477,21 @@ def completer(m, s):
 def main():
     d = RACINE / "metiers"
     neuves = 0
+    moteur()
+    LETTRES.update(json.loads(subprocess.run(["node", str(RACINE / "outils" / "lettres-metiers.mjs")], check=True, capture_output=True, text=True).stdout))
     for m in DONNEES:
         f = d / f"{m['slug']}.html"
         if m["code"] in EXISTANTS and f.exists():
             f.write_text(poser_base(m, completer(m, desserrer(f.read_text()))))
         else:
             f.write_text(poser_base(m, page(m))); neuves += 1
-    index(); moteur(); sitemap()
+    index(); sitemap()
     print(len(DONNEES), "fiches, dont", neuves, "écrites de zéro")
 
 
 if __name__ == "__main__":
     main()
     # Les pages viennent d'être réécrites : on y remet la politique de sécurité de contenu.
-    import subprocess, sys
+    import sys
     subprocess.run([sys.executable, str(RACINE / "outils" / "typographie.py")], check=True)
     subprocess.run([sys.executable, str(RACINE / "outils" / "securite.py")], check=True)

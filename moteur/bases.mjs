@@ -87,8 +87,8 @@ export function lignePour(exigence, base) {
   if (mieux && note >= 12) return { ligne: "DHPE".includes(lettre || "-") || mieux.lettre === "Q" ? mieux.ligne : avecSesMots(e, mieux.ligne), lettre: mieux.lettre, deLaBase: true };
   return { ligne: ligneNeutre(e.texte, lettre), lettre, deLaBase: false };
 }
-const FORMULE = /\s*[,(]?\s*\b(obligatoires?|exigée?s?|requise?s?|indispensables?|souhaitée?s?|appréciée?s?|impérati(f|ve)s?|(serait |est )?un (plus|atout)|si possible|de préférence)\b\s*\)?\.?\s*$/i;
-const sansFormule = (texte) => majuscule(String(texte).replace(FORMULE, "").trim()) || String(texte);
+const FORMULE = /\s*[,(]?\s*(?:\b(?:est|sont|serait|sera|seraient) )?\b(obligatoires?|exigée?s?|requise?s?|indispensables?|souhaitée?s?|appréciée?s?|impérati(f|ve)s?|un (?:vrai |gros )?(plus|atout)|si possible|de préférence)(?![\wà-ÿ])\s*\)?\.?\s*$/i;
+export const sansFormule = (texte) => majuscule(String(texte).replace(FORMULE, "").trim()) || String(texte);
 function ligneNeutre(texte, lettre) {
   const t = sansFormule(texte), ouvert = /\bou\b/.test(t.replace(/\([^)]*\)/g, "")) ? `[${t} : écrivez le vôtre]` : t;
   switch (lettre) {

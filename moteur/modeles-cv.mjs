@@ -189,6 +189,7 @@ const TRAITS = {
   profil: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5C5.5 15.8 8.3 14.2 12 14.200S18.5 15.8 19.5 20.5"/>', experiences: '<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.500A1.5 1.5 0 0 1 10 4H14A1.5 1.5 0 0 1 15.5 5.5V7.5M3 12.8H21M12 11.8V14.2"/>',
   formation: '<path d="M2 9.5L12 5L22 9.5L12 14Z"/><path d="M6.5 11.8V16.5C8.5 19 15.5 19 17.5 16.5V11.8M22 9.5V15"/>', competences: '<path d="M4 6H11M17 6H20M4 12H6M12 12H20M4 18H13M19 18H20"/><circle cx="14" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="16" cy="18" r="2.5"/>',
   qualites: '<path d="M12 20C2.5 14 3 6 7.8 5.2C10 4.9 11.4 6.2 12 7.5C12.6 6.2 14 4.9 16.2 5.2C21 6 21.5 14 12 20Z"/>', langues: '<path d="M4 5H16A1.5 1.5 0 0 1 17.5 6.5V13A1.5 1.5 0 0 1 16 14.5H9.5L5.5 18V14.5H4A1.5 1.5 0 0 1 2.5 13V6.500A1.5 1.5 0 0 1 4 5Z"/><path d="M17.5 9.5H20A1.5 1.5 0 0 1 21.5 11V17A1.5 1.5 0 0 1 20 18.5H19V21L16 18.5H12"/>',
+  lettre: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.8 7L12 13.200L20.2 7"/>', a: '<rect x="4.5" y="4" width="10" height="16.5" rx="1"/><path d="M14.5 10H19.500V20.500H3M7.500 8H11.5M7.500 11.5H11.500M7.500 15H11.500"/>',
   divers: '<circle cx="12" cy="12" r="9"/><path d="M12 11V16.5M12 7.5V7.6"/>', contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.5 16C6 14 7 13.5 8.5 13.500S11 14 11.5 16M14.5 10H18M14.5 14H18"/>',
 };
 const picto = (id) => `<span class="ico" aria-hidden="true">${svg("0 0 24 24", TRAITS[id] || TRAITS.divers)}</span>`;
@@ -203,11 +204,8 @@ export function colonnes(m, etat) {
 /** Prénom léger, nom fort : seulement l'apparence, le texte reste d'un bloc. */
 export const enDuo = (nom) => { const [, p, n] = /^(\S+)(?:\s+(.+))?$/.exec(String(nom || "").trim()) || []; return n ? `<span class="cv-prenom">${esc(p)}</span> <b>${esc(n)}</b>` : esc(nom); };
 
-/**
- * La feuille en HTML. edition : chaque texte devient modifiable, avec ses boutons ; sinon c'est un aperçu, sans les champs vides.
- * etat : { cv, ordre, caches, titres, places, photo, dessin }
- */
-export function rendreFeuille(m, etat, edition = true) {
+/** De quoi écrire une feuille, CV ou lettre : ses champs modifiables, ses rubriques, son en-tête et son décor. */
+function outillage(m, etat, edition) {
   const { cv, titres = {} } = etat;
   const champ = (k, valeur, ph, balise = "span", cls = "") => {
     const liste = cls === "cv-puces" || cls === "cv-contact", trou = BLANC.test(valeur || "");
@@ -215,12 +213,27 @@ export function rendreFeuille(m, etat, edition = true) {
     if (!edition) return valeur ? `<${balise} class="${cls}">${dedans}</${balise}>` : "";
     return `<${balise} class="${cls}${trou && !liste ? " a-completer" : ""}" data-k="${k}" data-ph="${esc(ph)}" contenteditable="true" spellcheck="true">${dedans}</${balise}>`;
   };
+  const section = (id, titre, corps, rempli) => (edition || rempli ? `<section class="cv-rub${rempli ? "" : " cv-vide"}" data-rub="${id}"><h2>${m.icones ? picto(id) : ""}${titre.startsWith("<") ? titre : champ(`titres.${id}`, titres[id] ?? titre, titre, "span")}</h2>${corps}</section>` : "");
+  const contact = champ("contact", cv.contact, "Ville · téléphone · e-mail", "p", "cv-contact"), photo = m.photo ? zonePhoto(etat, edition) : "";
+  const monter = (main, cote) => `${m.decor ? `<div class="cv-decor" aria-hidden="true">${MOTIFS[m.decor]()}</div>` : ""}<header class="cv-tete">
+      ${m.photo === "tete" ? photo : ""}${champ("nom", cv.nom, "Prénom Nom", "p", "cv-nom")}
+      ${champ("titre", cv.titre, "Le métier visé, écrit comme dans l'offre", "p", "cv-titre")}
+      ${m.contact === "cote" ? "" : contact}
+    </header><div class="cv-main">${main}</div>${m.cote ? `<div class="cv-cote">${m.photo === "cote" ? photo : ""}${m.contact === "cote" ? section("contact", "Contact", contact, !!cv.contact) : ""}${cote}</div>` : ""}`;
+  return { champ, section, monter };
+}
+
+/**
+ * La feuille en HTML. edition : chaque texte devient modifiable, avec ses boutons ; sinon c'est un aperçu, sans les champs vides.
+ * etat : { cv, ordre, caches, titres, places, photo, dessin }
+ */
+export function rendreFeuille(m, etat, edition = true) {
+  const { cv } = etat, { champ, section, monter } = outillage(m, etat, edition);
   const outil = (...a) => (edition ? bouton(...a) : "");
   const liste = (cle, items, ph) => {
     const lis = (items.length ? items : [""]).map((x, j) => champ(`${cle}.${j}`, x, ph, "li")).join("");
     return `${lis ? `<ul>${lis}</ul>` : ""}${outil("ligne", "Ajouter une ligne", "+ ligne", `data-cle="${cle}"`)}`;
   };
-  const section = (id, titre, corps, rempli) => (edition || rempli ? `<section class="cv-rub${rempli ? "" : " cv-vide"}" data-rub="${id}"><h2>${m.icones ? picto(id) : ""}${champ(`titres.${id}`, titres[id] ?? titre, titre, "span")}</h2>${corps}</section>` : "");
   const rubrique = (id) => {
     if (id === "profil") return section(id, SECTIONS[id], champ("profil", cv.profil, "Deux lignes : votre métier, vos années d'expérience, ce que vous savez faire.", "p"), !!cv.profil);
     if (id === "experiences") return section(id, SECTIONS[id], cv.experiences.map((e, i) => `<article class="cv-exp" data-i="${i}">
@@ -231,12 +244,20 @@ export function rendreFeuille(m, etat, edition = true) {
     if (PUCES.has(id)) return section(id, SECTIONS[id], champ(id, cv[id].join(" · "), id === "langues" ? "Anglais (B1) · Espagnol (A2)" : "Séparez par des points ou des virgules", "p", "cv-puces"), cv[id].length > 0);
     return section(id, SECTIONS[id], liste(id, cv[id], id === "formation" ? "Diplôme, établissement, année" : "Permis B, disponibilité…"), cv[id].some(Boolean));
   };
-  const contact = champ("contact", cv.contact, "Ville · téléphone · e-mail", "p", "cv-contact"), { main, cote } = colonnes(m, etat), photo = m.photo ? zonePhoto(etat, edition) : "";
-  return `${m.decor ? `<div class="cv-decor" aria-hidden="true">${MOTIFS[m.decor]()}</div>` : ""}<header class="cv-tete">
-      ${m.photo === "tete" ? photo : ""}${champ("nom", cv.nom, "Prénom Nom", "p", "cv-nom")}
-      ${champ("titre", cv.titre, "Le métier visé, écrit comme dans l'offre", "p", "cv-titre")}
-      ${m.contact === "cote" ? "" : contact}
-    </header><div class="cv-main">${main.map(rubrique).join("")}</div>${m.cote ? `<div class="cv-cote">${m.photo === "cote" ? photo : ""}${m.contact === "cote" ? section("contact", "Contact", contact, !!cv.contact) : ""}${cote.map(rubrique).join("")}</div>` : ""}`;
+  const { main, cote } = colonnes(m, etat);
+  return monter(main.map(rubrique).join(""), cote.map(rubrique).join(""));
+}
+
+/**
+ * La lettre assortie : même en-tête, même décor. Sur un modèle à deux colonnes, le destinataire et la date vont dans la petite.
+ * l : { a, date, objet, salut, debut, preuves, pairs, suite, fin } (moteur/lettre.mjs) ; face : les exigences en face des preuves
+ */
+export function rendreLettre(m, etat, l, edition = true, face = false) {
+  const { champ, section, monter } = outillage(m, etat, edition), p = (cle, ph) => l[cle].map((x, i) => champ(`lettre.${cle}.${i}`, x, ph, "p", "lettre-p")).join("");
+  const a = `<ul class="lettre-a">${l.a.map((x, i) => champ(`lettre.a.${i}`, x, "Entreprise, service, adresse", "li")).join("")}</ul>`, date = champ("lettre.date", l.date, "Ville, date", "p", "lettre-date");
+  const tableau = face && l.pairs.length ? `<table class="lettre-face"><thead><tr><th scope="col">Vous demandez</th><th scope="col">Dans mon parcours</th></tr></thead><tbody>${l.pairs.map(([x, y], i) => `<tr>${champ(`lettre.pairs.${i}.0`, x, "Exigence", "td")}${champ(`lettre.pairs.${i}.1`, y, "Ce qui la prouve", "td")}</tr>`).join("")}</tbody></table>` : p("preuves", "Ce que vous avez fait, et où.");
+  const corps = `${champ("lettre.salut", l.salut, "Madame, Monsieur,", "p", "lettre-salut")}${p("debut", "Pourquoi cette entreprise ?")}${tableau}${p("suite", "Un dernier point.")}${champ("lettre.fin", l.fin, "Formule de politesse", "p", "lettre-fin")}<p class="lettre-signe">${esc(etat.cv.nom)}</p>`;
+  return monter(`${m.cote ? "" : `<div class="lettre-tete">${a}${date}</div>`}${section("lettre", champ("lettre.objet", l.objet, "Objet de la lettre", "span"), `<div class="lettre-corps">${corps}</div>`, true)}`, m.cote ? section("a", "Destinataire", a + date, true) : "");
 }
 /** Photo, portrait dessiné (exemples), initiales, ou rien. */
 export const sortePhoto = (etat) => (etat.photo?.src ? "photo" : etat.dessin ? "dessin" : etat.photo?.sans === "rien" ? "rien" : initiales(etat.cv.nom) ? "initiales" : "attente");
@@ -286,7 +307,7 @@ export function coupures(el) {
     const [f, c] = [el, col].map((x) => getComputedStyle(x)), somme = (...n) => n.reduce((t, x) => t + (parseFloat(x) || 0), 0);
     const mHaut = somme(f.paddingTop, c.paddingTop, c.borderTopWidth), mBas = somme(f.paddingBottom, c.paddingBottom, c.borderBottomWidth);
     const blocs = []; let titre = null; const cadre = (x) => { const r = getComputedStyle(x.closest(".cv-rub") || x); return [somme(r.paddingTop, r.borderTopWidth), somme(r.paddingBottom, r.borderBottomWidth)]; };
-    for (const x of col.querySelectorAll("h2, .cv-exp, li, p, .cv-puces, .cv-contact")) {
+    for (const x of col.querySelectorAll("h2, .cv-exp, li, p, tr, .cv-puces, .cv-contact")) {
       if (x.matches("li, p") && x.closest(".cv-exp") || !x.offsetHeight) continue;
       const r = x.getBoundingClientRect(), t = (r.top - haut) / k, b = (r.bottom - haut) / k;
       if (x.matches("h2")) { titre = { x, t }; continue; }
@@ -300,7 +321,7 @@ export function coupures(el) {
 }
 /** L'espacement le plus à l'aise qui tient sur une page, entre serré (t = -1) et aéré (t = 1). Un CV trop long garde l'espacement normal, sauf si on force. */
 export function ajusterPage(el, forcer = false) {
-  const max = 1;
+  const max = el.dataset.doc === "lettre" ? .5 : 1;   // une lettre courte garde du blanc en bas de page, elle ne grossit pas pour le remplir
   const pour = (t) => Object.fromEntries(Object.entries(NORMAL).map(([k, n]) => { const v = t < 0 ? n + (n - SERRE[k]) * t : n + (AERE[k] - n) * t; return [k, Math.round(Math.floor(v / PAS[k] + 1e-6) * PAS[k] * 100) / 100]; }));
   const tient = (t) => { espacer(el, pour(t)); return hauteurPapier(el) <= A4 - 1; };
   if (tient(max)) return { reglages: pour(max), tient: true };

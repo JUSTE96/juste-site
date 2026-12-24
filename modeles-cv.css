@@ -757,3 +757,25 @@ button.cv-photo:focus-visible { outline: 2px solid #3b4fd8; outline-offset: 2px;
   .feuille[data-modele="fenetre"][data-pages] { min-height: calc(var(--pages) * 297mm - (var(--pages) - 1) * 28mm - .5mm); }
   .feuille[data-pages] :is(.cv-main, .cv-cote, .cv-rub) { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 }
+
+/* ---------- La lettre assortie : même papier, même en-tête, un texte suivi ---------- */
+.feuille[data-doc="lettre"] {
+  .lettre-tete { flex: 1 1 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5em; margin: 0 0 calc(var(--gap) * 1.1); }
+  .lettre-tete .lettre-date { order: -1; }
+  .lettre-a { list-style: none; margin: 0; padding: 0; }
+  .lettre-a li { margin: 0; padding: 0; background: none; } .lettre-a li::before { content: none; } .lettre-a li::marker { content: ""; } .lettre-a li:first-child { font-weight: 700; }
+  .lettre-date { margin: 0; color: var(--doux); } .cv-cote .lettre-date { margin-top: .9em; color: inherit; }
+  .cv-rub[data-rub="lettre"] h2 { margin-bottom: 1.1em; }
+  .lettre-corps > p { margin: 0 0 .85em; padding: 0; border: 0; text-align: left; font: inherit; }
+  .lettre-corps > .lettre-fin { margin-top: 1.4em; }
+  .lettre-corps > .lettre-signe { margin: 2.6em 0 0; font: 700 1.3em/1.2 var(--ft); color: var(--accent-t, var(--accent)); }
+  .lettre-face { width: 100%; border-collapse: collapse; margin: .2em 0 1.1em; font: inherit; color: inherit; }
+  .lettre-face :is(th, td) { text-align: left; vertical-align: top; padding: .5em 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .lettre-face :is(th, td):first-child { width: 42%; padding-right: 1.2em; }
+  .lettre-face th { font-weight: 600; font-size: .86em; opacity: .8; border-bottom-width: 2px; } .lettre-face td:first-child { font-weight: 600; }
+  .lettre-face tr { break-inside: avoid; }
+}
+/* L'objet partage sa ligne avec le texte dans certains modèles : étiré sur toute sa hauteur, il repousserait la lettre entière à la page suivante. */
+@media print { .feuille[data-doc="lettre"] .cv-rub[data-rub="lettre"] h2 { break-after: auto; break-inside: auto; } }
+.feuille[data-doc="lettre"][data-modele="numeros"] { .cv-rub::before { content: none; } .lettre-tete { padding-left: 13%; } }
+.feuille[data-doc="lettre"][data-modele="bordereau"] .lettre-tete { box-sizing: border-box; margin: 0; padding: 3.5mm 4.5mm; border-right: 2.5px solid var(--encre); }

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>80 modèles de CV déjà remplis, gratuits – JusteCV</title>
-<meta name="description" content="80 modèles de CV gratuits et déjà remplis pour 427 métiers : choisissez-en un, remplacez les textes par les vôtres, enregistrez en PDF. Sans compte.">
+<title>80 modèles de CV et de lettre déjà remplis, gratuits – JusteCV</title>
+<meta name="description" content="80 modèles de CV gratuits et déjà remplis pour 427 métiers, avec leur lettre de motivation : remplacez les textes par les vôtres, enregistrez en PDF ou en Word.">
 <link rel="canonical" href="https://justecv.fr/modeles.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="JusteCV">
 <meta property="og:url" content="https://justecv.fr/modeles.html">
 <meta property="og:title" content="80 modèles de CV déjà remplis, gratuits – JusteCV">
-<meta property="og:description" content="80 modèles de CV gratuits et déjà remplis pour 427 métiers : choisissez-en un, remplacez les textes par les vôtres, enregistrez en PDF. Sans compte.">
+<meta property="og:description" content="80 modèles de CV gratuits et déjà remplis pour 427 métiers, avec leur lettre de motivation : remplacez les textes par les vôtres, enregistrez en PDF ou en Word.">
 <meta property="og:image" content="https://justecv.fr/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
@@ -21,9 +21,9 @@
 <meta name="theme-color" content="#f7f4ef">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="pages.css?v=14">
+<link rel="stylesheet" href="pages.css?v=15">
 <link rel="stylesheet" href="nuit.css?v=3">
-<link rel="stylesheet" href="modeles-cv.css?v=1">
+<link rel="stylesheet" href="modeles-cv.css?v=2">
 <script>document.documentElement.classList.add("js")</script>
 <script src="nuit.js?v=5"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -43,7 +43,7 @@
 <main id="contenu"><div class="wrap">
   <p class="eyebrow">Modèles de CV</p>
   <h1>Un beau CV, <span class="hl">déjà rempli</span>.</h1>
-  <p class="lede">Écrivez votre métier : les 80 modèles se remplissent pour lui. Choisissez-en un, remplacez chaque texte par le vôtre, enregistrez en PDF. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
+  <p class="lede">Écrivez votre métier : les 80 modèles se remplissent pour lui. Choisissez-en un, remplacez chaque texte par le vôtre, enregistrez en PDF ou en Word. La lettre assortie s'écrit avec. Gratuit, sans compte, rien ne quitte votre navigateur.</p>
 
   <section class="galerie" id="galerie" aria-labelledby="t-galerie">
     <h2 class="sr-only" id="t-galerie">Les modèles</h2>
@@ -72,6 +72,7 @@
       </div>
 
       <div class="panneau" role="tabpanel" id="p-contenu" aria-labelledby="o-contenu">
+        <div id="contenu-cv">
         <h2 class="panneau-titre" id="t-metier">Partir de votre métier</h2>
         <label class="sr-only" for="metier-base">Votre métier</label>
         <input id="metier-base" class="champ-metier" type="search" list="metiers-liste" placeholder="Cariste, aide-soignante…" autocomplete="off">
@@ -85,6 +86,20 @@
         <div class="rangee"><button class="btn btn-primary" type="button" id="modele-remplir">Ranger mon CV</button></div>
         <h2 class="panneau-titre">Ou repartir de zéro</h2>
         <div class="rangee"><button class="btn btn-ghost" type="button" id="modele-exemple">Remettre l'exemple</button><button class="btn btn-ghost" type="button" id="modele-vider">Feuille vide</button></div>
+        </div>
+        <div id="contenu-lettre" hidden>
+        <h2 class="panneau-titre">L'annonce</h2>
+        <label class="sr-only" for="lettre-offre">Texte de l'annonce</label>
+        <textarea id="lettre-offre" rows="7" aria-describedby="lettre-aide" placeholder="Collez ici le texte de l'annonce."></textarea>
+        <p class="m-note" id="lettre-aide">La lettre reprend les exigences que votre CV prouve, et seulement celles-là. Sans annonce, elle raconte votre parcours.</p>
+        <div class="rangee"><button class="btn btn-primary" type="button" id="lettre-ecrire">Écrire la lettre</button></div>
+        <p class="m-note" id="lettre-perimee" role="status" hidden></p>
+        <div id="lettre-bilan"></div>
+        <label class="case" id="lettre-face-l" hidden><input type="checkbox" id="lettre-face"> Exigences et preuves face à face</label>
+        <h2 class="panneau-titre">Pour un formulaire</h2>
+        <div class="rangee"><button class="btn btn-ghost" type="button" id="lettre-copier">Copier le texte de la lettre</button></div>
+        <p class="m-note" id="lettre-copie" role="status">Beaucoup de sites demandent la lettre dans une case : collez-la, sans mise en page.</p>
+        </div>
       </div>
 
       <div class="panneau" role="tabpanel" id="p-style" aria-labelledby="o-style" hidden>
@@ -125,19 +140,24 @@
 
     <section class="studio-apercu" aria-labelledby="t-apercu">
       <div class="modele-barre">
-        <h2 id="t-apercu">Votre CV</h2>
+        <h2 class="sr-only" id="t-apercu">Votre CV</h2>
+        <span class="doc-choix" role="group" aria-label="Document"><button type="button" id="doc-cv" aria-pressed="true">CV</button><button type="button" id="doc-lettre" aria-pressed="false">Lettre</button></span>
         <span class="modele-passer" role="group" aria-label="Changer de modèle"><button type="button" id="modele-avant" aria-label="Modèle précédent">←</button><b id="modele-nom"></b><button type="button" id="modele-apres" aria-label="Modèle suivant">→</button></span>
         <span class="pages" id="modele-pages" data-ok="1">Tient sur 1 page</span>
         <button class="btn btn-ghost btn-sm" type="button" id="modele-ajuster" hidden>Ajuster sur une page</button>
+        <span class="modele-actions">
         <button class="btn btn-ghost btn-sm zoom" type="button" id="modele-zoom" aria-pressed="false">Taille réelle</button>
         <button class="btn btn-ghost btn-sm" type="button" id="modele-mesurer" hidden>Comparer à une offre</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="modele-word">Fichier Word</button>
         <button class="btn btn-primary btn-sm" type="button" id="modele-pdf">Enregistrer en PDF</button>
+        </span>
       </div>
       <p class="m-note modele-etat"><span id="modele-etat"></span> <button type="button" class="lien" id="modele-restes" aria-pressed="false" hidden>Les montrer sur la feuille</button></p>
       <p class="sr-only" id="modele-annonce" role="status"></p>
       <div class="feuille-cadre" id="feuille-cadre"><div class="feuille" id="feuille">
         <noscript><p>L'éditeur a besoin de JavaScript. Les conseils ci-dessous restent lisibles.</p></noscript>
       </div></div>
+      <p class="m-note" id="modele-word-dit" role="status" hidden></p>
       <p class="m-note">Pour le PDF : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF », marges « Aucune ». Sur téléphone : Partager, puis Imprimer.</p>
     </section>
   </div>
@@ -173,10 +193,10 @@
 <dialog class="restes" id="restes" aria-labelledby="restes-t">
   <h2 id="restes-t">Il reste des textes de l'exemple</h2>
   <p>Un recruteur les lira comme les vôtres. Remplacez-les, retirez-les, ou confirmez qu'ils sont vrais pour vous.</p>
-  <div class="restes-choix"><button class="btn btn-primary" type="button" id="restes-voir">Voir ces textes</button><button class="btn btn-ghost" type="button" id="restes-retirer">Les retirer du CV</button><button class="btn btn-ghost" type="button" id="restes-vrai">Tout est vrai, enregistrer</button></div>
+  <div class="restes-choix"><button class="btn btn-primary" type="button" id="restes-voir">Voir ces textes</button><button class="btn btn-ghost" type="button" id="restes-retirer">Les retirer</button><button class="btn btn-ghost" type="button" id="restes-vrai">Tout est vrai, enregistrer</button></div>
   <button class="lien" type="button" id="restes-non">Annuler</button>
 </dialog>
-<script type="module" src="modeles.js?v=4"></script>
+<script type="module" src="modeles.js?v=5"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

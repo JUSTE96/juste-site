@@ -33,7 +33,7 @@ Mode nuit
 Numéros de version
   Les pages appellent juste.css?v=13 (atelier seulement), accueil.css?v=3 et pages.css?v=13. Après toute modification de style, augmenter ce numéro dans
   TOUTES les pages qui chargent la feuille et dans le tableau SOCLE de ../sw.js (et changer le nom du cache de sw.js).
-  Penser à reporter pages.css?v=13 dans le générateur des fiches métiers (V_PAGES dans ../outils/fiches-metiers.py), avec la liste de navigation
+  Penser à reporter la version de pages.css dans le générateur des fiches métiers (V_PAGES dans ../outils/fiches-metiers.py), avec la liste de navigation
   (Métiers, Modèles, Guides, Suivi, Atelier, Prix) et le pied de page « pied-site ».
 
 Fiches métiers (427)
@@ -108,9 +108,16 @@ Analyse complète (../app/)
   ../app/simple.css, chargée après appli.min.css, lui donne la peau du site (papier, encre, angles droits). Après l'avoir modifiée,
   augmenter son numéro dans app/index.html.
 
-  modeles-cv.css (à la racine) n'est pas assemblée : elle s'écrit à la main et ne sert qu'à modeles.html. Un modèle de CV =
+  modeles-cv.css (à la racine) n'est pas assemblée : elle s'écrit à la main et sert à modeles.html et aux aperçus des fiches métiers. Un modèle de CV =
   une fiche dans moteur/modeles-cv.mjs (nom, couleur, polices, colonnes) + son bloc de style ici. Ses formes dessinées (palmes, tampons, collage…) sont dans moteur/decors-cv.mjs. Le texte du CV n'y est jamais.
   Chaque modèle s'ouvre déjà rempli : son personnage fictif est dans moteur/exemples-cv.mjs (même id que le modèle), son portrait
   est dessiné par moteur/portraits.mjs. Quand un métier est choisi, moteur/cv-metier.mjs écrit le CV à partir de la base du métier.
+
+La lettre et le fichier Word
+  moteur/lettre.mjs écrit la lettre avec des règles, sans IA : depuis le CV seul, ou depuis le CV et une annonce (elle ne reprend alors que
+  les exigences que le CV prouve). rendreLettre (moteur/modeles-cv.mjs) la pose dans les 80 modèles ; ses styles sont en bas de modeles-cv.css.
+  moteur/docx.mjs fabrique le .docx dans le navigateur : une colonne, vrais styles Word, sans décor ni photo.
+  Les fiches métiers montrent trois CV et une lettre (fiche-cv.js) et le texte d'une lettre à trous (outils/lettres-metiers.mjs, lancé par
+  outils/fiches-metiers.py, qui demande donc node). Si modeles-cv.css change de version, reporter V_MODELES_CV dans le générateur.
   À vérifier après un changement : une page A4 avec l'exemple, le PDF réel (pas seulement l'écran), un nom très long, sans photo,
   un CV de deux pages (le nombre de pages annoncé doit être celui du PDF), et la fenêtre « il reste des textes de l'exemple ».
