@@ -3,6 +3,7 @@
 // Les modèles et le rendu de la feuille sont dans moteur/modeles-cv.mjs, leur allure dans modeles-cv.css.
 // Tout se passe dans le navigateur. Chaque modèle arrive rempli, avec un personnage fictif ou les lignes du métier choisi ;
 // dès la première correction, la page garde la trace de ce qui vient de l'exemple et le signale avant le PDF. Rien d'inventé ne part sans qu'on l'ait dit.
+import { lireCv, vide } from "./moteur/lire-cv.mjs";
 import { EXEMPLES_CV } from "./moteur/exemples-cv.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
 import { MODELES, GENRES, COULEURS, POLICES, SECTIONS, PUCES, BLANC, A4, modele, estDuGenre, estACote, rendreFeuille, rendreLettre, habiller, espacer, ajusterPage, hauteurPapier, coupures, sortePhoto, enListe, enDuo, bouton, esc } from "./moteur/modeles-cv.mjs";
@@ -18,52 +19,6 @@ const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SAUVE = "juste.modele.v2", PASSE = "juste.atelier";
 
 /* ---------- lecture du texte d'un CV ---------- */
-const RUBRIQUES = [
-  [/^exp[ée]riences?( professionnelles?)?$|^parcours( professionnel)?$/i, "experiences"],
-  [/^formations?$|^dipl[ôo]mes?$|^formations? et dipl[ôo]mes$|^certifications?$|^habilitations?$/i, "formation"],
-  [/^comp[ée]tences?( techniques)?$|^savoir-faire$/i, "competences"],
-  [/^qualit[ée]s$|^savoir-[êe]tre$|^atouts$/i, "qualites"],
-  [/^langues?$/i, "langues"],
-  [/^profil$|^[àa] propos$|^r[ée]sum[ée]$/i, "profil"],
-  [/^divers$|^informations?( compl[ée]mentaires| utiles)?$|^centres? d'int[ée]r[êe]ts?$|^loisirs$|^permis$/i, "divers"],
-];
-const DATES = /^((?:\d{1,2}\/)?\d{4})\s*(?:[-–—]|à)\s*((?:\d{1,2}\/)?\d{4}|aujourd['’]hui|auj\.?|pr[ée]sent|en cours)\s*[:,–-]?\s*(.*)$/i;
-const vide = () => ({ nom: "", titre: "", contact: "", profil: "", experiences: [], formation: [], competences: [], qualites: [], langues: [], divers: [] });
-
-export function lireCv(texte) {
-  const cv = vide();
-  const lignes = String(texte || "").split(/\r?\n/).map((l) => l.replace(/^[•·*\-–]\s*/, "").trim()).filter(Boolean);
-  let rub = null;
-  for (const l of lignes) {
-    const r = RUBRIQUES.find(([re]) => re.test(l.replace(/\s*:$/, "")));
-    if (r) { rub = r[1]; continue; }
-    if (!rub) {
-      if (!cv.nom) cv.nom = l;
-      else if (/@|\d{2}[ .]?\d{2}[ .]?\d{2}/.test(l)) cv.contact = cv.contact ? cv.contact + " · " + l : l;
-      else if (!cv.titre) cv.titre = l;
-      else cv.profil = cv.profil ? cv.profil + " " + l : l;
-      continue;
-    }
-    if (rub === "experiences") {
-      const m = l.match(DATES);
-      if (m || !cv.experiences.length) {
-        const reste = m ? m[3] : l, [tete, ...det] = reste.split(/\s:\s/), i = tete.indexOf(", ");
-        cv.experiences.push({
-          dates: m ? `${m[1]} – ${maj(m[2].replace(/^auj\.?$/i, "aujourd'hui"))}` : "",
-          poste: maj(i > 0 ? tete.slice(0, i) : tete), lieu: i > 0 ? tete.slice(i + 2) : "",
-          details: det.join(" : ").split(/\s*[;,]\s+(?=[a-zàâéèêîôûç])/i).map((d) => maj(d.trim())).filter(Boolean),
-        });
-      } else cv.experiences[cv.experiences.length - 1].details.push(maj(l));
-      continue;
-    }
-    if (rub === "profil") { cv.profil = cv.profil ? cv.profil + " " + l : l; continue; }
-    if (rub === "qualites" || rub === "competences" || rub === "langues") { cv[rub].push(...l.split(/\s*[,;·]\s*/).map(maj).filter(Boolean)); continue; }
-    cv[rub].push(l);
-  }
-  if (!cv.titre && cv.experiences[0]) cv.titre = cv.experiences[0].poste;   // le titre vient du CV : le poste le plus récent
-  return cv;
-}
-
 /* ---------- état ---------- */
 const PRESETS = {
   aere: { marge: 20, lh: 1.55, gap: 1.6, gapExp: 1.0, taille: 10.5 },
