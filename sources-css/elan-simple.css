@@ -54,4 +54,4 @@ html[data-nuit] .page-atelier { --a-feuille: #1b2148; }
 
 /* nuit : les champs et le bloc « c'est mon cas » prennent la feuille de nuit */
 html[data-nuit] :is(.page-atelier, #s_) :is(.champ-direct, .cas textarea, .cas select) { background-color: var(--a-feuille); color: var(--s-encre); color-scheme: dark; }
-html[data-nuit] :is(.page-atelier, #s_) :is(.plan .cas:has(textarea), .note-base) { background: #f7f1e80d; }
+html[data-nuit] :is(.page-atelier, #s_) :is(.plan .cas:has(textarea, select), .note-base) { background: #f7f1e80d; }

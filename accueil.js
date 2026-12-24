@@ -31,6 +31,11 @@
     const oeil = new IntersectionObserver((es) => es.forEach((e) => (e.target.closest(".piece") || e.target).classList.toggle("eveil", e.isIntersecting)), { rootMargin: "-38% 0px -38% 0px" });
     images.forEach((im) => oeil.observe(im));
   }
+  // le nom des 427 métiers n'est chargé que si l'on s'apprête à écrire le sien
+  const champ = document.getElementById("presentoir-metier");
+  champ?.addEventListener("focus", () => import("./moteur/metiers.mjs").then(({ METIERS }) => {
+    document.getElementById("presentoir-metiers").append(...METIERS.map((m) => { const o = document.createElement("option"); o.value = m.nom[0].toUpperCase() + m.nom.slice(1); return o; }));
+  }).catch(() => {}), { once: true });
   // apparitions : tout ce qui est entré dans l'écran (ou a été dépassé) se montre
   let vus = [...document.querySelectorAll(".vient")], att = 0;
   const montrer = () => { att = 0; const bas = innerHeight * .92; vus = vus.filter((n) => n.getBoundingClientRect().top < bas ? (n.classList.add("vu"), false) : true); if (!vus.length) removeEventListener("scroll", demander); };

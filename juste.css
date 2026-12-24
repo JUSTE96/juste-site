@@ -1153,15 +1153,22 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 
 /* « c'est mon cas » : la ligne prête, à compléter avant de l'ajouter */
 .plan .cas { margin-top: .7rem; }
-.plan .cas:has(textarea) { display: grid; gap: .45rem; padding: 1rem 1.1rem; border: 1px solid var(--s-fil, #15172b1f); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
+.plan .cas:has(textarea, select) { display: grid; gap: .45rem; padding: 1rem 1.1rem; border: 1px solid var(--s-fil, #15172b1f); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
 .cas label { font-weight: 500; font-size: .9rem; }
-.cas textarea, .cas select { width: 100%; box-sizing: border-box; min-height: 46px; padding: .65rem .8rem; border: 1px solid var(--s-fil, #15172b1f); border-radius: 0; background: #fff; color: #15172b; font: inherit; resize: vertical; }
+.cas textarea, .cas select { width: 100%; box-sizing: border-box; min-height: 46px; padding: .65rem .8rem; border: 1px solid var(--s-fil, #15172b1f); border-radius: 0; background-color: #fff; color: #15172b; font: inherit; resize: vertical; }
+.cas select { max-width: none; padding-right: 2.4rem; text-overflow: ellipsis; }
+.plan-dit .bouton-lien { margin-top: .5rem; }
 .cas textarea { field-sizing: content; }
 .cas :is(textarea, select):focus-visible { outline: 2px solid var(--s-encre, #15172b); outline-offset: 1px; }
 .cas .aide { margin: 0; min-height: 1.5em; }
 .cas .barre { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 0; }
 :is(.page-atelier, #s_) .cas .btn { min-height: 44px; padding: 0 1.1rem; }
 .cas .btn[aria-disabled="true"] { opacity: .5; }
+/* « c'est déjà dans mon CV » : deux choix côte à côte, puis la ligne désignée */
+.cas-choix { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; }
+.plan .plan-dit { counter-increment: none; }
+.plan .plan-dit::before { content: "✓"; color: var(--vert, #1f7a52); }
+.plan-dit .cas-fait span { white-space: nowrap; }
 .cas-fait { margin: 0 0 .4rem; padding: .7rem .9rem; border-left: 3px solid var(--vert, #1f7a52); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
 
 /* gain d'un point du plan */
@@ -1192,7 +1199,7 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .questions-entretien li::before { content: counter(q, decimal-leading-zero); grid-row: span 2; font: 400 1rem/1.4 var(--s-titre, serif); color: var(--s-doux, #5d6072); }
 .questions-entretien b { font-weight: 500; }
 .questions-entretien span { font-size: .9rem; color: var(--s-doux, #5d6072); }
-html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .plan .cas:has(textarea)) { background: #ffffff0d; }
+html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .plan .cas:has(textarea, select)) { background: #ffffff0d; }
 @media print { .approfondi { break-before: page; } .offres-atelier, .plan .cas { display: none; } }
 /* condition pratique que le CV ne dit pas : ni oui ni non */
 .statut.confirmer { color: var(--s-doux, #5d6072); }
@@ -1253,7 +1260,7 @@ html[data-nuit] .page-atelier { --a-feuille: #1b2148; }
 
 /* nuit : les champs et le bloc « c'est mon cas » prennent la feuille de nuit */
 html[data-nuit] :is(.page-atelier, #s_) :is(.champ-direct, .cas textarea, .cas select) { background-color: var(--a-feuille); color: var(--s-encre); color-scheme: dark; }
-html[data-nuit] :is(.page-atelier, #s_) :is(.plan .cas:has(textarea), .note-base) { background: #f7f1e80d; }
+html[data-nuit] :is(.page-atelier, #s_) :is(.plan .cas:has(textarea, select), .note-base) { background: #f7f1e80d; }
 /* JusteCV, couche « simple » commune : le même en-tête et le même pied que l'accueil, sur toutes les pages.
    Dernière couche de pages.css (pages de contenu, fiches métiers) et de juste.css (atelier).
    La marque au centre, le menu centré dessous, pas de capsule ni de bouton plein dans l'en-tête ; un pied centré, trois colonnes.

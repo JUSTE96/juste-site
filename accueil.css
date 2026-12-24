@@ -75,6 +75,8 @@ html[data-nuit] .volet { background: #141936; color: #f7f1e8; }
 .affiche .bouton:hover { background: #fbf6ef; color: #15172b; border-color: #fbf6ef; }
 
 /* sections : de l'air */
+.affiche-texte .affiche-exemple { display: block; width: fit-content; margin: 1.3rem auto 0; padding: .5rem 0; color: #fffaf4; font-size: .98rem; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+.affiche-exemple:hover { text-decoration-thickness: 2px; }
 .bloc { padding-block: clamp(76px, 10vw, 148px); }
 .bloc + .bloc { border-top: 1px solid var(--fil); }
 .bloc-tete { display: grid; justify-items: center; text-align: center; gap: 1.2rem; margin-bottom: clamp(44px, 5.5vw, 80px); }
@@ -254,6 +256,35 @@ html.js .vient.vu { opacity: 1; translate: none; }
   .lueur .etoile, .lueur .coeur { animation: none; }
   html.js .vient { opacity: 1; translate: none; transition: none; }
 }
+
+/* ---------- presentoir : de vrais modèles, à faire défiler ; la rangée glisse un peu avec la page ---------- */
+.presentoir { overflow: clip; }
+.presentoir .bloc-tete { margin-bottom: clamp(28px, 3.4vw, 48px); }
+.presentoir-rang { list-style: none; margin: 0; padding: 18px var(--marge) 34px; display: flex; gap: clamp(14px, 1.7vw, 26px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--marge); }
+.presentoir-rang::-webkit-scrollbar { display: none; }
+.presentoir-rang:focus-visible { outline: 2px solid var(--encre); outline-offset: -4px; }
+.presentoir-rang li { flex: 0 0 clamp(172px, 17.6vw, 262px); }
+.presentoir-rang a { display: block; transition: translate .45s cubic-bezier(.2, .7, .2, 1); }
+.presentoir-rang img { display: block; width: 100%; height: auto; aspect-ratio: 520 / 735; background: #fff; border-radius: 3px; box-shadow: 0 1px 2px #0b0d1c33, 0 18px 40px -18px #0b0d1c99; }
+.presentoir-rang a:hover { translate: 0 -10px; }
+.presentoir-rang a:focus-visible { outline: 2px solid var(--encre); outline-offset: 5px; }
+@media (max-width: 860px) { .presentoir-rang { scroll-snap-type: x proximity; } .presentoir-rang li { scroll-snap-align: start; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .presentoir-rang li { animation: presentoir-glisse linear both; animation-timeline: --presentoir; }
+  .presentoir { view-timeline: --presentoir block; }
+  @keyframes presentoir-glisse { from { transform: translateX(9vw); } to { transform: translateX(-9vw); } }
+} }
+.presentoir-metier { margin: clamp(18px, 2.4vw, 34px) auto 0; padding-inline: var(--marge); max-width: 44rem; box-sizing: border-box; }
+.presentoir-metier label { display: block; margin-bottom: .6rem; font: 400 1.15rem/1.3 var(--titre); }
+.presentoir-metier > div { display: flex; gap: 10px; }
+.presentoir-metier input { flex: 1; min-width: 0; min-height: 52px; padding: 0 1.1rem; box-sizing: border-box; border: 1px solid currentColor; border-radius: 0; background: none; color: inherit; font: 400 1.05rem/1.2 var(--texte); appearance: none; }
+.presentoir-metier input::placeholder { color: var(--doux); opacity: 1; }
+.presentoir-metier input:focus-visible { outline: 2px solid var(--corail); outline-offset: 2px; }
+.presentoir-metier .bouton { cursor: pointer; white-space: nowrap; min-height: 52px; background: var(--encre); color: var(--papier-plein, #f7f4ef); border-color: var(--encre); }
+html[data-nuit] .presentoir-metier .bouton { background: #f7f1e8; color: #15172b; border-color: #f7f1e8; }
+.presentoir-metier p { margin: 1rem 0 0; color: var(--doux); font-size: .95rem; }
+.presentoir-metier p a { color: var(--encre); text-underline-offset: .3em; }
+@media (max-width: 560px) { .presentoir-metier > div { flex-direction: column; } .presentoir-metier .bouton { width: 100%; } }
 /* JusteCV, couche « jeu » : la scène interactive de l'accueil (../jeu.js). Une offre, ce sont des exigences : chacune est une sphère, et le CV est la lumière.
    Les commandes suivent le reste du site : filets fins, capitales espacées, angles droits. Seules les sphères et la lumière sont rondes. */
 .jeu-scene { --creme: #fbf6ef; --gris: rgba(251,246,239,.84); --filet: rgba(251,246,239,.2); --lueur: #ffd9a8;

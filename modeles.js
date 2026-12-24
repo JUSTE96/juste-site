@@ -586,7 +586,7 @@ if (nouveau) {
   if (etat.ref) etat.lettre = null;   // cette lettre-là racontait encore l'exemple
   etat.cv = lireCv(venu); etat.titres = {}; etat.texteVenu = venu; etat.dessin = null; etat.ref = null; etat.source = "vous"; $("modele-cv").value = venu;
 }
-const voulu = params.get("metier"), venuDe = METIERS.find((m) => (voulu ? ficheMetier(m) === voulu : m.rome === etat.base?.rome));   // fiche métier, atelier, ou brouillon gardé
+const voulu = params.get("metier"), venuDe = METIERS.find((m) => (voulu ? ficheMetier(m) === voulu : m.rome === etat.base?.rome)) || (voulu ? chercherMetier(voulu) : null);   // fiche métier, atelier, ou brouillon gardé
 if (etat.source === "exemple") prendreExemple();
 if (params.get("doc")) etat.doc = params.get("doc") === "lettre" ? "lettre" : "cv";
 if (enLettre() && params.get("doc") && passe?.offre?.trim()) etat.offre = passe.offre.trim().slice(0, 30000);   // l'annonce mesurée dans l'atelier
@@ -595,4 +595,5 @@ montrerDoc(); marquerExemple(); rendre(); direEtat(); direLettre(); garder(); ec
 let largeur = galerie.clientWidth; addEventListener("resize", () => { if (Math.abs(galerie.clientWidth - largeur) > 40) { largeur = galerie.clientWidth; trier(); } });
 if (voulu || demande || params.get("doc")) history.replaceState(null, "", location.pathname + location.hash);
 if (voulu || nouveau || params.get("doc")) requestAnimationFrame(() => document.querySelector(".studio").scrollIntoView({ block: "start" }));   // la personne arrive avec un métier ou un CV : droit à l'éditeur
-if (venuDe) choisirMetier(venuDe, voulu ? "" : etat.base?.titre, true); else rendreBase();
+const ecrit = voulu && venuDe && ficheMetier(venuDe) !== voulu ? voulu : "";   // « aide soignante » écrit sur l'accueil : on garde son mot
+if (venuDe) choisirMetier(venuDe, voulu ? ecrit : etat.base?.titre, true); else { rendreBase(); if (voulu) { $("metier-base").value = voulu.slice(0, 80); $("metier-base-aide").hidden = false; $("metier-base").focus({ preventScroll: true }); } }

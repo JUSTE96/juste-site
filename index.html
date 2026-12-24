@@ -23,7 +23,7 @@
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="accueil.css?v=3">
+<link rel="stylesheet" href="accueil.css?v=4">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Pourquoi ne pas simplement générer le CV parfait ?", "acceptedAnswer": {"@type": "Answer", "text": "Parce qu'un CV qui colle à 100 % à l'offre contiendrait des choses que vous n'avez pas faites. Elles ressortent en entretien, et un diplôme inventé est un motif de licenciement. JusteCV vous montre la cible pour que vous l'atteigniez pour de vrai."}}, {"@type": "Question", "name": "Mon CV est-il envoyé quelque part ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans l'atelier gratuit, l'offre et le CV sont lus dans votre navigateur. Rien ne part sur un serveur, et rien n'est conservé quand vous fermez la page."}}, {"@type": "Question", "name": "Comment le score est-il calculé ?", "acceptedAnswer": {"@type": "Answer", "text": "Chaque exigence pèse 3 si elle est obligatoire, 2 si elle est souhaitée, 1 si c'est un atout. Une exigence présente compte entièrement, en partie pour moitié, absente pour rien. Si un critère éliminatoire (diplôme exigé, permis, habilitation) manque, le score ne dépasse pas 49 %."}}, {"@type": "Question", "name": "Et si l'offre est mal écrite ?", "acceptedAnswer": {"@type": "Answer", "text": "JusteCV signale ce qui mérite d'être vérifié : argent demandé au candidat, contact par messagerie privée, promesses de gains anormales. Ce sont des points à vérifier, pas des accusations."}}]}</script>
 <link rel="stylesheet" href="nuit.css?v=3">
@@ -70,6 +70,7 @@
     <h1 id="titre-heros">Voyez qui l'offre cherche vraiment<i>.</i></h1>
     <p>JusteCV lit l'annonce et mesure l'écart avec votre vrai CV. Sans rien inventer.</p>
     <a class="bouton" href="atelier.html">Mesurer une offre</a>
+    <a class="affiche-exemple" href="atelier.html?exemple=soin">Voir un exemple terminé</a>
   </div>
 </section>
 
@@ -78,6 +79,30 @@
     <p class="cap" id="titre-principe">Le principe</p>
     <blockquote>Votre CV dit la vérité. Nous vous aidons à mieux la dire, <i>jamais à l'arranger.</i></blockquote>
   </div>
+</section>
+
+<section class="bloc presentoir" id="modeles" aria-labelledby="titre-modeles">
+  <div class="cadre">
+    <div class="bloc-tete vient"><p class="cap">Les modèles de CV</p><h2 id="titre-modeles">Un beau CV, déjà rempli.</h2><p>Écrivez votre métier : les 80 modèles se remplissent pour lui. Il ne reste qu'à mettre vos vraies lignes à la place.</p></div>
+  </div>
+  <ul class="presentoir-rang" tabindex="0" aria-label="Dix modèles de CV, à faire défiler">
+    <li><a href="modeles.html?modele=atlas"><img src="apercus/atlas.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Atlas, rempli pour : Responsable marketing"></a></li>
+    <li><a href="modeles.html?modele=retro"><img src="apercus/retro.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Rétro, rempli pour : Barista"></a></li>
+    <li><a href="modeles.html?modele=bento"><img src="apercus/bento.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Bento, rempli pour : Chef de produit numérique"></a></li>
+    <li><a href="modeles.html?modele=portrait"><img src="apercus/portrait.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Portrait, rempli pour : Cheffe de partie"></a></li>
+    <li><a href="modeles.html?modele=citron"><img src="apercus/citron.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Citron, rempli pour : Électricien"></a></li>
+    <li><a href="modeles.html?modele=journal"><img src="apercus/journal.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Journal, rempli pour : Journaliste"></a></li>
+    <li><a href="modeles.html?modele=tropical"><img src="apercus/tropical.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Tropical, rempli pour : Cheffe de bar"></a></li>
+    <li><a href="modeles.html?modele=collage"><img src="apercus/collage.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Collage, rempli pour : Illustratrice"></a></li>
+    <li><a href="modeles.html?modele=vinyle"><img src="apercus/vinyle.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Vinyle, rempli pour : Ingénieur du son"></a></li>
+    <li><a href="modeles.html?modele=aurore"><img src="apercus/aurore.webp" width="520" height="735" loading="lazy" decoding="async" alt="Modèle Aurore, rempli pour : Community manager"></a></li>
+  </ul>
+  <form class="presentoir-metier vient" action="modeles.html" method="get">
+    <label for="presentoir-metier">Votre métier</label>
+    <div><input id="presentoir-metier" name="metier" type="search" list="presentoir-metiers" autocomplete="off" required minlength="2" placeholder="Aide-soignante, électricien…"><button class="bouton" type="submit">Remplir mon CV</button></div>
+    <datalist id="presentoir-metiers"></datalist>
+    <p>PDF ou Word, lettre assortie. <a href="modeles.html">Voir les 80 modèles</a></p>
+  </form>
 </section>
 
 <section class="bloc" aria-labelledby="titre-pieces">
@@ -286,7 +311,7 @@
 </footer>
 
 <script src="passage.js?v=5" defer></script>
-<script src="accueil.js?v=2" defer></script>
+<script src="accueil.js?v=3" defer></script>
 <script src="jeu.js?v=3" defer></script>
 </body>
 </html>

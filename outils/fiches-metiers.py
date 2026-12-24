@@ -13,8 +13,23 @@ import html, json, re, pathlib, subprocess, unicodedata
 from typographie import desserrer
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-DONNEES = json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]
-V_PAGES = "17"          # pages.css?v=… (à garder égal à celui des autres pages)
+
+
+def capitales(x):
+    """Le ROME écrit « Etablir », « Etre », « Etat » : en français, la capitale garde son accent (« Établir », « Être », « État »)."""
+    if isinstance(x, dict):
+        return {k: v if k in ("code", "slug") else capitales(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [capitales(v) for v in x]
+    if not isinstance(x, str):
+        return x
+    # E suivi d'une seule consonne (ou de ch, cl, cr, gl, pl, pr, qu, tr…) puis d'une voyelle. « Electre » est un nom de logiciel.
+    return re.sub(r"\bE(?!lectre\b|mail|vent\b|ditor)(?=(?:ch|cl|cr|gl|pl|pr|qu|tr|bl|br|dr|[bcdfgjklmnprstvz])[aeiouyéèêâîôû]|thique)",
+                  lambda mo: "Ê" if re.match(r"E(tre|tes)\b", x[mo.start():]) else "É", x)
+
+
+DONNEES = [capitales(m) for m in json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]]
+V_PAGES = "18"          # pages.css?v=… (à garder égal à celui des autres pages)
 V_OFFRES = "2"          # offres.js?v=…
 V_FICHE_CV = "1"        # fiche-cv.js?v=…
 V_MODELES_CV = "3"      # modeles-cv.css?v=… (à garder égal à celui de modeles.html)
@@ -62,16 +77,9 @@ def de(nom):
     return ("d'" if plier(n[0]) in "aeiouyh" else "de ") + n
 
 
-VERBES = {"Etre": "être", "Evaluer": "évaluer", "Elaborer": "élaborer", "Etablir": "établir", "Etudier": "étudier",
-          "Eduquer": "éduquer", "Ecouter": "écouter", "Echanger": "échanger", "Emettre": "émettre", "Eliminer": "éliminer",
-          "Elever": "élever", "Etiqueter": "étiqueter", "Etalonner": "étalonner", "Equiper": "équiper", "Ecrire": "écrire",
-          "Evacuer": "évacuer", "Editer": "éditer"}
-
-
 def infinitif(t):
     mot, _, reste = t.partition(" ")
-    mot = VERBES.get(mot, mot[0].lower() + mot[1:])
-    return (mot + " " + reste).strip()
+    return (mot[0].lower() + mot[1:] + " " + reste).strip()
 
 
 def phrase1(t):
@@ -106,7 +114,7 @@ PAR_CODE = {m["code"]: m for m in DONNEES}
 EXISTANTS = json.loads((RACINE / "donnees" / "existants.json").read_text())   # fiches écrites avant ce générateur
 
 # Le ROME colle les phrases de ses définitions : « … des patients Réalise des soins … ». On remet le point.
-PROTEGES = {"Etat", "France", "Travail", "Union", "Europe", "Internet", "Fonction", "Publique"}
+PROTEGES = {"État", "France", "Travail", "Union", "Europe", "Internet", "Fonction", "Publique"}
 
 
 def ponctuer(t):
@@ -294,6 +302,26 @@ def bloc_marche(m):
 LETTRES = {}   # rempli par main() : la lettre se tire de moteur/metiers.mjs, écrit d'abord
 
 
+def tete_fiche(m, s):
+    """Haut de fiche : deux phrases de description, le reste à déplier, et les deux gestes utiles (mesurer une offre, faire son CV)."""
+    s = re.sub(r'\s*<p class="fiche-actions">.*?</p>', "", s, flags=re.S)
+    s = re.sub(r'(<p class="lede">.*?)</p>\s*<details class="lede-suite"><summary>.*?</summary><p>(.*?)</p></details>', r"\1 \2</p>", s, count=1, flags=re.S)
+
+    def couper(mo):
+        texte = mo.group(1).strip()
+        if texte[-1:] not in ".!?…":
+            texte += "."
+        phrases = re.split(r"(?<=[.!?])\s+(?=[A-ZÉÈÊÀÂÎÔ])", texte)
+        n = 1 if len(phrases[0]) > 170 else 2
+        suite = ""
+        if "<" not in texte and len(phrases) > n + 1:
+            suite = f'\n  <details class="lede-suite"><summary>Lire toute la description</summary><p>{" ".join(phrases[n:])}</p></details>'
+            texte = " ".join(phrases[:n])
+        return (f'<p class="lede">{texte}</p>{suite}\n  <p class="fiche-actions"><a class="btn btn-primary" href="../atelier.html?metier={m["slug"]}">Mesurer une offre</a>'
+                f'<a class="btn btn-ghost" href="../modeles.html?metier={m["slug"]}">Faire mon CV, déjà rempli</a></p>')
+    return re.sub(r'<p class="lede">(.*?)</p>', couper, s, count=1, flags=re.S)
+
+
 def poser_base(m, s):
     """Pose ou remplace les rubriques « base » et « CV et lettre » d'une fiche (devant les mots-clés), leurs liens rapides, leur script et la note du pied."""
     s = re.sub(r' *<section class="card (?:base-prete" id="base"|cv-fiche" id="cv-lettre"|marche-2026" id="recrutement")[^>]*>.*?</section>\n', "", s, flags=re.S)
@@ -311,7 +339,10 @@ def poser_base(m, s):
     s = s.replace("</body>", f'<script type="module" src="../fiche-cv.js?v={V_FICHE_CV}"></script>\n</body>', 1)
     if NOTE_BASE not in s:
         s = re.sub(r"Pages générées automatiquement, sans IA, à partir de ces données\.", "Pages générées automatiquement à partir de ces données. " + NOTE_BASE, s)
-    return s
+    # Le menu suit l'ordre des rubriques : les offres du moment viennent en premier.
+    direct = '<a href="#direct">Offres du moment</a>'
+    s = s.replace('<a href="#base">La base du métier</a><a href="#cv-lettre">CV et lettre</a>' + direct, direct + '<a href="#base">La base du métier</a><a href="#cv-lettre">CV et lettre</a>', 1)
+    return tete_fiche(m, s)
 
 
 def bloc_direct(m):
@@ -513,6 +544,12 @@ def completer(m, s):
     return s
 
 
+def accents_page(s):
+    """Fiches écrites avant ce générateur : même règle des capitales, sur le texte affiché seulement (ni balises, ni scripts)."""
+    morceaux = re.split(r"(<(?:script|style)\b[\s\S]*?</(?:script|style)>)", s)
+    return "".join(x if i % 2 else re.sub(r">[^<]+<", lambda mo: capitales(mo.group(0)), x) for i, x in enumerate(morceaux))
+
+
 def main():
     d = RACINE / "metiers"
     neuves = 0
@@ -521,7 +558,7 @@ def main():
     for m in DONNEES:
         f = d / f"{m['slug']}.html"
         if m["code"] in EXISTANTS and f.exists():
-            f.write_text(poser_base(m, completer(m, desserrer(f.read_text()))))
+            f.write_text(accents_page(poser_base(m, completer(m, desserrer(f.read_text())))))
         else:
             f.write_text(poser_base(m, page(m))); neuves += 1
     index(); sitemap()

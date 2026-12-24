@@ -43,3 +43,9 @@ details.famille { margin: 0; border-bottom: 1px solid var(--line); }
 .famille .mcard :is(.chips, .more), .famille .mcard > .muted.small { display: none; }
 @media (hover: hover) { .famille .mcard:hover { transform: none; box-shadow: none; } .famille .mcard:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
 @media (max-width: 640px) { .famille .mcard { min-height: 46px; align-items: center; } .famille > summary { min-height: 66px; } }
+/* ---------- haut de fiche : l'essentiel en deux phrases, puis les deux gestes utiles ---------- */
+.lede-suite { max-width: 40rem; margin: -.1rem 0 0; padding: 0; border: 0; color: var(--muted); }
+.lede-suite summary { display: inline-flex; min-height: 32px; align-items: center; gap: .5rem; font: 500 .92rem/1.4 var(--body); color: var(--fg); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+.lede-suite p { margin: .5rem 0 0; }
+.fiche-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.3rem 0 1.9rem; }
+@media (max-width: 640px) { .fiche-actions .btn { flex: 1 1 100%; justify-content: center; } }
