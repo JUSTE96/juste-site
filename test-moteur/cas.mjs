@@ -239,7 +239,7 @@ Langues
 Anglais courant
 Qualités
 Sens du service, souriante` },
-      { nom: "partiel", plafond: false, statuts: ["partielle", ["partielle", "presente"], "partielle", "absente", "absente"],
+      { nom: "partiel", plafond: false, statuts: ["partielle", ["partielle", "presente"], "partielle", ["partielle", "absente"], "absente"],   // serveur : le sens du service se devine, il ne se lit pas
         cv: `Hugo Martin
 Expériences
 2024 - 2025 Serveur, pizzeria, Chambéry : prise de commande, port de plateaux, encaissement

@@ -32,7 +32,7 @@ Formation
 SSIAP 1 (recyclage 2024)
 Carte professionnelle CNAPS valide jusqu'en 2027
 SST, 2023` },
-      { nom: "faible", plafond: true, statuts: ["absente", "absente", "absente", "absente", "absente"],
+      { nom: "faible", plafond: true, statuts: ["absente", "absente", "absente", "absente", ["partielle", "absente"]],   // « Calme » répond à la moitié de « Vigilance et sang-froid »
         cv: `Bilal Kaci
 Expériences
 2023 - 2025 Employé de rayon, hypermarché, Vitry : mise en rayon, inventaires
@@ -176,7 +176,7 @@ Formation
 Master statistiques et science des données, 2021
 Qualités
 Relationnel, pédagogue` },
-      { nom: "partiel", plafond: false, statuts: [["partielle", "absente"], ["partielle", "absente"], "partielle", "absente", "absente"],
+      { nom: "partiel", plafond: false, statuts: [["partielle", "absente"], ["partielle", "absente"], "partielle", "absente", ["partielle", "absente"]],   // un métier de contact laisse penser le relationnel, sans le prouver
         cv: `Adrien Morin
 Expériences
 2024 - 2025 Assistant commercial, concession automobile, Poitiers : suivi des ventes sous Excel, reporting mensuel

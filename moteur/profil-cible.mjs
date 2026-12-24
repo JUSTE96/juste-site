@@ -427,7 +427,7 @@ function lireLeCv(cv) {
   const dit = Math.max(0, ...lignes.map((l) => { const m = /\b(\d{1,2})\s*ans? (d )?(experience|metier|pratique|anciennete)|\bdepuis (\d{1,2}) ans\b|(?:\||–|-)\s*(\d{1,2}) ans\s*$|\b(\d{1,2}) ans (aupres|dans|en|comme|chez) /.exec(fold(l)); return m && !/danse|boxe|sport|musique|foyer|basket|foot|tennis|judo|karate|rugby|natation|guitare|piano|chant|hand|volley|escalade|randonnee|course a pied|en club|mariee?\b|habite/.test(fold(l)) ? Number(m[1] || m[4] || m[5] || m[6]) : 0; }));
   const texte = dits.join("\n"), ansDits = lignes.map((l) => [Number(/\b(\d{1,2}) ans? (d |de )(experience|metier|pratique)/.exec(fold(l))?.[1] || 0), l]).filter(([n]) => n).map(([n, l]) => ({ n, sens: enrichir(l) }));
   const metier = dits.filter((l) => !jeux.has(l)).join("\n"), vecus = new Set(exps.flatMap((e) => String(e.texte || "").split("\n").map((x) => fold(x).trim())));
-  return { ansDits, jeux, vecus, cv, lignes: dits, texte, tcv: fold(texte), tout: fold(cv), sCV: enrichir(metier), surs: enrichir(surs.join("\n")), blocs, dit, sens: blocs.map((b) => enrichir(b.texte)) };
+  return { ansDits, jeux, vecus, cv, lignes: dits, texte, tcv: fold(texte), tmetier: fold(exps.map((e) => e.texte).join("\n")), tout: fold(cv), sCV: enrichir(metier), surs: enrichir(surs.join("\n")), blocs, dit, sens: blocs.map((b) => enrichir(b.texte)) };
 }
 
 /** Années d'expérience d'après les dates du CV, en ne gardant que les périodes qui passent le filtre. */
@@ -494,7 +494,7 @@ function parPermis(f, C) {
   const n = req.cats.filter(a).length, enCours = !n && enCoursCv && !/suspen|repass|annul/.test(C.tout);
   const auto = /\b(vehicul\w*|voiture|scooter)\b/.test(C.tcv);
   // « Permis B depuis 3 ans » : l'année d'obtention, quand le CV la donne, tranche.
-  const veut = /\bdepuis (?:plus de |au moins )?(\d) ans|(\d) ans de permis/.exec(f), obtenu = veut && C.lignes.map(fold).filter((l) => /\bpermis\b/.test(l)).map((l) => /(?:obtenu|depuis|en|\() ?(?:\w+ )?(20\d\d|19\d\d)/.exec(l)?.[1]).find(Boolean);
+  const veut = /\bdepuis (?:plus de |au moins )?(\d) ans|(\d) ans de permis/.exec(f), obtenu = veut && C.lignes.map(fold).filter((l) => /\bpermis\b/.test(l)).map((l) => /(?:obtenu|depuis|en|\() ?(?:[a-z]+ ){0,3}(20\d\d|19\d\d)/.exec(l)?.[1]).find(Boolean);
   const jeune = obtenu && new Date().getFullYear() - obtenu < Number(veut[1] || veut[2]);
   if (jeune) return { niv: 0, termes: ["permis"], note: `Permis obtenu en ${obtenu} d'après votre CV : l'offre demande ${veut[1] || veut[2]} ans.` };
   let niv = !req.cats.length ? (auto || cv.size ? (auto ? 2 : 1) : 0) : (req.ou ? n > 0 : n === req.cats.length) ? 2 : n || enCours ? 1 : 0;
@@ -543,7 +543,9 @@ function parSigles(texte, f, C) {
   // « AFGSU niveau 2 » n'est pas « AFGSU niveau 1 ».
   const num = (t, s) => new RegExp(`\\b${s} ?(?:niveau )?(\\d)\\b`).exec(t)?.[1];
   for (const s of vus) { const a = num(f, s), b = num(C.tcv, s); if (niv === 2 && a && b && b < a) { niv = 1; note = `Votre CV indique le niveau ${b}, l'offre demande le niveau ${a}.`; } }
-  return { niv, note, termes: l.map(stem), sigles: l.map(stem) };
+  // « Notions d'hygiène HACCP vues pour l'examen » ne prouve pas la maîtrise de la méthode.
+  const faible = niv === 2 && vus.length > 0 && !/\b(notions?|bases?|sensibilit\w*|initiation)\b/.test(f) && vus.every((s) => !C.surs.has(stem(s)) && !(idees(s)[0] || []).some((w) => C.surs.has(w)));
+  return { niv, note, faible, termes: l.map(stem), sigles: l.map(stem) };
 }
 
 // Durée de validité des titres qui se recyclent, en années.
@@ -623,8 +625,8 @@ function parDiplome(e, f, C, profil) {
     else if (juge(x, etat && !x.noms.length ? tous.split("\n").filter((l) => enCours(l)).join("\n") : tous).ok) { niv = enCoursOk ? 2 : 1; note = enCoursOk ? "" : /\bniveau (bac|bts|cap|bep|licence|dut)\b|non (obtenu|valide|termine)/.test(tous) ? "Le CV ne dit pas ce diplôme obtenu." : "Le CV indique ce diplôme en cours : il n'est pas encore obtenu."; }
     else if (j.demi) { niv = 1; note = "Le niveau y est et la spécialité est proche, mais pas exactement celle demandée."; }
     else if (x.req && j.lvl && !x.noms.length && x.spec.length) { niv = oblig ? 0 : 1; note = "Le niveau y est, mais pas dans la spécialité demandée."; }
-    else if (j.lvl && equivalent) niv = 1;
-    else if (j.proche && j.nom && j.spec && !oblig) niv = 1;
+    else if (j.lvl && equivalent) { niv = 0; note = "Le niveau y est, mais pas dans la spécialité demandée."; }
+    else if (j.proche && j.nom && j.spec && !oblig && x.spec.length) niv = 1;
     else { niv = 0; if (etat && !x.noms.length && juge(x, acquis).ok) note = "Votre CV montre une formation proche, mais pas le diplôme d'État demandé."; else if (j.lvl && x.noms.length) note = "Le CV montre un diplôme de ce niveau, mais pas celui demandé."; }
     if (niv > best.niv || (!best.note && note && niv === best.niv)) best = { niv, termes, note, ligne: niv ? C.lignes.find((o) => { const l = fold(o); return dip(l) && juge(x, l).ok; }) || C.lignes.find((o) => { const l = fold(o); return x.req && dip(l) && niveauDe_(l) >= x.req; }) : null, enCours: niv === 1 && !j.ok && note.startsWith("Le CV indique ce diplôme en cours") };
   }
@@ -716,10 +718,26 @@ function parLangue(f, C) {
   return { niv, termes: l.map(stem), note: r.find((x) => x.note && (niv < 2 || l.length === 1))?.note || "" };
 }
 
+/** Ce qu'un parcours laisse penser sans le dire : au contact de clients, on a le sens du service. Vaut « en partie », jamais « présent ». */
+const INDICES = {
+  "sens du relationnel": /\bclient|patient(s|e|ele)|usagers|residents|visiteurs|accueil|vendeu|serveu|\bvente|familles|eleves|enfants/,
+  "contact client": /accueil|vendeu|serveu|\bvente|caisse|livreu|guichet/,
+  "sens du service": /\bclient|patients?\b|usagers|residents|visiteurs|accueil|serveu|vendeu|familles|personnes agees/,
+  "écoute": /accompagn\w* (des |de |d )?(familles|personnes|jeunes|patients|residents)|soutien|entretiens? (individuel|avec)|conseil/,
+  "esprit d'équipe": /encadr|referent|\bchefs? d|responsable d|tuteur|tutorat|coordin|formation des nouveaux|collegues|\bservices? de soins|chantiers?|cuisine/,
+  "calme": /urgences|coup de feu|\d+ couverts|reanimation|conflit|agress|reclamations?|litiges?/,
+  "orthographe": /courriers?|rapports?\b|articles?|bilans? ecrits?|e-?mails|syntheses?|transmissions? ecrites?/,
+  "aisance à l'oral": /cours|formateur|formatrice|enseign|anim(er|ation)|\bvente|commercial|rendez-vous/,
+  "goût du challenge": /commercial|\bvente|vendeu|prospect|negoci/,
+  "présentation soignée": /accueil|recepti|hotel|serveu|vendeu|luxe|hotesse/,
+  "pédagogie": /form(er|ation) (des|de|d)|encadr|enseign|\bcours\b|apprentis?|stagiaires/,
+  "vigilance": /securite|controles?|surveill|conduite|chauffeur|conduct/,
+};
 function parSavoirEtre(f, C, reste) {
   const court = nue(f).split(/ (?:meme (?:un|une|quand|si|les|le)|sans (?:te|se|vous)) /)[0], net = qualitesDe(court), { q } = net.q.length ? net : qualitesDe(f); if (!q.length) return null;
   if (net.q.length) reste = net.reste;
   const n = q.filter((x) => reCV(x).test(C.tcv)).length, autour = reste.length > q.length ? vues(reste, C.sCV) / reste.length : 1;
+  if (!n) { const ind = q.map(([k]) => INDICES[k]).filter((re) => re?.test(C.tmetier)); if (ind.length && ind.length >= q.length / 2) return { niv: 1, termes: [], re: ind, note: "Votre parcours le laisse penser, mais le CV ne le dit pas : ajoutez un exemple précis." }; }
   return { niv: (n === q.length || (n >= 3 && n / q.length >= 0.75)) && autour >= 0.5 ? 2 : n || (reste.length > q.length && autour > 0) ? 1 : 0, termes: [], re: q.map(reCV) };
 }
 
@@ -788,7 +806,7 @@ export function ecart(profil, cvTexte) {
           const autour = sig ? l.filter(([w]) => !sig.sigles.includes(w) && !GENERIQUE_TITRE.has(w)) : [];
           const out = e.categorie === "outil" ? parOutils(a, C) : null;
           // Un sigle absent du CV ne peut pas être « présent » par les seuls mots qui l'entourent.
-          x = sig ? { niv: sig.niv || (autour.length && parMots(autour, C).niv === 2 ? 1 : 0), note: sig.note, termes: sig.niv ? sig.termes : l.flat() } : { ...mots, termes: l.flat() };
+          x = sig ? { niv: sig.niv || (autour.length && parMots(autour, C).niv === 2 ? 1 : 0), note: sig.note, termes: sig.niv ? sig.termes : l.flat(), faible: sig.faible } : { ...mots, termes: l.flat() };
           if (out && out.niv > x.niv) x = out;
           else if (out && !out.niv && x.niv === 2) x = { ...x, niv: 1, note: "Votre CV montre le même type de travail, mais ne nomme pas cet outil." };
         }
