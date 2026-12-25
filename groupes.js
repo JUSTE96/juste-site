@@ -6,6 +6,7 @@ import { METIERS } from "./moteur/metiers.mjs";
 import { chercherMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, nomMetier } from "./moteur/bases.mjs";
 import { DOMAINES, domaine } from "./moteur/exemples.mjs";
+import { SITUATIONS } from "./moteur/situations.mjs";
 import { encode } from "./vendor/uqr.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -21,10 +22,11 @@ async function copier(texte, aide, dit) {
 }
 
 /* ---------- préparer la séance ---------- */
-$("s-exemple").insertAdjacentHTML("beforeend", DOMAINES.map((d) => `<option value="${d.id}">${esc(d.nom)} : ${esc(d.intitule)}</option>`).join(""));
+const choix = (nom, l) => `<optgroup label="${nom}">${l.map((d) => `<option value="${d.id}">${esc(d.nom)} : ${esc(d.intitule)}</option>`).join("")}</optgroup>`;
+$("s-exemple").insertAdjacentHTML("beforeend", choix("Par métier", DOMAINES) + choix("Par situation", SITUATIONS));
 $("s-metiers").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetier(m))}"></option>`).join("");
 const dire = (texte, erreur = false) => { $("s-aide").textContent = texte; $("s-aide").classList.toggle("alerte", erreur); if (erreur) $("s-offre").setAttribute("aria-invalid", "true"); else $("s-offre").removeAttribute("aria-invalid"); };
-$("s-exemple").addEventListener("change", (e) => { const d = domaine(e.target.value); if (!d) return; $("s-offre").value = d.offre; $("s-metier").value = ""; perimer(); dire("Offre d'exemple chargée. Vous pouvez la modifier."); });
+$("s-exemple").addEventListener("change", (e) => { const d = [...DOMAINES, ...SITUATIONS].find((x) => x.id === e.target.value); if (!d) return; $("s-offre").value = d.offre; $("s-metier").value = ""; perimer(); dire("Offre d'exemple chargée. Vous pouvez la modifier."); });
 $("s-metier").addEventListener("change", async () => {
   const m = chercherMetier($("s-metier").value); if (!m) { if ($("s-metier").value.trim()) dire("Aucun métier trouvé. Essayez un mot plus courant, ou collez une annonce.", true); return; }
   const b = await chargerBase(m); if (!b) { dire("La base de ce métier ne s'est pas chargée. Vérifiez votre connexion, ou collez une annonce.", true); return; }

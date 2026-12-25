@@ -80,7 +80,7 @@ def traiter(fichier, verifier):
 
 def main():
     verifier = "--verifier" in sys.argv
-    pages = sorted(RACINE.glob("*.html")) + sorted((RACINE / "metiers").glob("*.html")) + [RACINE / "app" / "index.html"]
+    pages = sorted(RACINE.glob("*.html")) + sorted((RACINE / "metiers").glob("*.html")) + sorted((RACINE / "situations").glob("*.html")) + [RACINE / "app" / "index.html"]
     soucis = [s for s in (traiter(p, verifier) for p in pages if p.exists()) if s]
     for s in soucis:
         print(s)

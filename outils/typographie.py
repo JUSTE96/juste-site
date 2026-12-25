@@ -28,7 +28,7 @@ def desserrer(html):
 
 
 def pages():
-    return sorted(RACINE.glob("*.html")) + sorted((RACINE / "metiers").glob("*.html"))
+    return sorted(RACINE.glob("*.html")) + sorted((RACINE / "metiers").glob("*.html")) + sorted((RACINE / "situations").glob("*.html"))
 
 
 if __name__ == "__main__":

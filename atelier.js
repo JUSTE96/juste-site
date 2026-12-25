@@ -4,7 +4,8 @@ import { offerSignals } from "./moteur/offer-signals.mjs";
 import { joinPdfItems } from "./moteur/pdf-text.mjs";
 import { repereMetier, chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, estBase, comparer, lignePour, blancs, experiencesDuCv, insererDansCv, nomMetier, RUBRIQUE } from "./moteur/bases.mjs";
-import { DOMAINES, domaine } from "./moteur/exemples.mjs";
+import { DOMAINES } from "./moteur/exemples.mjs";
+import { SITUATIONS } from "./moteur/situations.mjs";
 import { compter } from "./moteur/compte.mjs";
 import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/approfondir.mjs";
 import { METIERS } from "./moteur/metiers.mjs";
@@ -26,8 +27,10 @@ let profil = null, metier = null, base = null, dernier = null;
 // « C'est déjà dans mon CV » : exigence → ligne du CV désignée par la personne. Mémoire du module, vidée avec l'offre.
 const dits = new Map();
 
-$("exemple").insertAdjacentHTML("beforeend", DOMAINES.map((d) => `<option value="${d.id}">${d.nom} : ${d.intitule}</option>`).join(""));
-$("exemple").addEventListener("change", (e) => { if (e.target.value) { $("offre").value = domaine(e.target.value).offre; effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
+const EXEMPLES = [...DOMAINES, ...SITUATIONS], exemple = (id) => EXEMPLES.find((d) => d.id === id) || DOMAINES[0];
+const choix = (l) => l.map((d) => `<option value="${d.id}">${d.nom} : ${d.intitule}</option>`).join("");
+$("exemple").insertAdjacentHTML("beforeend", `<optgroup label="Par métier">${choix(DOMAINES)}</optgroup><optgroup label="Par situation">${choix(SITUATIONS)}</optgroup>`);
+$("exemple").addEventListener("change", (e) => { if (e.target.value) { $("offre").value = exemple(e.target.value).offre; effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
 
 // Un court temps de lecture avant le résultat : la bande parcourt le texte collé et surligne, mot pour mot,
 // les phrases que l'outil retient (exigences de l'offre, lignes du CV qui les prouvent). Le calcul est déjà fait ;
@@ -303,7 +306,9 @@ let cvFictif = false, fictifMesure = false;
 const lignesExemple = (t) => t.split("\n").map((l) => l.trim()).filter((l) => l.length >= 20);
 function resteExemple(texte) {
   const t = String(texte ?? "");
-  return !!t.trim() && DOMAINES.some((d) => { const ls = lignesExemple(d.cv); return ls.filter((l) => t.includes(l)).length * 2 >= ls.length; });
+  const reste = (d) => { const ls = lignesExemple(d.cv); return ls.filter((l) => t.includes(l)).length * 2 >= ls.length; };
+  // Les CV par situation sont courts, exprès : « Bac STMG, session 2027 » peut se lire dans un vrai CV. Il y faut aussi le nom.
+  return !!t.trim() && (DOMAINES.some(reste) || SITUATIONS.some((d) => t.includes(d.cv.split("\n")[0]) && reste(d)));
 }
 function bandeau(el, etat) {
   const cle = etat ? etat.join("|") : "";
@@ -592,12 +597,12 @@ $("retirer-cv").addEventListener("click", () => {
 });
 
 /* ---------- CV d'exemple : seulement avec une offre d'exemple non modifiée, toujours dit fictif ---------- */
-const offreExemple = () => DOMAINES.find((d) => d.offre === $("offre").value);
+const offreExemple = () => EXEMPLES.find((d) => d.offre === $("offre").value);
 function majExemple() {
   const d = offreExemple(), cv = $("cv").value.trim();
   // Le CV reste fictif tant qu'on y retrouve l'essentiel du CV d'exemple ; vidé ou remplacé, il ne l'est plus.
   if (cvFictif && !resteExemple(cv)) cvFictif = false;
-  else if (!cvFictif && DOMAINES.some((x) => x.cv === cv)) cvFictif = true;
+  else if (!cvFictif && EXEMPLES.some((x) => x.cv === cv)) cvFictif = true;
   // Jamais par-dessus un CV personnel : le bouton ne s'offre que sur un champ vide ou un autre CV d'exemple.
   $("cv-exemple").hidden = !d || (cv !== "" && !cvFictif) || cv === d.cv;
   $("cv-fictif").hidden = !cvFictif;
@@ -625,7 +630,7 @@ majExemple();
 const libre = () => (!$("offre").value.trim() || !!offreExemple()) && (!$("cv").value.trim() || cvFictif);
 const majVoir = () => { $("voir-exemple").hidden = !libre() || (!!dernier && fictifMesure); };
 async function voirExemple(id) {
-  const d = domaine(id) || DOMAINES[0];
+  const d = exemple(id);
   // Une offre ou un CV personnel ne se remplace jamais.
   if (!libre()) { $("aide-offre").textContent = "Vous avez déjà commencé ici : l'exemple ne remplace ni votre offre, ni votre CV."; return; }
   $("exemple").value = d.id; $("offre").value = d.offre; effacerErreur($("offre"));

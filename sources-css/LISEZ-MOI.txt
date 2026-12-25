@@ -121,3 +121,7 @@ La lettre et le fichier Word
   outils/fiches-metiers.py, qui demande donc node). Si modeles-cv.css change de version, reporter V_MODELES_CV dans le générateur.
   À vérifier après un changement : une page A4 avec l'exemple, le PDF réel (pas seulement l'écran), un nom très long, sans photo,
   un CV de deux pages (le nombre de pages annoncé doit être celui du PDF), et la fenêtre « il reste des textes de l'exemple ».
+
+situations.css (à la racine, écrite à la main) : situations.html et situations/, fabriquées par « node outils/situations.mjs ».
+  Textes et règles : outils/situations-textes.mjs. Offres et CV de départ : moteur/situations.mjs (aussi lus par l'atelier et groupes.html).
+  À relancer après tout changement du moteur, des menus ou d'une version de feuille. « --verifier » signale une page dont les mesures ont bougé.

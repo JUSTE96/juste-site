@@ -1,0 +1,65 @@
+/* JusteCV : pages par situation (situations.html et situations/). Écrite à la main, chargée après pages.css, avant nuit.css. */
+:root { --s-absent: #c8442b; --s-partie: #e3a21a; --s-present: #18804d; --s-attente: #8a8d9e; }
+html[data-nuit] { --s-absent: #cf3f55; --s-partie: #bf9010; --s-present: #35a274; --s-attente: #7c83ad; }
+.bloc-situation { margin-top: clamp(2.8rem, 6vw, 4.4rem); scroll-margin-top: 5rem; }
+.bloc-situation > h2, .autres-situations h2 { margin: 0 0 1.1rem; font: 400 clamp(1.6rem, 3.2vw, 2.15rem)/1.2 var(--display); }
+.chapeau { max-width: 44rem; margin: 0 0 1.6rem; color: var(--muted); }
+.cherche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4rem; margin: 0; padding: 0; list-style: none; counter-reset: c; }
+.cherche li { counter-increment: c; margin: 0; padding: 1.1rem 0 0; border-top: 1px solid var(--fg); }
+.cherche li::before { content: counter(c); display: block; margin-bottom: .5rem; font: 400 1.5rem/1 var(--display); color: var(--muted); }
+
+/* les deux versions, côte à côte */
+.feuilles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; align-items: start; }
+.feuille-cv { margin: 0; min-width: 0; }
+.feuille-cv figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; font-weight: 500; }
+.feuille-cv figcaption b { font: 400 clamp(1.9rem, 4vw, 2.6rem)/1 var(--display); font-variant-numeric: tabular-nums; }
+.papier { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--surface); }
+.papier p { margin: 0 0 .45rem; font-size: .95rem; line-height: 1.5; }
+.papier .nom { margin-bottom: .2rem; font: 400 1.5rem/1.2 var(--display); }
+.papier .tete { margin-bottom: .1rem; color: var(--muted); }
+.papier .rub { margin: 1.1rem 0 .45rem; padding-bottom: .25rem; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 600; color: var(--fg); }
+.papier .prouve { margin-left: -.85rem; padding-left: calc(.85rem - 3px); border-left: 3px solid var(--s-present); color: var(--fg); }
+.legende { display: flex; align-items: center; gap: .6rem; margin: .9rem 0 0; } .legende i { width: 3px; height: 1.1em; background: var(--s-present); }
+
+/* ce qui a changé, et ce qui n'a pas changé */
+.bilan-situation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 2.4rem; margin: 2rem 0; padding: 0; list-style: none; }
+.bilan-situation li { margin: 0; } .bilan-situation p { margin: .35rem 0 0; }
+.bilan-situation strong { display: flex; align-items: center; gap: .55rem; font-weight: 600; }
+.bilan-situation strong::before { content: ""; flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--s-present); }
+.bilan-situation .oubli strong::before { background: none; box-shadow: inset 0 0 0 3px var(--s-present); }
+.bilan-situation .absent strong::before { background: none; box-shadow: inset 0 0 0 2px var(--s-absent); }
+
+.table-defile { overflow-x: auto; } .table-defile:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.mesure { width: 100%; border-collapse: collapse; }
+.mesure caption { padding-bottom: .6rem; text-align: left; font: 400 1.3rem/1.25 var(--display); }
+.mesure th, .mesure td { padding: .75rem .8rem .75rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.mesure thead th { border-top: 0; font-size: .88rem; color: var(--muted); } .mesure tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
+.mesure small { display: block; color: var(--muted); font-size: .84rem; }
+.mesure .st { width: 8.5rem; white-space: nowrap; } .mesure .st span { display: inline-flex; align-items: center; gap: .5rem; }
+.mesure .st span::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--s-present); }
+.mesure .partielle span::before { background: linear-gradient(90deg, var(--s-partie) 50%, transparent 50%); box-shadow: inset 0 0 0 2px var(--s-partie); }
+.mesure .absente span::before { background: none; box-shadow: inset 0 0 0 2px var(--s-absent); }
+.mesure .confirmer span::before { background: var(--s-attente); }
+
+.sans-ligne { margin: 1rem 0 0; }
+.regles li { margin: 0 0 .9rem; } #regles, #ordre, #eviter, #questions { scroll-margin-top: 5rem; }
+.metiers-situation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4rem; margin: 0 0 1.2rem; padding: 0; list-style: none; }
+.metiers-situation li { display: grid; align-content: start; gap: .2rem; margin: 0; padding: .9rem 0 1.1rem; border-top: 1px solid var(--line); }
+.metiers-situation a { justify-self: start; font-weight: 500; } .metiers-situation small { color: var(--muted); }
+.autres-situations { margin-top: 3rem; } .autres-situations p { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; margin: 0; }
+.autres-situations a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* la liste des situations */
+.cartes-situation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4rem; margin: 2.4rem 0 1.6rem; padding: 0; list-style: none; }
+.cartes-situation li { margin: 0; border-top: 1px solid var(--line); }
+.cartes-situation a { display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; height: 100%; box-sizing: border-box; padding: 1.3rem 0 1.7rem; color: inherit; text-decoration: none; }
+.cartes-situation strong { font: 400 1.5rem/1.2 var(--display); } .cartes-situation a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.cartes-situation .r { color: var(--muted); } .cartes-situation .m { margin-top: .5rem; font-size: .92rem; color: var(--muted); }
+.cartes-situation b { font: 400 1.35rem/1 var(--display); color: var(--fg); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .cherche, .bilan-situation, .metiers-situation, .cartes-situation { grid-template-columns: 1fr; } .cherche { gap: 1.4rem; }
+  .feuilles { grid-template-columns: 1fr; gap: 2rem; } .cartes-situation a { height: auto; }
+}
+@media (max-width: 560px) { .mesure .st { width: auto; } .mesure th, .mesure td { padding-right: .6rem; } }
+@media print { .legende i, .bilan-situation strong::before, .mesure .st span::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } main details::details-content { content-visibility: visible; block-size: auto; } .fiche-actions, .saut, .autres-situations { display: none; } .feuilles { grid-template-columns: 1fr 1fr; } .feuille-cv, .card, .mesure tr { break-inside: avoid; } }

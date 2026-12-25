@@ -695,6 +695,7 @@ function anneesDans(l, C, titre = "") {
   return { fort, voisin, n: part.filter((x) => x >= seuil).length };
 }
 const NOMBRES = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, dix: 10 };
+const AU_CONTACT = /accueil|vendeu|serveu|\bvente|caisse|guichet/, CLIENTS = /\b(relations?|contacts?|service|accueil) (avec )?(la |les |des |du |de )?client\w*/;
 /** Expérience demandée : la durée se compte sur les périodes du CV qui parlent du même domaine. */
 function parExperience(e, brut, C, profil) {
   const f = brut.replace(/,? ?(\b(apres|mais|et|sinon) )?,? ?\bsi (t|tu|vous|on|motive)\b.*\b(discute\w*|parle\w*|pourquoi pas|voir|regarde\w*)\b.*$/, "").replace(/\b(\d{1,2}|deux|trois|quatre|cinq|six|sept|huit|dix) (?:campagnes|saisons|hivers|rentrees)\b(?: completes?| pleines?)?/g, "$1 ans d experience").replace(/(\d)\s*\+\s*(?=ans?\b|annees?\b)/g, "$1 ").replace(/\b(une?|deux|trois|quatre|cinq|six|sept|huit|dix)(?= (ans?|annees?)\b)/g, (x) => NOMBRES[x]).replace(/\(\s*(\d)/g, " $1");
@@ -738,6 +739,11 @@ function parExperience(e, brut, C, profil) {
     // Une activité de quelques semaines ne vaut « une expérience » que si l'offre parle d'une première expérience.
     if (!chiffre && x.niv === 2 && d.fort < 0.4 && !/premiere|stage|benevol|alternance/.test(f)) x = { niv: 1, note: `Environ ${dire(d.fort)} dans ce domaine d'après les dates : c'est court, précisez ce que vous y avez fait.` };
     if (!r || x.niv > r.niv) r = x;
+  }
+  // « Expérience en relation client » : vendre, servir ou accueillir met au contact de clients, même si le CV ne le dit pas.
+  if (r.niv === 0 && !metier && CLIENTS.test(net)) {
+    const ans = annees(C.blocs, (b) => AU_CONTACT.test(fold(b.texte)));
+    if (ans > 0) return { niv: chiffre ? Math.min(juge(ans), 1) : 1, termes: [], re: [AU_CONTACT], vecu: true, note: `Environ ${dire(ans)} au contact de clients d'après vos dates, mais le CV ne parle pas de relation client : dites-le.` };
   }
   // Bon métier, autre environnement (« en cabinet » alors que la personne a fait de la comptabilité en entreprise).
   if (r.niv === 0 && !metier && chiffre) { const d = anneesDans(metierOffre(profil, 1), C); if (d.fort > 0) r = { niv: 1, note: `Environ ${dire(d.fort)} dans ce métier, mais votre CV ne montre pas ce domaine précis.` }; }
@@ -786,7 +792,7 @@ function parSavoirEtre(f, C, reste) {
   const court = nue(f).split(/ (?:meme (?:un|une|quand|si|les|le)|sans (?:te|se|vous)) /)[0], net = qualitesDe(court), { q } = net.q.length ? net : qualitesDe(f); if (!q.length) return null;
   if (net.q.length) reste = net.reste;
   const n = q.filter((x) => reCV(x).test(C.tcv)).length, autour = reste.length > q.length ? vues(reste, C.sCV) / reste.length : 1;
-  if (!n) { const ind = q.map(([k]) => INDICES[k]).filter((re) => re?.test(C.tmetier)); if (ind.length && ind.length >= q.length / 2) return { niv: 1, termes: [], re: ind, note: "Votre parcours le laisse penser, mais le CV ne le dit pas : ajoutez un exemple précis." }; }
+  if (!n) { const ind = q.map(([k]) => INDICES[k]).filter((re) => re?.test(C.tmetier)); if (ind.length && ind.length >= q.length / 2) return { niv: 1, termes: [], re: ind, vecu: true, note: "Votre parcours le laisse penser, mais le CV ne le dit pas : ajoutez un exemple précis." }; }
   return { niv: (n === q.length || (n >= 3 && n / q.length >= 0.75)) && autour >= 0.5 ? 2 : n || (reste.length > q.length && autour > 0) ? 1 : 0, termes: [], re: q.map(reCV) };
 }
 
@@ -884,7 +890,9 @@ export function ecart(profil, cvTexte) {
     // Un titre exigé (diplôme, permis) seulement « en cours » ne lève pas le critère éliminatoire.
     if (r.enCours && e.eliminatoire) r.niv = 0;
     const statut = ["absente", "partielle", "presente"][r.niv];
-    const ligne = statut === "absente" ? null : r.ligne ? abreger(r.ligne) : r.re ? abreger(C.lignes.find((l) => r.re.some((re) => re.test(fold(l)))) || null) : (e.categorie === "experience" && preuve(C, r.termes || [], (l) => C.vecus.has(fold(l).trim()) || [...C.vecus].some((v) => v.length > 12 && fold(l).includes(v)))) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat());
+    const vecue = (l) => C.vecus.has(fold(l).trim()) || [...C.vecus].some((v) => v.length > 12 && fold(l).includes(v)), dit = (l) => r.re.some((re) => re.test(fold(l)));
+    // Un indice tiré du parcours se montre dans le parcours : le métier visé en titre n'est pas une preuve.
+    const ligne = statut === "absente" ? null : r.ligne ? abreger(r.ligne) : r.re ? abreger((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find(dit) || null) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat());
     return { ...e, competence: e.texte, exigence: e.niveau, statut, note: r.note || (statut === "absente" && e.categorie === "condition" ? "Un CV ne le dit pas toujours : si c'est votre cas, dites-le dans votre candidature." : ""), preuve: ligne };
   });
 

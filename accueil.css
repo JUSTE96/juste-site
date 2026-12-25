@@ -190,6 +190,10 @@ html[data-nuit] .pieces .piece { background: none; border: 0; box-shadow: none; 
 .faq details[open] summary::after { rotate: 45deg; }
 .faq details p { padding: 0 0 1.6rem; color: var(--doux); max-width: 62ch; }
 
+.cas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 48px); border-bottom: 1px solid var(--fil); }
+.cas li { border-top: 1px solid var(--fil); } .cas a { display: grid; gap: .35rem; padding: 1.5rem 0 1.6rem; text-decoration: none; }
+.cas strong { font: 400 1.5rem/1.2 var(--titre); } .cas span { color: var(--doux); font-size: .95rem; }
+.cas a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--corail); }
 .faits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0; }
 .faits dt { font: 500 .72rem/1.4 var(--texte); letter-spacing: .2em; text-transform: uppercase; color: var(--doux); margin-bottom: .7rem; }
 .faits dd { margin: 0; font-size: .95rem; }
@@ -234,7 +238,7 @@ html.js .vient.vu { opacity: 1; translate: none; }
   .tarifs { grid-template-columns: 1fr; }
   .tarifs > div, .deux > div { padding-right: 0; }
   .tarifs > div + div, .deux > div + div { border-left: 0; padding-left: 0; margin-top: 2.6rem; border-top: 1px solid var(--encre); }
-  .deux, .faits { grid-template-columns: 1fr; }
+  .deux, .faits, .cas { grid-template-columns: 1fr; } .cas a { padding: 1.15rem 0 1.2rem; }
   .pieces { grid-template-columns: 1fr 1fr; }
   .deux.avec-image { grid-template-columns: 1fr; }
   .deux.avec-image > .piece-image { width: min(100%, 320px); margin: 0 auto 2.4rem; }
