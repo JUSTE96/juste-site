@@ -1,5 +1,5 @@
 // JusteCV : comparer plusieurs offres avec un seul CV. Tout est calculé et gardé dans cet onglet.
-import { mesurerOffre, classer, coudeACoude, manquesCommuns, cleDe, VERDICTS, MAX_OFFRES, MAX_TEXTE } from "./moteur/comparer.mjs?v=2";
+import { mesurerOffre, classer, coudeACoude, manquesCommuns, cleDe, VERDICTS, MAX_OFFRES, MAX_TEXTE } from "./moteur/comparer.mjs?v=3";
 import { ajouterOffre, suivie, empreinte, lienSur, STATUTS } from "./moteur/suivi.mjs?v=2";
 import { lireFichierCv, nbMots } from "./moteur/lire-fichier.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
@@ -70,7 +70,7 @@ function reponses(m) {
 function carte({ id, o, m }, i) {
   const d = m.detail, ou = [o.entreprise, m.contrat, repere(o, m)].filter(Boolean).map(esc).join(" · "), titre = esc(m.intitule);
   const restent = d ? d.absentes - m.questions.length : 0;
-  const compte = d ? `Sur ${d.total} demandes : ${[`${d.presentes} présente${s(d.presentes)}`, d.partielles && `${d.partielles} en partie`, m.questions.length && `${m.questions.length} à confirmer`, restent && `${restent} que votre CV ne montre pas`].filter(Boolean).join(", ")}.${m.confirmer ? ` ${m.confirmer} condition${s(m.confirmer)} pratique${s(m.confirmer)} à vérifier avec l'employeur.` : ""}${m.fragile ? " Peu de demandes lues : chacune pèse lourd, comparez avec prudence." : ""}` : "";
+  const compte = d ? `Sur ${d.total} demandes : ${[`${d.presentes} présente${s(d.presentes)}`, d.partielles && `${d.partielles} en partie`, m.questions.length && `${m.questions.length} à confirmer`, restent && `${restent} que votre CV ne montre pas`].filter(Boolean).join(", ")}.${m.confirmer ? ` ${m.confirmer} condition${s(m.confirmer)} pratique${s(m.confirmer)} à vérifier avec l'employeur.` : ""}${m.fragile ? " Peu de demandes lues : chacune pèse lourd, comparez avec prudence." : ""}${m.classement > m.potentiel ? ` Ce qui est seulement apprécié ou souhaité ne fait pas reculer l'offre : pour l'ordre, elle compte comme ${m.classement} %.` : ""}` : "";
   const attend = new Set(m.questions.map((q) => q.cle)), dansSuivi = exemple ? null : suivie(localStorageSur(), sessionStorageSur(), o.texte, ligneSuivi(o, m));
   const ordre = ["presente", "partielle", "absente"], barre = d ? `<div class="offre-barre" aria-hidden="true">${m.correspondances.filter((c) => !c.horsScore).sort((a, b) => ordre.indexOf(a.statut) - ordre.indexOf(b.statut)).map((c) => `<i data-s="${c.statut === "absente" && c.eliminatoire && attend.has(cleDe(c.texte)) ? "question" : c.statut}" style="flex:${{ obligatoire: 3, souhaitee: 2, atout: 1 }[c.niveau] || 1}"></i>`).join("")}</div>` : "";
   return `<li id="o-${id}" data-id="${id}" tabindex="-1"><span class="rang" aria-hidden="true">${i + 1}</span><div><h3>${o.lien ? `<a href="${esc(o.lien)}" target="_blank" rel="noopener">${titre}</a>` : titre}</h3>${ou ? `<p class="offre-ou">${ou}</p>` : ""}</div><span class="offre-score"${m.potentiel !== m.score ? " data-plage" : ""}>${taux(m)}</span>
@@ -91,7 +91,7 @@ function phrase(ordre) {
   const suite = attendent ? (attendent > 1 ? ` ${attendent} offres attendent votre réponse et peuvent remonter.` : " Une offre attend votre réponse et peut remonter.") : "";
   if (n === 1) return a.m.score === null ? "Ajoutez une autre offre pour les comparer." : `Première offre mesurée : ${taux(a.m)} du profil couvert. ${a.m.questions.length ? "Répondez à la question, ou ajoutez une autre offre." : "Ajoutez-en une autre pour les comparer."}`;
   if (a.m.verdict === "confirmer") return `Elle passe devant si vous avez ce qu'elle exige : ${enTexte(a.m.questions.map((q) => q.texte))}. Répondez ci-dessous, l'ordre suivra.`;
-  if (coudeACoude(ordre)) return `Les deux premières sont au coude à coude : ${a.m.score} % et ${ordre[1].m.score} %. Commencez par celle qui vous plaît le plus.${suite}`;
+  if (coudeACoude(ordre)) return `Les deux premières sont au coude à coude${Math.abs(a.m.score - ordre[1].m.score) <= 5 ? ` : ${a.m.score} % et ${ordre[1].m.score} %` : ", une fois mis de côté ce qui est seulement apprécié"}. Commencez par celle qui vous plaît le plus.${suite}`;
   if (a.m.verdict === "bonne") return `${a.m.score} % du profil couvert, sans critère exigé manquant : c'est là que votre CV part avec le plus d'avance.${suite}`;
   if (a.m.verdict === "renforcer") return `Aucune n'est prête telle quelle. Celle-ci demande le moins de travail sur votre CV.${suite}`;
   if (a.m.verdict === "verrou") return "Aucune autre n'est mieux placée, mais il vous manque un critère exigé. Demandez d'abord à l'employeur s'il est bloquant.";

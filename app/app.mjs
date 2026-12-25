@@ -9,7 +9,7 @@ import { alignScore } from "./shared/match-score.mjs";
 import { juryHtml, buildQuestions, questionsHtml, collectAnswers, answersAsCvText, withTodos, stripTodos } from "./shared/jury-view.mjs";
 import { countPlaceholders } from "./shared/jury-rules.mjs";
 import { renderReferentiel } from "./shared/referentiel-view.mjs";
-import { cvSearchTerms, rankOffers } from "./shared/job-fit.mjs";
+import { cvSearchTerms, libellesDe, rankOffers } from "./shared/job-fit.mjs";
 import { offerSignals, offerSignalsHtml } from "./shared/offer-signals.mjs";
 
 const SETTINGS = window.LARPEUR_APP || {};
@@ -39,6 +39,7 @@ const state = { profile: store.get("profile"), creds: store.get("creds"), me: nu
 function show(name) {
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "v-" + name; });
   document.body.dataset.view = name;
+  if (name !== "jobs" && history.state?.offres) history.replaceState(null, "");
   $("go-profile").hidden = !profileReady() || name === "setup";
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -237,21 +238,30 @@ $("last-result").addEventListener("click", () => {
 });
 
 /* ---------- offres France Travail ---------- */
-const jobs = { mode: "cv", offers: [], shown: 0, busy: false };
+// `rev` : une révision par recherche. Une réponse qui n'est plus la dernière attendue est ignorée, bonne ou mauvaise.
+const jobs = { mode: "cv", offers: [], shown: 0, busy: false, rev: 0, cv: null };
+/** Ce qui est écrit dans les champs, onglet par onglet : gardé pendant la visite, sans rien envoyer. */
+const garderSaisie = () => session.set("saisies", { ...session.get("saisies"), [jobs.mode]: { terms: $("jobs-terms").value, dep: $("jobs-dep").value } });
+const attendre = (oui) => { jobs.busy = oui; $("jobs-search").disabled = oui; $("jobs-search").textContent = oui ? "Recherche en cours…" : "Chercher des offres"; };
 const JOBS_PAGE = 10;
 function setJobsMode(mode) {
-  jobs.mode = mode === "cible" ? "cible" : "cv";
-  const saved = store.get("jobs") || {};
+  mode = mode === "cible" ? "cible" : "cv";
+  history.replaceState({ offres: mode }, "");
+  const texteCv = state.profile?.cv || "";
+  if (mode === jobs.mode && texteCv === jobs.cv) return; // on revient au même onglet : saisie, attente et offres restent
+  jobs.mode = mode; jobs.cv = texteCv; jobs.rev++; jobs.offers = []; attendre(false);
+  const saved = store.get("jobs") || {}, saisie = session.get("saisies")?.[mode];
   for (const b of document.querySelectorAll("[data-jobs-mode]")) { const on = b.dataset.jobsMode === jobs.mode; b.setAttribute("aria-selected", String(on)); b.classList.toggle("active", on); }
   const cv = jobs.mode === "cv";
   $("jobs-terms-label").textContent = cv ? "Métiers tirés de votre CV" : "Les métiers que vous visez";
   $("jobs-terms-help").textContent = cv ? "Séparés par des virgules, trois au plus. Modifiez-les si besoin." : "Par exemple : chef d'équipe logistique. Juste montre ce que votre CV a déjà, et ce qu'il vous manque pour y arriver.";
   $("jobs-terms").placeholder = cv ? "Vendeuse, assistante logistique" : "Chef d'équipe logistique";
-  $("jobs-terms").value = cv ? (saved.cvTerms || cvSearchTerms(state.profile?.cv || "").join(", ")) : (saved.cible || "");
-  $("jobs-dep").value = saved.dep || "";
+  $("jobs-terms").value = saisie?.terms ?? (cv ? (saved.cvTerms || cvSearchTerms(texteCv).join(", ")) : (saved.cible || ""));
+  $("jobs-dep").value = saisie?.dep ?? (saved.dep || "");
   $("jobs-list").innerHTML = ""; $("jobs-status").textContent = ""; $("jobs-more").hidden = true;
 }
 function openJobs(mode) { setJobsMode(mode); show("jobs"); }
+for (const id of ["jobs-terms", "jobs-dep"]) $(id).addEventListener("input", garderSaisie);
 document.querySelector(".seg").addEventListener("click", (event) => { const b = event.target.closest("[data-jobs-mode]"); if (b) setJobsMode(b.dataset.jobsMode); });
 const fitClass = (s) => (s >= 50 ? "fit-high" : s >= 25 ? "fit-mid" : "fit-low");
 const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); };
@@ -262,10 +272,11 @@ function jobCard(o, i) {
   return `<li class="card job-card">
     <div class="jc-head"><div class="jc-title"><h3>${esc(o.title)}</h3><p class="muted small">${[o.company, o.location].filter(Boolean).map(esc).join(", ")}</p></div>
     <span class="jc-fit ${fitClass(f.score)}">${esc(f.level)}</span></div>
-    <div class="jc-bar" role="img" aria-label="Proximité avec votre CV : ${f.score} sur 100"><i style="width:${Math.max(4, f.score)}%"></i></div>
+    ${f.score === null ? "" : `<div class="jc-bar" role="img" aria-label="Proximité avec votre CV : ${f.score} sur 100"><i style="width:${Math.max(4, f.score)}%"></i></div>`}
     ${meta ? `<p class="jc-meta">${meta}</p>` : ""}${o.salary ? `<p class="jc-meta">${esc(o.salary)}</p>` : ""}
     ${f.common.length ? `<p class="jc-label">Déjà dans votre CV</p><div class="jc-chips">${chips(f.common, "jc-ok")}</div>` : ""}
     ${f.missing.length ? `<p class="jc-label">${cible ? "Pour y arriver" : "À acquérir ou à préciser"}</p><div class="jc-chips">${chips(f.missing.slice(0, cible ? 8 : 5), "jc-gap")}</div>` : ""}
+    ${f.bonus.length ? `<p class="jc-label">Apprécié, pas exigé</p><div class="jc-chips">${chips(f.bonus.slice(0, 4), "jc-plus")}</div>` : ""}
     <div class="jc-actions"><button type="button" class="btn btn-primary btn-sm" data-job="${i}">Analyser</button>${lienSur(o.url) ? `<a class="btn btn-ghost btn-sm" href="${esc(lienSur(o.url))}" target="_blank" rel="noopener noreferrer">Voir l'offre</a>` : ""}</div>
   </li>`;
 }
@@ -281,25 +292,27 @@ $("jobs-form").addEventListener("submit", async (event) => {
   if (jobs.busy) return;
   const terms = $("jobs-terms").value.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3);
   if (!terms.length) { $("jobs-status").textContent = jobs.mode === "cv" ? "Indiquez au moins un métier." : "Indiquez le métier que vous visez."; $("jobs-terms").focus(); return; }
-  const dep = $("jobs-dep").value.trim();
+  const dep = $("jobs-dep").value.trim(), rev = ++jobs.rev;
+  garderSaisie();
   const saved = store.get("jobs") || {};
   store.set("jobs", { ...saved, dep, ...(jobs.mode === "cv" ? { cvTerms: terms.join(", ") } : { cible: terms.join(", ") }) });
-  jobs.busy = true; $("jobs-search").disabled = true; $("jobs-search").textContent = "Recherche en cours…";
+  attendre(true);
   $("jobs-status").textContent = ""; $("jobs-list").innerHTML = ""; $("jobs-more").hidden = true;
   try {
     const data = await api(`/api/jobs?q=${encodeURIComponent(terms.join(","))}&dep=${encodeURIComponent(dep)}`);
+    if (rev !== jobs.rev) return;
     jobs.offers = rankOffers(state.profile?.cv || "", data.offers || []); jobs.shown = 0;
     const where = data.departement ? ` dans le ${data.departement}` : " en France";
     $("jobs-status").textContent = jobs.offers.length ? `${jobs.offers.length} offre${jobs.offers.length > 1 ? "s" : ""}${where}, de la plus proche à la moins proche de votre CV. La proximité est une estimation rapide sur les mots : l'analyse donne le vrai score.` : `Aucune offre trouvée${where}. Essayez un autre métier ou un autre département.`;
     renderJobs();
   } catch (e) {
-    $("jobs-status").textContent = e.data?.code === "jobs_unconfigured" ? "La recherche d'offres n'est pas encore activée : le serveur a besoin de ses identifiants France Travail." : e.message;
-  } finally { jobs.busy = false; $("jobs-search").disabled = false; $("jobs-search").textContent = "Chercher des offres"; }
+    if (rev === jobs.rev) $("jobs-status").textContent = e.data?.code === "jobs_unconfigured" ? "La recherche d'offres n'est pas encore activée : le serveur a besoin de ses identifiants France Travail." : e.message;
+  } finally { if (rev === jobs.rev) attendre(false); }
 });
 $("jobs-list").addEventListener("click", (event) => {
   const b = event.target.closest("[data-job]"); if (!b) return;
   const o = jobs.offers[Number(b.dataset.job)]; if (!o) return;
-  const text = [o.text, o.skills?.length ? `Compétences demandées : ${o.skills.join(", ")}.` : "", o.experience ? `Expérience : ${o.experience}.` : ""].filter(Boolean).join("\n\n");
+  const text = [o.text, o.skills?.length ? `Compétences demandées :\n${libellesDe(o.skills).map((x) => `- ${x}`).join("\n")}` : "", o.experience ? `Expérience : ${o.experience}.` : ""].filter(Boolean).join("\n\n");
   runAnalysis({ title: o.title, company: o.company, location: o.location, text, host: o.host || "francetravail.fr", url: o.url });
 });
 
@@ -701,6 +714,8 @@ function boot() {
     session.set("pendingJob", incoming.job); return openSetup();
   }
   if (!profileReady()) return openSetup();
+  // Page rouverte par « Suivant » ou rechargée : on retrouve l'écran des offres et sa saisie, sans relancer la recherche.
+  if (history.state?.offres && !incoming) { const m = history.state.offres; goHome(); return openJobs(m); }
   goHome();
   if (incoming?.error) {
     $("paste").value = incoming.job?.text || "";

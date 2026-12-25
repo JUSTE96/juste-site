@@ -4,7 +4,7 @@
 //   classer()        l'ordre conseillé ; un critère exigé non obtenu fait passer l'offre après les autres
 //   manquesCommuns() ce que plusieurs offres demandent et que le CV ne montre pas
 import { profilCible, ecart } from "./profil-cible.mjs";
-import { matchScore } from "./match-score.mjs";
+import { matchScore, WEIGHTS, CREDIT, ELIMINATORY_CAP } from "./match-score.mjs";
 import { offerSignals } from "./offer-signals.mjs";
 import { gains } from "./approfondir.mjs";
 import { idees, enrichir, vues, fold } from "./mots.mjs";
@@ -44,6 +44,20 @@ const CONDITION = /\b(depuis|ans?|annees?|mois|minimum|moins|plus|vehicule|voitu
 /** La clé d'une demande. Un permis demandé sans autre condition a la même clé dans toutes les annonces ; « depuis 3 ans » ou « et un véhicule » restent à part. */
 export const cleDe = (t) => { const p = permisDe(t); return p.length === 1 && !CONDITION.test(fold(sansParenthese(t)).replace(/vehicule leger/, "").replace(/en cours de validite/, "")) ? `permis ${p.toLowerCase()}` : cleTexte(t); };
 
+/**
+ * La mesure qui sert à ranger. Ce que l'annonce dit facultatif (« apprécié », « souhaité ») peut faire monter une offre, jamais la faire reculer.
+ * Le pourcentage affiché, lui, reste celui de l'atelier : toutes les demandes, 3 / 2 / 1.
+ */
+function pourClasser(cs, detail) {
+  if (!detail) return null;
+  const l = cs.filter((c) => !c.horsScore); let g = 0, t = 0;
+  const compter = (c) => { g += WEIGHTS[c.niveau] * CREDIT[c.statut]; t += WEIGHTS[c.niveau]; };
+  l.filter((c) => !c.facultatif || c.statut === "presente").forEach(compter);
+  for (const c of l) if (c.facultatif && c.statut === "partielle" && (!t || g / t < CREDIT.partielle)) compter(c);
+  const brut = t ? Math.round((g / t) * 100) : 0;
+  return l.some((c) => c.eliminatoire && c.statut === "absente") ? Math.min(brut, ELIMINATORY_CAP) : brut;
+}
+
 /** `non` : les demandes exigées pour lesquelles la personne a répondu qu'elle ne l'a pas (clés de cleDe). */
 export function mesurerOffre(offre, cv, non = []) {
   const profil = profilCible(offre), r = ecart(profil, cv), s = r.score, cs = r.correspondances;
@@ -59,11 +73,13 @@ export function mesurerOffre(offre, cv, non = []) {
   const g = gains({ score: si, correspondances: supposees });
   // Un critère exigé absent ne se rattrape pas par une ligne mieux écrite : il a sa propre question, et le « point qui compte le plus » est ailleurs.
   const levier = manques.filter((c) => !absents.includes(c) && !dite(c)).map((c) => ({ texte: nette(c.texte), statut: c.statut, gain: g.get(c.id)?.gain || 0 })).filter((x) => x.gain > 0).sort((a, b) => b.gain - a.gain)[0] || null;
-  const verdict = !s ? "illisible" : si.score < LOIN ? "loin" : verrous.length ? "verrou" : questions.length ? "confirmer" : s.score >= BONNE ? "bonne" : "renforcer";
+  const classement = pourClasser(supposees, si), classementSans = pourClasser(cs, s);
+  const verdict = !s ? "illisible" : classement < LOIN ? "loin" : verrous.length ? "verrou" : questions.length ? "confirmer" : classementSans >= BONNE ? "bonne" : "renforcer";
   return {
     intitule: profil.intitule, contrat: profil.contrat, demandes: comptes.length, score: s ? s.score : null, detail: s, verdict,
     // `potentiel` : le pourcentage si la réponse aux questions est oui. Sans question, c'est le score.
-    potentiel: s ? si.score : null, questions: questions.map((c) => ({ cle: cleDe(c.texte), texte: nette(c.texte), ligne: ligneProposee(c.texte) })),
+    // `classement` : la même chose sans ce qui est facultatif et absent du CV ; c'est lui qui donne l'ordre.
+    potentiel: s ? si.score : null, classement, classementSans, atouts: comptes.filter((c) => c.facultatif && c.statut === "presente").length, questions: questions.map((c) => ({ cle: cleDe(c.texte), texte: nette(c.texte), ligne: ligneProposee(c.texte) })),
     verrous: verrous.map((c) => ({ cle: cleDe(c.texte), texte: nette(c.texte), pourquoi: muet(c) ? "reponse" : c.absence, note: c.note })), presque: presque.map((c) => nette(c.texte)), levier, manques, dites: manques.filter(dite).map((c) => cleDe(c.texte)), correspondances: cs,
     confirmer: cs.filter((c) => c.horsScore).length,
     // Peu de demandes : chaque point pèse lourd, l'écart avec une offre détaillée ne veut pas dire grand-chose.
@@ -73,11 +89,11 @@ export function mesurerOffre(offre, cv, non = []) {
 }
 
 // Une offre à confirmer passe après les offres prêtes. Elle passe devant celles à renforcer si un « oui » en ferait une bonne base.
-const rang = (m) => ({ bonne: 0, renforcer: 2, verrou: 4, loin: 5, illisible: 6 })[m.verdict] ?? (m.potentiel >= BONNE ? 1 : 3);
+const rang = (m) => ({ bonne: 0, renforcer: 2, verrou: 4, loin: 5, illisible: 6 })[m.verdict] ?? (m.classement >= BONNE ? 1 : 3);
 /** Du plus indiqué au moins indiqué. `liste` : [{ id, m }] où m vient de mesurerOffre(). */
-export const classer = (liste) => [...liste].sort((a, b) => rang(a.m) - rang(b.m) || (b.m.potentiel ?? -1) - (a.m.potentiel ?? -1) || (b.m.score ?? -1) - (a.m.score ?? -1));
+export const classer = (liste) => [...liste].sort((a, b) => rang(a.m) - rang(b.m) || (b.m.classement ?? -1) - (a.m.classement ?? -1) || (b.m.classementSans ?? -1) - (a.m.classementSans ?? -1) || b.m.atouts - a.m.atouts);
 /** Deux premières offres trop proches pour que la mesure les départage. */
-export const coudeACoude = (ordre) => ordre.length > 1 && ordre[0].m.verdict !== "verrou" && ordre[0].m.verdict === ordre[1].m.verdict && ordre[0].m.score !== null && ordre[0].m.potentiel - ordre[1].m.potentiel <= 5;
+export const coudeACoude = (ordre) => ordre.length > 1 && ordre[0].m.verdict !== "verrou" && ordre[0].m.verdict === ordre[1].m.verdict && ordre[0].m.score !== null && ordre[0].m.classement - ordre[1].m.classement <= 5;
 
 const SIMPLES = new Set(["permis", "langue"]);
 function memeDemande(a, b) {

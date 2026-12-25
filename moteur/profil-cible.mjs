@@ -78,13 +78,15 @@ const HABILITATION = /\b(caces(\s*r?\s*\d+)?|habilitations?( [a-z]+)?|sst|carte 
 
 const ATOUT = /\b((gros|vrai|sacre|petit) plus|si en plus (tu|vous)|(est|serai(t|ent)|sera) precieu(x|se|ses)|rendrai(t|ent) (bien )?service|mais (il|elle|cela|ca) facilite|(un|une?) (vrai |vraie |gros |reel |petit |serieux |grand |veritable |sacre |bel |precieux )?(plus|atout|avantage|bonus)\b|(sont|seront|seraient|font|feront) des atouts|en atout|appreci(e|es|ee|ees|able|ables)|bonus|idealement|dans l ideal|(est|serait|serai) (l )?ideal|souhaitable|c (est )?(encore )?(mieux|top|parfait|l ideal)|(est|sont|serai(t|ent)|sera) (aussi |egalement |la |le )?bienvenue?s?|longueur d avance|fera(it)? gagner du temps|cerise sur le gateau|facultati\w*|fer(ont|a) la difference|votre candidature se demarquera|(on|nous) (adorerait|adorerions|apprecierait|apprecierions)|(on est|nous sommes) preneurs?|avec beaucoup d interet|de preference|retiendra (toute )?notre attention)\b/;
 const SOUHAITEE = /\b((ce|ca) serait bien(?! entendu)|souhaite(e|s|es)?|de preference|si possible|une premiere experience)\b/;
+// Dit facultatif avec un mot net. « Une première expérience » ou une ligne sans précision reste une vraie demande.
+const DOUX = /\b(souhait\w*|de preference|si possible|(ce|ca) serait bien)\b/;
 const FORT = /\b(indispensables?|exige(e|s|es)?|obligatoires?|obligatoirement|imperati(f|ve|fs|ves|vement)|requis(e|es)?|necessaires?|vous devez|tu dois|doit|doivent|il (te |vous |nous )?faut|^faut|il faudra|(non|pas) negociables?|on demande|(est|sont|etre) demandee?s?|demandees?$|essentiel(le|s|les)?|primordial\w*|(est|sont) (tres|vraiment) importante?s?|oblig|faut que (tu|vous)|sinon (c est |ce n est )?(meme )?pas la peine|(et|mais|puis) faut|incontournables?|eliminatoires?|sine qua non|s abstenir|c est la base|(le |au )?c(oe|œ)ur du (poste|metier|job)|transigerons pas|transige pas|devr(a|ez|as|ont) (etre|avoir|posseder|resider|disposer|justifier|maitriser))\b/;
 // Une durée minimale ou une maîtrise demandée valent obligation, sauf si la phrase dit « souhaité ».
 const IMPLICITE = /\b(vous detenez|tu detiens|vous acceptez|tu acceptes|(\d+|deux|trois|quatre|cinq|dix) ans (ou|et) (plus|davantage)|minimum|au moins|au minimum|maitris(e|ez|er)(?! de soi)|titulaire|vous possedez|vous justifiez|(?<!\b(mise|mettre|tenir|tenue|remise) )a jour|en cours de validite|(permis|carte|caces|habilitations?|agrement|autorisation)\b[^,.;]{0,40}\b(valides?|en regle))\b/;
 // « souhaité mais pas obligatoire », « non exigé » : la négation retire le caractère obligatoire.
 const NEGATION = /\b(pas|non|sans etre|ni)\s+(forcement\s+|obligatoirement\s+)?(obligatoire|obligatoirement|oblige|exige|requis|indispensable|necessaire|imperati|demande)\w*/g;
 // « ADR non nécessaire », « un diplôme, on s'en fiche » : la phrase dit elle-même qu'elle ne demande rien.
-const SANS_EXIGENCE = /\b(pas|non|ni)\s+(forcement\s+)?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)|\bon s en (fiche|moque|fout)|peu importe|sans importance|pas grave|ne (te |vous )?(demande|demandons|demande ?t on) pas|\bje m en (fiche|moque|fous)|\bou pas\b|\baucune? (permis|diplome|caces|certificat|habilitation|qualification)( [a-z0-9]+){0,2} (n est )?(demande|exige|requis|necessaire|obligatoire)|\bsans (permis|diplome|caces)( [a-e]\d?)? (accepte|bienvenu|possible)|debutant\w* (sont |est )?(les |la |le )?(bienvenu|accepte)|pas besoin d|(n est|ne sont|sera) (pas )?(une condition|demande)/;
+const SANS_EXIGENCE = /\b(pas|non|ni)\s+(forcement\s+)?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)|\bon s en (fiche|moque|fout)|peu importe|sans importance|pas grave|ne (te |vous )?(demande|demandons|demande ?t on) pas|\bje m en (fiche|moque|fous)|\bou pas\b|\baucune? (permis|diplome|caces|certificat|habilitation|qualification)( [a-z0-9]+){0,2} (n est )?(demande|exige|requis|necessaire|obligatoire)|\baucune? (connaissance|competence|experience|maitrise|formation|notion|pratique)s?\b[^,;.]{0,40} (n est )?(demande|exige|requis|necessaire|obligatoire|attendu)|\bsans (permis|diplome|caces)( [a-e]\d?)? (accepte|bienvenu|possible)|debutant\w* (sont |est )?(les |la |le )?(bienvenu|accepte)|pas besoin d|(n est|ne sont|sera) (pas )?(une condition|demande)/;
 // « …, idéalement dans le textile » : la précision qui suit ne change pas le niveau de l'exigence principale.
 const PRECISION = /\s*[,;(]\s*(idealement|de preference|si possible|voire|notamment|en particulier)\b.*$/;
 // Ouverture de l'offre, pas une exigence : « débutant accepté », « pas de diplôme requis », « formation assurée ».
@@ -134,14 +136,23 @@ const phrasesDe = (l) => l.split(/(?<!\b(?:ex|etc|env|min|max|cat|art|tel|n|M|Mm
 const VOUS = "(?:vous|tu) (?:avez|as|justifiez|justifies|disposez|disposes|possédez|affichez|affiches|présentez|cumulez|totalisez|détenez|maîtrisez|maîtrises|êtes|es|connaissez|connais|parlez|parles|savez|sais|acceptez|acceptes|aimez|aimes|faites)";
 const VERBE = "(?:d['’e ]\\s?)?(?:savoir|connaître|connaitre|avoir|être|etre|pouvoir|parler|conduire|lire|écrire|maîtriser|accepter|aimer)";
 /** Coupe une phrase longue en exigences plus courtes : phrases, « vous avez… », diplôme et expérience, puis « Permis B obligatoire, permis C apprécié ». */
+// « VBA requis et SQL apprécié », « Excel souhaité, VBA non requis » : chaque bout nomme son sujet et dit son niveau.
+const NIVEAU_SEUL = /\b(?:n est|ne sont|est|sont|serait|seraient|absolument|imperativement|forcement|pas|non|ni|un|plus|atout|requis|exige|obligatoire|indispensable|imperatif|imperative|necessaire|demande|souhaite|souhaitable|apprecie|facultatif|facultative)(?:e?s)?\b/g;
+const sujetDe = (f) => f.replace(NIVEAU_SEUL, " ").replace(/[^a-z0-9+#]+/g, " ").trim();
+function chacunSonNiveau(line) {
+  const l = line.split(/\s*(?:,|\s(?:et|mais)\s)\s*(?![^(]*\))/i);
+  if (l.length < 2 || line.length > 120) return null;
+  return l.every((b) => { const f = fold(b).trim(), sujet = sujetDe(f); return sujet && sujet !== f.replace(/[^a-z0-9+#]+/g, " ").trim() && !/^(du|de|des|d|a|au|aux|en|sur|avec|pour|dans)\b/.test(f) && f.split(/\s+/).length <= 7 && (marqueur(f) || NON_DEMANDE.test(f)); }) ? l : null;
+}
 function splitReq(line) {
+  const seuls = chacunSonNiveau(line); if (seuls) return seuls.map((t) => ({ t, niv: null }));
   line = line.replace(/(?:^|(?<=[.!?]\s))[^.!?]*\?\s+(?:ça|ca|cela) (?:nous )?(?:va|convient|marche)(?: aussi)?[.!]?/giu, " ").trim(); if (!line) return [];
   const out = [], phrases = line.length < 90 && !/[.!?;]\s+(?:\p{L}|\d+ ans)/u.test(line) ? [line] : phrasesDe(line);
   for (const p of phrases) {
     // « …, à défaut, un bac +2 » : la suite de la même demande.
     if (out.length && (/^(à|a) défaut\b/i.test(p) || /^(les |un |une |le |la )?(autres )?(diplômes?|titres?|formations?|profils?)\b.{0,60}\b(également|aussi)\b.{0,12}(recevables?|accept|admis|bienvenu)/i.test(p))) { out[out.length - 1].t += ", " + p.charAt(0).toLowerCase() + p.slice(1); continue; }
     let bouts = [p];
-    const couper = (re) => { bouts = bouts.flatMap((b) => b.split(re).map((s) => s.trim()).filter((s) => s.length > 2)); };
+    const couper = (re) => { bouts = bouts.flatMap((b) => b.split(re).map((s) => s.trim()).filter((s) => s.length > 2 || /^[CF]#$/.test(s))); };
     if ((p.match(/ \+ (?=\p{L})/gu) || []).length && /\b(permis|caces|fimo|fco|carte|habilitation|autorisation|dipl[oô]me|[êe]tre DE\b)/i.test(p)) couper(/\s\+\s(?=\p{L})(?![^(]*\))/u);
     couper(/,\s+et\s+(?=quelqu['’]un )/iu);
     couper(/,\s+(?=(?:le|la|l['’]|un|une)\s?(?:permis|caces|anglais|bafa|ssiap)\b[^,]{0,20} (?:est|serait|sera) (?:un |une )?(?:plus|atout|bonus|appréci))/iu);
@@ -178,11 +189,18 @@ function splitReq(line) {
 // « Permis B : pas obligatoire », « CACES (non requis) » : un titre seul, aussitôt déclaré sans objet.
 const TITRE_LIBRE = /^(le |la |l |un |une )?(permis|diplome|caces|bafa|ssiap|sst|fimo|fco|habilitation|certificat)( (de|conduire|conduite|categorie|professionnel|r?\d{1,3}[a-z]?|[a-e]\d?|be|ce|pl|spl))* (est |sont |n est )?(pas|non) (forcement |obligatoirement )?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)\w*$/;
 /** Retire les formules d'ouverture ; null si la ligne n'exprime rien d'autre. */
+// « SQL (non requis) », « Power BI : pas obligatoire » : la même chose pour toute demande courte, sans autre avis dans la ligne.
+const NON_DEMANDE = /[\s(:,–-]*\b(?:(?:n est|ne sont|est|sont) )?(?:pas|non) (?:forcement |obligatoirement )?(?:obligatoire|oblige|exige|requis|indispensable|necessaire|demande)e?s?\)?$/;
+function nonDemande(part) {
+  const f = fold(part).replace(/\s+/g, " ").trim(), reste = f.replace(NON_DEMANDE, "");
+  return reste !== f && reste.split(" ").length <= 6 && !/[,;.]/.test(reste) && !ATOUT.test(reste) && !FORT.test(reste);
+}
 function sansOuverture(part) {
+  if (nonDemande(part)) return null;
   if (TITRE_LIBRE.test(fold(part).replace(/[^a-z0-9]+/g, " ").trim())) return null;
   if (SANS_EXIGENCE.test(fold(part).replace(/\([^)]*\)/g, " ")) && !ATOUT.test(fold(part).replace(NEGATION, " ")) && !SOUHAITEE.test(fold(part))) {
     const l = part.split(/\s*[,.;:]\s+/).filter((m) => !SANS_EXIGENCE.test(fold(m))); const utile = (m) => { const g = fold(m); return marqueur(g) || ATTENTE.test(g) || SAVOIR_ETRE.some(([, re]) => re.test(g)) || categorie(g) !== "competence"; };
-    part = l.length && l.some(utile) && l.length < part.split(/\s*[,.;:]\s+/).length && !/^[\p{Lu}]*\s*$/u.test(l.join("")) && !/^(anglais|un diplome)/.test(fold(part)) ? l.join(", ") : ""; if (!part) return null;
+    part = l.length && l.some(utile) && l.length < part.split(/\s*[,.;:]\s+/).length && !/^[\p{Lu}]*\s*$/u.test(l.join("")) && (!/^(anglais|un diplome)/.test(fold(part)) || l.some((m) => marqueur(fold(m))) || part.split(/\s*[,.;:]\s+/).every((m) => !SANS_EXIGENCE.test(fold(m)) || sujetDe(fold(m)))) ? l.join(", ") : ""; if (!part) return null;
   }
   const morceaux = part.split(/\s*[,.;:]\s+|,?\s+mais\s+/);
   if (!morceaux.some((m) => OUVERTURE.test(fold(m)))) return part;
@@ -303,7 +321,7 @@ export function profilCible(texte) {
   const t = fold(raw), MAX = 20;
 
   let section = "inconnue", sous = null, rang = null;
-  const rangs = new Map();
+  const rangs = new Map(), doux = new Set(); let rangDoux = false; // doux : demandes rangées sous « souhaité », sans que la ligne le redise
   const reqLines = [], missions = [], loose = [], ailleurs = [];
   const dehors = (c) => BRUIT.test(fold(c)) || EMPLOYEUR.test(fold(c));
   for (const l of lines) {
@@ -312,11 +330,11 @@ export function profilCible(texte) {
     const juge = /\bce(?:t|tte)? (?:experience|formation|permis|competence|langue|qualification) est (indispensable|exigee?|souhaitee?)\W*$/.exec(f);
     if (juge) {
       const rg = juge[1][0] === "s" ? "souhaitee" : "obligatoire"; c = c.replace(/\s*[-–]?\s*ce(?:t|tte)? \p{L}+ est \p{L}+\W*$/iu, "").trim();
-      if (!c) { const k = reqLines[reqLines.length - 1]; if (k) rangs.set(k, rg); continue; }
-      f = fold(c); rangs.set(c, rg);
+      if (!c) { const k = reqLines[reqLines.length - 1]; if (k) { rangs.set(k, rg); if (rg === "souhaitee") doux.add(k); else doux.delete(k); } continue; }
+      f = fold(c); rangs.set(c, rg); if (rg === "souhaitee") doux.add(c);
     }
     if (c && c.length < 70 && (!/[.;,]$/.test(c) || /[.…]{2,}$/.test(c))) { const net = f.replace(/(?<=[a-z])[-'’](?=[a-z])/g, " ").replace(/^[^a-z0-9+]+|[^a-z0-9+)]+$/g, ""), avecRang = section !== "autre" || !loose.length ? TITRES_RANG.find(([re]) => re.test(net)) : null;
-      if (avecRang) { section = "profil"; rang = avecRang[1]; sous = null; continue; }
+      if (avecRang) { section = "profil"; rang = avecRang[1]; rangDoux = !/attendu/.test(net); sous = null; continue; }
       const r = titreEntier(net); if (r) { section = r; sous = null; rang = null; continue; } }
     if (!c || BRUIT.test(f)) continue;
     if (sous === "experience" && /^\d+ ?(a \d+ )?(ans?|mois)\b/.test(f.replace(/\(s\)/, ""))) { const ligne = c.replace(/^(\d+(?:\s*à\s*\d+)?)\s*(an|mois)(?:\(s\)|s)?\s*[-–]?\s*/i, (_, n, u) => `${n} ${u.toLowerCase()}${u.toLowerCase() === "an" && n !== "1" ? "s" : ""} d'expérience `).trim(); if (rangs.has(c)) rangs.set(ligne, rangs.get(c)); c = ligne; f = fold(c); }
@@ -325,11 +343,14 @@ export function profilCible(texte) {
     if (/\?$/.test(c) && c.length < 75 && !/\bvous (etes|avez|aimez)\b|\btu (es|as|aimes)\b/.test(f)) { section = /attend|diplome|experience|langue|cherch|faut|profil|competence|qui (es|etes)/.test(f) ? "profil" : /\b(job|poste|role|mission|quotidien|metier)\b/.test(f) ? "missions" : "autre"; sous = null; rang = null; continue; }
     if (/^(les |nos )?(petits? )?(bonus|plus|atouts?)\b( qui (feront|font|fera|feraient) la difference)?( \(.*\))?$/.test(f)) { section = "profil"; rang = "atout"; sous = null; continue; }
     // Un rang hors rubrique ouvre le profil ; dans les missions ou les avantages, ce n'est pas une exigence.
-    const rg = (c.length < 40 || (/:$/.test(c) && c.length < 110)) && section !== "autre" && RANG.find(([re]) => re.test(f));
-    if (rg) { rang = rg[1]; section = "profil"; sous = null; continue; }
+    const dit = /^([^:]{3,40}):\s*(\S.*)$/.exec(c), nomme = OUTILS.some((o) => aOutil(f, o)) || /(?:^|[^a-z0-9])(?:[cf]#|c\+\+|vba|\.net)(?![a-z0-9+#])/.test(f);
+    // « Prérequis : SQL » : le niveau et la demande sur la même ligne.
+    if (dit && nomme && section !== "autre" && !marqueur(fold(dit[2])) && !/,\s+(?:une?|des|de la|du)\s/i.test(dit[2])) { const tete = fold(dit[1]).trim(), x = /^(les )?pre ?requis$/.test(tete) ? [0, "obligatoire"] : RANG.find(([re]) => re.test(tete)); if (x) { section = "profil"; sous = null; reqLines.push(dit[2]); if (x[1] === "souhaitee" && !/attendu/.test(tete)) doux.add(dit[2]); rangs.set(dit[2], x[1] === "faut" ? "obligatoire" : x[1]); continue; } }
+    const rg = !nomme && (c.length < 40 || (/:$/.test(c) && c.length < 110)) && section !== "autre" && RANG.find(([re]) => re.test(f));
+    if (rg) { rang = rg[1]; rangDoux = !/attendu/.test(f); section = "profil"; sous = null; continue; }
     if (/^(on s en|je m en) (fiche|moque|fout|fous)\b/.test(f) && c.length < 90) continue;
     if (/^(competences?|conditions?|qualites?|aptitudes?)( et (competences?|conditions?|qualites?|aptitudes?))? (requises?|attendues?|demandees?|souhaitees?)$/.test(f.replace(/[\s:]+$/, ""))) { section = "profil"; sous = null; rang = null; continue; }
-    if (c.length < 70) { const r = rubrique(c, f); if (r) { section = r; sous = null; rang = r === "profil" && /\b(faut|faudra)$/.test(f) ? "faut" : null; continue; } }
+    if (c.length < 70 && !(nomme && /\b(faut|faudra)\b/.test(f))) { const r = rubrique(c, f); if (r) { section = r; sous = null; rang = r === "profil" && /\b(faut|faudra)$/.test(f) ? "faut" : null; continue; } }
     // « Missions : accueil… » ou « Salaire : … » sur une seule ligne.
     const deux = c.indexOf(":");
     if (deux > 0 && deux < 40) {
@@ -339,9 +360,9 @@ export function profilCible(texte) {
       else if (INFO.test(tete) || r === "autre") { ailleurs.push(reste); continue; }
     }
     if (SOUS_RUBRIQUE.test(f)) { sous = f; continue; }
-    if (c.length < 3) continue;
+    if (c.length < 3 && !/^[CF]#$/.test(c)) continue;
     if (sous === "permis" && !/\bpermis\b/.test(fold(c))) { if (rangs.has(c)) rangs.set("Permis " + c, rangs.get(c)); c = "Permis " + c; }
-    if (section === "profil") { reqLines.push(c); if (rang) rangs.set(c, rang); }
+    if (section === "profil") { reqLines.push(c); if (rang) rangs.set(c, rang); if (rang === "souhaitee" && rangDoux) doux.add(c); }
     else if (section === "missions") missions.push(c);
     else if (section === "inconnue") loose.push(c);
     else ailleurs.push(c);
@@ -379,7 +400,7 @@ export function profilCible(texte) {
       if (!reqLines.length && !marqueur(f) && line === loose[0] && racinesDe(part).some((w) => title.has(w)) && lines[0].includes(line.slice(0, 20))) continue;
       const rg = rangs.get(line), niveau = marqueur(f) || niv || (rg === "faut" ? (["savoir-etre", "competence"].includes(cat) ? null : "obligatoire") : rg) || "souhaitee";
       const eliminatoire = niveau === "obligatoire" && (cat === "diplome" || cat === "habilitation" || cat === "permis");
-      exigences.push({ id: `e${exigences.length + 1}`, texte: part.replace(/[.;,]$/, ""), niveau, categorie: cat, eliminatoire });
+      exigences.push({ id: `e${exigences.length + 1}`, texte: part.replace(/[.;,]$/, ""), niveau, categorie: cat, eliminatoire, ...(niveau === "atout" || (niveau === "souhaitee" && (DOUX.test(f) || (!marqueur(f) && doux.has(line)))) ? { facultatif: true } : {}) });
       if (exigences.length >= MAX) break boucle;
     }
   }
