@@ -10,6 +10,7 @@ import { juryHtml, buildQuestions, questionsHtml, collectAnswers, answersAsCvTex
 import { countPlaceholders } from "./shared/jury-rules.mjs";
 import { renderReferentiel } from "./shared/referentiel-view.mjs";
 import { cvSearchTerms, libellesDe, rankOffers } from "./shared/job-fit.mjs";
+import { codeDepartement, metiersEcrits, METIERS_MAX } from "./shared/recherche.mjs";
 import { offerSignals, offerSignalsHtml } from "./shared/offer-signals.mjs";
 
 const SETTINGS = window.LARPEUR_APP || {};
@@ -41,6 +42,10 @@ function show(name) {
   document.body.dataset.view = name;
   if (name !== "jobs" && history.state?.offres) history.replaceState(null, "");
   $("go-profile").hidden = !profileReady() || name === "setup";
+  // Une liste d'offres est encore là : l'analyse, son résultat et son échec y ramènent directement.
+  const liste = jobs.offers.length > 0 && jobs.cv === (state.profile?.cv || "");
+  for (const b of document.querySelectorAll('[data-go="offres"]')) b.hidden = !liste || (b.id === "retour-offres" && name !== "loading" && name !== "result");
+  $("err-accueil").className = "btn " + (liste ? "btn-ghost" : "btn-primary");
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 document.addEventListener("click", (event) => {
@@ -50,13 +55,14 @@ document.addEventListener("click", (event) => {
   const target = go.dataset.go;
   if (target === "home") return profileReady() ? goHome() : openSetup();
   if (target === "guide") { renderGuide(); show("guide"); }
+  if (target === "offres") return history.state?.analyse ? history.back() : rouvrirOffres(jobs.mode);
   if (target === "jobs") { if (!profileReady()) return openSetup(); openJobs(go.dataset.mode || jobs.mode); }
 });
 $("go-profile").addEventListener("click", () => openSetup());
 
-function toast(text) {
+function toast(text, duree = 2200) {
   const t = $("toast"); t.textContent = text; t.hidden = false;
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 2200);
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, duree);
 }
 
 /* ---------- accès au serveur ---------- */
@@ -230,6 +236,9 @@ $("analyze-paste").addEventListener("click", () => {
   runAnalysis({ title: text.split("\n")[0].slice(0, 120), company: "", location: "", text: text.slice(0, 30000), host: "texte collé", url: "" });
 });
 $("last-result").addEventListener("click", () => {
+  // Une analyse arrivée pendant que vous étiez ailleurs : on l'ouvre telle quelle, son CV finit de se préparer.
+  if (state.prete) { poserResultat(state.prete); return show("result"); }
+  if (state.cvPending && state.result) return show("result");
   const last = store.get("last"); if (!last?.result) return;
   state.result = last.result; state.job = last.job;
   renderResult(state.result, state.job); show("result");
@@ -239,7 +248,8 @@ $("last-result").addEventListener("click", () => {
 
 /* ---------- offres France Travail ---------- */
 // `rev` : une révision par recherche. Une réponse qui n'est plus la dernière attendue est ignorée, bonne ou mauvaise.
-const jobs = { mode: "cv", offers: [], shown: 0, busy: false, rev: 0, cv: null };
+// `place` : l'offre ouverte et l'endroit de la page, pour y revenir. `suite` : l'écran où en est l'analyse lancée depuis la liste.
+const jobs = { mode: "cv", offers: [], shown: 0, busy: false, rev: 0, cv: null, place: null, suite: "" };
 /** Ce qui est écrit dans les champs, onglet par onglet : gardé pendant la visite, sans rien envoyer. */
 const garderSaisie = () => session.set("saisies", { ...session.get("saisies"), [jobs.mode]: { terms: $("jobs-terms").value, dep: $("jobs-dep").value } });
 const attendre = (oui) => { jobs.busy = oui; $("jobs-search").disabled = oui; $("jobs-search").textContent = oui ? "Recherche en cours…" : "Chercher des offres"; };
@@ -247,9 +257,9 @@ const JOBS_PAGE = 10;
 function setJobsMode(mode) {
   mode = mode === "cible" ? "cible" : "cv";
   history.replaceState({ offres: mode }, "");
-  const texteCv = state.profile?.cv || "";
+  const texteCv = state.profile?.cv || "", arrivee = jobs.cv === null;
   if (mode === jobs.mode && texteCv === jobs.cv) return; // on revient au même onglet : saisie, attente et offres restent
-  jobs.mode = mode; jobs.cv = texteCv; jobs.rev++; jobs.offers = []; attendre(false);
+  jobs.mode = mode; jobs.cv = texteCv; jobs.rev++; jobs.offers = []; jobs.place = null; attendre(false);
   const saved = store.get("jobs") || {}, saisie = session.get("saisies")?.[mode];
   for (const b of document.querySelectorAll("[data-jobs-mode]")) { const on = b.dataset.jobsMode === jobs.mode; b.setAttribute("aria-selected", String(on)); b.classList.toggle("active", on); }
   const cv = jobs.mode === "cv";
@@ -258,10 +268,59 @@ function setJobsMode(mode) {
   $("jobs-terms").placeholder = cv ? "Vendeuse, assistante logistique" : "Chef d'équipe logistique";
   $("jobs-terms").value = saisie?.terms ?? (cv ? (saved.cvTerms || cvSearchTerms(texteCv).join(", ")) : (saved.cible || ""));
   $("jobs-dep").value = saisie?.dep ?? (saved.dep || "");
-  $("jobs-list").innerHTML = ""; $("jobs-status").textContent = ""; $("jobs-more").hidden = true;
+  corriger(); $("jobs-list").innerHTML = ""; $("jobs-status").textContent = ""; $("jobs-more").hidden = true;
+  if (arrivee) relireListe();
 }
+/** Saisie refusée : rien ne part, la liste déjà affichée reste. Le message se place sous le champ à corriger, qui prend le curseur. */
+function refuser(id, message) {
+  corriger();
+  const champ = $(id), dit = $("jobs-erreur");
+  champ.closest("label").after(dit); dit.textContent = message; dit.hidden = false;
+  champ.setAttribute("aria-invalid", "true"); champ.focus();
+}
+function corriger() { $("jobs-erreur").hidden = true; for (const c of $("jobs-form").querySelectorAll("[aria-invalid]")) c.removeAttribute("aria-invalid"); }
+
+/* La liste reçue reste dans l'onglet (jamais sur le serveur) : ouvrir une autre page puis revenir ne relance pas la recherche. */
+const LISTE_HEURES = 6;
+function garderListe() {
+  if (jobs.cv === null) return;   // écran des offres pas encore ouvert : on garde ce qui l'était
+  session.del("liste");
+  if (jobs.busy || !jobs.offers.length) return;
+  noterPlace();
+  session.set("liste", { mode: jobs.mode, cv: signe(jobs.cv), offers: jobs.offers, shown: jobs.shown, message: $("jobs-status").textContent, place: jobs.place, at: Date.now() });
+}
+function relireListe() {
+  const g = session.get("liste");
+  if (!g || g.mode !== jobs.mode || g.cv !== signe(jobs.cv) || !Array.isArray(g.offers) || Date.now() - g.at > LISTE_HEURES * 3600000) return;
+  jobs.offers = g.offers; jobs.shown = 0; jobs.place = g.place;
+  do renderJobs(); while (jobs.shown < Math.min(g.shown, jobs.offers.length));
+  $("jobs-status").textContent = g.message;
+}
+const boutonsOffres = () => [...$("jobs-list").querySelectorAll("[data-job]")];
+/** Où en est la lecture : la hauteur, et la dernière offre qui a eu le curseur. */
+function noterPlace(bouton = document.activeElement) {
+  if (document.body.dataset.view !== "jobs") return;
+  const carte = bouton?.closest?.(".job-card"), ou = carte ? { i: [...carte.parentNode.children].indexOf(carte), lien: bouton.matches("a") } : { i: jobs.place?.i ?? -1, lien: !!jobs.place?.lien };
+  jobs.place = { y: scrollY, ...ou };
+}
+$("jobs-list").addEventListener("focusin", (event) => noterPlace(event.target));
+/** Retour à la liste telle qu'on l'a laissée : mêmes offres, même endroit, même offre. Aucune recherche. */
+function rouvrirOffres(mode) {
+  openJobs(mode);
+  const p = jobs.place; if (!p || !jobs.offers.length) return;
+  window.scrollTo({ top: p.y, behavior: "instant" });
+  const b = boutonsOffres()[p.i]; (p.lien ? b?.parentNode.querySelector("a") : b)?.focus({ preventScroll: true });
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") garderListe(); });
+addEventListener("pagehide", garderListe);
+// Précédent et Suivant du navigateur : la liste, puis l'analyse ouverte depuis elle, là où elle en est.
+addEventListener("popstate", ({ state: e }) => {
+  if (e?.offres) return profileReady() ? rouvrirOffres(e.offres) : openSetup();
+  if (e?.analyse && jobs.suite) return show(jobs.suite);
+  if (!location.hash && ["jobs", "loading", "result", "error"].includes(document.body.dataset.view)) goHome();
+});
 function openJobs(mode) { setJobsMode(mode); show("jobs"); }
-for (const id of ["jobs-terms", "jobs-dep"]) $(id).addEventListener("input", garderSaisie);
+for (const id of ["jobs-terms", "jobs-dep"]) $(id).addEventListener("input", () => { garderSaisie(); corriger(); });
 document.querySelector(".seg").addEventListener("click", (event) => { const b = event.target.closest("[data-jobs-mode]"); if (b) setJobsMode(b.dataset.jobsMode); });
 const fitClass = (s) => (s >= 50 ? "fit-high" : s >= 25 ? "fit-mid" : "fit-low");
 const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); };
@@ -286,23 +345,28 @@ function renderJobs() {
   jobs.shown += next.length;
   $("jobs-more").hidden = jobs.shown >= jobs.offers.length;
 }
-$("jobs-more").addEventListener("click", renderJobs);
+// Le bouton disparaît ou descend : le curseur va à la première des offres ajoutées.
+$("jobs-more").addEventListener("click", () => { const i = jobs.shown; renderJobs(); boutonsOffres()[i]?.focus({ preventScroll: true }); });
 $("jobs-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (jobs.busy) return;
-  const terms = $("jobs-terms").value.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3);
-  if (!terms.length) { $("jobs-status").textContent = jobs.mode === "cv" ? "Indiquez au moins un métier." : "Indiquez le métier que vous visez."; $("jobs-terms").focus(); return; }
-  const dep = $("jobs-dep").value.trim(), rev = ++jobs.rev;
+  const terms = metiersEcrits($("jobs-terms").value), dep = codeDepartement($("jobs-dep").value);
+  if (!terms.length) return refuser("jobs-terms", jobs.mode === "cv" ? "Indiquez au moins un métier." : "Indiquez le métier que vous visez.");
+  if (terms.length > METIERS_MAX) return refuser("jobs-terms", `Trois métiers au plus par recherche, et vous en avez écrit ${terms.length}. Gardez les trois qui comptent le plus.`);
+  if (dep === null) return refuser("jobs-dep", `« ${$("jobs-dep").value.trim()} » ne correspond à aucun département. Écrivez un numéro (54), un code postal (54000), ou laissez vide pour toute la France.${/^\s*20\s*$/.test($("jobs-dep").value) ? " En Corse : 2A, 2B ou votre code postal." : ""}`);
+  const rev = ++jobs.rev;
+  corriger();
   garderSaisie();
   const saved = store.get("jobs") || {};
-  store.set("jobs", { ...saved, dep, ...(jobs.mode === "cv" ? { cvTerms: terms.join(", ") } : { cible: terms.join(", ") }) });
+  store.set("jobs", { ...saved, dep: $("jobs-dep").value.trim(), ...(jobs.mode === "cv" ? { cvTerms: terms.join(", ") } : { cible: terms.join(", ") }) });
   attendre(true);
-  $("jobs-status").textContent = ""; $("jobs-list").innerHTML = ""; $("jobs-more").hidden = true;
+  $("jobs-status").textContent = ""; jobs.offers = []; jobs.place = null; $("jobs-list").innerHTML = ""; $("jobs-more").hidden = true;
   try {
     const data = await api(`/api/jobs?q=${encodeURIComponent(terms.join(","))}&dep=${encodeURIComponent(dep)}`);
     if (rev !== jobs.rev) return;
     jobs.offers = rankOffers(state.profile?.cv || "", data.offers || []); jobs.shown = 0;
-    const where = data.departement ? ` dans le ${data.departement}` : " en France";
+    // Le serveur n'a pas repris le département demandé : on le dit, au lieu d'annoncer un filtre qui n'a pas eu lieu.
+    const where = data.departement ? ` dans le ${data.departement}` : ` en France${dep ? ` (le département ${dep} n'a pas été pris en compte)` : ""}`;
     $("jobs-status").textContent = jobs.offers.length ? `${jobs.offers.length} offre${jobs.offers.length > 1 ? "s" : ""}${where}, de la plus proche à la moins proche de votre CV. La proximité est une estimation rapide sur les mots : l'analyse donne le vrai score.` : `Aucune offre trouvée${where}. Essayez un autre métier ou un autre département.`;
     renderJobs();
   } catch (e) {
@@ -313,7 +377,8 @@ $("jobs-list").addEventListener("click", (event) => {
   const b = event.target.closest("[data-job]"); if (!b) return;
   const o = jobs.offers[Number(b.dataset.job)]; if (!o) return;
   const text = [o.text, o.skills?.length ? `Compétences demandées :\n${libellesDe(o.skills).map((x) => `- ${x}`).join("\n")}` : "", o.experience ? `Expérience : ${o.experience}.` : ""].filter(Boolean).join("\n\n");
-  runAnalysis({ title: o.title, company: o.company, location: o.location, text, host: o.host || "francetravail.fr", url: o.url });
+  noterPlace(b);
+  runAnalysis({ title: o.title, company: o.company, location: o.location, text, host: o.host || "francetravail.fr", url: o.url }, true);
 });
 
 /* ---------- analyse ---------- */
@@ -326,11 +391,11 @@ function playSteps() {
 }
 /* Même offre, même CV : on rend le résultat déjà obtenu, sans rappeler le serveur ni entamer le quota. */
 const DEJA_MAX = 8, DEJA_JOURS = 7;
-const empreinte = (job, cv) => {
-  const t = [job.juryOnly ? "jury" : "", job.title, job.text, cv].join("\u0001").toLowerCase().replace(/\s+/g, " ").trim();
+function signe(t) {
   let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36) + "-" + t.length.toString(36);
-};
+}
+const empreinte = (job, cv) => signe([job.juryOnly ? "jury" : "", job.title, job.text, cv].join("\u0001").toLowerCase().replace(/\s+/g, " ").trim());
 function dejaLire(cle) {
   const e = (store.get("deja") || []).find((x) => x.cle === cle);
   if (!e || Date.now() - e.at > DEJA_JOURS * 86400000) return null;
@@ -341,22 +406,40 @@ function dejaNoter(cle, result, job) {
   let liste = [{ cle, result, job, at: Date.now() }, ...(store.get("deja") || []).filter((x) => x.cle !== cle)].slice(0, DEJA_MAX);
   while (liste.length && !store.set("deja", liste)) liste = liste.slice(0, -1);   // stockage plein : on garde les plus récents
 }
-async function runAnalysis(job) {
-  if (state.analyzing) return;
+const memeOffre = (a, b) => ["title", "company", "url", "text"].every((k) => (a?.[k] || "") === (b?.[k] || ""));
+const nomOffre = (job) => [job.title, job.company].filter(Boolean).join(", ");
+/** Le résultat prend place à l'écran ; ce que le serveur prépare encore (CV, jury) arrive ensuite. */
+function poserResultat({ data, job, cle, pendingCv }) {
+  state.prete = null; state.result = data; state.job = job; state.cle = cle;
+  renderResult(data, job);
+  if (pendingCv) { loadAdaptedCv(pendingCv, data); if (!data.jury) loadJury(pendingCv, data); loadSecond(pendingCv, data); }
+}
+/** `liste` : l'offre vient de la liste. L'écran d'analyse prend alors son propre pas dans l'historique : Précédent rend la liste. */
+async function runAnalysis(job, liste = false) {
+  const entrer = (vue) => { if (liste && !history.state?.analyse) history.pushState({ analyse: 1 }, ""); if (liste) jobs.suite = vue; show(vue); };
   // Sans offre (job absent) : le jury juge le CV contre les attentes habituelles du métier.
   if (!job) job = { title: "Mon CV, sans offre", company: "", location: "", text: "", host: "", url: "", juryOnly: true };
+  if (state.analyzing) {
+    // Une seule analyse à la fois. La même offre rouvre l'attente ; pour une autre, on le dit au lieu de ne rien faire.
+    if (memeOffre(job, state.enCours)) return entrer("loading");
+    return toast(`Une analyse est déjà en cours : ${nomOffre(state.enCours)}. Attendez sa réponse pour lancer la suivante.`, 5000);
+  }
   if (!profileReady()) { if (!job.juryOnly) session.set("pendingJob", job); return openSetup(); }
-  state.analyzing = true; state.job = job;
+  // Arrivée pendant que vous étiez ailleurs, ou CV encore en préparation : on rouvre ce résultat, sans rappeler le serveur.
+  const cv = pseudonymize(state.profile.cv, state.profile), cle = empreinte(job, cv);
+  if (state.prete?.cle === cle) { poserResultat({ ...state.prete, job }); return entrer("result"); }
+  if (state.cvPending && state.result && state.cle === cle) { state.job = job; renderResult(state.result, job); return entrer("result"); }
+  state.analyzing = true; state.job = state.enCours = job;
   $("loading-job").textContent = job.juryOnly ? "Le jury lit votre CV…" : job.title ? job.title : "Lecture de l'offre…";
-  show("loading"); playSteps();
+  entrer("loading"); playSteps();
+  // La personne est partie voir autre chose avant la réponse : on ne lui change pas d'écran, on la prévient.
+  const partie = () => document.body.dataset.view !== "loading";
   try {
-    const p = state.profile;
-    const cv = pseudonymize(p.cv, p);
-    const cle = empreinte(job, cv), deja = dejaLire(cle);
+    const deja = dejaLire(cle);
     if (deja) {
       state.result = deja.result; state.cle = cle;
       store.set("last", { result: deja.result, job, at: Date.now() });
-      renderResult(deja.result, job); show("result"); renderQuota();
+      renderResult(deja.result, job); entrer("result"); renderQuota();
       toast("Déjà analysée : résultat retrouvé, sans toucher à votre quota");
       return;
     }
@@ -364,20 +447,31 @@ async function runAnalysis(job) {
     const pendingCv = data.cvPending; delete data.cvPending;
     if (pendingCv) { data.analysisId = pendingCv; data.analysisAt = Date.now(); }
     state.me = { remaining: data.remaining, premium: data.premium, resetAt: data.resetAt };
-    state.result = data; state.cle = cle;
     store.set("last", { result: data, job, at: Date.now() });
     dejaNoter(cle, data, job);
-    renderResult(data, job); show("result"); renderQuota();
+    const ailleurs = partie(), pret = { data, job, cle, pendingCv };
+    // Un autre résultat est à l'écran : il y reste, celui-ci attend son tour.
+    if (ailleurs && document.body.dataset.view === "result") state.prete = pret; else poserResultat(pret);
+    if (liste) jobs.suite = "result";
+    renderQuota();
+    if (ailleurs) { $("last-result").hidden = false; return toast(`Analyse prête : ${nomOffre(job)}. ${liste ? "Touchez à nouveau « Analyser » pour la lire." : "Elle vous attend sur l'accueil."}`, 6000); }
+    show("result");
     if (data.deja) toast("Déjà analysée : résultat retrouvé, sans toucher à votre quota");
-    if (pendingCv) { loadAdaptedCv(pendingCv, data); if (!data.jury) loadJury(pendingCv, data); loadSecond(pendingCv, data); }
   } catch (e) {
+    if (liste) jobs.suite = "error";
+    if (partie()) {
+      if (e.status === 429 && e.data?.code === "quota_exhausted") { state.me = e.data; renderQuota(); }
+      const message = e.message || "Réessayez dans un instant.";
+      $("err-title").textContent = "L'analyse n'a pas pu aboutir"; $("err-msg").textContent = message;
+      return toast(`L'analyse n'a pas abouti : ${nomOffre(job)}. ${message}`, 6000);
+    }
     if (e.status === 429 && e.data?.code === "quota_exhausted") {
       state.me = e.data; renderQuota();
       showError("Votre quota gratuit est utilisé", "Il se renouvelle automatiquement. Vous pouvez revoir votre dernier résultat depuis l'accueil.");
     } else if (e.data?.code === "cv_incomplete") {
       openSetup(); $("setup-status").textContent = e.data.error; $("setup-status").dataset.tone = "error";
     } else showError(e.status ? "L'analyse n'a pas pu aboutir" : "Serveur injoignable", e.message || "Réessayez dans un instant.");
-  } finally { state.analyzing = false; clearInterval(stepTimer); }
+  } finally { state.analyzing = false; state.enCours = null; clearInterval(stepTimer); }
 }
 function showError(title, message) { $("err-title").textContent = title; $("err-msg").textContent = message; show("error"); }
 
@@ -715,7 +809,7 @@ function boot() {
   }
   if (!profileReady()) return openSetup();
   // Page rouverte par « Suivant » ou rechargée : on retrouve l'écran des offres et sa saisie, sans relancer la recherche.
-  if (history.state?.offres && !incoming) { const m = history.state.offres; goHome(); return openJobs(m); }
+  if (history.state?.offres && !incoming) { const m = history.state.offres; goHome(); return rouvrirOffres(m); }
   goHome();
   if (incoming?.error) {
     $("paste").value = incoming.job?.text || "";

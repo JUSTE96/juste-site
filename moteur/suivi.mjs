@@ -19,19 +19,26 @@ export function ranger(c) {
   if (!c || typeof c !== "object") return null;
   const t = (k) => String(c[k] ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, LONGUEUR[k] || 40);
   if (!t("poste") && !t("entreprise")) return null;
+  const ref = String(c.ref ?? "").trim();
   return { poste: t("poste") || "Poste à préciser", entreprise: t("entreprise") || SANS_NOM, lieu: t("lieu"), date: estDate(t("date")) ? t("date") : "", statut: Object.hasOwn(STATUTS, t("statut")) ? t("statut") : "envoyee",
-    lien: lienSur(t("lien")), notes: t("notes"), relancee: estDate(t("relancee")) ? t("relancee") : "", id: typeof c.id === "string" && /^[a-z0-9]{4,24}$/.test(c.id) ? c.id : nouvelId() };
+    lien: lienSur(t("lien")), notes: t("notes"), relancee: estDate(t("relancee")) ? t("relancee") : "", id: typeof c.id === "string" && /^[a-z0-9]{4,24}$/.test(c.id) ? c.id : nouvelId(),
+    // L'identifiant de l'annonce chez France Travail, quand elle en vient : la ligne reste la sienne, même si une autre annonce porte le même titre.
+    ...(/^[\w-]{1,40}$/.test(ref) ? { ref } : {}) };
 }
 export function lire(boite) { try { const l = JSON.parse(boite.getItem(CLE) || "[]"); return Array.isArray(l) ? l.map(ranger).filter(Boolean) : []; } catch { return []; } }
 export const ecrire = (boite, liste) => boite.setItem(CLE, JSON.stringify(liste));
 
 const pli = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-/** Même offre : même lien, ou même poste dans la même entreprise nommée. */
-export const pareille = (a, b) => (a.lien && a.lien === b.lien) || (pli(a.poste) === pli(b.poste) && pli(a.entreprise) === pli(b.entreprise) && a.entreprise !== SANS_NOM);
+/** L'adresse d'une annonce, sans ce que les sites y ajoutent pour compter les visites. */
+const adresse = (l) => { try { const u = new URL(l); for (const k of [...u.searchParams.keys()]) if (/^(utm_|mtm_|at_)|^(gclid|fbclid|msclkid|xtor)$/i.test(k)) u.searchParams.delete(k); return (u.host.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "") + u.search).toLowerCase(); } catch { return ""; } };
+/** Deux annonces dont on sait qu'elles sont distinctes : deux identifiants, ou à défaut deux liens. Le titre ne suffit pas à les confondre. */
+const distinctes = (a, b) => (a.ref && b.ref ? a.ref !== b.ref : !!a.lien && !!b.lien && adresse(a.lien) !== adresse(b.lien));
+/** Même offre : même identifiant ou même lien ; sans eux, même poste dans la même entreprise nommée. */
+export const pareille = (a, b) => !distinctes(a, b) && ((!!a.ref && a.ref === b.ref) || (!!a.lien && !!b.lien) || (pli(a.poste) === pli(b.poste) && pli(a.entreprise) === pli(b.entreprise) && a.entreprise !== SANS_NOM));
 /** Ajout depuis l'atelier ou le comparateur : { id, deja }. Lève une erreur si le navigateur refuse d'écrire. */
 export function ajouter(boite, c) {
   const l = lire(boite), n = ranger({ statut: "brouillon", ...c }); if (!n) return null;
-  const vu = l.find((x) => pareille(x, n) || (n.entreprise === SANS_NOM && !n.lien && x.entreprise === SANS_NOM && pli(x.poste) === pli(n.poste) && x.notes === n.notes));
+  const vu = l.find((x) => pareille(x, n) || (n.entreprise === SANS_NOM && !n.lien && !n.ref && x.entreprise === SANS_NOM && pli(x.poste) === pli(n.poste) && x.notes === n.notes));
   if (vu) return { id: vu.id, deja: true };
   ecrire(boite, [n, ...l].slice(0, MAX)); return { id: n.id, deja: false };
 }
@@ -40,15 +47,20 @@ export const CLE_VUES = "juste.suivi.offres";
 /** Deux copies de la même annonce, aux espaces et aux accents près. */
 export const empreinte = (t) => { let h = 5381; const p = pli(t); for (let i = 0; i < p.length; i++) h = ((h * 33) ^ p.charCodeAt(i)) >>> 0; return p.length.toString(36) + "x" + h.toString(36); };
 const vuesDans = (onglet) => { try { const v = JSON.parse(onglet.getItem(CLE_VUES) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+/** Deux annonces peuvent partager le même texte : la marque porte aussi l'identifiant ou le lien, s'il y en a un. */
+const marque = (texte, n) => { const i = n?.ref || adresse(n?.lien); return empreinte(texte) + (i ? "-" + empreinte(i) : ""); };
 /** La ligne du suivi déjà créée pour cette annonce, ou null. `onglet` : sessionStorage. */
 export function suivie(boite, onglet, texte, c) {
-  const l = lire(boite), id = vuesDans(onglet)[empreinte(texte)], n = ranger(c);
-  return l.find((x) => x.id === id) || (n && l.find((x) => pareille(x, n))) || null;
+  const l = lire(boite), vues = vuesDans(onglet), n = ranger(c), deja = (cle) => l.find((x) => vues[cle] && x.id === vues[cle]);
+  const lue = deja(empreinte(texte));
+  return deja(marque(texte, n)) || (lue && !(n && distinctes(lue, n)) && lue) || (n && l.find((x) => pareille(x, n))) || null;
 }
 /** Ajoute l'annonce une seule fois : la deuxième demande rend la même ligne, même si le pourcentage noté a changé. */
 export function ajouterOffre(boite, onglet, texte, c) {
-  const vu = suivie(boite, onglet, texte, c), r = vu ? { id: vu.id, deja: true } : ajouter(boite, c);
-  if (r) try { onglet.setItem(CLE_VUES, JSON.stringify({ ...vuesDans(onglet), [empreinte(texte)]: r.id })); } catch {}
+  const vu = suivie(boite, onglet, texte, c), n = ranger(c), r = vu ? { id: vu.id, deja: true } : ajouter(boite, c);
+  // La ligne ne savait pas encore de quelle annonce elle parle : elle l'apprend, pour ne pas en absorber une autre plus tard.
+  if (vu && n && ((n.ref && !vu.ref) || (n.lien && !vu.lien))) ecrire(boite, lire(boite).map((x) => (x.id === vu.id ? ranger({ ...x, ref: vu.ref || n.ref, lien: vu.lien || n.lien }) : x)));
+  if (r) try { onglet.setItem(CLE_VUES, JSON.stringify({ ...vuesDans(onglet), [empreinte(texte)]: r.id, [marque(texte, n)]: r.id })); } catch {}
   return r;
 }
 

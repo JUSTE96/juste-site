@@ -17,7 +17,7 @@
   <link rel="preload" href="../fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="shared/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="appli.min.css?v=8" />
-  <link rel="stylesheet" href="simple.css?v=2" />
+  <link rel="stylesheet" href="simple.css?v=3" />
   <script>try { if (sessionStorage.getItem("juste.passage") !== "1") document.documentElement.classList.add("direct"); } catch { document.documentElement.classList.add("direct"); }</script>
   <script src="../nuit.js?v=6"></script>
   <script src="config.js" defer></script>
@@ -37,6 +37,7 @@
   </header>
 
   <main id="main">
+    <button id="retour-offres" class="back" data-go="offres" hidden><span aria-hidden="true">←</span> Revenir aux offres</button>
     <!-- Profil : CV ajouté une fois, gardé sur ce téléphone -->
     <section id="v-setup" class="view" hidden>
       <div id="setup-pending" class="banner" hidden></div>
@@ -205,6 +206,7 @@
       </div>
       <div class="result-foot">
         <p id="result-quota" class="muted small center"></p>
+        <button class="btn btn-primary btn-block" data-go="offres" hidden>Revenir aux offres</button>
         <button class="btn btn-ghost btn-block" data-go="home">Analyser une autre offre</button>
       </div>
     </section>
@@ -221,9 +223,10 @@
         <button type="button" role="tab" id="jobs-mode-cible" data-jobs-mode="cible" aria-selected="false">Que je vise</button>
       </div>
       <form id="jobs-form" class="card jobs-form" novalidate>
-        <label class="field"><span id="jobs-terms-label">Métiers tirés de votre CV</span><input id="jobs-terms" autocomplete="off" maxlength="160" /></label>
+        <label class="field"><span id="jobs-terms-label">Métiers tirés de votre CV</span><input id="jobs-terms" aria-describedby="jobs-erreur jobs-terms-help" autocomplete="off" maxlength="160" /></label>
         <p id="jobs-terms-help" class="muted small">Séparés par des virgules, trois au plus. Modifiez-les si besoin.</p>
-        <label class="field"><span>Département ou code postal</span><input id="jobs-dep" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="54 ou 54000 (vide : toute la France)" /></label>
+        <label class="field"><span>Département ou code postal</span><input id="jobs-dep" aria-describedby="jobs-erreur" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="54 ou 54000 (vide : toute la France)" /></label>
+        <p id="jobs-erreur" class="status" data-tone="error" role="alert" hidden></p>
         <button class="btn btn-primary btn-block" type="submit" id="jobs-search">Chercher des offres</button>
         <p class="muted small">Seuls ces métiers et le département sont envoyés : ni votre CV, ni vos coordonnées. La recherche n'utilise pas votre quota d'analyses.</p>
       </form>
@@ -265,7 +268,8 @@
       <div class="empty">
         <h1 id="err-title">L'analyse n'a pas pu aboutir</h1>
         <p id="err-msg" class="muted"></p>
-        <button class="btn btn-primary" data-go="home">Revenir à l'accueil</button>
+        <button class="btn btn-primary" data-go="offres" hidden>Revenir aux offres</button>
+        <button id="err-accueil" class="btn btn-primary" data-go="home">Revenir à l'accueil</button>
       </div>
     </section>
   </main>
@@ -275,7 +279,7 @@
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="appli.min.mjs?v=11"></script>
+  <script type="module" src="appli.min.mjs?v=12"></script>
   <script src="studio.js?v=3"></script>
 </body>
 </html>

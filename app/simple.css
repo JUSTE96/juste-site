@@ -53,3 +53,13 @@ html:not([data-nuit]), html:not([data-nuit]) body { background: #f7f4ef; }
 html[data-nuit] :is(body, #s_) .judge.is-ok .j-verdict { color: #7fd6b0 !important; border-color: currentColor; }
 /* Tri rapide : ce que l'annonce apprécie sans l'exiger. Neutre : ce n'est pas un manque. */
 .jc-plus { padding: 2px 10px; border: 1px solid var(--trait-fort); color: var(--texte-2); font-size: 12.5px; font-weight: 600; }
+
+/* retour à la liste d'offres, au-dessus de l'analyse et du résultat */
+#retour-offres { min-height: 44px; margin-bottom: 8px; }
+
+/* recherche : le message d'une saisie refusée est contre son champ */
+:is(body, #s_) .jobs-form input[aria-invalid="true"] { border-color: var(--rose); }
+
+/* téléphone : la marque à gauche. Au centre, le bouton de nuit la recouvrait, et « 2 restantes » s'écrivait en blanc sur clair */
+:is(header.top, #s_) .quota-pill { color: var(--s-doux); border: 1px solid var(--s-fil); background: none; }
+@media (max-width: 560px) { :is(header.top, #s_) .brand { position: static; translate: none; } }

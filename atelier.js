@@ -2,7 +2,7 @@
 import { profilCible, ecart } from "./moteur/profil-cible.mjs";
 import { offerSignals } from "./moteur/offer-signals.mjs";
 import { lireFichierCv } from "./moteur/lire-fichier.mjs";
-import { ajouterOffre } from "./moteur/suivi.mjs?v=2";
+import { ajouterOffre, empreinte } from "./moteur/suivi.mjs?v=3";
 import { repereMetier, chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, estBase, comparer, lignePour, blancs, experiencesDuCv, insererDansCv, nomMetier, RUBRIQUE } from "./moteur/bases.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
@@ -198,7 +198,11 @@ function afficherProfil(p, signaux) {
 /* ---------- une offre du moment, choisie par métier, ou arrivée d'une fiche métier (?offre=CODE~ID) ---------- */
 const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 $("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetier(m))}"></option>`).join("");
+// D'où vient l'annonce ouverte : son identifiant, son lien, son entreprise. Ne vaut que pour ce texte exact ; un autre collage l'oublie.
+let annonce = null;
+const annonceOuverte = () => (annonce && annonce.cle === empreinte($("offre").value) ? annonce : null);
 function prendreOffre(o, code) {
+  annonce = { cle: empreinte(o.texte), ref: o.id, lien: o.url, entreprise: o.entreprise, lieu: o.lieu };
   $("offre").value = o.texte; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
   $("aide-offre").textContent = `Offre chargée : ${o.titre}${o.entreprise ? `, ${o.entreprise}` : ""}${o.lieu ? `, ${o.lieu}` : ""} (France Travail).`;
   $("assembler").focus({ preventScroll: true });
@@ -568,12 +572,12 @@ const guet = new IntersectionObserver((es) => {
 let minuteur;
 function garder() {
   clearTimeout(minuteur);
-  minuteur = setTimeout(() => { try { sessionStorage.setItem("juste.atelier", JSON.stringify({ offre: $("offre").value.slice(0, 30000), cv: $("cv").value.slice(0, 30000) })); } catch {} }, 300);
+  minuteur = setTimeout(() => { try { sessionStorage.setItem("juste.atelier", JSON.stringify({ offre: $("offre").value.slice(0, 30000), cv: $("cv").value.slice(0, 30000), annonce: annonceOuverte() || undefined })); } catch {} }, 300);
 }
 ["offre", "cv"].forEach((id) => $(id).addEventListener("input", garder));
 try {
   const b = JSON.parse(sessionStorage.getItem("juste.atelier") || "null");
-  if (b) { if (b.offre) $("offre").value = b.offre; if (b.cv) { $("cv").value = b.cv; cvFictif = resteExemple(b.cv); } if (b.offre) $("aide-offre").textContent = "Votre brouillon a été retrouvé."; }
+  if (b) { if (b.annonce && typeof b.annonce === "object") annonce = b.annonce; if (b.offre) $("offre").value = b.offre; if (b.cv) { $("cv").value = b.cv; cvFictif = resteExemple(b.cv); } if (b.offre) $("aide-offre").textContent = "Votre brouillon a été retrouvé."; }
   // CV collé sur l'accueil : on le dit dès l'arrivée, avec de quoi le retirer.
   if (b?.source === "accueil" && b.cv) {
     $("note-accueil-texte").textContent = "Votre CV collé sur l'accueil est déjà en place à l'étape 3." + (b.offre ? "" : " Il ne manque que l'offre.");
@@ -583,7 +587,7 @@ try {
 $("retirer-cv").addEventListener("click", () => {
   // Seul le CV part : l'offre gardée reste dans le brouillon.
   $("cv").value = ""; cvFictif = false; clearTimeout(minuteur);
-  try { sessionStorage.setItem("juste.atelier", JSON.stringify({ offre: $("offre").value.slice(0, 30000), cv: "" })); } catch {}
+  try { sessionStorage.setItem("juste.atelier", JSON.stringify({ offre: $("offre").value.slice(0, 30000), cv: "", annonce: annonceOuverte() || undefined })); } catch {}
   // Le bouton disparaît : le curseur va à l'offre, ce qui manque encore ; la note (role=status) annonce le retrait.
   $("note-accueil-texte").textContent = "CV retiré."; $("retirer-cv").hidden = true;
   majPerime(); majExemple(); $("offre").focus();
@@ -655,8 +659,9 @@ $("au-suivi").addEventListener("click", () => {
   const aConfirmer = liste(dernier.plan.filter((p) => muets.has(p.id))), aFaire = liste(dernier.plan.filter((p) => !p.horsScore && !muets.has(p.id)).slice(0, 3));
   const notes = [dernier.score && `Profil couvert à ${dernier.score.score} %.`, aConfirmer && `À confirmer : ${aConfirmer}.`, aFaire && `À travailler : ${aFaire}.`].filter(Boolean).join(" ");
   let onglet = null; try { onglet = sessionStorage; } catch {}
-  let r = null; try { r = ajouterOffre(localStorage, onglet, $("offre").value, { poste: profil.intitule, notes }); } catch {}
-  $("aide-actions").innerHTML = r ? `${r.deja ? "Déjà dans votre suivi." : "Ajoutée au suivi, à envoyer. Il reste à écrire le nom de l'entreprise."} <a class="lien" href="suivi.html#c-${esc(r.id)}">Voir la ligne</a>` : "Impossible d'enregistrer : le stockage du navigateur est bloqué ou plein.";
+  const { ref, lien, entreprise, lieu } = annonceOuverte() || {};
+  let r = null; try { r = ajouterOffre(localStorage, onglet, $("offre").value, { poste: profil.intitule, entreprise, lieu, lien, ref, notes }); } catch {}
+  $("aide-actions").innerHTML = r ? `${r.deja ? "Déjà dans votre suivi." : `Ajoutée au suivi, à envoyer.${entreprise ? "" : " Il reste à écrire le nom de l'entreprise."}`} <a class="lien" href="suivi.html#c-${esc(r.id)}">Voir la ligne</a>` : "Impossible d'enregistrer : le stockage du navigateur est bloqué ou plein.";
 });
 function texteDuPlan() {
   if (!dernier) return "";

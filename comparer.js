@@ -1,6 +1,6 @@
 // JusteCV : comparer plusieurs offres avec un seul CV. Tout est calculé et gardé dans cet onglet.
 import { mesurerOffre, classer, coudeACoude, manquesCommuns, cleDe, VERDICTS, MAX_OFFRES, MAX_TEXTE } from "./moteur/comparer.mjs?v=3";
-import { ajouterOffre, suivie, empreinte, lienSur, STATUTS } from "./moteur/suivi.mjs?v=2";
+import { ajouterOffre, suivie, empreinte, lienSur, STATUTS } from "./moteur/suivi.mjs?v=3";
 import { lireFichierCv, nbMots } from "./moteur/lire-fichier.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
 import { SITUATIONS } from "./moteur/situations.mjs";
@@ -224,7 +224,7 @@ $("liste").addEventListener("click", (e) => {
   // L'atelier n'a qu'un brouillon : on ne remplace jamais un texte personnel sans le demander.
   const d = lireOnglet(ATELIER) || {}, autreOffre = d.offre?.trim() && !estExemple(d.offre, "offre") && !offres.some((x) => x.texte === d.offre.trim()), autreCv = d.cv?.trim() && !estExemple(d.cv, "cv") && d.cv.trim() !== cv.trim();
   if ((autreOffre || autreCv) && !confirm(`L'atelier contient déjà ${autreOffre && autreCv ? "une autre offre et un autre CV" : autreOffre ? "une autre offre" : "un autre CV"}. Remplacer par ceux d'ici ?`)) return;
-  try { sessionStorage.setItem(ATELIER, JSON.stringify({ offre: o.texte, cv: cv.slice(0, 30000) })); } catch { dit.textContent = "Impossible d'ouvrir l'atelier : le stockage du navigateur est bloqué."; return; }
+  try { sessionStorage.setItem(ATELIER, JSON.stringify({ offre: o.texte, cv: cv.slice(0, 30000), annonce: { cle: empreinte(o.texte), entreprise: o.entreprise, lien: o.lien } })); } catch { dit.textContent = "Impossible d'ouvrir l'atelier : le stockage du navigateur est bloqué."; return; }
   location.href = "atelier.html?suite=1";
 });
 
