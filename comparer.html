@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comparer plusieurs offres avec un seul CV – JusteCV</title>
+<meta name="description" content="Collez votre CV et jusqu'à huit offres : JusteCV les range par ordre de priorité, montre ce qui bloque et ce qui manque partout. Gratuit, dans votre navigateur.">
+<link rel="canonical" href="https://justecv.fr/comparer.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="JusteCV">
+<meta property="og:url" content="https://justecv.fr/comparer.html">
+<meta property="og:title" content="Comparer plusieurs offres avec un seul CV – JusteCV">
+<meta property="og:description" content="Collez votre CV et jusqu'à huit offres : JusteCV les range par ordre de priorité, montre ce qui bloque et ce qui manque partout. Gratuit, dans votre navigateur.">
+<meta property="og:image" content="https://justecv.fr/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f7f4ef">
+<link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="pages.css?v=19">
+<link rel="stylesheet" href="seance.css?v=1">
+<link rel="stylesheet" href="comparer.css?v=1">
+<link rel="stylesheet" href="nuit.css?v=3">
+<script>document.documentElement.classList.add("js")</script>
+<script src="nuit.js?v=6"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JusteCV">
+<script src="appli.js?v=1" defer></script>
+</head>
+<body>
+<a class="sr-lien" href="#contenu">Aller au contenu</a>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="./" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
+  <nav class="nav-links" aria-label="Pages"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="./#prix">Prix</a></nav>
+  <a class="btn btn-primary btn-sm nav-cta" href="atelier.html">Mesurer une offre</a>
+  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="guides.html">Guides</a><a href="comparer.html" aria-current="page">Comparer des offres</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+</div></header>
+<main id="contenu"><div class="wrap">
+  <p class="eyebrow">Plusieurs offres, un seul CV</p>
+  <h1>Par quelle offre commencer ?</h1>
+  <p class="lede">Une bonne candidature prend du temps. Collez votre CV et les offres qui vous tentent : vous voyez laquelle préparer d'abord, ce qui bloque dans les autres, et ce qui vous manque partout.</p>
+  <ul class="faits"><li>Jusqu'à huit offres</li><li>Même mesure que l'atelier</li><li>Rien n'est envoyé</li></ul>
+  <noscript><p class="alerte">Cette page compare tout dans votre navigateur : elle a besoin de JavaScript.</p></noscript>
+
+  <div class="comparer-saisie" id="saisie">
+    <section class="card seance-bloc" aria-labelledby="t-cv">
+      <div class="card-head"><h2 id="t-cv">1. Votre CV</h2><p class="small muted" id="cv-note">Le même pour toutes les offres.</p></div>
+      <div class="form seance-form">
+        <label class="full" for="cv">Le texte du CV <textarea id="cv" rows="9" aria-describedby="cv-aide" placeholder="Collez ici le texte de votre CV."></textarea></label>
+        <div class="full form-actions"><input type="file" id="fichier" class="sr-seul" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" aria-describedby="cv-aide"><label for="fichier" class="btn btn-ghost">Importer un fichier</label></div>
+      </div>
+      <p class="small aide-ligne" id="cv-aide" role="status">PDF, Word ou texte. Le fichier est lu sur votre appareil.</p>
+    </section>
+
+    <section class="card seance-bloc" aria-labelledby="t-offre">
+      <div class="card-head"><h2 id="t-offre">2. Les offres</h2><p class="small muted">Une à la fois : collez, ajoutez, recommencez.</p></div>
+      <form class="form seance-form" id="o-form" autocomplete="off">
+        <label class="full" for="o-texte">Le texte de l'offre <textarea id="o-texte" rows="9" aria-describedby="o-aide" placeholder="Collez ici l'annonce entière, rubrique « Profil » comprise."></textarea></label>
+        <label>Entreprise, facultatif <input id="o-entreprise" maxlength="120" placeholder="Entrepôt Exemple"></label>
+        <label>Lien de l'offre, facultatif <input id="o-lien" type="url" placeholder="https://…"></label>
+        <div class="full form-actions"><button class="btn btn-primary" type="submit" id="o-ajouter">Ajouter cette offre</button><button class="btn btn-ghost" type="button" id="exemple">Voir un exemple</button></div>
+      </form>
+      <p class="small aide-ligne" id="o-aide" role="status"></p>
+    </section>
+  </div>
+
+  <section class="card seance-bloc comparer-resultat" id="resultat" aria-labelledby="t-resultat" tabindex="-1" hidden>
+    <p class="fictif" id="fictif" hidden><b>Exemple fictif.</b> Une personne et quatre offres inventées, mesurées par le même outil que les vraies.</p>
+    <div class="card-head"><h2 id="t-resultat"></h2><p class="muted" id="phrase"></p></div>
+    <ol class="offres-rang" id="liste"></ol>
+    <div class="communs" id="communs" hidden><h3>Ce qui manque dans plusieurs offres</h3><p class="muted">Si c'est vrai chez vous, une seule ligne ajoutée à votre CV compte plusieurs fois.</p><ul id="communs-liste"></ul></div>
+    <div class="barre-btn"><button class="btn btn-primary" type="button" id="autre">Ajouter une offre</button><button class="btn btn-ghost" type="button" id="effacer">Tout effacer</button><button class="btn btn-primary" type="button" id="fermer" hidden>Comparer mes offres</button></div>
+    <p class="small muted">Le pourcentage compare deux textes : votre CV et l'annonce. Ce n'est pas une chance d'embauche, et l'envie compte autant. Les offres et le CV s'effacent quand vous fermez l'onglet.</p>
+  </section>
+
+  <section class="seance-texte" aria-labelledby="t-lire">
+    <h2 id="t-lire">Comment l'ordre est décidé</h2>
+    <details><summary>Bonne base, à renforcer, loin de votre CV</summary><p>« Bonne base » à partir de 65 % du profil couvert, « à renforcer » à partir de 40 %, « loin de votre CV » en dessous. Dans chaque groupe, le pourcentage le plus haut passe devant. À cinq points près, l'outil ne départage pas : choisissez l'offre qui vous plaît.</p></details>
+    <details><summary>Critère exigé absent</summary><p>Un diplôme, un permis ou un certificat que l'annonce dit indispensable, et que votre CV ne montre pas. L'offre passe derrière celles qui n'ont pas ce verrou. Si vous l'avez, écrivez-le : l'ordre change aussitôt.</p></details>
+    <details><summary>Pourquoi pas envoyer le même CV partout ?</summary><p>Les offres ne demandent pas la même chose. Commencez par celle qui est en tête, ouvrez-la dans <a href="atelier.html">l'atelier</a>, et reprenez les lignes de votre CV avec ses mots, sans rien ajouter de faux.</p></details>
+  </section>
+</div></main>
+<footer class="pied-site"><div class="wrap pied-grille">
+  <div class="pied-tete"><a class="pied-marque" href="./" aria-label="JusteCV, accueil">Juste<span>CV</span></a><p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p></div>
+  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html">Entraînement à l'entretien</a><a href="groupes.html" aria-current="page">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
+  <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+</div><div class="wrap"><p class="src">Votre CV et les offres restent dans cet onglet : rien n'est envoyé à JusteCV.</p></div></footer>
+<script type="module" src="comparer.js?v=1"></script>
+</body>
+</html>

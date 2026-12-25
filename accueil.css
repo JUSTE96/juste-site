@@ -41,11 +41,11 @@ html[data-nuit] .entete { background: #141936e6; }
 .entete-lien { position: absolute; right: var(--marge); top: 10px; }
 .volet-btn { display: none; grid-area: 1 / 1; justify-self: start; border: 0; background: none; cursor: pointer; min-height: 44px; padding: 0; }
 .entete .ciel-btn.dans-barre { grid-area: 2 / 3; justify-self: end; width: 44px; height: 44px; margin-right: -.7rem; border: 0; border-radius: 0; background: none; color: inherit; box-shadow: none; }
-.volet { position: fixed; inset: 0; z-index: 39; background: #f7f4ef; color: #15172b; display: grid; align-content: center; justify-items: center; gap: 2.2rem; padding: 90px var(--marge) 40px; text-align: center; }
+.volet { position: fixed; inset: 0; z-index: 39; background: #f7f4ef; color: #15172b; display: grid; align-content: center; align-content: safe center; justify-items: center; gap: clamp(1rem, 3.6vh, 2.2rem); padding: 72px var(--marge) 24px; text-align: center; overflow-y: auto; overscroll-behavior: contain; }
 html[data-nuit] .volet { background: #141936; color: #f7f1e8; }
 .volet[hidden] { display: none; }
-.volet nav { display: grid; gap: 1.1rem; }
-.volet nav a { font: 400 clamp(1.7rem, 7vw, 2.4rem)/1.15 var(--titre); text-decoration: none; }
+.volet nav { display: grid; gap: clamp(.35rem, 1.7vh, 1.1rem); }
+.volet nav a { font: 400 clamp(1.45rem, min(7vw, 4.4vh), 2.4rem)/1.2 var(--titre); text-decoration: none; }
 .volet p { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.4rem; }
 .volet p a { font: 500 .7rem/1 var(--texte); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: var(--doux); padding: .5rem 0; }
 .volet-ouvert .entete { border-color: transparent; }
@@ -115,6 +115,7 @@ html[data-nuit] .pieces .piece { background: none; border: 0; box-shadow: none; 
 .piece-image b i { font-style: normal; color: var(--corail); }
 :is(.piece:hover, .piece:focus-visible, .eveil) .piece-image b, .piece-image.eveil b { translate: 0 -1.6cqw; }
 .pieces .cap { color: var(--encre); }
+.pieces-suite { margin: clamp(36px, 4vw, 56px) auto 0; max-width: none; text-align: center; font-size: 1.05rem; } .pieces-suite .lien { white-space: nowrap; }
 .piece-texte { color: var(--doux); font-size: .95rem; max-width: 22rem; }
 .piece-aller { display: inline-flex; align-items: center; gap: .6rem; margin-top: .5rem; min-height: 32px; font: 500 .7rem/1 var(--texte); letter-spacing: .2em; text-transform: uppercase;
   background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(50% + 1em) / 0 1px; transition: background-size .45s; }

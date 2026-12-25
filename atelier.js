@@ -1,7 +1,8 @@
 // Juste — atelier : offre → profil cible → écart → plan. Tout est calculé sur l'appareil.
 import { profilCible, ecart } from "./moteur/profil-cible.mjs";
 import { offerSignals } from "./moteur/offer-signals.mjs";
-import { joinPdfItems } from "./moteur/pdf-text.mjs";
+import { lireFichierCv } from "./moteur/lire-fichier.mjs";
+import { ajouter } from "./moteur/suivi.mjs";
 import { repereMetier, chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, estBase, comparer, lignePour, blancs, experiencesDuCv, insererDansCv, nomMetier, RUBRIQUE } from "./moteur/bases.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
@@ -248,26 +249,12 @@ $("metier-direct").addEventListener("input", () => { clearTimeout(attenteMetier)
 function direFichier(m, erreur = false) { $("aide-fichier").textContent = m; $("aide-fichier").classList.toggle("erreur", erreur); }
 async function lireFichier(f) {
   if (!f) return;
-  if (f.size > 15 * 1024 * 1024) { direFichier("Ce fichier dépasse 15 Mo.", true); return; }
   direFichier("Lecture du fichier…");
   try {
-    let texte = "";
-    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
-      const pdfjs = await import("./vendor/pdf.min.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.mjs", import.meta.url).href;
-      const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
-      const pages = [];
-      for (let i = 1; i <= doc.numPages; i++) pages.push(joinPdfItems((await (await doc.getPage(i)).getTextContent()).items));
-      texte = pages.join("\n");
-    } else if (/\.docx$/i.test(f.name)) {
-      if (!window.mammoth) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "vendor/mammoth.browser.min.js"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-      texte = (await window.mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value;
-    } else if (/\.txt$/i.test(f.name) || f.type.startsWith("text/")) texte = await f.text();
-    else { direFichier("Format non pris en charge. Utilisez un PDF, un fichier Word (.docx) ou du texte.", true); return; }
-    if (nbMots(texte) < 20) { direFichier("Presque aucun texte lu : ce CV est sans doute une image. Les logiciels de tri des recruteurs le liront mal aussi. Collez son texte à la main.", true); return; }
-    $("cv").value = texte.trim(); cvFictif = false; effacerErreur($("cv")); garder(); majPerime();
+    const texte = await lireFichierCv(f);
+    $("cv").value = texte; cvFictif = false; effacerErreur($("cv")); garder(); majPerime();
     direFichier(`${f.name} lu (${nbMots(texte)} mots).`);
-  } catch { direFichier("Ce fichier n'a pas pu être lu. Collez le texte de votre CV à la main.", true); }
+  } catch (e) { direFichier(e.message, true); }
 }
 $("fichier").addEventListener("change", (ev) => { lireFichier(ev.target.files?.[0]); ev.target.value = ""; });
 const zone = $("depot-zone");
@@ -645,8 +632,23 @@ $("voir-exemple").addEventListener("click", () => voirExemple($("exemple").value
 ["offre", "cv", "exemple"].forEach((id) => ["input", "change"].forEach((t) => $(id).addEventListener(t, majVoir)));
 { const p = new URLSearchParams(location.search).get("exemple"); if (p) { history.replaceState(null, "", location.pathname + location.hash); voirExemple(p); } }
 majVoir();
+// Arrivée depuis le comparateur : l'offre et le CV sont déjà dans le brouillon, on va droit à l'écart.
+if (new URLSearchParams(location.search).has("suite")) (async () => {
+  history.replaceState(null, "", location.pathname + location.hash);
+  const o = $("offre").value, cv = $("cv").value; if (!o.trim() || !cv.trim()) return;
+  assembler($("assembler"), true); await (metier && chargerBase(metier));
+  if ($("offre").value === o && $("cv").value === cv) mesurer($("mesurer"), true);
+})();
 
 /* ---------- garder le résultat ---------- */
+$("au-suivi").addEventListener("click", () => {
+  if (!dernier) return;
+  if (fictifMesure || offreExemple()) { $("aide-actions").textContent = "C'est un exemple : seules vos vraies offres vont dans le suivi."; return; }
+  if (estBase($("offre").value)) { $("aide-actions").textContent = "C'est une base métier, pas une annonce : collez une vraie offre pour la suivre."; return; }
+  const aFaire = dernier.plan.filter((p) => !p.horsScore).slice(0, 3).map((p) => p.texte.replace(/[\s.;]+$/, "")).join(" ; ");
+  let r = null; try { r = ajouter(localStorage, { poste: profil.intitule, notes: `${dernier.score ? `Profil couvert à ${dernier.score.score} %. ` : ""}${aFaire ? `À travailler : ${aFaire}` : ""}`.trim() }); } catch {}
+  $("aide-actions").innerHTML = r ? `${r.deja ? "Déjà dans votre suivi." : "Ajoutée au suivi, à envoyer. Il reste à écrire le nom de l'entreprise."} <a class="lien" href="suivi.html#c-${esc(r.id)}">Voir la ligne</a>` : "Impossible d'enregistrer : le stockage du navigateur est bloqué ou plein.";
+});
 function texteDuPlan() {
   if (!dernier) return "";
   const s = dernier.score, l = [...(fictifMesure ? ["CV d'exemple : une personne fictive, pour voir le résultat."] : []),

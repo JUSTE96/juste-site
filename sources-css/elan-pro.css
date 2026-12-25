@@ -169,7 +169,7 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 }
 /* fin de l'étape 4 : deux boutons, puis trois actions secondaires en liens */
 .actions-outils { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.4rem; margin: 1rem 0 0; max-width: none; }
-.actions-outils .bouton-lien { min-height: 44px; font-size: .95rem; }
+.actions-outils :is(.bouton-lien, .lien) { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
 @media print { .actions-outils { display: none !important; } }
 
 /* ============ Lot 5 : dernier titre, la troisième ligne peut passer à la ligne ============ */

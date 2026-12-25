@@ -125,3 +125,6 @@ La lettre et le fichier Word
 situations.css (à la racine, écrite à la main) : situations.html et situations/, fabriquées par « node outils/situations.mjs ».
   Textes et règles : outils/situations-textes.mjs. Offres et CV de départ : moteur/situations.mjs (aussi lus par l'atelier et groupes.html).
   À relancer après tout changement du moteur, des menus ou d'une version de feuille. « --verifier » signale une page dont les mesures ont bougé.
+
+comparer.css (à la racine, écrite à la main) : comparer.html, chargée après seance.css. Calculs : moteur/comparer.mjs.
+suivi.html : script dans suivi.js, calculs et messages prêts dans moteur/suivi.mjs (essais : node test-moteur/outils.mjs). Styles : pages-outils.css.
