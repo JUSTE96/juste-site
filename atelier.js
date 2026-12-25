@@ -12,7 +12,7 @@ import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/appr
 import { METIERS } from "./moteur/metiers.mjs";
 import { matchScore } from "./moteur/match-score.mjs";
 import { lireSeance, bilan } from "./moteur/partage.mjs";
-import { chargerOffres, ilya } from "./offres.js?v=3";
+import { chargerOffres, ilya } from "./offres.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

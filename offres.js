@@ -127,7 +127,9 @@ async function fiche(sec) {
   const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const montrer = () => {
     const q = fold(champ.value.trim());
-    const l = tout.filter((o) => !q || fold(o.lieu).includes(q) || o.dep === q || o.dep === q.padStart(2, "0"));
+    // `q` est en minuscules : « 2A » se compare à « 2a ». « 20 », l'ancien numéro de la Corse, montre les deux départements.
+    const deps = q === "20" ? ["20", "2a", "2b"] : [q, q.padStart(2, "0")];
+    const l = tout.filter((o) => !q || fold(o.lieu).includes(q) || deps.includes(fold(o.dep)));
     ul.innerHTML = l.slice(0, 12).map((o) => ligneOffre(o, code, "../atelier.html")).join("");
     vide.hidden = l.length > 0;
   };
