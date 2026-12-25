@@ -23,7 +23,7 @@
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="pages.css?v=19">
 <link rel="stylesheet" href="seance.css?v=1">
-<link rel="stylesheet" href="comparer.css?v=1">
+<link rel="stylesheet" href="comparer.css?v=2">
 <link rel="stylesheet" href="nuit.css?v=3">
 <script>document.documentElement.classList.add("js")</script>
 <script src="nuit.js?v=6"></script>
@@ -44,7 +44,7 @@
 <main id="contenu"><div class="wrap">
   <p class="eyebrow">Plusieurs offres, un seul CV</p>
   <h1>Par quelle offre commencer ?</h1>
-  <p class="lede">Une bonne candidature prend du temps. Collez votre CV et les offres qui vous tentent : vous voyez laquelle préparer d'abord, ce qui bloque dans les autres, et ce qui vous manque partout.</p>
+  <p class="lede">Une bonne candidature prend du temps. Collez votre CV et les offres qui vous tentent : vous voyez laquelle préparer d'abord, ce qui reste à confirmer dans les autres, et ce que votre CV ne dit pas encore.</p>
   <ul class="faits"><li>Jusqu'à huit offres</li><li>Même mesure que l'atelier</li><li>Rien n'est envoyé</li></ul>
   <noscript><p class="alerte">Cette page compare tout dans votre navigateur : elle a besoin de JavaScript.</p></noscript>
 
@@ -74,15 +74,16 @@
     <p class="fictif" id="fictif" hidden><b>Exemple fictif.</b> Une personne et quatre offres inventées, mesurées par le même outil que les vraies.</p>
     <div class="card-head"><h2 id="t-resultat"></h2><p class="muted" id="phrase"></p></div>
     <ol class="offres-rang" id="liste"></ol>
-    <div class="communs" id="communs" hidden><h3>Ce qui manque dans plusieurs offres</h3><p class="muted">Si c'est vrai chez vous, une seule ligne ajoutée à votre CV compte plusieurs fois.</p><ul id="communs-liste"></ul></div>
+    <div class="communs" id="communs" hidden><h3>Ce que votre CV ne montre pas, dans plusieurs offres</h3><p class="muted">Si c'est vrai chez vous, une seule ligne ajoutée à votre CV compte plusieurs fois.</p><ul id="communs-liste"></ul></div>
     <div class="barre-btn"><button class="btn btn-primary" type="button" id="autre">Ajouter une offre</button><button class="btn btn-ghost" type="button" id="effacer">Tout effacer</button><button class="btn btn-primary" type="button" id="fermer" hidden>Comparer mes offres</button></div>
     <p class="small muted">Le pourcentage compare deux textes : votre CV et l'annonce. Ce n'est pas une chance d'embauche, et l'envie compte autant. Les offres et le CV s'effacent quand vous fermez l'onglet.</p>
   </section>
 
   <section class="seance-texte" aria-labelledby="t-lire">
     <h2 id="t-lire">Comment l'ordre est décidé</h2>
-    <details><summary>Bonne base, à renforcer, loin de votre CV</summary><p>« Bonne base » à partir de 65 % du profil couvert, « à renforcer » à partir de 40 %, « loin de votre CV » en dessous. Dans chaque groupe, le pourcentage le plus haut passe devant. À cinq points près, l'outil ne départage pas : choisissez l'offre qui vous plaît.</p></details>
-    <details><summary>Critère exigé absent</summary><p>Un diplôme, un permis ou un certificat que l'annonce dit indispensable, et que votre CV ne montre pas. L'offre passe derrière celles qui n'ont pas ce verrou. Si vous l'avez, écrivez-le : l'ordre change aussitôt.</p></details>
+    <details><summary>Bonne base, à renforcer, loin de votre CV</summary><p>« Bonne base » à partir de 65 % du profil couvert, « à renforcer » à partir de 40 %, « loin de votre CV » en dessous. Les offres sont rangées dans cet ordre, et dans chaque groupe le pourcentage le plus haut passe devant. À cinq points près, l'outil ne départage pas : choisissez l'offre qui vous plaît.</p></details>
+    <details><summary>À confirmer</summary><p>L'annonce exige un diplôme, un permis ou un certificat, et votre CV n'en parle pas. L'outil ne sait pas si vous l'avez : il vous pose la question. En attendant, l'offre passe après les bonnes bases. Elle reste devant les offres à renforcer si votre « oui » en faisait une bonne base. Elle affiche deux pourcentages : si vous ne l'avez pas, et si vous l'avez. Un critère seulement apprécié ne pose pas de question.</p></details>
+    <details><summary>Critère exigé non obtenu</summary><p>Vous avez répondu non, ou votre CV dit que ce titre manque ou qu'il est en cours. L'offre passe après les bonnes bases, les offres à renforcer et celles à confirmer. Sa mesure est plafonnée à 49 %. Vous pouvez changer votre réponse à tout moment : l'ordre suit.</p></details>
     <details><summary>Pourquoi pas envoyer le même CV partout ?</summary><p>Les offres ne demandent pas la même chose. Commencez par celle qui est en tête, ouvrez-la dans <a href="atelier.html">l'atelier</a>, et reprenez les lignes de votre CV avec ses mots, sans rien ajouter de faux.</p></details>
   </section>
 </div></main>
@@ -91,6 +92,6 @@
   <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html">Entraînement à l'entretien</a><a href="groupes.html" aria-current="page">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
   <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
 </div><div class="wrap"><p class="src">Votre CV et les offres restent dans cet onglet : rien n'est envoyé à JusteCV.</p></div></footer>
-<script type="module" src="comparer.js?v=1"></script>
+<script type="module" src="comparer.js?v=2"></script>
 </body>
 </html>

@@ -113,8 +113,9 @@ async function fiche(sec) {
   liste.innerHTML = `<p class="muted small offres-attente">Lecture des offres du moment…</p>`;
   const d = await chargerOffres(code);
   if (!d || !d.offres.length) {
-    liste.innerHTML = "";
-    etat.textContent = "Les annonces les plus récentes pour ce métier, triées par date, sur les grands sites d'emploi. Choisissez-en une, copiez son texte, et mesurez l'écart avec votre CV dans l'atelier.";
+    // Pas de flux : la fiche garde une suite utile, coller une annonce trouvée ailleurs.
+    liste.innerHTML = `<p class="coller-offre"><a class="btn btn-primary btn-sm" href="../atelier.html#offre">Coller une annonce</a></p>`;
+    etat.textContent = "Les annonces en direct ne sont pas disponibles pour le moment. Ces liens cherchent le métier sur les grands sites d'emploi : copiez le texte d'une annonce, puis collez-le dans l'atelier.";
     return;
   }
   etat.innerHTML = `<b>${nb(d.total || d.offres.length)} offre${(d.total || 0) > 1 ? "s" : ""} ouverte${(d.total || 0) > 1 ? "s" : ""}</b> en France sur France Travail. Les plus récentes ci-dessous : un clic les envoie dans l'atelier, face à votre CV.`;

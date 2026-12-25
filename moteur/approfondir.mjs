@@ -97,7 +97,7 @@ const minus = (t) => (/^\p{Lu}{2}/u.test(t) ? t : t.charAt(0).toLowerCase() + t.
 export function questions(profil, r) {
   const q = [], cs = r?.correspondances || [];
   for (const c of cs.filter((c) => c.statut !== "presente" && c.niveau === "obligatoire").slice(0, 2))
-    q.push({ q: `L'offre demande « ${c.texte} ». Comment y répondez-vous ?`, aide: "Préparez une réponse honnête : ce que vous avez d'approchant, et ce que vous faites pour combler l'écart." });
+    q.push({ q: `L'offre demande « ${c.texte} ». Comment y répondez-vous ?`, aide: "Si vous l'avez, dites-le avec un fait et une date. Sinon, préparez une réponse honnête : ce que vous avez d'approchant, et ce que vous faites pour combler l'écart." });
   for (const c of cs.filter((c) => c.statut === "presente" && c.categorie === "experience").slice(0, 1))
     q.push({ q: "Parlez-moi de votre expérience la plus proche de ce poste.", aide: c.preuve ? `Appuyez-vous sur cette ligne de votre CV : « ${c.preuve} ».` : "" });
   for (const c of cs.filter((c) => c.statut === "presente" && (c.categorie === "competence" || c.categorie === "outil")).slice(0, 2))

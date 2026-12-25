@@ -17,20 +17,25 @@
 .offres-rang h3 { margin: 0; font: 400 1.4rem/1.25 var(--display); overflow-wrap: anywhere; } .offres-rang h3 a { color: inherit; }
 .offre-ou { margin: .15rem 0 0; color: var(--muted); }
 .offre-score { justify-self: end; font: 400 2.2rem/1 var(--display); white-space: nowrap; }
+.offre-score[data-plage] { font-size: 1.7rem; line-height: 1.3; }
 .offre-corps { grid-column: 2 / -1; display: grid; gap: .55rem; margin-top: .5rem; } .offre-corps p { margin: 0; max-width: 46rem; }
 .verdict { display: inline-flex; align-items: center; gap: .55em; font-weight: 600; }
 .verdict::before { content: ""; flex: none; box-sizing: border-box; width: .8rem; height: .8rem; border: 2.5px solid var(--s-attente); border-radius: 50%; }
 .verdict[data-v="bonne"]::before { border-color: var(--s-present); background: var(--s-present); }
 .verdict[data-v="renforcer"]::before { border-color: var(--s-partie); background: linear-gradient(90deg, var(--s-partie) 50%, transparent 50%); }
+.verdict[data-v="confirmer"]::before { border-style: dashed; border-color: var(--fg); }
 .verdict[data-v="verrou"]::before { border-color: var(--s-absent); background: var(--s-absent); border-radius: 2px; }
 .verdict[data-v="loin"]::before { border-color: var(--s-absent); }
 .offre-barre { display: flex; gap: 2px; height: 10px; max-width: 34rem; }
 .offre-barre i { min-width: 4px; background: var(--s-attente); } .offre-barre i:first-child { border-radius: 4px 0 0 4px; } .offre-barre i:last-child { border-radius: 0 4px 4px 0; } .offre-barre i:only-child { border-radius: 4px; }
+.offre-barre [data-s="question"] { background: repeating-linear-gradient(135deg, var(--fg) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 1px var(--fg); }
 .offre-barre [data-s="presente"] { background: var(--s-present); } .offre-barre [data-s="partielle"] { background: var(--s-partie); } .offre-barre [data-s="absente"] { background: var(--s-absent); }
 .offre-compte { color: var(--muted); font-size: .92rem; }
 .offre-alerte { padding: .6rem .9rem; border-left: 3px solid var(--s-absent); background: var(--surface-2); }
 .offre-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin-top: .4rem; }
-.offre-actions .lien-geste, .communs button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 500 .95rem/1.2 var(--body); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+.question { display: grid; gap: .6rem; max-width: 46rem; padding: .9rem 1.1rem 1rem; border-left: 3px solid var(--fg); background: var(--surface-2); } .question .offre-actions { margin: 0; }
+.question label { font-size: .92rem; color: var(--muted); } .question input { box-sizing: border-box; width: 100%; min-height: 46px; padding: .5rem .8rem; border: 1px solid var(--s-attente); border-radius: 2px; background: var(--surface); color: var(--fg); font: 400 1rem/1.4 var(--body); }
+.offre-actions .lien-geste, .offre-reponse .lien-geste { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 500 .95rem/1.2 var(--body); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
 .offre-actions [role="status"] { flex: 1 1 100%; } .offre-actions [role="status"]:empty { display: none; }
 
 .communs { margin: 0 0 1.8rem; } .communs h3 { margin: 0 0 .2rem; font: 400 1.4rem/1.25 var(--display); } .communs > p { margin: 0 0 .8rem; }
@@ -42,7 +47,7 @@
 @media (max-width: 860px) { .comparer-saisie { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .offres-rang > li { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .9rem; padding: 1.3rem 0; } .rang { display: none; }
-  .offre-corps { grid-column: 1 / -1; } .offre-score { font-size: 1.9rem; }
+  .offre-corps { grid-column: 1 / -1; } .offre-score { font-size: 1.9rem; } .offre-score[data-plage] { font-size: 1.35rem; line-height: 1.4; }
   .offre-actions .btn { flex: 1 1 100%; justify-content: center; } .communs li { display: block; } .communs li b { display: block; }
 }
-@media print { .comparer-saisie, .offre-actions, .comparer-resultat .barre-btn, .seance-texte { display: none !important; } .offre-barre i, .verdict::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+@media print { .comparer-saisie, .offre-actions, .offre-reponse button, .comparer-resultat .barre-btn, .seance-texte { display: none !important; } .offre-barre i, .verdict::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

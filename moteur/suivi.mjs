@@ -36,6 +36,22 @@ export function ajouter(boite, c) {
   ecrire(boite, [n, ...l].slice(0, MAX)); return { id: n.id, deja: false };
 }
 
+export const CLE_VUES = "juste.suivi.offres";
+/** Deux copies de la même annonce, aux espaces et aux accents près. */
+export const empreinte = (t) => { let h = 5381; const p = pli(t); for (let i = 0; i < p.length; i++) h = ((h * 33) ^ p.charCodeAt(i)) >>> 0; return p.length.toString(36) + "x" + h.toString(36); };
+const vuesDans = (onglet) => { try { const v = JSON.parse(onglet.getItem(CLE_VUES) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+/** La ligne du suivi déjà créée pour cette annonce, ou null. `onglet` : sessionStorage. */
+export function suivie(boite, onglet, texte, c) {
+  const l = lire(boite), id = vuesDans(onglet)[empreinte(texte)], n = ranger(c);
+  return l.find((x) => x.id === id) || (n && l.find((x) => pareille(x, n))) || null;
+}
+/** Ajoute l'annonce une seule fois : la deuxième demande rend la même ligne, même si le pourcentage noté a changé. */
+export function ajouterOffre(boite, onglet, texte, c) {
+  const vu = suivie(boite, onglet, texte, c), r = vu ? { id: vu.id, deja: true } : ajouter(boite, c);
+  if (r) try { onglet.setItem(CLE_VUES, JSON.stringify({ ...vuesDans(onglet), [empreinte(texte)]: r.id })); } catch {}
+  return r;
+}
+
 /** Jours écoulés depuis le dernier geste : l'envoi, ou la relance si elle est plus récente. */
 export const attente = (c, maintenant = new Date()) => { const d = [c.date, c.relancee].filter(Boolean).sort().pop(); return d ? Math.max(0, Math.round((Date.parse(jour(maintenant) + "T12:00:00Z") - Date.parse(d + "T12:00:00Z")) / 864e5)) : null; };
 export const aRelancer = (c, maintenant) => c.statut === "relance" || (c.statut === "envoyee" && (attente(c, maintenant) ?? 0) > 10);
@@ -90,6 +106,11 @@ export function messages(c, { nom = "", contact = "" } = {}) {
 }
 /** Passages encore à compléter dans un message. */
 export const aCompleter = (t) => String(t || "").match(/\[[^\]\n]{3,}\]/g) || [];
+// Un trou qui est toute une phrase peut s'enlever ; « le [date] » non, et un message se signe.
+const PHRASE_A_TROU = /[ \t]?\[(?!Votre nom\])\p{Lu}[^\]\n]{2,}\]/gu;
+export const enleve = (t) => String(t || "").match(PHRASE_A_TROU) || [];
+/** Le même message sans ses phrases à trou ; ce qui est dans une phrase écrite reste à compléter. */
+export const sansTrous = (t) => String(t || "").replace(PHRASE_A_TROU, "").split("\n").map((l) => l.replace(/[ \t]+$/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 export const courriel = (objet, corps) => `mailto:?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(String(corps).replace(/\r?\n/g, "\r\n"))}`;
 
 /* ---------- rappel : un fichier .ics que l'agenda du téléphone ou de l'ordinateur sait ouvrir ---------- */

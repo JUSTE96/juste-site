@@ -84,7 +84,7 @@ const IMPLICITE = /\b(vous detenez|tu detiens|vous acceptez|tu acceptes|(\d+|deu
 // « souhaité mais pas obligatoire », « non exigé » : la négation retire le caractère obligatoire.
 const NEGATION = /\b(pas|non|sans etre|ni)\s+(forcement\s+|obligatoirement\s+)?(obligatoire|obligatoirement|oblige|exige|requis|indispensable|necessaire|imperati|demande)\w*/g;
 // « ADR non nécessaire », « un diplôme, on s'en fiche » : la phrase dit elle-même qu'elle ne demande rien.
-const SANS_EXIGENCE = /\b(pas|non|ni)\s+(forcement\s+)?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)|\bon s en (fiche|moque|fout)|peu importe|sans importance|pas grave|ne (te |vous )?(demande|demandons|demande ?t on) pas|\bje m en (fiche|moque|fous)|\bou pas\b|debutant\w* (sont |est )?(les |la |le )?(bienvenu|accepte)|pas besoin d|(n est|ne sont|sera) (pas )?(une condition|demande)/;
+const SANS_EXIGENCE = /\b(pas|non|ni)\s+(forcement\s+)?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)|\bon s en (fiche|moque|fout)|peu importe|sans importance|pas grave|ne (te |vous )?(demande|demandons|demande ?t on) pas|\bje m en (fiche|moque|fous)|\bou pas\b|\baucune? (permis|diplome|caces|certificat|habilitation|qualification)( [a-z0-9]+){0,2} (n est )?(demande|exige|requis|necessaire|obligatoire)|\bsans (permis|diplome|caces)( [a-e]\d?)? (accepte|bienvenu|possible)|debutant\w* (sont |est )?(les |la |le )?(bienvenu|accepte)|pas besoin d|(n est|ne sont|sera) (pas )?(une condition|demande)/;
 // « …, idéalement dans le textile » : la précision qui suit ne change pas le niveau de l'exigence principale.
 const PRECISION = /\s*[,;(]\s*(idealement|de preference|si possible|voire|notamment|en particulier)\b.*$/;
 // Ouverture de l'offre, pas une exigence : « débutant accepté », « pas de diplôme requis », « formation assurée ».
@@ -175,8 +175,11 @@ function splitReq(line) {
   return out;
 }
 
+// « Permis B : pas obligatoire », « CACES (non requis) » : un titre seul, aussitôt déclaré sans objet.
+const TITRE_LIBRE = /^(le |la |l |un |une )?(permis|diplome|caces|bafa|ssiap|sst|fimo|fco|habilitation|certificat)( (de|conduire|conduite|categorie|professionnel|r?\d{1,3}[a-z]?|[a-e]\d?|be|ce|pl|spl))* (est |sont |n est )?(pas|non) (forcement |obligatoirement )?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)\w*$/;
 /** Retire les formules d'ouverture ; null si la ligne n'exprime rien d'autre. */
 function sansOuverture(part) {
+  if (TITRE_LIBRE.test(fold(part).replace(/[^a-z0-9]+/g, " ").trim())) return null;
   if (SANS_EXIGENCE.test(fold(part).replace(/\([^)]*\)/g, " ")) && !ATOUT.test(fold(part).replace(NEGATION, " ")) && !SOUHAITEE.test(fold(part))) {
     const l = part.split(/\s*[,.;:]\s+/).filter((m) => !SANS_EXIGENCE.test(fold(m))); const utile = (m) => { const g = fold(m); return marqueur(g) || ATTENTE.test(g) || SAVOIR_ETRE.some(([, re]) => re.test(g)) || categorie(g) !== "competence"; };
     part = l.length && l.some(utile) && l.length < part.split(/\s*[,.;:]\s+/).length && !/^[\p{Lu}]*\s*$/u.test(l.join("")) && !/^(anglais|un diplome)/.test(fold(part)) ? l.join(", ") : ""; if (!part) return null;
@@ -507,10 +510,12 @@ function parMots(l, C, exact) {
 }
 
 const CAT_PERMIS = { am: "am", bsr: "am", a1: "a1", a2: "a2", a: "a", b: "b", be: "be", b96: "be", c1: "c1", c1e: "c1e", c: "c", ce: "ce", d1: "d1", d: "d", de: "de", pl: "c", spl: "ce", vl: "b", "poids lourd": "c", "poids lourds": "c" };
+// « Permis de conduire B », « permis (catégorie B) », « permis de conduire (B) » : la même chose que « permis B ».
+const permisSimple = (t) => t.replace(/\bpermis[\s(]+(?:de (?:conduire|conduite)[\s(]+)?(?:de )?(?:(?:la )?categorie\s+)?(?=(?:b96|c1e|d1e|a1|a2|be|c1|ce|d1|a|b|c|d)\b(?! (?:l|la|jour|partir)\b))/g, "permis ");
 /** Catégories de permis citées (« permis B, C et CE », « permis poids lourd »), avec « ou » si l'une suffit. */
 function permisCites(texte) {
   // « Permis B, c'est indispensable », « permis B à jour », « permis B d'au moins 3 ans » : ces lettres-là ne sont pas des catégories.
-  const t = texte.replace(/\bc (est|etait)\b/g, "  $1").replace(/\ba (jour|l|la|minima|defaut|ce|partir)\b/g, "  $1").replace(/\bd (ici|au|un|une|autres?)\b/g, "  $1").replace(/\bde (vehicule|conduire|conduite|plus|moins|travail|3|2)\b/g, "  $1");
+  const t = permisSimple(texte).replace(/\bc (est|etait)\b/g, "  $1").replace(/\ba (jour|l|la|minima|defaut|ce|partir)\b/g, "  $1").replace(/\bd (ici|au|un|une|autres?)\b/g, "  $1").replace(/\bde (vehicule|conduire|conduite|plus|moins|travail|3|2)\b/g, "  $1");
   const cats = new Set(); let ou = false;
   for (const m of t.matchAll(/\b(?:permis|bsr)\s*:?\s*((?:(?:poids lourds?|b96|c1e|d1e|bsr|am|a1|a2|be|c1|ce|d1|de|spl|pl|vl|a|b|c|d)\b(?:\s|,|\/|-|\+|&|\(?\b(?:19|20)\d\d\b\)?|\bet\b|\bou\b)*)+)/g)) {
     for (const c of m[1].match(/poids lourds?|\b(b96|c1e|d1e|bsr|am|a1|a2|be|c1|ce|d1|de|spl|pl|vl|a|b|c|d)\b/g) || []) cats.add(CAT_PERMIS[c] || c);
@@ -525,7 +530,7 @@ function parPermis(f, C) {
   const vu = f.replace(/\(?assurance\w* (du |de |des )?(vehicule|voiture|camion)s?\)?/g, "").replace(/vehicules? (leger|de (service|fonction|societe|l entreprise)|fourni\w*|mis a disposition)/g, "");
   const req = permisCites(f), vehicule = /\bvehicul\w*|\b(ta|votre|une) voiture\b|\bvoiture (perso|indispens|oblig|exig|necess|requise)/.test(vu);
   if (!req.cats.length && !vehicule) return null;
-  const cv = new Set(permisCites(C.tcv.replace(/\bpermis [a-e]{1,2}\d?\b[^\n,;.]{0,20}\b(en (cours|preparation)|code obtenu|prevu|a passer)\b/g, " ")).cats), enCoursCv = /\bpermis (b )?en (cours|preparation)\b/.test(C.tout);
+  const cv = new Set(permisCites(permisSimple(C.tcv).replace(/\bpermis [a-e]{1,2}\d?\b[^\n,;.]{0,20}\b(en (cours|preparation)|code obtenu|prevu|a passer)\b/g, " ")).cats), prepare = /\bpermis (?:([a-e]{1,2}\d?) )?en (?:cours(?! de valid)|preparation)\b/.exec(permisSimple(C.tout)), enCoursCv = !!prepare && (!prepare[1] || !req.cats.length || req.cats.includes(prepare[1]));
   // Un permis supérieur couvre le permis inférieur (CE comprend C, tout permis lourd suppose le B).
   const a = (c) => cv.has(c) || (c === "c" && cv.has("ce")) || (c === "c1" && (cv.has("c") || cv.has("ce"))) || (c === "b" && ["c", "ce", "c1", "d", "be"].some((x) => cv.has(x))) || (c === "am" && ["a", "a1", "a2", "b"].some((x) => cv.has(x)));
   const n = req.cats.filter(a).length, enCours = !n && enCoursCv && !/suspen|repass|annul/.test(C.tout);
@@ -827,6 +832,18 @@ function parOutils(f, C) {
   return { niv: suffit ? 2 : n ? 1 : 0, faible, termes: l.flatMap((o) => racinesDe(o)) };
 }
 
+// « Je n'ai pas le permis B », « pas de CACES », « sans diplôme d'État » : la personne le dit elle-même.
+const REFUS = /\b(pas (encore )?(de|d|le|la|l|mon|ma)|aucune?|sans|n ai pas|n ayant pas|non titulaire|a (re)?passer)\b/;
+/** Le CV dit-il que la personne n'a pas ce titre ? Seul un refus qui le nomme compte ; le silence n'en est pas un. */
+function dementi(e, cv) {
+  const f = fold(e.texte), cats = e.categorie === "permis" ? permisCites(f).cats : [], l = ideesDe(e.texte);
+  return cv.split(/\n|[.;,•|](?=\s)|\smais\s/).some((x) => {
+    const t = fold(x); if (!REFUS.test(t)) return false;
+    if (e.categorie === "permis") { if (!/\bpermis\b/.test(t)) return false; const c = permisCites(t).cats; return !c.length || !cats.length || c.some((y) => cats.includes(y)); }
+    return l.length > 0 && vues(l, enrichir(x)) / l.length >= 0.6;
+  });
+}
+
 /**
  * Compare le vrai CV au profil cible. Ne modifie rien, n'ajoute rien.
  * @returns {{correspondances, score, plan}}
@@ -890,10 +907,12 @@ export function ecart(profil, cvTexte) {
     // Un titre exigé (diplôme, permis) seulement « en cours » ne lève pas le critère éliminatoire.
     if (r.enCours && e.eliminatoire) r.niv = 0;
     const statut = ["absente", "partielle", "presente"][r.niv];
+    // Un critère exigé absent n'est pas forcément un critère que la personne n'a pas : le CV peut n'en rien dire.
+    const absence = !e.eliminatoire || r.niv ? undefined : r.enCours ? "encours" : /^Permis obtenu|suspendu/.test(r.note || "") ? "note" : dementi(e, cv) ? "nie" : "muet";
     const vecue = (l) => C.vecus.has(fold(l).trim()) || [...C.vecus].some((v) => v.length > 12 && fold(l).includes(v)), dit = (l) => r.re.some((re) => re.test(fold(l)));
     // Un indice tiré du parcours se montre dans le parcours : le métier visé en titre n'est pas une preuve.
     const ligne = statut === "absente" ? null : r.ligne ? abreger(r.ligne) : r.re ? abreger((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find(dit) || null) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat());
-    return { ...e, competence: e.texte, exigence: e.niveau, statut, note: r.note || (statut === "absente" && e.categorie === "condition" ? "Un CV ne le dit pas toujours : si c'est votre cas, dites-le dans votre candidature." : ""), preuve: ligne };
+    return { ...e, competence: e.texte, exigence: e.niveau, statut, ...(absence && { absence }), note: r.note || (statut === "absente" && e.categorie === "condition" ? "Un CV ne le dit pas toujours : si c'est votre cas, dites-le dans votre candidature." : ""), preuve: ligne };
   });
 
   // Une condition pratique que le CV ne dit pas (horaires, déplacements) reste à confirmer : elle ne fait pas baisser le score.

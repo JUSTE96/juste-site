@@ -69,6 +69,7 @@
       <h2 id="liste">Candidatures</h2>
       <div class="liste-tools"><select id="filtre" aria-label="Filtrer par statut"><option value="">Tous les statuts</option><option value="brouillon">À envoyer</option><option value="envoyee">Envoyées</option><option value="relance">À relancer</option><option value="entretien">Entretiens</option><option value="offre">Propositions</option><option value="refus">Refus</option></select><button type="button" class="btn btn-ghost btn-sm" id="export">Exporter en CSV</button><button type="button" class="btn btn-ghost btn-sm" id="importer">Importer</button><input type="file" id="fichier-csv" accept=".csv,text/csv" hidden><button type="button" class="btn btn-quiet btn-sm" id="wipe">Tout effacer</button></div>
     </div>
+    <p class="small retour-comparaison" id="retour" hidden><a id="vers-comparaison" href="comparer.html">Revenir à ma comparaison</a></p>
     <p id="annonce-liste" class="small annonce annonce-liste" role="status"></p>
     <div class="table-scroll"><table id="table"><thead><tr><th>Poste</th><th>Entreprise</th><th>Envoyée</th><th>Statut</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="empty" id="empty"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><p><strong>Aucune candidature pour l'instant.</strong><br>Ajoutez la première avec le formulaire ci-dessus.</p></div>
@@ -97,7 +98,7 @@
     <label class="full">Message <textarea id="m-corps" rows="12"></textarea></label>
   </div>
   <p class="small message-manques" id="m-manques" role="status"></p>
-  <div class="message-actions"><button class="btn btn-primary" type="button" id="m-copier">Copier le message</button><a class="btn btn-ghost" id="m-courriel" href="mailto:">Ouvrir dans ma messagerie</a><button class="btn btn-ghost" type="button" id="m-envoye">C'est envoyé, le noter</button></div>
+  <div class="message-actions"><button class="btn btn-primary" type="button" id="m-copier">Copier le message</button><a class="btn btn-ghost" id="m-courriel" href="mailto:">Ouvrir dans ma messagerie</a><button class="btn btn-ghost" type="button" id="m-vider" hidden>Enlever les passages non remplis</button><button class="btn btn-ghost" type="button" id="m-envoye">C'est envoyé, le noter</button></div>
   <p class="small muted" id="m-aide" role="status"></p>
   <div class="message-rappel"><label for="m-date">Me le rappeler le</label><input id="m-date" type="date"><button class="btn btn-ghost btn-sm" type="button" id="m-rappel">Ajouter à mon agenda</button><p class="small muted" id="m-rappel-aide" role="status"></p></div>
 </dialog>
@@ -107,7 +108,7 @@
   <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html">Entraînement à l'entretien</a><a href="groupes.html">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
   <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
 </div><div class="wrap"><p class="src">Vos candidatures et votre nom restent dans ce navigateur : rien n'est envoyé à JusteCV. Aucun message ne part tout seul.</p></div></footer>
-<script type="module" src="suivi.js?v=1"></script>
+<script type="module" src="suivi.js?v=2"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

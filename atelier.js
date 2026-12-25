@@ -2,7 +2,7 @@
 import { profilCible, ecart } from "./moteur/profil-cible.mjs";
 import { offerSignals } from "./moteur/offer-signals.mjs";
 import { lireFichierCv } from "./moteur/lire-fichier.mjs";
-import { ajouter } from "./moteur/suivi.mjs";
+import { ajouterOffre } from "./moteur/suivi.mjs?v=2";
 import { repereMetier, chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, estBase, comparer, lignePour, blancs, experiencesDuCv, insererDansCv, nomMetier, RUBRIQUE } from "./moteur/bases.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
@@ -12,12 +12,12 @@ import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/appr
 import { METIERS } from "./moteur/metiers.mjs";
 import { matchScore } from "./moteur/match-score.mjs";
 import { lireSeance, bilan } from "./moteur/partage.mjs";
-import { chargerOffres, ilya } from "./offres.js?v=2";
+import { chargerOffres, ilya } from "./offres.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const NIVEAU = { obligatoire: "Obligatoire", souhaitee: "Souhaitée", atout: "Atout" };
-const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent" };
+const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent du CV" };
 // Une condition pratique (horaires, déplacements) que le CV ne dit pas : à confirmer, et elle ne compte pas dans le score.
 const nomStatut = (c) => (c.horsScore ? "À confirmer" : STATUT[c.statut]), classeStatut = (c) => (c.horsScore ? "confirmer" : c.statut);
 const BOUTONS_CAS = `<span class="cas-choix"><button type="button" class="bouton-lien lien" data-cas>C'est mon cas : écrire la ligne</button><button type="button" class="bouton-lien lien" data-deja>C'est déjà dans mon CV</button></span>`;
@@ -209,6 +209,8 @@ async function prendreBase(m) {
   $("offre").value = texteBase(m, b); $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
   assembler($("assembler"));
 }
+/** Le champ de l'annonce, prêt à recevoir un collage : ce qui s'y trouve est sélectionné, jamais effacé. */
+function allerColler() { const c = $("offre"); c.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "center" }); c.focus({ preventScroll: true }); c.select(); }
 async function offresDuMetier() {
   const q = fold($("metier-direct").value), toute = $("offres-atelier"), m = chercherMetier(q);
   if (!m) { toute.innerHTML = q.length < 3 ? "" : `<p class="aide">Aucun métier trouvé. Essayez un mot plus courant, ou collez l'annonce.</p>`; return; }
@@ -218,7 +220,8 @@ async function offresDuMetier() {
   if (fold($("metier-direct").value) !== q) return;
   const recherche = encodeURIComponent(nomMetier(m));
   if (!d || !d.offres.length) {
-    boite.innerHTML = `<p class="aide">Cherchez une annonce récente, copiez son texte, puis collez-le ici : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
+    boite.innerHTML = `<p class="aide">Les annonces en direct ne sont pas disponibles pour le moment. Vous pouvez continuer sans elles : copiez une annonce trouvée ailleurs et collez-la ici.</p><p><button type="button" class="btn" id="coller-offre">Coller mon annonce</button></p><p class="aide">Pour en chercher une : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
+    $("coller-offre").addEventListener("click", allerColler);
     return;
   }
   boite.innerHTML = `<p class="aide">${d.total ? `${Number(d.total).toLocaleString("fr-FR")} offres ouvertes` : "Offres récentes"} · mises à jour ${esc(ilya(d.maj))}</p><ul class="offres-mini">${d.offres.slice(0, 6).map((o, i) =>
@@ -228,6 +231,7 @@ async function offresDuMetier() {
 let attenteMetier;
 $("metier-direct").addEventListener("input", () => { clearTimeout(attenteMetier); attenteMetier = setTimeout(offresDuMetier, 250); });
 (async () => {
+  if (location.hash === "#offre") { allerColler(); return; }
   const params = new URLSearchParams(location.search), p = params.get("offre"), voulu = params.get("metier");
   if (voulu) {
     history.replaceState(null, "", location.pathname + location.hash);
@@ -327,16 +331,18 @@ const cite = (t) => `« ${t} »`;
 function phraseDeTete(r) {
   const cs = r.correspondances, elim = cs.filter((c) => c.eliminatoire && c.statut === "absente");
   const oblig = cs.filter((c) => c.niveau === "obligatoire" && c.statut === "absente" && !c.horsScore).length;
-  if (elim.length === 1) return `Un critère éliminatoire manque : ${cite(elim[0].texte)}. C'est le premier point du plan.`;
-  if (elim.length > 1) return `${elim.length} critères éliminatoires manquent : ${elim.map((c) => cite(c.texte)).join(", ")}. Ce sont les premiers points du plan.`;
-  if (oblig) return `Il manque ${oblig} exigence${oblig > 1 ? "s" : ""} obligatoire${oblig > 1 ? "s" : ""}.`;
+  // Le silence du CV n'est pas une réponse : on demande, on ne dit pas que la personne ne l'a pas.
+  const muet = (c) => (c.absence || "muet") === "muet", muets = elim.filter(muet), dits = elim.filter((c) => !muet(c)), l = (x) => x.map((c) => cite(c.texte)).join(", ");
+  if (elim.length) return [dits.length ? `Votre CV dit que ce critère exigé n'est pas encore obtenu : ${l(dits)}.`.replace("ce critère exigé n'est pas encore obtenu", dits.length > 1 ? "ces critères exigés ne sont pas encore obtenus" : "ce critère exigé n'est pas encore obtenu") : "",
+    muets.length ? `${muets.length > 1 ? "Critères exigés à confirmer" : "Critère exigé à confirmer"} : ${l(muets)}. Votre CV n'en parle pas. Si vous l'avez, écrivez-le et mesurez à nouveau.` : ""].filter(Boolean).join(" ");
+  if (oblig) return oblig > 1 ? `${oblig} exigences obligatoires ne se lisent pas dans votre CV.` : "Une exigence obligatoire ne se lit pas dans votre CV.";
   if (!r.plan.length) return "Toutes les exigences sont visibles dans votre CV.";
   const aFaire = r.plan.filter((p) => !p.horsScore), n = aFaire.length;
   if (!n) return "Rien ne manque dans votre CV. Il reste une condition pratique à confirmer.".replace("une condition pratique", r.plan.length > 1 ? `${r.plan.length} conditions pratiques` : "une condition pratique");
   // Un éliminatoire seulement « en partie » : rien de rassurant, le seul décompte (il est le premier point du plan).
   if (cs.some((c) => c.eliminatoire && c.statut === "partielle")) return `${n} point${n > 1 ? "s" : ""} à travailler.`;
   const autres = aFaire.every((p) => p.niveau !== "obligatoire");
-  return `Aucune exigence obligatoire ne manque. ${n} point${n > 1 ? "s" : ""}${autres ? ` souhaité${n > 1 ? "s" : ""} ou atout${n > 1 ? "s" : ""}` : ""} à travailler.`;
+  return `Les exigences obligatoires se lisent dans votre CV. ${n} point${n > 1 ? "s" : ""}${autres ? ` souhaité${n > 1 ? "s" : ""} ou atout${n > 1 ? "s" : ""}` : ""} à travailler.`;
 }
 
 /* ---------- « c'est déjà dans mon CV » : la personne désigne la ligne que l'outil n'a pas reconnue ---------- */
@@ -388,7 +394,7 @@ function afficherEcart(r, avant = null) {
   const confirmer = r.correspondances.filter((c) => c.horsScore).length, ditsVus = r.correspondances.filter((c) => c.dit).length;
   $("e-jauge").style.width = s ? `${s.score}%` : "0";
   $("e-detail").innerHTML = `<strong class="detail-tete">${esc(phraseDeTete(r))}</strong> ` + (s
-    ? `${s.presentes} présente${s.presentes > 1 ? "s" : ""}, ${s.partielles} en partie, ${s.absentes} absente${s.absentes > 1 ? "s" : ""} sur ${s.total} exigences.${s.eliminatoires ? ` <b>Score plafonné à 49 %</b> : un critère éliminatoire manque.` : ""}${confirmer ? ` ${confirmer} condition${confirmer > 1 ? "s" : ""} pratique${confirmer > 1 ? "s" : ""} à confirmer, hors score.` : ""}${ditsVus ? ` ${ditsVus} compté${ditsVus > 1 ? "es" : "e"} présente${ditsVus > 1 ? "s" : ""} par vous.` : ""}`
+    ? `${s.presentes} présente${s.presentes > 1 ? "s" : ""}, ${s.partielles} en partie, ${s.absentes} absente${s.absentes > 1 ? "s" : ""} sur ${s.total} exigences.${s.eliminatoires ? ` <b>Score plafonné à 49 %</b> tant qu'un critère exigé ne se lit pas dans le CV.` : ""}${confirmer ? ` ${confirmer} condition${confirmer > 1 ? "s" : ""} pratique${confirmer > 1 ? "s" : ""} à confirmer, hors score.` : ""}${ditsVus ? ` ${ditsVus} compté${ditsVus > 1 ? "es" : "e"} présente${ditsVus > 1 ? "s" : ""} par vous.` : ""}`
     : "L'offre contient moins de trois exigences claires : le pourcentage ne serait pas fiable, voici seulement le détail.");
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
   $("e-jalons").innerHTML = r.correspondances.filter((c) => !c.horsScore).map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
@@ -397,7 +403,7 @@ function afficherEcart(r, avant = null) {
   r.gains = g;
   const gainDe = (p) => { const x = g.get(p.id); if (!x) return "";
     return x.gain > 0 ? `<span class="gain">+${x.gain} point${x.gain > 1 ? "s" : ""} si c'est vrai et écrit</span>`
-      : x.plafond ? `<span class="gain nul">Sans effet tant qu'un critère éliminatoire manque</span>` : ""; };
+      : x.plafond ? `<span class="gain nul">Sans effet tant qu'un critère exigé ne se lit pas dans le CV</span>` : ""; };
   $("e-plan").innerHTML = r.plan.length
     ? `<p class="plan-commun"><b>Déjà fait ?</b> ${esc(commune)}</p><ol class="plan">${r.plan.map((p, i) =>
         `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}<div class="cas" data-id="${esc(p.id)}">${BOUTONS_CAS}</div></li>`).join("")}</ol>`
@@ -645,8 +651,11 @@ $("au-suivi").addEventListener("click", () => {
   if (!dernier) return;
   if (fictifMesure || offreExemple()) { $("aide-actions").textContent = "C'est un exemple : seules vos vraies offres vont dans le suivi."; return; }
   if (estBase($("offre").value)) { $("aide-actions").textContent = "C'est une base métier, pas une annonce : collez une vraie offre pour la suivre."; return; }
-  const aFaire = dernier.plan.filter((p) => !p.horsScore).slice(0, 3).map((p) => p.texte.replace(/[\s.;]+$/, "")).join(" ; ");
-  let r = null; try { r = ajouter(localStorage, { poste: profil.intitule, notes: `${dernier.score ? `Profil couvert à ${dernier.score.score} %. ` : ""}${aFaire ? `À travailler : ${aFaire}` : ""}`.trim() }); } catch {}
+  const muets = new Set(dernier.correspondances.filter((c) => c.absence === "muet").map((c) => c.id)), liste = (l) => l.map((p) => p.texte.replace(/[\s.;]+$/, "")).join(" ; ");
+  const aConfirmer = liste(dernier.plan.filter((p) => muets.has(p.id))), aFaire = liste(dernier.plan.filter((p) => !p.horsScore && !muets.has(p.id)).slice(0, 3));
+  const notes = [dernier.score && `Profil couvert à ${dernier.score.score} %.`, aConfirmer && `À confirmer : ${aConfirmer}.`, aFaire && `À travailler : ${aFaire}.`].filter(Boolean).join(" ");
+  let onglet = null; try { onglet = sessionStorage; } catch {}
+  let r = null; try { r = ajouterOffre(localStorage, onglet, $("offre").value, { poste: profil.intitule, notes }); } catch {}
   $("aide-actions").innerHTML = r ? `${r.deja ? "Déjà dans votre suivi." : "Ajoutée au suivi, à envoyer. Il reste à écrire le nom de l'entreprise."} <a class="lien" href="suivi.html#c-${esc(r.id)}">Voir la ligne</a>` : "Impossible d'enregistrer : le stockage du navigateur est bloqué ou plein.";
 });
 function texteDuPlan() {

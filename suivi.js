@@ -1,5 +1,5 @@
 // JusteCV : suivi des candidatures. La liste est lue et écrite dans ce navigateur ; aucun message ne part tout seul.
-import { STATUTS, CLE_NOM, SANS_NOM, MAX, lire, ecrire, ranger, lienSur, jour, attente, aRelancer, messages, aCompleter, courriel, rappel, rappelPropose, enCsv, lireCsv, fusionner } from "./moteur/suivi.mjs";
+import { STATUTS, CLE_NOM, CLE_VUES, SANS_NOM, MAX, lire, ecrire, ranger, lienSur, jour, attente, aRelancer, messages, aCompleter, enleve, sansTrous, courriel, rappel, rappelPropose, enCsv, lireCsv, fusionner } from "./moteur/suivi.mjs?v=2";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -61,7 +61,7 @@ function montrer(id, cible) {
   (cible ? tr.querySelector(cible) || tr : tr).focus({ preventScroll: true });
   return true;
 }
-function finEdition() { editing = null; form.reset(); form.elements.date.value = jour(); $("submit").textContent = "Ajouter la candidature"; $("cancel").hidden = true; }
+function finEdition() { editing = null; form.reset(); form.elements.date.value = jour(); $("submit").textContent = "Ajouter la candidature"; $("cancel").hidden = true; garderOnglet(CLE_SAISIE, null); }
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const fd = new FormData(form), list = load(), c = Object.fromEntries(["poste", "entreprise", "lieu", "date", "statut", "lien", "notes"].map((k) => [k, (fd.get(k) || "").toString().trim()]));
@@ -98,7 +98,7 @@ rows.addEventListener("click", (e) => {
   if (b.dataset.act === "del") {
     if (confirm("Supprimer cette candidature ?")) {
       const sid = (tr.nextElementSibling || tr.previousElementSibling)?.dataset.id;
-      save(list.filter((x) => x.id !== id)); render(); oublier(id);
+      save(list.filter((x) => x.id !== id)); oublierMessage(id); render(); oublier(id);
       if (editing === id) finEdition();
       annoncer(`Candidature supprimée : ${nomme(c)}.`, null, annonceListe);
       const t = ligne(sid); (t ? t.querySelector('[data-act="edit"]') : $("filtre")).focus({ preventScroll: true });
@@ -147,23 +147,30 @@ $("fichier-csv").addEventListener("change", async (e) => {
   annoncer(r.ajoutees ? `${r.ajoutees} candidature${s(r.ajoutees)} importée${s(r.ajoutees)}.${deja}` : `Rien de nouveau dans ce fichier.${deja}`, null, annonceListe);
 });
 $("wipe").addEventListener("click", () => {
-  if (load().length && confirm("Effacer toutes les candidatures de ce navigateur ? Cette action est définitive.")) { save([]); try { localStorage.removeItem(CLE_NOM); } catch {} finEdition(); render(); oublier(); }
+  if (load().length && confirm("Effacer toutes les candidatures de ce navigateur ? Cette action est définitive.")) { save([]); try { localStorage.removeItem(CLE_NOM); } catch {} garderOnglet(CLE_MSG, null); garderOnglet(CLE_VUES, null); finEdition(); render(); oublier(); }
 });
 
 /* ---------- le message prêt ---------- */
 const boite = $("message"), M = { id: null, liste: [], touche: false };
+// Un message commencé survit à la fermeture de la fenêtre et à un aller-retour, le temps de l'onglet.
+const CLE_MSG = "juste.suivi.message", CLE_SAISIE = "juste.suivi.saisie";
+const lireOnglet = (k) => { try { const v = JSON.parse(sessionStorage.getItem(k) || "null"); return v && typeof v === "object" ? v : null; } catch { return null; } };
+const garderOnglet = (k, v) => { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch {} };
+const garderMessage = () => { if (M.id && M.touche) garderOnglet(CLE_MSG, { ...lireOnglet(CLE_MSG), [M.id]: { sorte: $("m-sorte").value, objet: $("m-objet").value, corps: $("m-corps").value, contact: $("m-contact").value } }); };
+const oublierMessage = (id) => { const l = lireOnglet(CLE_MSG); if (!l || !(id in l)) return; delete l[id]; garderOnglet(CLE_MSG, Object.keys(l).length ? l : null); };
 const laLigne = () => load().find((c) => c.id === M.id);
 const leMessage = () => M.liste.find((m) => m.id === $("m-sorte").value) || M.liste[0];
 function direManques() {
   const n = new Set(aCompleter($("m-objet").value + "\n" + $("m-corps").value)).size;
   $("m-manques").textContent = n ? `${n} passage${n > 1 ? "s" : ""} entre crochets à compléter avant d'envoyer.` : "Relisez une fois, puis envoyez.";
   $("m-manques").classList.toggle("reste", n > 0);
-  $("m-courriel").href = courriel($("m-objet").value, $("m-corps").value);
+  // Un message à trous ne s'ouvre pas dans la messagerie : le lien reste là, et dit ce qui manque.
+  $("m-courriel").href = n ? "#m-corps" : courriel($("m-objet").value, $("m-corps").value); $("m-vider").hidden = !enleve($("m-objet").value + "\n" + $("m-corps").value).length;
 }
 function ecrireMessage() {
   const c = laLigne(); if (!c) return;
   M.liste = messages(c, { nom: $("m-nom").value, contact: $("m-contact").value }); const m = leMessage();
-  $("m-objet").value = m.objet; $("m-corps").value = m.corps; M.touche = false; $("m-refaire").hidden = true;
+  $("m-objet").value = m.objet; $("m-corps").value = m.corps; M.touche = false; $("m-refaire").hidden = true; oublierMessage(M.id);
   $("m-envoye").hidden = !m.envoi; direManques();
 }
 function ouvrirMessage(c) {
@@ -172,26 +179,55 @@ function ouvrirMessage(c) {
   $("m-sorte").innerHTML = M.liste.map((m) => `<option value="${m.id}">${esc(m.nom)}</option>`).join(""); $("m-sorte-bloc").hidden = M.liste.length < 2; $("m-sorte-nom").hidden = M.liste.length > 1; $("m-sorte-nom").textContent = M.liste[0].nom;
   try { $("m-nom").value = localStorage.getItem(CLE_NOM) || ""; } catch {}
   $("m-contact").value = ""; $("m-aide").textContent = ""; $("m-date").min = jour(); $("m-date").value = rappelPropose(c); $("m-rappel-aide").textContent = "";
-  ecrireMessage(); boite.showModal(); boite.scrollTop = 0; $("m-corps").scrollTop = 0; $("m-titre").focus({ preventScroll: true });
+  const garde = lireOnglet(CLE_MSG)?.[c.id], repris = garde && M.liste.some((m) => m.id === garde.sorte) && [garde.objet, garde.corps].every((x) => typeof x === "string");
+  if (repris) {
+    $("m-sorte").value = garde.sorte; $("m-contact").value = String(garde.contact || ""); $("m-objet").value = garde.objet.slice(0, 200); $("m-corps").value = garde.corps.slice(0, 8000);
+    M.touche = true; $("m-refaire").hidden = false; $("m-envoye").hidden = !leMessage().envoi; direManques(); $("m-aide").textContent = "Votre texte commencé est repris.";
+  } else ecrireMessage();
+  boite.showModal(); boite.scrollTop = 0; $("m-corps").scrollTop = 0; $("m-titre").focus({ preventScroll: true });
 }
 $("m-sorte").addEventListener("change", ecrireMessage);
+const TROU = /\[[^\]\n]{3,}\]/;
+/** Rien ne part avec un passage à trous : on va au premier, sélectionné, prêt à être remplacé. */
+function resteUnTrou() {
+  for (const id of ["m-objet", "m-corps"]) {
+    const t = TROU.exec($(id).value); if (!t) continue;
+    const n = new Set(aCompleter($("m-objet").value + "\n" + $("m-corps").value)).size;
+    if (t[0] === "[Votre nom]") { $("m-nom").focus(); $("m-aide").textContent = "Pas encore : il manque votre nom, à écrire ici ou dans le message."; return true; }
+    $(id).focus(); $(id).setSelectionRange(t.index, t.index + t[0].length);
+    $("m-aide").textContent = `Pas encore : ${n > 1 ? `${n} passages restent` : "un passage reste"} entre crochets. ${n > 1 ? "Le premier est sélectionné" : "Il est sélectionné"} : écrivez à sa place${$("m-vider").hidden ? "" : ", ou enlevez ce qui n'est pas rempli"}.`;
+    return true;
+  }
+  return false;
+}
+$("m-vider").addEventListener("click", () => {
+  for (const id of ["m-objet", "m-corps"]) $(id).value = sansTrous($(id).value);
+  M.touche = true; garderMessage(); direManques(); $("m-aide").textContent = "Passages non remplis enlevés. Relisez avant d'envoyer."; $("m-corps").focus(); $("m-corps").setSelectionRange(0, 0);
+});
 // Un texte retouché à la main n'est jamais réécrit sans le demander.
 for (const id of ["m-nom", "m-contact"]) $(id).addEventListener("input", () => {
   if (id === "m-nom") try { if ($("m-nom").value.trim()) localStorage.setItem(CLE_NOM, $("m-nom").value.trim().slice(0, 80)); else localStorage.removeItem(CLE_NOM); } catch {}
   if (M.touche) $("m-refaire").hidden = false; else ecrireMessage();
 });
+// Dans un message déjà retouché, le nom prend sa place sans rien réécrire d'autre.
+$("m-nom").addEventListener("change", () => {
+  const nom = $("m-nom").value.trim(); if (!nom || !$("m-corps").value.includes("[Votre nom]")) return;
+  $("m-corps").value = $("m-corps").value.replaceAll("[Votre nom]", () => nom); if (!$("m-contact").value.trim()) $("m-refaire").hidden = true; direManques(); garderMessage(); $("m-aide").textContent = "Votre nom est dans le message.";
+});
 $("m-refaire").addEventListener("click", () => { ecrireMessage(); $("m-corps").focus(); });
-for (const id of ["m-objet", "m-corps"]) $(id).addEventListener("input", () => { M.touche = true; direManques(); });
+for (const id of ["m-objet", "m-corps"]) $(id).addEventListener("input", () => { M.touche = true; direManques(); garderMessage(); });
 $("m-copier").addEventListener("click", async () => {
+  if (resteUnTrou()) return;
   try { await navigator.clipboard.writeText($("m-corps").value); $("m-aide").textContent = "Message copié. L'objet se copie à part."; }
   catch { $("m-corps").select(); $("m-aide").textContent = "La copie n'a pas marché : le texte est sélectionné, copiez-le à la main."; }
 });
-$("m-courriel").addEventListener("click", () => { $("m-aide").textContent = "Si rien ne s'ouvre, votre appareil n'a pas de messagerie réglée : copiez le message."; });
+$("m-courriel").addEventListener("click", (e) => { if (resteUnTrou()) { e.preventDefault(); return; } $("m-aide").textContent = "Si rien ne s'ouvre, votre appareil n'a pas de messagerie réglée : copiez le message."; });
 $("m-envoye").addEventListener("click", () => {
   const list = load(), c = list.find((x) => x.id === M.id); if (!c) { boite.close(); return; }
   const premier = c.statut === "brouillon";
   if (premier || !c.date) c.date = jour(); else c.relancee = jour();
   c.statut = "envoyee"; if (!save(list)) return;
+  oublierMessage(c.id); M.touche = false;
   render(); boite.close();
   const dit = premier ? `Candidature notée comme envoyée aujourd'hui : ${nomme(c)}.` : `Relance notée aujourd'hui : ${nomme(c)}.`;
   apresStatut(c, '[data-act="message"]', dit); if (ligne(c.id)) annoncer(dit, null, annonceListe);
@@ -209,5 +245,23 @@ addEventListener("storage", (e) => { if (e.key === null || e.key.startsWith("jus
 
 form.elements.date.value = jour();
 render();
+// Une candidature commencée dans le formulaire se garde le temps de l'onglet.
+const LIBRES = ["poste", "entreprise", "lieu", "lien", "notes"];
+function garderSaisie() { const f = Object.fromEntries([...LIBRES, "date", "statut"].map((k) => [k, form.elements[k].value])); garderOnglet(CLE_SAISIE, editing || LIBRES.some((k) => f[k].trim()) ? { ...f, editing } : null); }
+let attenteSaisie; form.addEventListener("input", () => { clearTimeout(attenteSaisie); attenteSaisie = setTimeout(garderSaisie, 400); });
+addEventListener("pagehide", () => { garderSaisie(); if (boite.open) garderMessage(); });
+{
+  const f = lireOnglet(CLE_SAISIE);
+  if (f) {
+    for (const k of [...LIBRES, "date", "statut"]) if (typeof f[k] === "string" && (k !== "statut" || Object.hasOwn(STATUTS, f[k]))) form.elements[k].value = f[k];
+    if (f.editing && load().some((c) => c.id === f.editing)) { editing = f.editing; $("submit").textContent = "Enregistrer les modifications"; $("cancel").hidden = false; }
+    annoncer("Votre saisie commencée est reprise.");
+  }
+}
 // Arrivée depuis l'atelier ou le comparateur : « suivi.html#c-… » montre la ligne ajoutée.
 if (/^#c-[a-z0-9]+$/.test(location.hash)) { const id = location.hash.slice(3); history.replaceState(null, "", location.pathname); montrer(id); }
+// Une comparaison est ouverte dans cet onglet : on y revient en un geste, sur le classement.
+{
+  const n = lireOnglet("juste.comparer")?.offres?.length || 0;
+  if (n) { $("vers-comparaison").href = "comparer.html#resultat"; $("vers-comparaison").textContent = `Revenir à ma comparaison (${n} offre${n > 1 ? "s" : ""})`; $("retour").hidden = false; }
+}
