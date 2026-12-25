@@ -17,7 +17,7 @@
   <link rel="preload" href="../fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="shared/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="appli.min.css?v=8" />
-  <link rel="stylesheet" href="simple.css?v=3" />
+  <link rel="stylesheet" href="simple.css?v=4" />
   <script>try { if (sessionStorage.getItem("juste.passage") !== "1") document.documentElement.classList.add("direct"); } catch { document.documentElement.classList.add("direct"); }</script>
   <script src="../nuit.js?v=6"></script>
   <script src="config.js" defer></script>
@@ -227,6 +227,10 @@
         <p id="jobs-terms-help" class="muted small">Séparés par des virgules, trois au plus. Modifiez-les si besoin.</p>
         <label class="field"><span>Département ou code postal</span><input id="jobs-dep" aria-describedby="jobs-erreur" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="54 ou 54000 (vide : toute la France)" /></label>
         <p id="jobs-erreur" class="status" data-tone="error" role="alert" hidden></p>
+        <div id="jobs-corse" class="jobs-corse" role="group" aria-label="Votre département en Corse" tabindex="-1" hidden>
+          <button type="button" class="btn btn-ghost" data-dep="2A"><b>2A</b> Corse-du-Sud</button>
+          <button type="button" class="btn btn-ghost" data-dep="2B"><b>2B</b> Haute-Corse</button>
+        </div>
         <button class="btn btn-primary btn-block" type="submit" id="jobs-search">Chercher des offres</button>
         <p class="muted small">Seuls ces métiers et le département sont envoyés : ni votre CV, ni vos coordonnées. La recherche n'utilise pas votre quota d'analyses.</p>
       </form>
@@ -279,7 +283,7 @@
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="appli.min.mjs?v=12"></script>
+  <script type="module" src="appli.min.mjs?v=13"></script>
   <script src="studio.js?v=3"></script>
 </body>
 </html>

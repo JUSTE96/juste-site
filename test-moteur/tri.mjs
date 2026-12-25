@@ -41,9 +41,10 @@ ok('libellés structurés : même lecture que le texte libre', () => { for (cons
 ]) { const f = jobFit('SQL', { title: '', text: '', skills }); assert.deepEqual([f.score, f.common, f.missing, f.bonus], [score, common, missing, bonus], JSON.stringify(skills)); }
   assert.deepEqual(libellesDe(['SQL', 'VBA apprécié', { libelle: 'Excel', exigence: 'S' }]), ['SQL', 'VBA apprécié', 'Excel (souhaité)']); });
 /* ---------- la saisie de la recherche, contrôlée avant l'envoi ---------- */
-const { codeDepartement, metiersEcrits, METIERS_MAX } = await import('../app/shared/recherche.mjs');
+const { codeDepartement, corseAPreciser, metiersEcrits, METIERS_MAX } = await import('../app/shared/recherche.mjs');
 ok('départements reconnus', () => { for (const [s, c] of [['', ''], ['  ', ''], ['54', '54'], ['54000', '54'], ['54 000', '54'], ['1', '01'], ['01', '01'], ['95', '95'], ['2a', '2A'], ['2B', '2B'], ['20000', '2A'], ['20137', '2A'], ['20200', '2B'], ['20600', '2B'], ['971', '971'], ['97400', '974'], ['97600', '976'], ['98800', '988']]) assert.equal(codeDepartement(s), c, s); });
 ok('codes inconnus refusés', () => { for (const s of ['99', '00', '0', '20', '96', '97', '98', '970', '979', '540', '5400', '99000', '00000', '96000', '20500', '97000', 'abc', '2C', '54a', '-1', '5.4', '٥٤']) assert.equal(codeDepartement(s), null, s); });
+ok('Corse : 2A ou 2B demandé seulement quand on ne peut pas le savoir', () => { for (const s of ['20', ' 20 ', '20303', '20 500']) assert.equal(corseAPreciser(s), true, s); for (const s of ['2A', '2b', '20000', '20200', '2', '200', '2000', '99', '99000', '', '54']) assert.equal(corseAPreciser(s), false, s); });
 ok('101 départements', () => { const l = [...Array(1000).keys()].flatMap((i) => (i < 100 ? [String(i).padStart(2, '0')] : [String(i)])).concat('2A', '2B').filter((s) => codeDepartement(s) === s); assert.equal(l.filter((s) => !['975', '977', '978', '986', '987', '988'].includes(s)).length, 101); });
 ok('métiers : aucun retiré en silence', () => { assert.deepEqual(metiersEcrits(' vendeur, caissier ,, Vendeur,livreur '), ['vendeur', 'caissier', 'livreur']); assert.equal(metiersEcrits('vendeur, caissier, livreur, cuisinier').length, METIERS_MAX + 1); assert.deepEqual(metiersEcrits(' , '), []); });
 console.log(`${n} essais passés, ${ko} en échec`.replace(/^\d+/, n - ko)); process.exit(ko ? 1 : 0);

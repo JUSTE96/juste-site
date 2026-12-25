@@ -13,6 +13,9 @@ export function codeDepartement(saisie) {
   return CONNUS.has(code) ? code : null;
 }
 
+/** « 20 », ou un code postal en 20 dont le département ne se déduit pas : c'est la Corse, à la personne de dire laquelle. */
+export const corseAPreciser = (saisie) => codeDepartement(saisie) === null && /^20(\d{3})?$/.test(String(saisie).replace(/\s+/g, ""));
+
 export const METIERS_MAX = 3;
 /** Les métiers écrits, sans doublon. Aucun n'est retiré en silence : c'est à l'écran de dire qu'il y en a trop. */
 export function metiersEcrits(saisie) {

@@ -60,6 +60,13 @@ html[data-nuit] :is(body, #s_) .judge.is-ok .j-verdict { color: #7fd6b0 !importa
 /* recherche : le message d'une saisie refusée est contre son champ */
 :is(body, #s_) .jobs-form input[aria-invalid="true"] { border-color: var(--rose); }
 
+/* Corse : 2A ou 2B, à toucher */
+.jobs-corse { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jobs-corse[hidden] { display: none; }
+.jobs-corse:focus { outline: none; }
+:is(body, #s_) .jobs-corse .btn { display: grid; gap: 4px; justify-items: center; padding: 10px 6px; letter-spacing: .04em; text-transform: none; font-size: .86rem; }
+.jobs-corse b { font-size: 1.05rem; }
+
 /* téléphone : la marque à gauche. Au centre, le bouton de nuit la recouvrait, et « 2 restantes » s'écrivait en blanc sur clair */
 :is(header.top, #s_) .quota-pill { color: var(--s-doux); border: 1px solid var(--s-fil); background: none; }
 @media (max-width: 560px) { :is(header.top, #s_) .brand { position: static; translate: none; } }

@@ -10,7 +10,7 @@ import { juryHtml, buildQuestions, questionsHtml, collectAnswers, answersAsCvTex
 import { countPlaceholders } from "./shared/jury-rules.mjs";
 import { renderReferentiel } from "./shared/referentiel-view.mjs";
 import { cvSearchTerms, libellesDe, rankOffers } from "./shared/job-fit.mjs";
-import { codeDepartement, metiersEcrits, METIERS_MAX } from "./shared/recherche.mjs";
+import { codeDepartement, corseAPreciser, metiersEcrits, METIERS_MAX } from "./shared/recherche.mjs";
 import { offerSignals, offerSignalsHtml } from "./shared/offer-signals.mjs";
 
 const SETTINGS = window.LARPEUR_APP || {};
@@ -271,14 +271,22 @@ function setJobsMode(mode) {
   corriger(); $("jobs-list").innerHTML = ""; $("jobs-status").textContent = ""; $("jobs-more").hidden = true;
   if (arrivee) relireListe();
 }
-/** Saisie refusée : rien ne part, la liste déjà affichée reste. Le message se place sous le champ à corriger, qui prend le curseur. */
-function refuser(id, message) {
+/** Saisie refusée : rien ne part, la liste déjà affichée reste. Le message se place sous le champ à corriger, qui prend le curseur ; ou le groupe de boutons `choix`, s'il y en a un. */
+function refuser(id, message, choix) {
   corriger();
   const champ = $(id), dit = $("jobs-erreur");
   champ.closest("label").after(dit); dit.textContent = message; dit.hidden = false;
-  champ.setAttribute("aria-invalid", "true"); champ.focus();
+  champ.setAttribute("aria-invalid", "true");
+  if (choix) choix.hidden = false;
+  (choix || champ).focus();
 }
-function corriger() { $("jobs-erreur").hidden = true; for (const c of $("jobs-form").querySelectorAll("[aria-invalid]")) c.removeAttribute("aria-invalid"); }
+// Le pavé numérique d'un téléphone n'a ni A ni B : 2A et 2B se choisissent.
+$("jobs-corse").addEventListener("click", (event) => {
+  const b = event.target.closest("[data-dep]"); if (!b) return;
+  $("jobs-dep").value = b.dataset.dep; garderSaisie(); corriger();
+  $("jobs-search").focus(); $("jobs-search").click();   // la recherche était déjà demandée : elle repart avec ce choix
+});
+function corriger() { $("jobs-erreur").hidden = $("jobs-corse").hidden = true; for (const c of $("jobs-form").querySelectorAll("[aria-invalid]")) c.removeAttribute("aria-invalid"); }
 
 /* La liste reçue reste dans l'onglet (jamais sur le serveur) : ouvrir une autre page puis revenir ne relance pas la recherche. */
 const LISTE_HEURES = 6;
@@ -353,7 +361,8 @@ $("jobs-form").addEventListener("submit", async (event) => {
   const terms = metiersEcrits($("jobs-terms").value), dep = codeDepartement($("jobs-dep").value);
   if (!terms.length) return refuser("jobs-terms", jobs.mode === "cv" ? "Indiquez au moins un métier." : "Indiquez le métier que vous visez.");
   if (terms.length > METIERS_MAX) return refuser("jobs-terms", `Trois métiers au plus par recherche, et vous en avez écrit ${terms.length}. Gardez les trois qui comptent le plus.`);
-  if (dep === null) return refuser("jobs-dep", `« ${$("jobs-dep").value.trim()} » ne correspond à aucun département. Écrivez un numéro (54), un code postal (54000), ou laissez vide pour toute la France.${/^\s*20\s*$/.test($("jobs-dep").value) ? " En Corse : 2A, 2B ou votre code postal." : ""}`);
+  if (corseAPreciser($("jobs-dep").value)) return refuser("jobs-dep", "La Corse compte deux départements. Choisissez le vôtre.", $("jobs-corse"));
+  if (dep === null) return refuser("jobs-dep", `« ${$("jobs-dep").value.trim()} » ne correspond à aucun département. Écrivez un numéro (54), un code postal (54000), ou laissez vide pour toute la France.`);
   const rev = ++jobs.rev;
   corriger();
   garderSaisie();
