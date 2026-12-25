@@ -5,17 +5,37 @@
 const BASE = document.documentElement.dataset.offres || "https://raw.githubusercontent.com/JUSTE96/juste-site/offres-direct/offres/";
 const cache = new Map();
 
-// Tant que les offres ne sont pas publiées (branche absente), une seule tentative par demi-heure et par onglet.
-const ABSENT = "juste.offres.absent";
-const absentes = () => { try { return Date.now() - Number(sessionStorage.getItem(ABSENT) || 0) < 18e5; } catch { return false; } };
+// Un 404 ne dit pas s'il manque un métier ou toute la publication. index.json, publié avec chaque série, tranche :
+// absent lui aussi, rien n'est publié et aucun métier n'est redemandé ; présent, seul le métier absent attend.
+// Chaque constat vaut une demi-heure dans l'onglet. Une panne ou un doute ne retient rien contre les autres métiers.
+const CONSTATS = "juste.offres.absent", DUREE = 18e5;   // { K1306: date, publie: date, rien: date }
+let memoire = {};                                       // si le navigateur refuse le stockage
+const constats = () => { try { const v = JSON.parse(sessionStorage.getItem(CONSTATS)); return v && typeof v === "object" ? v : {}; } catch { return memoire; } };
+const recent = (quoi) => { const age = Date.now() - constats()[quoi]; return age >= 0 && age < DUREE; };
+function noter(quoi) {
+  memoire = { ...constats(), [quoi]: Date.now() };
+  if (quoi === "publie") delete memoire.rien;
+  try { sessionStorage.setItem(CONSTATS, JSON.stringify(memoire)); } catch {}
+}
+let liste = null;                                       // l'appel à index.json en cours, partagé
+async function noterAbsence(code) {
+  noter(code);
+  if (recent("publie")) return;
+  liste ??= fetch(BASE + "index.json", { cache: "no-cache" }).then((r) => r.status, () => 0).finally(() => { liste = null; });
+  const statut = await liste;
+  if (statut === 200) noter("publie");
+  else if (statut === 404 && !recent("publie")) noter("rien");
+}
 
 export function chargerOffres(code) {
-  if (!/^[A-N]\d{4}$/.test(code || "") || absentes()) return Promise.resolve(null);
+  if (!/^[A-N]\d{4}$/.test(code || "")) return Promise.resolve(null);
   if (!cache.has(code)) {
+    if (recent(code) || recent("rien")) return Promise.resolve(null);
     cache.set(code, fetch(BASE + code + ".json", { cache: "no-cache" })
-      .then((r) => { if (r.status === 404) { try { sessionStorage.setItem(ABSENT, String(Date.now())); } catch {} } return r.ok ? r.json() : null; })
+      .then((r) => { if (r.status === 404) noterAbsence(code); else if (r.ok) noter("publie"); return r.ok ? r.json() : null; })
       .then(nettoyer)
-      .catch(() => null));
+      .catch(() => null)
+      .then((d) => { if (!d) cache.delete(code); return d; }));   // un échec n'est pas gardé : seul le constat ci-dessus fait attendre
   }
   return cache.get(code);
 }
