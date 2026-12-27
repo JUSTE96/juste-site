@@ -56,13 +56,28 @@ scene('Atelier : repris, à jour, zéro, indisponible', async (x) => {
   x.S.pub = P.limite[1]; await x.p.reload(); await x.p.waitForTimeout(250); t = await x.metier('K1306'); x.ok(/pas disponibles pour le moment/.test(t) && /Coller mon annonce/.test(t), 'indisponible : dit autrement', t);
 });
 
+for (const [nom, casser] of Object.entries({
+  '503': (S) => { S.statut.K1306 = 503; }, 'coupure': (S) => { S.statut.K1306 = 'coupure'; },
+  'JSON illisible': (S) => { S.pub = { ...S.pub, 'K1306.json': JSON.stringify(S.pub['K1306.json']).slice(0, 300) }; },
+  'fichier d\'Acheteur': (S) => { S.pub = { ...S.pub, 'K1306.json': S.pub['M1101.json'] }; },
+  'zéro offre sur 9': (S) => { S.pub = { ...S.pub, 'K1306.json': { ...S.pub['K1306.json'], total: 9, offres: [] } }; },
+  'deux offres sur 9': (S) => { S.pub = { ...S.pub, 'K1306.json': { ...S.pub['K1306.json'], total: 9 } }; },
+})) scene(`Atelier jamais rechargé · ${nom}, puis fichier valide`, async (x) => {
+  x.S.pub = P.echecK[0]; casser(x.S); await x.p.goto('https://justecv.fr/atelier.html'); await x.p.waitForTimeout(250); await x.p.evaluate(() => { window.memePage = true; });
+  let t = await x.metier('K1306'); x.ok(/pas disponibles pour le moment/.test(t) && !/Offre fictive/.test(t), 'K1306 : indisponible, aucune offre d\'un autre métier', t);
+  t = await x.metier('M1101'); x.ok(/^3 offres ouvertes/.test(t), 'M1101 : visible', t);
+  x.S.pub = P.echecK[0]; delete x.S.statut.K1306; const n = x.S.appels.length; t = await x.metier('K1306');
+  x.ok(/^2 offres ouvertes/.test(t), 'K1306 choisi à nouveau : les offres arrivent', t); await x.metier('K1306'); x.ok(x.S.appels.length === n + 1 && await x.p.evaluate(() => window.memePage), 'un seul nouvel appel, sans rechargement', x.S.appels.join(' + '));
+});
+ordres('Fichier d\'Acheteur reçu pour K1306', async (x) => { x.S.pub = { ...P.echecK[0], 'K1306.json': P.echecK[0]['M1101.json'] }; const v = await deux(x); x.ok(!v.K1306.lots && /pas disponibles/.test(v.K1306.etat), 'K1306 ne montre pas les offres d\'Acheteur', v.K1306.lots || v.K1306.etat); x.ok(v.M1101.lots === 'A1 A2 A3', 'M1101 visible', v.M1101.lots); });
+
 async function jouer(nav, L, [nom, f]) {
   const sortie = [`\n# ${nom}`], bilan = { ko: 0, sortie }, ok = (c, m, d = '') => { sortie.push(`${c ? 'ok ' : 'KO '} ${m} | ${String(d).replace(/\s+/g, ' ').slice(0, 170)}`); if (!c) bilan.ko++; };
   const c = await nav.newContext({ viewport: { width: L, height: 900 }, isMobile: L < 500, hasTouch: L < 500, serviceWorkers: 'block', locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
   const S = { pub: {}, statut: {}, appels: [], dehors: 0, erreurs: [] };
   await c.route('**/*', async (r) => {
     const u = new URL(r.request().url()), f = path.basename(u.pathname);
-    if (u.hostname === 'raw.githubusercontent.com') { const q = f.replace('.json', ''), v = S.pub[f]; S.appels.push(q); const statut = S.statut[q] || (v ? 200 : 404); return r.fulfill({ status: statut, headers: { 'access-control-allow-origin': '*' }, contentType: 'text/plain', body: statut === 200 ? JSON.stringify(v) : String(statut) }); }
+    if (u.hostname === 'raw.githubusercontent.com') { const q = f.replace('.json', ''), v = S.pub[f]; S.appels.push(q); const statut = S.statut[q] || (v ? 200 : 404); if (statut === 'coupure') return r.abort(); return r.fulfill({ status: statut, headers: { 'access-control-allow-origin': '*' }, contentType: 'text/plain', body: statut !== 200 ? String(statut) : typeof v === 'string' ? v : JSON.stringify(v) }); }
     if (u.origin !== 'https://justecv.fr') { S.dehors++; return r.abort(); }
     const d = path.join(SITE, decodeURIComponent(u.pathname)); return existsSync(d) ? r.fulfill({ body: readFileSync(d), contentType: TYPES[d.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' });
   });

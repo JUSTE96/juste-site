@@ -32,16 +32,26 @@ async function noterAbsence(code) {
   else if (statut === 404 && !recent("publie")) noter("rien");
 }
 
+/** Le fichier est-il celui du métier demandé, et entier ? Sinon c'est une panne : rien n'est montré ni gardé, l'appel suivant redemande.
+    Un lot entier compte 24 offres, ou toutes s'il y en a moins ; `ecartees` dit combien d'annonces inexploitables la collecte a laissées. */
+const LOT = 24;
+const conforme = (d, code) => (d?.code === code && Array.isArray(d.offres) && Number.isInteger(d.total) && d.offres.length <= d.total
+  && d.offres.length + ent(d.ecartees) >= Math.min(d.total, LOT) ? d : null);
+
 export function chargerOffres(code) {
   if (!/^[A-N]\d{4}$/.test(code || "")) return Promise.resolve(null);
-  if (!cache.has(code)) {
-    if (recent(code) || recent("rien")) return Promise.resolve(null);
-    cache.set(code, fetch(BASE + code + ".json", { cache: "no-cache" })
-      .then((r) => { if (r.status === 404) noterAbsence(code); else if (r.ok) noter("publie"); return r.ok ? r.json() : null; })
-      .then(nettoyer).then(fraiche)
-      .catch(() => null)
-      .then((d) => { if (!d) cache.delete(code); return d; }));   // un échec n'est pas gardé : seul le constat ci-dessus fait attendre
-  }
+  const gardee = cache.get(code);                       // en cours ou réussie : partagée par tous les appels de la page
+  if (gardee) return gardee.then((d) => {
+    if (!d || fraiche(d)) return d;
+    if (cache.get(code) === gardee) cache.delete(code); // page restée ouverte : la liste gardée a passé la limite
+    return chargerOffres(code);
+  });
+  if (recent(code) || recent("rien")) return Promise.resolve(null);
+  cache.set(code, fetch(BASE + code + ".json", { cache: "no-cache" })
+    .then((r) => { if (r.status === 404) noterAbsence(code); else if (r.ok) noter("publie"); return r.ok ? r.json() : null; })
+    .then((d) => nettoyer(conforme(d, code))).then(fraiche)
+    .catch(() => null)
+    .then((d) => { if (!d) cache.delete(code); return d; }));   // un échec n'est pas gardé : seul le constat ci-dessus fait attendre
   return cache.get(code);
 }
 

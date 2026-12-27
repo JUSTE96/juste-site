@@ -24,9 +24,9 @@ const premiere = (b) => { const r = b.passage({ K1306: ['A', 2], M1101: ['A', 3]
 essai('première collecte : les deux métiers sont publiés', (b) => { const p = premiere(b); assert.equal(lots(p, 'K1306'), 'A1 A2'); assert.equal(lots(p, 'M1101'), 'A1 A2 A3'); });
 essai('première collecte : index et fichiers cohérents', (b) => { const p = premiere(b); coherente(p); assert.equal(etat(p, 'K1306'), 'a-jour'); });
 
-const PANNES = [503, 429, 400, 'coupure', 'muet', 'html', 'tronqué', 'sans liste', 'total sans offre', 'offres vides'];
+const PANNES = [503, 429, 400, 'coupure', 'muet', 'html', 'tronqué', 'sans liste', 'total sans offre', 'offres vides', ['T', 3, 9], ['T', 10, 2345]];
 for (const [touche, autre, avant] of [['K1306', 'M1101', 'A1 A2'], ['M1101', 'K1306', 'A1 A2 A3']]) for (const panne of PANNES)
-  essai(`deuxième collecte : ${touche} en échec (${panne}), ${autre} se met à jour`, (b) => {
+  essai(`deuxième collecte : ${touche} en échec (${Array.isArray(panne) ? `${panne[1]} offres reçues sur ${panne[2]}` : panne}), ${autre} se met à jour`, (b) => {
     const p1 = premiere(b), r = b.passage({ [touche]: panne, [autre]: ['B', 1] }, apres(6)); assert.ok(r.publie, r.journal); const p2 = b.publication();
     assert.equal(lots(p2, touche), avant, `${touche} a perdu sa dernière version valide`);
     assert.deepEqual(p2[touche + '.json'], p1[touche + '.json'], 'version gardée à l\'identique, avec sa vraie date');
@@ -50,7 +50,9 @@ essai('même limite dans la collecte et sur le site', () => { const h = (f, r) =
 essai('zéro offre confirmé (204) remplace l\'ancienne liste', (b) => { premiere(b); b.passage({ K1306: 204, M1101: ['B', 1] }, apres(6)); const p = b.publication(); assert.equal(lots(p, 'K1306'), 'zéro'); assert.equal(p['K1306.json'].total, 0); assert.equal(etat(p, 'K1306'), 'a-jour'); coherente(p); });
 essai('collecte indisponible sans version précédente : aucun faux zéro', (b) => { b.passage({ K1306: 'sans liste', M1101: ['A', 1] }, T1); const p = b.publication(); assert.equal(lots(p, 'K1306'), 'absent'); assert.equal(etat(p, 'K1306'), 'indisponible'); coherente(p); });
 essai('zéro confirmé, puis panne : zéro gardé avec sa date', (b) => { b.passage({ K1306: 204, M1101: ['A', 1] }, T1); b.passage({ K1306: 503, M1101: ['B', 1] }, apres(6)); const p = b.publication(); assert.equal(lots(p, 'K1306'), 'zéro'); assert.equal(heure(p, 'K1306'), T1.slice(0, 13)); assert.equal(etat(p, 'K1306'), 'repris'); });
-essai('une offre abîmée ne fait pas perdre les bonnes', (b) => { premiere(b); b.passage({ K1306: 'une abîmée', M1101: ['B', 1] }, apres(6)); const p = b.publication(); assert.equal(lots(p, 'K1306'), 'B1'); assert.equal(etat(p, 'K1306'), 'a-jour'); });
+essai('une offre abîmée ne fait pas perdre les bonnes', (b) => { premiere(b); b.passage({ K1306: 'une abîmée', M1101: ['B', 1] }, apres(6)); const p = b.publication(); assert.equal(lots(p, 'K1306'), 'B1'); assert.equal(etat(p, 'K1306'), 'a-jour'); assert.equal(p['K1306.json'].ecartees, 2, 'annonces écartées déclarées'); assert.equal(p['M1101.json'].ecartees, undefined); });
+essai('grand métier : 24 offres gardées sur 2345', (b) => { b.passage({ K1306: ['A', 150, 2345], M1101: ['A', 1] }, T1); const p = b.publication(); assert.equal(p['K1306.json'].offres.length, 24); assert.equal(p['K1306.json'].total, 2345); assert.equal(etat(p, 'K1306'), 'a-jour'); });
+essai('même taille de lot dans la collecte et sur le site', () => { const v = (f, r) => Number(readFileSync(path.join(RACINE, f), 'utf8').match(r)?.[1]); assert.equal(v('offres.js', /const LOT = (\d+)/), v('outils/offres-direct.mjs', /const GARDEES = (\d+)/)); });
 essai('tout échoue : rien n\'est publié, la dernière publication reste', (b) => { premiere(b); const e = b.empreinte(), r = b.passage({ K1306: 503, M1101: 'coupure' }, apres(6)); assert.equal(r.publie, false); assert.equal(b.empreinte(), e); });
 essai('identifiants refusés : rien n\'est publié', (b) => { premiere(b); const e = b.empreinte(); const r = b.passage({ jeton: 401 }, apres(6)); assert.ok(r.echec); assert.equal(b.empreinte(), e); });
 essai('identifiants absents : arrêt sans erreur, rien n\'est publié', (b) => { const r = b.passage({}, T1, { environnement: { FT_CLIENT_ID: '', FT_CLIENT_SECRET: '' } }); assert.equal(r.echec, ''); assert.equal(r.publie, false); assert.equal(b.publication(), null); });

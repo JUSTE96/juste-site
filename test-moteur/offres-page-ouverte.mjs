@@ -1,0 +1,33 @@
+// Offres dans une page déjà ouverte : node test-moteur/offres-page-ouverte.mjs [dossier du site]   (code 1 si un essai échoue)
+// Une seule instance d'offres.js par essai, jamais rechargée. Réseau simulé, données factices.
+import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const R = path.resolve(process.argv[2] || path.join(path.dirname(new URL(import.meta.url).pathname), '..')); let t = Date.now(), suite, appels, boite; Date.now = () => t;
+globalThis.document = { documentElement: { dataset: { offres: 'https://exemple.invalid/' } }, querySelectorAll: () => [] };
+globalThis.sessionStorage = { getItem: (k) => boite.get(k) ?? null, setItem: (k, v) => boite.set(k, String(v)) };
+const heure = (h) => new Date(t - h * 36e5).toISOString();
+const lot = (code, n, total = n, h = 1) => ({ code, nom: 'x', maj: heure(h), total, offres: Array.from({ length: n }, (_, i) => ({ id: code + i, titre: 'Fictive ' + i })), marche: null });
+globalThis.fetch = async (url) => { const q = url.split('/').pop().replace('.json', ''); appels.push(q); const l = suite[q]; const r = q === 'index' ? { index: 1 } : Array.isArray(l) ? (l.length > 1 ? l.shift() : l[0]) : l;
+  await new Promise((z) => setImmediate(z)); if (r === 'coupure') throw new TypeError('fetch failed'); if (typeof r === 'number') return { status: r, ok: false, json: async () => { throw Error('corps'); } };
+  if (r === 'illisible') return { status: 200, ok: true, json: async () => JSON.parse('{"code":"K1306","offres":[{"id"') }; return { status: 200, ok: true, json: async () => r }; };
+let n = 0, ok = 0; const dire = (c, m, d) => { console.log(c ? 'ok ' : 'KO ', m, '|', d); return c; };
+const bon = () => lot('K1306', 2); const v = (d) => (d ? `${d.offres.length} offre(s) ${d.code}` : 'null');
+const essai = async (nom, s, f) => { suite = s; appels = []; boite = new Map(); const { chargerOffres } = await import(pathToFileURL(path.join(R, 'offres.js')) + '?i=' + ++n); const [c, d] = await f(chargerOffres); await new Promise((z) => setTimeout(z, 5)); if (dire(c(), nom, `${d()} ; appels : ${appels.join(' ')}`)) ok++; };
+const puisBon = (nom, panne) => essai(nom, { K1306: [panne, bon()] }, async (g) => { const a = await g('K1306'), b = await g('K1306'); return [() => a === null && b?.offres.length === 2 && appels.length === 2, () => `${v(a)} puis ${v(b)}`]; });
+await puisBon('1. 503, puis réponse valide', 503);
+await puisBon('2. coupure, puis réponse valide', 'coupure');
+await puisBon('3. JSON illisible, puis réponse valide', 'illisible');
+await puisBon('4. fichier de M1101 reçu pour K1306, puis le bon', lot('M1101', 3));
+await puisBon('5. zéro offre avec total 9, puis le bon', lot('K1306', 0, 9));
+await essai('6. deux appels simultanés, puis un troisième : une requête', { K1306: [bon()] }, async (g) => { const [a, b] = await Promise.all([g('K1306'), g('K1306')]), c = await g('K1306'); return [() => [a, b, c].every((d) => d?.offres.length === 2) && appels.length === 1, () => [a, b, c].map(v).join(' / ')]; });
+await essai('7. 404 : rien, et pas de nouvelle requête pour ce code', { K1306: [404, bon()] }, async (g) => { const a = await g('K1306'); await new Promise((z) => setTimeout(z, 5)); const b = await g('K1306'); return [() => a === null && b === null && appels.filter((x) => x === 'K1306').length === 1, () => `${v(a)} puis ${v(b)}`]; });
+console.log(`    ${ok} sur 7 pour les cas de la revue ; cas ajoutés :`);
+await puisBon('8. trois offres sur neuf annoncées, puis le bon', lot('K1306', 3, 9));
+await puisBon('9. deux offres pour un total de 1, puis le bon', lot('K1306', 2, 1));
+await essai('10. panne partagée par deux appels simultanés, puis un seul nouvel appel', { K1306: [503, bon()] }, async (g) => { const [a, b] = await Promise.all([g('K1306'), g('K1306')]); const [c, d] = await Promise.all([g('K1306'), g('K1306')]); return [() => a === null && b === null && c?.offres.length === 2 && d?.offres.length === 2 && appels.length === 2, () => [a, b, c, d].map(v).join(' / ')]; });
+await essai('11. page ouverte : la limite de 72 h passe, un seul nouvel appel', { K1306: [lot('K1306', 2, 2, 71), lot('K1306', 1, 1, -1)] }, async (g) => { const a = await g('K1306'); t += 2 * 36e5; const [b, c] = await Promise.all([g('K1306'), g('K1306')]); return [() => a?.offres.length === 2 && b?.offres.length === 1 && c?.offres.length === 1 && appels.length === 2, () => [a, b, c].map(v).join(' / ')]; });
+await essai('12. page ouverte : limite passée et rien de neuf, la liste n\'est plus rendue', { K1306: [lot('K1306', 2, 2, 71)] }, async (g) => { const a = await g('K1306'); t += 2 * 36e5; const b = await g('K1306'); return [() => a?.offres.length === 2 && b === null, () => `${v(a)} puis ${v(b)}`]; });
+await essai('13. zéro offre confirmé : rendu, et gardé', { K1306: [lot('K1306', 0)] }, async (g) => { const a = await g('K1306'); await g('K1306'); return [() => a?.offres.length === 0 && appels.length === 1, () => v(a)]; });
+await essai('14. grand métier : 24 offres sur 2345', { K1306: [lot('K1306', 24, 2345)] }, async (g) => { const a = await g('K1306'); return [() => a?.offres.length === 24, () => v(a)]; });
+await puisBon('15. annonces écartées par la collecte et déclarées : le lot reste entier, mais pas s\'il en manque d\'autres', { ...lot('K1306', 1, 9), ecartees: 2 });
+await essai('16. une offre et deux écartées sur trois : acceptée', { K1306: [{ ...lot('K1306', 1, 3), ecartees: 2 }] }, async (g) => { const a = await g('K1306'); return [() => a?.offres.length === 1, () => v(a)]; });
+console.log(`\n${ok} essais passés, ${n - ok} en échec`); process.exit(ok === n ? 0 : 1);

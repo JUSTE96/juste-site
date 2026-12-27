@@ -146,6 +146,7 @@ function defaut(f, code, limite = FRAICHEUR_H) {
   if (age > limite * 36e5) return `relevé du ${f.maj}, plus de ${limite} h`;
   if (!Array.isArray(f.offres) || f.offres.length > GARDEES || f.offres.some((o) => !o?.id || !o.titre)) return "liste d'offres invalide";
   if (!Number.isInteger(f.total) || f.total < f.offres.length || (f.total > 0) !== (f.offres.length > 0)) return "le total ne va pas avec la liste";
+  if (f.offres.length + (f.ecartees || 0) < Math.min(f.total, GARDEES)) return `liste tronquée, ${f.offres.length} offres sur ${f.total}`;
   return f.marche && typeof f.marche === "object" ? "" : "mesures absentes";
 }
 
@@ -153,7 +154,8 @@ async function relever(m, cle) {
   const { resultats, total } = await chercher(m.code, cle);
   const bons = resultats.filter((o) => o?.id && o.intitule);     // une annonce abîmée ne fait pas perdre les autres
   const tri = [...bons].sort((a, b) => String(b.dateCreation).localeCompare(String(a.dateCreation)));
-  const fiche = { code: m.code, nom: m.nom, maj: new Date().toISOString(), total, offres: tri.slice(0, GARDEES).map(offre), marche: marche(bons) };
+  const ecartees = resultats.length - bons.length;
+  const fiche = { code: m.code, nom: m.nom, maj: new Date().toISOString(), total, ...(ecartees && { ecartees }), offres: tri.slice(0, GARDEES).map(offre), marche: marche(bons) };
   const d = defaut(fiche, m.code);
   if (d) throw new Error(d);
   return fiche;
