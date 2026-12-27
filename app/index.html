@@ -43,9 +43,10 @@
       <div id="setup-pending" class="banner" hidden></div>
       <div class="hero">
         <h1 id="setup-title">Ajoutez votre CV une fois.</h1>
-        <p>Ensuite, depuis une offre Indeed, un geste suffit : <b>Partager</b>, puis <b>Analyser avec JusteCV</b>.</p>
+        <p id="setup-geste">Ensuite, depuis une offre Indeed, un geste suffit : <b>Partager</b>, puis <b>Analyser avec JusteCV</b>.</p>
       </div>
 
+      <div id="setup-choix" class="banner" hidden><p id="setup-choix-texte" style="overflow-wrap:anywhere"></p><button id="setup-garder" type="button" class="btn btn-ghost btn-block" style="margin-top:12px"></button></div>
       <section class="card">
         <div class="card-head"><span class="step" data-step="cv">1</span><div><h2>Votre CV</h2><p class="sub">PDF, Word ou texte. Il reste enregistré sur cet appareil.</p></div></div>
         <label class="drop" id="drop">
@@ -283,7 +284,7 @@
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="appli.min.mjs?v=13"></script>
+  <script type="module" src="appli.min.mjs?v=14"></script>
   <script src="studio.js?v=3"></script>
 </body>
 </html>

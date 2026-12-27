@@ -224,7 +224,12 @@ $("liste").addEventListener("click", (e) => {
   // L'atelier n'a qu'un brouillon : on ne remplace jamais un texte personnel sans le demander.
   const d = lireOnglet(ATELIER) || {}, autreOffre = d.offre?.trim() && !estExemple(d.offre, "offre") && !offres.some((x) => x.texte === d.offre.trim()), autreCv = d.cv?.trim() && !estExemple(d.cv, "cv") && d.cv.trim() !== cv.trim();
   if ((autreOffre || autreCv) && !confirm(`L'atelier contient déjà ${autreOffre && autreCv ? "une autre offre et un autre CV" : autreOffre ? "une autre offre" : "un autre CV"}. Remplacer par ceux d'ici ?`)) return;
-  try { sessionStorage.setItem(ATELIER, JSON.stringify({ offre: o.texte, cv: cv.slice(0, 30000), annonce: { cle: empreinte(o.texte), entreprise: o.entreprise, lien: o.lien } })); } catch { dit.textContent = "Impossible d'ouvrir l'atelier : le stockage du navigateur est bloqué."; return; }
+  // On relit avant de partir : une écriture refusée ou ignorée laisserait un ancien CV dans l'atelier. Un emoji n'est jamais coupé en deux.
+  const fin = cv.length > 30000 && /[\ud800-\udbff]/.test(cv[29999]) ? 29999 : 30000;
+  const remis = JSON.stringify({ offre: o.texte, cv: cv.slice(0, fin), annonce: { cle: empreinte(o.texte), entreprise: o.entreprise, lien: o.lien } });
+  try { sessionStorage.setItem(ATELIER, remis); } catch {}
+  let la = null; try { la = sessionStorage.getItem(ATELIER); } catch {}
+  if (la !== remis) { dit.textContent = "L'atelier n'est pas ouvert : ce navigateur a refusé de lui transmettre votre CV. Il est toujours ici. Réessayez, ou collez-le vous-même dans l'atelier."; return; }
   location.href = "atelier.html?suite=1";
 });
 

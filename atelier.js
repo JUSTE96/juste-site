@@ -647,13 +647,14 @@ function choisirRetrait(boite, dit = "Votre CV a changé depuis cet ajout. Rien 
 $("complet").addEventListener("click", (e) => {
   const texte = $("offre").value.trim(), cv = $("cv").value.trim(), el = $("complet");
   const job = { v: 1, title: offreChangee() ? profilCible(texte).intitule : profil?.intitule || "", company: "", location: "", url: "", host: "", text: couper(texte) };
-  const cible = "app/#job=" + encodeURIComponent(JSON.stringify(job));
-  const partir = (ev) => { $("aide-complet").textContent = ""; if (window.justePassage) window.justePassage(cible, ev, el); else location.href = cible; };
+  const lien = "app/#job=" + encodeURIComponent(JSON.stringify(job));
+  // « coller » : l'analyse attend ce CV au lieu de partir avec un autre, enregistré là-bas lors d'une visite précédente.
+  const partir = (ev, cible = lien) => { $("aide-complet").textContent = ""; if (window.justePassage) window.justePassage(cible, ev, el); else location.href = cible; };
   if (ecrire(VERS_ANALYSE, couper(cv, 12000))) { partir(e); return; }
   // Le CV n'est pas passé. Un ancien CV resté là partirait à sa place : on l'efface, et on ne continue que s'il n'y en a plus.
   const vide = effacer(VERS_ANALYSE);
   proposer($("aide-complet"), `Rien n'est parti : ce navigateur a refusé de transmettre votre CV à l'analyse.${vide ? "" : " Une version plus ancienne y est encore : fermez cet onglet et recommencez si le refus persiste."}`,
-    [["Réessayer", () => { el.focus({ preventScroll: true }); el.click(); }], ...(vide ? [["Continuer et coller mon CV là-bas", partir]] : [])], true);
+    [["Réessayer", () => { el.focus({ preventScroll: true }); el.click(); }], ...(vide ? [["Continuer et coller mon CV là-bas", (ev) => partir(ev, lien.replace("#", "?coller=1#"))]] : [])], true);
 });
 
 /* ---------- l'offre face à la base du métier : ce qu'elle confirme, ce qu'elle ajoute, ce qu'elle ne dit pas ---------- */
@@ -744,9 +745,9 @@ try {
     if (b.offre && remettre("offre", b.offre)) $("aide-offre").textContent = `Votre brouillon a été retrouvé.${b.coupe ? " Il dépassait 30 000 caractères : vérifiez la fin du texte." : ""}`;
     if (b.cv) { remettre("cv", b.cv); cvFictif = resteExemple($("cv").value); if (b.coupe && !b.offre) $("aide-cv").textContent = "Votre brouillon dépassait 30 000 caractères : vérifiez la fin du texte."; }
   }
-  // CV collé sur l'accueil : on le dit dès l'arrivée, avec de quoi le retirer.
-  if (b?.source === "accueil" && b.cv) {
-    $("note-accueil-texte").textContent = "Votre CV collé sur l'accueil est déjà en place à l'étape 3." + (b.offre ? "" : " Il ne manque que l'offre.");
+  // Un CV est déjà là (retour d'une autre page, rechargement) : on le dit dès l'arrivée, avec de quoi le retirer.
+  if (b?.cv?.trim() && !cvFictif) {
+    $("note-accueil-texte").textContent = "Votre CV est déjà en place à l'étape 3, gardé dans cet onglet." + (b.offre ? "" : " Il ne manque que l'offre.");
     $("note-accueil").hidden = false;
   }
 } catch {}
@@ -779,6 +780,8 @@ function majExemple() {
   // Le quota de l'analyse complète ne se dépense pas sur une personne fictive.
   $("complet").disabled = cvFictif; $("complet-exemple").hidden = !cvFictif;
   $("e-fictif").hidden = !(dernier && fictifMesure);
+  // « Votre CV est en place » ne reste pas affiché sur un champ vidé ou un CV d'exemple.
+  if ((!cv || cvFictif) && !$("retirer-cv").hidden && !$("retirer-cv").dataset.essai) $("note-accueil").hidden = true;
 }
 ["offre", "cv"].forEach((id) => $(id).addEventListener("input", majExemple));
 $("cv-exemple").addEventListener("click", () => {

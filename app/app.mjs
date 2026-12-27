@@ -11,6 +11,7 @@ import { countPlaceholders } from "./shared/jury-rules.mjs";
 import { renderReferentiel } from "./shared/referentiel-view.mjs";
 import { cvSearchTerms, libellesDe, rankOffers } from "./shared/job-fit.mjs";
 import { codeDepartement, corseAPreciser, metiersEcrits, METIERS_MAX } from "./shared/recherche.mjs";
+import { nomDuCv, memeNom, coordonneesDuCv } from "./identite.mjs";
 import { offerSignals, offerSignalsHtml } from "./shared/offer-signals.mjs";
 
 const SETTINGS = window.LARPEUR_APP || {};
@@ -34,7 +35,8 @@ const session = {
   del(key) { try { sessionStorage.removeItem("larpeur." + key); } catch {} }
 };
 
-const state = { profile: store.get("profile"), creds: store.get("creds"), me: null, result: null, job: null, analyzing: false, cvPending: false, matchFound: new Set() };
+// `profile` : le CV enregistré ici. `auteur` : le CV dont vient le résultat affiché, même si l'autre a changé depuis.
+const state = { profile: store.get("profile"), auteur: null, creds: store.get("creds"), me: null, result: null, job: null, analyzing: false, cvPending: false, matchFound: new Set() };
 
 /* ---------- vues ---------- */
 function show(name) {
@@ -109,6 +111,41 @@ function renderQuota() {
 }
 
 /* ---------- profil ---------- */
+const auteur = () => state.auteur || state.profile || {};
+/** Le texte tel qu'il part : sans le nom, même quand la personne n'a pas rempli ses coordonnées. Un nom seulement deviné est retiré en
+    entier, jamais mot à mot : pris à tort, un titre de poste n'efface pas ses mots partout dans le CV. */
+function masquer(texte, p) {
+  const nom = p.name?.trim() ? "" : nomDuCv(p.cv);
+  if (!nom) return pseudonymize(texte, p);
+  // « Nom : … », « Prénom : … » : la personne l'a écrit elle-même, chaque partie est retirée partout.
+  if (/^\s*(?:pr[ée])?nom[^:\n]{0,20}:/imu.test(p.cv)) return pseudonymize(texte, { ...p, name: nom });
+  return pseudonymize(texte.replace(new RegExp(nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"), "giu"), "[retiré]"), p);
+}
+const serre = (t) => String(t || "").replace(/\s+/g, " ").trim();
+/** Le CV confié par l'atelier, s'il attend encore une décision : celui déjà enregistré ici n'en demande pas. */
+function cvRecu() {
+  const recu = session.get("cvDraft"), cv = typeof recu === "string" ? recu.trim().slice(0, 12000) : "";
+  if (cv && serre(cv) !== serre(state.profile?.cv)) return cv;
+  session.del("cvDraft"); return "";
+}
+// L'offre qui attend un CV : aussi en mémoire, au cas où le navigateur refuse de la garder.
+let enAttente = null, offreRefusee = null;
+const attendue = () => enAttente || session.get("pendingJob");
+const mettreEnAttente = (job) => { enAttente = job; session.set("pendingJob", job); };
+/** Le CV est choisi : l'offre qui l'attendait part, sinon retour à l'accueil. */
+function poursuivre(mot) {
+  const job = attendue(); enAttente = null; session.del("pendingJob"); session.del("cvDraft");
+  if (job) return runAnalysis(job);
+  goHome(); if (offreRefusee) { direOffreRefusee(offreRefusee); offreRefusee = null; } if (mot) toast(mot);
+}
+/** Le profil change : un ancien résultat garde le CV dont il vient, avec les coordonnées à jour s'il s'agit de la même personne. */
+function suivreProfil(avant, apres) {
+  const suivi = (a) => (serre(a.cv) === serre(apres.cv) || memeNom(a.name, apres.name) ? { ...apres, cv: a.cv } : a);
+  if (state.auteur) state.auteur = suivi(state.auteur);
+  if (state.prete) state.prete.auteur = suivi(state.prete.auteur);
+  const last = store.get("last"), de = last?.auteur || avant;
+  if (last?.result && de?.cv) store.set("last", { ...last, auteur: suivi(de) });
+}
 function profileReady(profile = state.profile) {
   return !!profile?.cv && profile.cv.trim().length >= 80 && !reviewCv(profile.cv).incomplete;
 }
@@ -133,18 +170,34 @@ function updateQuality() {
 ["cv", "name", "city", "email", "phone"].forEach((id) => $(id).addEventListener("input", updateQuality));
 
 function openSetup() {
-  const p = state.profile || {};
+  const garde = state.profile || {}, recu = cvRecu(), pending = attendue(), choix = !!recu && profileReady();
+  // Un CV au nom de quelqu'un d'autre n'hérite pas des coordonnées enregistrées : elles servent à masquer l'identité avant l'envoi.
+  const lu = coordonneesDuCv(recu), autre = !!recu && !!lu.name && !memeNom(lu.name, garde.name);
+  const p = !recu ? garde : autre ? { ...lu, cv: recu } : { ...garde, cv: recu };
   for (const id of ["name", "city", "email", "phone", "cv"]) $(id).value = p[id] || "";
-  const brouillon = session.get("cvDraft"); if (brouillon && !p.cv) $("cv").value = String(brouillon).slice(0, 12000);
-  const pending = session.get("pendingJob");
+  $("setup-choix").hidden = !choix; $("setup-geste").hidden = choix;
+  if (choix) {
+    // Deux versions du CV d'une même personne commencent pareil : on montre alors une ligne qui les distingue.
+    const lignes = (t) => t.split("\n").map(serre).filter(Boolean), cite = (t) => `«\u00a0${esc(t.length > 60 ? t.slice(0, 60).trim() + "…" : t)}\u00a0»`;
+    const ligne = (a, b) => { const la = lignes(b), seules = lignes(a).filter((l) => !la.includes(l)), n = seules.length, tete = `${cite(lignes(a)[0])}, ${a.trim().length.toLocaleString("fr-FR")} caractères`;
+      return lignes(a)[0] !== la[0] || !n ? tete : `${tete}, dont ${n} ligne${n > 1 ? "s" : ""} que l'autre n'a pas${n > 1 ? ", comme " : ", "}${cite(seules[0])}`; };
+    $("setup-choix-texte").innerHTML = `<b>Le CV venu de l'atelier n'est pas celui enregistré ici.</b> Rien n'est encore parti.<br><b>Atelier\u00a0:</b> ${ligne(recu, garde.cv)}. Affiché plus bas, il remplacera l'autre si vous l'analysez.<br><b>Enregistré ici\u00a0:</b> ${ligne(garde.cv, recu)}.`;
+    $("setup-garder").textContent = pending ? "Analyser le CV enregistré ici" : "Garder le CV enregistré ici";
+  }
   $("setup-pending").hidden = !pending;
-  if (pending) $("setup-pending").innerHTML = `<b>Offre reçue :</b> ${esc(pending.title || "offre d'emploi")}. Ajoutez votre CV, l'analyse démarre juste après.`;
-  $("setup-title").textContent = profileReady() ? "Votre CV" : "Ajoutez votre CV une fois.";
-  $("save").textContent = pending ? "Enregistrer et analyser l'offre" : profileReady() ? "Enregistrer les modifications" : "Enregistrer mon CV";
-  $("setup-status").textContent = "";
-  updateQuality();
+  if (pending) $("setup-pending").innerHTML = `<b>Offre reçue :</b> ${esc(pending.title || "offre d'emploi")}. ${choix ? "Choisissez le CV à lui comparer." : profileReady() ? "Vérifiez votre CV, l'analyse démarre juste après." : "Ajoutez votre CV, l'analyse démarre juste après."}`;
+  $("setup-title").textContent = choix ? "Quel CV analyser ?" : profileReady() ? "Votre CV" : "Ajoutez votre CV une fois.";
+  $("save").textContent = choix ? (pending ? "Analyser le CV de l'atelier" : "Enregistrer le CV de l'atelier") : pending ? "Enregistrer et analyser l'offre" : profileReady() ? "Enregistrer les modifications" : "Enregistrer mon CV";
+  $("setup-status").textContent = choix && lu.name && autre ? `Coordonnées reprises du CV affiché, au nom de ${lu.name}. Vérifiez-les.` : ""; $("setup-status").dataset.tone = "";
+  proposerNom(); updateQuality();
   show("setup");
 }
+/** Le nom en tête du CV remplit le champ resté vide : c'est lui qu'on masque avant l'envoi. Vidé à la main, il n'est plus proposé. */
+let nomVide = false;
+$("name").addEventListener("input", () => { nomVide = !$("name").value.trim(); });
+function proposerNom() { if (!$("name").value.trim() && !nomVide) $("name").value = nomDuCv($("cv").value); }
+$("cv").addEventListener("change", () => { proposerNom(); updateQuality(); });
+$("setup-garder").addEventListener("click", () => poursuivre("Votre CV enregistré n'a pas changé"));
 
 let pdfjs = null;
 // pdf.js utilise Promise.withResolvers (Safari 17.4) et Promise.try (Safari 18.2).
@@ -202,7 +255,7 @@ $("file").addEventListener("change", async () => {
   try {
     const text = (await readFile(file)).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
     if (text.length < 80) throw new Error("Le texte récupéré est trop court. Collez le texte à la main.");
-    $("cv").value = text; updateQuality();
+    $("cv").value = text; proposerNom(); updateQuality();
     $("setup-status").textContent = "CV lu. Vérifiez le texte, puis enregistrez."; $("setup-status").dataset.tone = "ok";
   } catch (e) {
     $("setup-status").textContent = e.message || "Impossible de lire ce fichier."; $("setup-status").dataset.tone = "error";
@@ -216,10 +269,8 @@ $("save").addEventListener("click", () => {
   const review = reviewCv(profile.cv);
   if (review.incomplete) { $("setup-status").textContent = review.message; $("setup-status").dataset.tone = "error"; return; }
   if (!store.set("profile", profile)) { $("setup-status").textContent = "Impossible d'enregistrer sur cet appareil (navigation privée ?)."; $("setup-status").dataset.tone = "error"; return; }
-  state.profile = profile;
-  const pending = session.get("pendingJob");
-  if (pending) { session.del("pendingJob"); runAnalysis(pending); }
-  else { goHome(); toast("CV enregistré"); }
+  const avant = state.profile; state.profile = profile; suivreProfil(avant, profile);
+  poursuivre("CV enregistré");
 });
 
 /* ---------- accueil ---------- */
@@ -240,7 +291,7 @@ $("last-result").addEventListener("click", () => {
   if (state.prete) { poserResultat(state.prete); return show("result"); }
   if (state.cvPending && state.result) return show("result");
   const last = store.get("last"); if (!last?.result) return;
-  state.result = last.result; state.job = last.job;
+  state.result = last.result; state.job = last.job; state.auteur = last.auteur || state.profile; state.cle = state.job ? empreinte(state.job, masquer(auteur().cv, auteur())) : null;
   renderResult(state.result, state.job); show("result");
   if (!state.result.cv_adapte) setCvPending(false, "Il n'avait pas été terminé. Relancez l'analyse de cette offre.");
   if (!state.result.jury && !state.result.juryState) { state.result.juryState = "missing"; renderJury(state.result); }
@@ -418,8 +469,8 @@ function dejaNoter(cle, result, job) {
 const memeOffre = (a, b) => ["title", "company", "url", "text"].every((k) => (a?.[k] || "") === (b?.[k] || ""));
 const nomOffre = (job) => [job.title, job.company].filter(Boolean).join(", ");
 /** Le résultat prend place à l'écran ; ce que le serveur prépare encore (CV, jury) arrive ensuite. */
-function poserResultat({ data, job, cle, pendingCv }) {
-  state.prete = null; state.result = data; state.job = job; state.cle = cle;
+function poserResultat({ data, job, cle, pendingCv, auteur: de }) {
+  state.prete = null; state.result = data; state.job = job; state.cle = cle; state.auteur = de;
   renderResult(data, job);
   if (pendingCv) { loadAdaptedCv(pendingCv, data); if (!data.jury) loadJury(pendingCv, data); loadSecond(pendingCv, data); }
 }
@@ -433,9 +484,9 @@ async function runAnalysis(job, liste = false) {
     if (memeOffre(job, state.enCours)) return entrer("loading");
     return toast(`Une analyse est déjà en cours : ${nomOffre(state.enCours)}. Attendez sa réponse pour lancer la suivante.`, 5000);
   }
-  if (!profileReady()) { if (!job.juryOnly) session.set("pendingJob", job); return openSetup(); }
+  if (!profileReady()) { if (!job.juryOnly) mettreEnAttente(job); return openSetup(); }
   // Arrivée pendant que vous étiez ailleurs, ou CV encore en préparation : on rouvre ce résultat, sans rappeler le serveur.
-  const cv = pseudonymize(state.profile.cv, state.profile), cle = empreinte(job, cv);
+  const de = state.profile, cv = masquer(de.cv, de), cle = empreinte(job, cv);
   if (state.prete?.cle === cle) { poserResultat({ ...state.prete, job }); return entrer("result"); }
   if (state.cvPending && state.result && state.cle === cle) { state.job = job; renderResult(state.result, job); return entrer("result"); }
   state.analyzing = true; state.job = state.enCours = job;
@@ -446,8 +497,8 @@ async function runAnalysis(job, liste = false) {
   try {
     const deja = dejaLire(cle);
     if (deja) {
-      state.result = deja.result; state.cle = cle;
-      store.set("last", { result: deja.result, job, at: Date.now() });
+      state.result = deja.result; state.cle = cle; state.auteur = de;
+      store.set("last", { result: deja.result, job, at: Date.now(), auteur: de });
       renderResult(deja.result, job); entrer("result"); renderQuota();
       toast("Déjà analysée : résultat retrouvé, sans toucher à votre quota");
       return;
@@ -456,9 +507,9 @@ async function runAnalysis(job, liste = false) {
     const pendingCv = data.cvPending; delete data.cvPending;
     if (pendingCv) { data.analysisId = pendingCv; data.analysisAt = Date.now(); }
     state.me = { remaining: data.remaining, premium: data.premium, resetAt: data.resetAt };
-    store.set("last", { result: data, job, at: Date.now() });
+    store.set("last", { result: data, job, at: Date.now(), auteur: de });
     dejaNoter(cle, data, job);
-    const ailleurs = partie(), pret = { data, job, cle, pendingCv };
+    const ailleurs = partie(), pret = { data, job, cle, pendingCv, auteur: de };
     // Un autre résultat est à l'écran : il y reste, celui-ci attend son tour.
     if (ailleurs && document.body.dataset.view === "result") state.prete = pret; else poserResultat(pret);
     if (liste) jobs.suite = "result";
@@ -498,9 +549,9 @@ async function loadAdaptedCv(id, data) {
     data.cv_adapte = part.cv_adapte; data.questions = part.questions || [];
     const adjusted = (data.guard?.adjusted || 0) + (part.guard?.adjusted || 0);
     data.guard = { removed: part.guard?.removed || 0, ...(adjusted ? { adjusted } : {}) };
-    groundSourceSections(data.cv_adapte, state.profile.cv);
+    groundSourceSections(data.cv_adapte, auteur().cv);
     setCvPending(false); renderCv(data.cv_adapte, data.guard); renderQuestions(data);
-    store.set("last", { result: data, job: state.job, at: Date.now() });
+    store.set("last", { result: data, job: state.job, at: Date.now(), auteur: auteur() });
   } catch (e) {
     if (state.result === data) setCvPending(false, e.data?.error || "Relancez l'analyse pour réessayer.");
   }
@@ -523,12 +574,12 @@ function renderResult(d, job) {
   renderJury(d); renderQuestions(d); renderLetter(d, juryOnly);
   if (juryOnly) {
     $("match").hidden = true;
-    if (d.cv_adapte) { groundSourceSections(d.cv_adapte, state.profile?.cv || ""); setCvPending(false); renderCv(d.cv_adapte, d.guard || {}); } else setCvPending(true);
+    if (d.cv_adapte) { groundSourceSections(d.cv_adapte, auteur().cv || ""); setCvPending(false); renderCv(d.cv_adapte, d.guard || {}); } else setCvPending(true);
     activateTab("jury");
     return;
   }
   alignScore(d);
-  if (d.cv_adapte) groundSourceSections(d.cv_adapte, state.profile?.cv || "");
+  if (d.cv_adapte) groundSourceSections(d.cv_adapte, auteur().cv || "");
   const s = Math.max(0, Math.min(100, Math.round(d.score || 0)));
   const bar = $("ring-bar");
   bar.style.transition = "none"; bar.style.strokeDashoffset = "163.36"; bar.style.stroke = scoreColor(s);
@@ -568,7 +619,7 @@ function renderResult(d, job) {
 }
 
 function renderCv(cv, guard) {
-  const p = state.profile || {};
+  const p = auteur();
   const parts = [`<header><h3>${esc(p.name || "")}</h3><p>${esc([p.city, p.email, p.phone].filter(Boolean).join(" · "))}</p></header>`];
   if (cv.titre) parts.push(`<p class="cv-title">${withTodos(cv.titre)}</p>`);
   if (cv.accroche) parts.push(`<p class="cv-hook">${withTodos(cv.accroche)}</p>`);
@@ -612,7 +663,7 @@ function renderMatch(d) {
   const needles = [];
   items.forEach((c) => { if (c.statut !== "absente" && c.preuve_cv) needles[c.i] = { text: c.preuve_cv, tone: c.statut === "presente" ? "ok" : "part", label: c.competence }; });
   (d.points_forts || []).forEach((f, k) => { if (f.preuve_cv) needles[100 + k] = { text: f.preuve_cv, tone: "ok", label: f.point }; });
-  const { html, found } = highlightHtml(state.profile?.cv || "", Array.from(needles, (n) => n || { text: "" }));
+  const { html, found } = highlightHtml(auteur().cv || "", Array.from(needles, (n) => n || { text: "" }));
   $("match-cv-text").innerHTML = html;
   const marks = $("match-cv-text").querySelectorAll("mark").length;
   $("match-cv-count").textContent = marks ? `${marks} passage${marks > 1 ? "s" : ""}` : "";
@@ -672,7 +723,7 @@ function renderQuestions(d) {
   const list = expired ? [] : questionList(d);
   $("qa-box").innerHTML = list.length ? questionsHtml(list, { remaining: d.completionsLeft ?? 2, busy: !!state.completing, keyQuestions: d.second?.questions_cles || [] }) : "";
 }
-const saveLast = (d) => { if (state.result === d) { store.set("last", { result: d, job: state.job, at: Date.now() }); dejaNoter(state.cle, d, state.job); } };
+const saveLast = (d) => { if (state.result === d) { store.set("last", { result: d, job: state.job, at: Date.now(), auteur: auteur() }); if (state.cle) dejaNoter(state.cle, d, state.job); } };
 async function loadJury(id, data) {
   try { const jury = await api(`/api/analyze/${encodeURIComponent(id)}/jury`); if (state.result !== data) return; data.jury = jury; renderJury(data); saveLast(data); }
   catch { if (state.result === data) { data.juryState = "error"; renderJury(data); } }
@@ -701,20 +752,22 @@ $("tab-cv").addEventListener("click", async (event) => {
   const status = $("qa-box").querySelector("[data-qa-status]");
   if (!answers.length) { status.textContent = "Répondez à au moins une question."; return; }
   const keep = $("qa-box").querySelector("[data-qa-keep]")?.checked;
-  const p = state.profile;
-  const sent = answers.map((a) => ({ question: a.question, reponse: pseudonymize(a.reponse, p) }));
+  const p = auteur();
+  const sent = answers.map((a) => ({ question: a.question, reponse: masquer(a.reponse, p) }));
   state.completing = true; renderQuestions(data);
   try {
     const res = await api(`/api/analyze/${encodeURIComponent(data.analysisId)}/complete`, { answers: sent });
     data.cv_adapte = res.cv.cv_adapte; data.questions = res.cv.questions; data.second = res.second; data.completionsLeft = res.remaining;
     data.guard = { ...(data.guard || {}), removed: res.cv.guard?.removed || 0 };
     groundSourceSections(data.cv_adapte, p.cv);
-    if (keep) { p.cv = (p.cv + answersAsCvText(answers)).slice(0, 12000); store.set("profile", p); }
+    // Les réponses rejoignent le CV enregistré seulement si le résultat vient de lui, pas d'un autre CV.
+    const garde = keep && serre(state.profile?.cv) === serre(p.cv);
+    if (garde) { state.profile = { ...state.profile, cv: (p.cv + answersAsCvText(answers)).slice(0, 12000) }; store.set("profile", state.profile); if (state.result === data) state.auteur = state.profile; }
     state.completing = false;
     renderCv(data.cv_adapte, data.guard); renderJury(data); renderQuestions(data); saveLast(data);
     const done = $("qa-box").querySelector("[data-qa-status]");
     if (done) done.textContent = `CV complété. Le jury l'a relu : ${res.second.retenus}/${res.second.juges.length} le retiennent.`;
-    toast(`CV complété : ${res.second.retenus}/${res.second.juges.length} juges le retiennent`);
+    toast(keep && !garde ? "CV complété. Le CV enregistré est un autre : vos réponses n'y sont pas ajoutées." : `CV complété : ${res.second.retenus}/${res.second.juges.length} juges le retiennent`, keep && !garde ? 5000 : 2200);
     $("cv-paper").scrollIntoView({ block: "start", behavior: reduced() ? "instant" : "smooth" });
   } catch (e) {
     state.completing = false; renderQuestions(data);
@@ -779,8 +832,8 @@ async function writeLetter() {
   letterBusy = true; $("write-letter").disabled = true;
   $("letter-status").hidden = false; $("letter-status").textContent = "Rédaction en cours… Quelques secondes.";
   try {
-    const p = state.profile;
-    const res = await api("/api/letter", { cv: pseudonymize(p.cv, p), job: { title: job.title, company: job.company, location: job.location, text: job.text, host: job.host }, analysis: { points_forts: d.points_forts || [], ecarts: d.ecarts || [] } });
+    const p = auteur();
+    const res = await api("/api/letter", { cv: masquer(p.cv, p), job: { title: job.title, company: job.company, location: job.location, text: job.text, host: job.host }, analysis: { points_forts: d.points_forts || [], ecarts: d.ecarts || [] } });
     if (state.result !== d) return;
     d.lettre = { texte: res.texte, at: Date.now() };
     state.me = { remaining: res.remaining, premium: res.premium, resetAt: res.resetAt }; renderQuota();
@@ -809,21 +862,26 @@ $("copy-script").addEventListener("click", async () => copy(await shareScript("s
 $("copy-bookmarklet").addEventListener("click", async () => copy(await shareScript("bookmarklet"), $("copy-bookmarklet"), "Code du favori copié"));
 
 /* ---------- démarrage ---------- */
+function direOffreRefusee({ job, error }) {
+  $("paste").value = job?.text || "";
+  $("paste-status").textContent = error; $("paste-status").dataset.tone = "error";
+}
 function boot() {
-  const incoming = parseIncomingJob(location.hash);
-  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  const incoming = parseIncomingJob(location.hash), url = new URLSearchParams(location.search);
+  // L'atelier n'a pas pu transmettre le CV : la personne vient le coller ici, rien ne part avant.
+  const aColler = url.has("coller"); url.delete("coller");
+  if (location.hash || aColler) history.replaceState(null, "", location.pathname + (String(url) ? "?" + url : ""));
+  const recu = cvRecu();
   if (incoming?.job && !incoming.error) {
-    if (profileReady()) return runAnalysis(incoming.job);
-    session.set("pendingJob", incoming.job); return openSetup();
+    if (profileReady() && !recu && !aColler) return runAnalysis(incoming.job);
+    mettreEnAttente(incoming.job); return openSetup();
   }
-  if (!profileReady()) return openSetup();
+  if (incoming?.error && (recu || !profileReady())) offreRefusee = incoming;
+  if (!profileReady() || recu || aColler) return openSetup();
   // Page rouverte par « Suivant » ou rechargée : on retrouve l'écran des offres et sa saisie, sans relancer la recherche.
   if (history.state?.offres && !incoming) { const m = history.state.offres; goHome(); return rouvrirOffres(m); }
   goHome();
-  if (incoming?.error) {
-    $("paste").value = incoming.job?.text || "";
-    $("paste-status").textContent = incoming.error; $("paste-status").dataset.tone = "error";
-  }
+  if (incoming?.error) direOffreRefusee(incoming);
 }
 window.addEventListener("hashchange", () => { if (location.hash.startsWith("#job=")) boot(); });
 boot();

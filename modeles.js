@@ -341,11 +341,21 @@ for (const c of champsMetier) {
 
 /* ---------- vers l'atelier : comparer ce CV à une offre ---------- */
 const comparer = () => {
-  const cv = texteDuCv(etat.cv, etat.caches); let offre = "";
-  try { offre = JSON.parse(sessionStorage.getItem(PASSE) || "null")?.offre || ""; } catch { /* */ }
+  const cv = texteDuCv(etat.cv, etat.caches), dit = $("modele-mesurer-dit"); let offre = "", annonce;
+  try { ({ offre = "", annonce } = JSON.parse(sessionStorage.getItem(PASSE) || "null") || {}); } catch { /* */ }
   // Au retour, ce même texte ne doit pas écraser la feuille.
   etat.texteVenu = cv; ecrire();
-  try { sessionStorage.setItem(PASSE, JSON.stringify({ offre, cv })); } catch { /* stockage indisponible */ }
+  // On relit avant de partir : si le navigateur refuse, l'atelier mesurerait un ancien CV sans le dire.
+  const remis = JSON.stringify({ offre, cv, annonce }); let la = null;
+  try { sessionStorage.setItem(PASSE, remis); } catch { /* refusé : la relecture le montre */ }
+  try { la = sessionStorage.getItem(PASSE); } catch { /* */ }
+  dit.hidden = la === remis;
+  if (la !== remis) {
+    dit.innerHTML = 'Ce navigateur a refusé de transmettre votre CV à l\'atelier. Rien n\'est perdu : il est toujours ici. <button type="button" class="lien" data-geste="encore">Réessayer</button> <button type="button" class="lien" data-geste="copier">Copier le texte du CV</button> <span role="status"></span>';
+    dit.querySelector('[data-geste="encore"]').addEventListener("click", comparer);
+    dit.querySelector('[data-geste="copier"]').addEventListener("click", async () => { let ok = true; try { await navigator.clipboard.writeText(cv); } catch { ok = false; } dit.lastElementChild.textContent = ok ? "Texte copié : ouvrez l'atelier et collez-le à l'étape 3." : "Le navigateur a aussi refusé la copie."; });
+    dit.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "center" }); dit.querySelector("button").focus({ preventScroll: true }); return;
+  }
   location.href = `atelier.html${!offre && etat.base ? `?metier=${ficheMetier(metier || METIERS.find((m) => m.rome === etat.base.rome))}` : ""}`;
 };
 $("modele-mesurer").addEventListener("click", () => verifier(comparer, "comparer"));
