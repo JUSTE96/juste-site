@@ -173,9 +173,19 @@ async function fiche(sec) {
     // `q` est en minuscules : « 2A » se compare à « 2a ». « 20 », l'ancien numéro de la Corse, montre les deux départements.
     const deps = q === "20" ? ["20", "2a", "2b"] : [q, q.padStart(2, "0")];
     const l = tout.filter((o) => !q || fold(o.lieu).includes(q) || deps.includes(fold(o.dep)));
-    ul.innerHTML = l.slice(0, 12).map((o) => ligneOffre(o, code, "../atelier.html")).join("");
+    const n = Math.min(vues, l.length), reste = l.length - n;
+    ul.innerHTML = l.slice(0, n).map((o) => ligneOffre(o, code, "../atelier.html")).join("");
     vide.hidden = l.length > 0;
+    compte.textContent = `${q ? `« ${champ.value.trim()} » : ${nb(l.length)} sur ` : ""}${nb(tout.length)} annonce${tout.length > 1 ? "s" : ""} reçue${tout.length > 1 ? "s" : ""} ici${reste ? `, ${nb(n)} affichées` : ""}.`;
+    plus.hidden = !reste; plus.textContent = `Afficher ${reste > 1 ? `les ${nb(Math.min(PAGE, reste))} suivantes` : "la suivante"}`;
+    // La ville cherchée et la longueur de la liste restent dans cette page de l'historique : on les retrouve en revenant de l'atelier.
+    try { history.replaceState({ ...history.state, offres: { ville: champ.value, vues } }, ""); } catch {}
   };
+  // Toutes les annonces reçues se parcourent, douze à la fois. Le curseur va à la première des nouvelles.
+  ul.insertAdjacentHTML("beforebegin", `<p class="offres-compte muted small" role="status" style="margin-top:.7rem"></p>`); ul.insertAdjacentHTML("afterend", `<p><button type="button" class="btn btn-ghost btn-sm offres-plus" hidden></button></p>`);
+  const PAGE = 12, compte = liste.querySelector(".offres-compte"), plus = liste.querySelector(".offres-plus"), garde = history.state?.offres;
+  let vues = Math.max(PAGE, ent(garde?.vues)); champ.value = txt(garde?.ville, 80);
+  plus.addEventListener("click", () => { const i = ul.children.length; vues += PAGE; montrer(); const li = ul.children[i]; if (li) { li.tabIndex = -1; li.focus(); } });
   champ.addEventListener("input", montrer); montrer();
   sec.append(sec.querySelector(".liens-direct"));      // les recherches en direct passent sous la liste
   const marche = document.getElementById("marche");

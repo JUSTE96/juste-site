@@ -76,7 +76,7 @@
         <div class="offres-atelier" id="offres-atelier" aria-live="polite"></div>
       </div>
       <div class="etape-droite">
-        <p class="note-accueil" id="note-accueil" hidden><span id="note-accueil-texte" role="status"></span> <button class="bouton-lien lien" id="retirer-cv" type="button">Retirer ce CV</button></p>
+        <div id="note-cadre"><p class="note-accueil" id="note-accueil" hidden><span id="note-accueil-texte" role="status"></span> <button class="bouton-lien lien" id="retirer-cv" type="button">Retirer ce CV</button></p></div>
         <label class="sr" for="offre">Texte de l'offre</label>
         <div class="lecteur" id="lecteur-offre"><textarea id="offre" rows="12" aria-describedby="aide-offre" placeholder="Collez ici le texte de l'offre d'emploi…"></textarea></div>
         <div class="barre"><button class="btn plein" id="assembler" type="button">Assembler le profil cible</button><button class="btn" id="voir-exemple" type="button">Voir un exemple terminé</button><span class="aide" id="aide-offre"></span></div>
@@ -186,6 +186,7 @@
           <h3 class="petit-titre">Aller plus loin avec l'IA</h3>
           <p>Sept lecteurs simulés (logiciel de tri, recruteur, manager, autre candidat, patron, expert métier, sceptique) notent votre CV. Puis JusteCV le reformule ligne par ligne avec les mots de l'offre, en citant chaque ligne d'origine.</p>
           <div class="barre"><button class="btn plein" id="complet" type="button">Lancer l'analyse complète</button><span class="aide">Votre CV est anonymisé avant l'envoi. Gratuit : 3 analyses complètes par période de 7 jours.</span></div>
+          <p class="aide" id="aide-complet" role="status"></p>
           <p class="aide complet-exemple" id="complet-exemple" hidden>Avec le CV d'exemple, l'analyse complète reste fermée : mettez votre propre CV à l'étape 3.</p>
         </div>
       </div>

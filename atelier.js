@@ -24,6 +24,34 @@ const BOUTONS_CAS = `<span class="cas-choix"><button type="button" class="bouton
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aller = (el) => { el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
 
+/* ---------- ce que l'onglet garde : écrire, puis relire ---------- */
+// Un navigateur peut refuser une écriture (espace plein) ou l'ignorer sans rien dire. On relit donc toujours avant d'annoncer
+// un succès ou de changer de page : sinon, c'est un ancien CV qui revient.
+const BROUILLON = "juste.atelier", VERS_ANALYSE = "larpeur.cvDraft", MAX = 30000;
+const garde = (cle) => { try { return sessionStorage.getItem(cle); } catch { return null; } };
+function ecrire(cle, valeur) { const v = JSON.stringify(valeur); try { sessionStorage.setItem(cle, v); } catch {} return garde(cle) === v; }
+function effacer(cle) { try { sessionStorage.removeItem(cle); } catch {} return garde(cle) === null; }
+/** Les premiers caractères, sans jamais couper un emoji en deux. */
+const couper = (t, max = MAX) => t.slice(0, t.length > max && /[\ud800-\udbff]/.test(t[max - 1]) ? max - 1 : max);
+/** Un message dans une zone d'aide, suivi des gestes possibles. */
+function proposer(el, texte, gestes = [], erreur = false) {
+  const bloc = document.createElement("span"); bloc.textContent = texte;
+  for (const [libelle, geste] of gestes) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "bouton-lien lien"; b.textContent = libelle; b.style.marginInlineEnd = "1rem";
+    b.addEventListener("click", geste); bloc.append(" ", b);
+  }
+  el.classList.toggle("erreur", erreur); el.replaceChildren(bloc);
+}
+
+/* ---------- une réponse qui arrive tard ne remplace ni un choix plus récent, ni ce que la personne vient d'écrire ---------- */
+const champs = { offre: { choix: 0, frappe: 0 }, cv: { choix: 0, frappe: 0 } };
+["offre", "cv"].forEach((id) => $(id).addEventListener("input", () => { champs[id].frappe++; }));
+/** À appeler au départ d'un chargement. Rend de quoi savoir, à l'arrivée : "perime" (autre choix depuis), "ecrit" (texte saisi depuis) ou "". */
+function commencer(id) {
+  const c = champs[id], choix = ++c.choix, frappe = c.frappe;
+  return () => (choix !== c.choix ? "perime" : frappe !== c.frappe && $(id).value.trim() ? "ecrit" : "");
+}
+
 let profil = null, metier = null, base = null, dernier = null;
 // « C'est déjà dans mon CV » : exigence → ligne du CV désignée par la personne. Mémoire du module, vidée avec l'offre.
 const dits = new Map();
@@ -31,7 +59,7 @@ const dits = new Map();
 const EXEMPLES = [...DOMAINES, ...SITUATIONS], exemple = (id) => EXEMPLES.find((d) => d.id === id) || DOMAINES[0];
 const choix = (l) => l.map((d) => `<option value="${d.id}">${d.nom} : ${d.intitule}</option>`).join("");
 $("exemple").insertAdjacentHTML("beforeend", `<optgroup label="Par métier">${choix(DOMAINES)}</optgroup><optgroup label="Par situation">${choix(SITUATIONS)}</optgroup>`);
-$("exemple").addEventListener("change", (e) => { if (e.target.value) { $("offre").value = exemple(e.target.value).offre; effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
+$("exemple").addEventListener("change", (e) => { if (e.target.value) { champs.offre.choix++; $("offre").value = exemple(e.target.value).offre; effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
 
 // Un court temps de lecture avant le résultat : la bande parcourt le texte collé et surligne, mot pour mot,
 // les phrases que l'outil retient (exigences de l'offre, lignes du CV qui les prouvent). Le calcul est déjà fait ;
@@ -47,7 +75,18 @@ function retirerCalque() {
 // Sur téléphone, la barre d'adresse qui apparaît au défilement déclenche « resize » sans changer la largeur :
 // le calque ne part que si la largeur change (les retours à la ligne ne seraient plus les mêmes).
 addEventListener("resize", () => { if (calque && innerWidth !== calque.largeur) retirerCalque(); });
-["offre", "cv"].forEach((id) => $(id).addEventListener("input", retirerCalque));
+// Une seule lecture à la fois. Elle s'arrête sans résultat dès qu'un des textes lus change (voir garder).
+let lecture = null;
+function arreterLecture() {
+  if (!lecture) return;
+  const l = lecture; lecture = null; clearTimeout(l.minuteur); retirerCalque();
+  l.zone.classList.remove("lit"); l.bouton.removeAttribute("aria-busy"); l.bouton.textContent = l.texte;
+}
+function verifierLecture() {
+  if (!lecture || lecture.lus.every(([id, v]) => $(id).value === v)) return;
+  const { aide } = lecture; arreterLecture();
+  aide.textContent = "Lecture arrêtée : le texte vient de changer. Relancez quand il est prêt.";
+}
 
 function poserCalque(zone, champ, marques, teinte) {
   const v = champ.value, plages = [];
@@ -103,18 +142,20 @@ function suivreBande(zone, el) {
   requestAnimationFrame(pas);
 }
 
-function lire({ zone, champ, bouton, direct, libelle, marques, fin, teinte }, suite) {
-  if (bouton.getAttribute("aria-busy") === "true") return;
-  if (calme || direct) { retirerCalque(); suite(); return; }
-  const texte = bouton.textContent;
+// lus : les champs dont dépend le résultat. suite(true) si le curseur peut aller au résultat, suite(false) si la personne l'a
+// posé ailleurs pendant la lecture : on ne le lui reprend pas.
+function lire({ zone, champ, bouton, direct, libelle, marques, fin, teinte, lus, aide }, suite) {
+  if (lecture?.bouton === bouton && !direct) return;
+  arreterLecture(); retirerCalque();
+  if (calme || direct) { suite(true); return; }
+  const l = lecture = { zone, bouton, aide, texte: bouton.textContent, lus: lus.map((id) => [id, $(id).value]) }, depart = document.activeElement;
   bouton.setAttribute("aria-busy", "true"); bouton.textContent = libelle; zone.classList.add("lit");
-  retirerCalque();
   const n = poserCalque(zone, champ, marques, teinte);
   if (n) suivreBande(zone, calque.el);
-  setTimeout(() => {
+  l.minuteur = setTimeout(() => {
     zone.classList.remove("lit");
     if (n) bouton.textContent = fin(n);
-    setTimeout(() => { retirerCalque(); bouton.removeAttribute("aria-busy"); bouton.textContent = texte; suite(); }, n ? MAINTIEN : 0);
+    l.minuteur = setTimeout(() => { arreterLecture(); suite([depart, bouton, document.body, null].includes(document.activeElement)); }, n ? MAINTIEN : 0);
   }, BALAYAGE);
 }
 
@@ -150,14 +191,15 @@ const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const nbMots = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
 // direct : relancé depuis un bandeau « a changé », loin du texte : pas de lecture animée hors de l'écran.
-function assembler(bouton, direct = false) {
+// Rend true si l'offre a de quoi être lue. suivre : amène la personne au profil cible.
+function assembler(bouton, direct = false, suivre = true) {
   const texte = $("offre").value.trim(), n = texte.replace(/\s/g, "").length;
-  if (!n) { signaler($("offre"), "Rien à lire pour l'instant. Collez l'annonce, ou choisissez une offre d'exemple."); return; }
-  if (n < 80) { signaler($("offre"), `Il manque du texte (${pluriel(n, "caractère")}, il en faut au moins 80). Collez l'annonce entière, rubrique «\u00a0Profil\u00a0» comprise.`); return; }
+  if (!n) { signaler($("offre"), "Rien à lire pour l'instant. Collez l'annonce, ou choisissez une offre d'exemple."); return false; }
+  if (n < 80) { signaler($("offre"), `Il manque du texte (${pluriel(n, "caractère")}, il en faut au moins 80). Collez l'annonce entière, rubrique «\u00a0Profil\u00a0» comprise.`); return false; }
   effacerErreur($("offre")); $("aide-offre").textContent = "";
   const p = profilCible(texte), type = estBase(texte), m = repereMetier(p.intitule), attente = chargerBase(m);
-  lire({ zone: $("lecteur-offre"), champ: $("offre"), bouton, direct, libelle: "Lecture de l'offre…", teinte: "offre",
-    marques: p.exigences.map((e) => e.texte), fin: (n) => `${n} exigence${n > 1 ? "s" : ""} retenue${n > 1 ? "s" : ""}` }, () => {
+  lire({ zone: $("lecteur-offre"), champ: $("offre"), bouton, direct, libelle: "Lecture de l'offre…", teinte: "offre", lus: ["offre"], aide: $("aide-offre"),
+    marques: p.exigences.map((e) => e.texte), fin: (n) => `${n} exigence${n > 1 ? "s" : ""} retenue${n > 1 ? "s" : ""}` }, (curseur) => {
     if (texte !== offreAssemblee) dits.clear();
     profil = p; offreAssemblee = texte;
     // Une base n'est pas une annonce : pas de signaux d'alerte à y chercher (salaire absent, contrat non précisé…).
@@ -170,8 +212,10 @@ function assembler(bouton, direct = false) {
     // Repères ouverts d'emblée sur grand écran ; repliés au pouce, où ils repoussaient l'étape 3 de quatre écrans.
     $("p-reperes").open = matchMedia("(min-width: 861px)").matches;
     $("etape-cv").hidden = false; $("ecart").hidden = true; dernier = null; cvMesure = null;
-    majPerime(); aller($("profil")); majFil();
+    majPerime(); $("profil").hidden = false; majFil();
+    if (!curseur) $("aide-offre").textContent = "Profil cible prêt, juste en dessous."; else if (suivre) aller($("profil"));
   });
+  return true;
 }
 $("assembler").addEventListener("click", (ev) => assembler(ev.currentTarget));
 
@@ -202,16 +246,26 @@ $("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetie
 let annonce = null;
 const annonceOuverte = () => (annonce && annonce.cle === empreinte($("offre").value) ? annonce : null);
 function prendreOffre(o, code) {
+  champs.offre.choix++;
   annonce = { cle: empreinte(o.texte), ref: o.id, lien: o.url, entreprise: o.entreprise, lieu: o.lieu };
   $("offre").value = o.texte; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
   $("aide-offre").textContent = `Offre chargée : ${o.titre}${o.entreprise ? `, ${o.entreprise}` : ""}${o.lieu ? `, ${o.lieu}` : ""} (France Travail).`;
   $("assembler").focus({ preventScroll: true });
 }
+/** Pose un texte chargé dans le champ de l'offre, sauf si un autre choix a suivi ; si la personne a écrit entre-temps, elle décide. */
+function poserOffre(etat, libelle, poser) {
+  if (etat === "perime") return;
+  if (etat !== "ecrit") { poser(); return; }
+  proposer($("aide-offre"), "Vous avez écrit pendant le chargement : votre texte est resté en place.", [[libelle, poser]]);
+}
 async function prendreBase(m) {
-  const b = await chargerBase(m);
+  const etat = commencer("offre"), b = await chargerBase(m);
+  if (etat() === "perime") return;
   if (!b) { $("aide-offre").textContent = "La base de ce métier ne s'est pas chargée. Vérifiez votre connexion, ou collez une annonce."; return; }
-  $("offre").value = texteBase(m, b); $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
-  assembler($("assembler"));
+  poserOffre(etat(), "Prendre la base à la place", () => {
+    $("offre").value = texteBase(m, b); $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
+    assembler($("assembler"));
+  });
 }
 /** Le champ de l'annonce, prêt à recevoir un collage : ce qui s'y trouve est sélectionné, jamais effacé. */
 function allerColler() { const c = $("offre"); c.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "center" }); c.focus({ preventScroll: true }); c.select(); }
@@ -245,24 +299,29 @@ $("metier-direct").addEventListener("input", () => { clearTimeout(attenteMetier)
   if (!p) return;
   const [code, id] = p.split("~");
   history.replaceState(null, "", location.pathname + location.hash);
-  const d = await chargerOffres(code), o = d?.offres.find((x) => String(x.id) === id);
+  const etat = commencer("offre"), d = await chargerOffres(code), o = d?.offres.find((x) => String(x.id) === id);
+  if (etat() === "perime") return;
   if (!o) { $("aide-offre").textContent = "Cette offre n'est plus dans la liste du moment : copiez son texte depuis le site d'emploi."; return; }
-  prendreOffre(o, code);
-  assembler($("assembler"));
+  poserOffre(etat(), "Prendre l'offre choisie", () => { prendreOffre(o, code); assembler($("assembler")); });
 })();
 
 /* ---------- import du CV ---------- */
 // #aide-fichier est une zone role="status" : chaque message y est annoncé, sans déplacer le curseur ;
 // les échecs prennent en plus la couleur des erreurs.
+const AIDE_FICHIER = $("aide-fichier").textContent;
 function direFichier(m, erreur = false) { $("aide-fichier").textContent = m; $("aide-fichier").classList.toggle("erreur", erreur); }
+// Le dernier fichier choisi l'emporte, même s'il est lu avant les autres ou s'il échoue.
 async function lireFichier(f) {
   if (!f) return;
-  direFichier("Lecture du fichier…");
-  try {
-    const texte = await lireFichierCv(f);
-    $("cv").value = texte; cvFictif = false; effacerErreur($("cv")); garder(); majPerime();
-    direFichier(`${f.name} lu (${nbMots(texte)} mots).`);
-  } catch (e) { direFichier(e.message, true); }
+  const etat = commencer("cv"); direFichier("Lecture du fichier…");
+  let texte;
+  try { texte = await lireFichierCv(f); }
+  catch (e) { if (etat() !== "perime") direFichier(`${e.message}${$("cv").value.trim() ? " Le texte déjà en place n'a pas changé." : ""}`, true); return; }
+  if (etat() === "perime") return;
+  const poser = () => { $("cv").value = texte; cvFictif = false; effacerErreur($("cv")); garder(); majPerime(); direFichier(`${f.name} lu (${nbMots(texte)} mots).`); };
+  if (etat() !== "ecrit") { poser(); return; }
+  proposer($("aide-fichier"), `${f.name} est lu (${nbMots(texte)} mots), mais vous avez écrit pendant la lecture : votre texte est resté en place.`,
+    [["Mettre le fichier à la place", () => { poser(); $("cv").focus({ preventScroll: true }); }], ["Garder mon texte", () => { direFichier("Votre texte est gardé."); $("cv").focus({ preventScroll: true }); }]]);
 }
 $("fichier").addEventListener("change", (ev) => { lireFichier(ev.target.files?.[0]); ev.target.value = ""; });
 const zone = $("depot-zone");
@@ -276,20 +335,24 @@ function mesurer(bouton, direct = false) {
   if (!n) { signaler($("cv"), "Ajoutez votre CV : importez un fichier ou collez son texte."); return; }
   if (n < 20) { signaler($("cv"), `${n} mot${n > 1 ? "s" : ""} lu${n > 1 ? "s" : ""}, il en faut au moins 20 : ajoutez vos expériences et votre formation.`); return; }
   effacerErreur($("cv")); $("aide-cv").textContent = "";
+  // L'offre a changé depuis l'assemblage : l'ancien profil ne sert plus. On assemble d'abord la nouvelle, puis on mesure.
+  if (offreChangee()) { if (!assembler($("assembler"), true, false)) return; $("aide-cv").textContent = "L'offre avait changé : le profil cible a été assemblé à nouveau."; }
   const r = appliquerDits(ecart(profil, cv), cv);
-  lire({ zone: $("depot-zone"), champ: $("cv"), bouton, direct, libelle: "Comparaison…", teinte: "cv",
-    marques: r.correspondances.map((c) => c.preuve || ""), fin: (n) => `${n} ligne${n > 1 ? "s" : ""} retrouvée${n > 1 ? "s" : ""}` }, () => {
+  lire({ zone: $("depot-zone"), champ: $("cv"), bouton, direct, libelle: "Comparaison…", teinte: "cv", lus: ["offre", "cv"], aide: $("aide-cv"),
+    marques: r.correspondances.map((c) => c.preuve || ""), fin: (n) => `${n} ligne${n > 1 ? "s" : ""} retrouvée${n > 1 ? "s" : ""}` }, (curseur) => {
     // Mémoire du module seulement : la mesure précédente sur la même offre, pour dire ce qui a bougé.
     const avant = dernier;
     cvMesure = cv; fictifMesure = cvFictif; afficherEcart(r, avant);
     afficherReperes(cv);
-    majPerime(); aller($("ecart")); majFil();
+    majPerime(); $("ecart").hidden = false; majFil();
+    if (curseur) aller($("ecart")); else $("aide-cv").textContent = "Écart mesuré, juste en dessous.";
   });
 }
 $("mesurer").addEventListener("click", (ev) => mesurer(ev.currentTarget));
 
 /* ---------- un résultat qui ne correspond plus au texte saisi est signalé ---------- */
 let offreAssemblee = null, cvMesure = null;
+const offreChangee = () => !!profil && $("offre").value.trim() !== offreAssemblee;
 // CV d'exemple : on retient son origine plutôt que de comparer le texte au caractère près, pour qu'une ligne ajoutée
 // ou corrigée ne le rende pas « réel ». cvFictif : le CV en place vient de l'exemple ; fictifMesure : celui de la dernière
 // mesure en venait. Posé par « Utiliser le CV d'exemple », par un collage du CV d'exemple tel quel, ou au retour d'un
@@ -312,13 +375,13 @@ function bandeau(el, etat) {
   el.innerHTML = etat ? `<p><span>${etat[0]}</span> <button type="button" class="bouton-lien lien" data-refaire="${etat[2]}">${etat[1]}</button></p>` : "";
 }
 function majPerime() {
-  const offreChangee = !!profil && $("offre").value.trim() !== offreAssemblee;
+  const autreOffre = offreChangee();
   const cvChange = !!dernier && $("cv").value.trim() !== cvMesure;
   const OFFRE = ["L'offre a changé.", "Assembler à nouveau", "assembler"], CV = ["Votre CV a changé depuis cette mesure.", "Mesurer à nouveau", "mesurer"];
-  bandeau($("p-perime"), offreChangee ? OFFRE : null);
-  bandeau($("e-perime"), !dernier ? null : offreChangee ? OFFRE : cvChange ? CV : null);
-  $("profil").classList.toggle("perime", offreChangee);
-  $("ecart").classList.toggle("perime", !!dernier && (offreChangee || cvChange));
+  bandeau($("p-perime"), autreOffre ? OFFRE : null);
+  bandeau($("e-perime"), !dernier ? null : autreOffre ? OFFRE : cvChange ? CV : null);
+  $("profil").classList.toggle("perime", autreOffre);
+  $("ecart").classList.toggle("perime", !!dernier && (autreOffre || cvChange));
   majExemple();
 }
 ["offre", "cv"].forEach((id) => $(id).addEventListener("input", majPerime));
@@ -403,7 +466,7 @@ function afficherEcart(r, avant = null) {
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
   $("e-jalons").innerHTML = r.correspondances.filter((c) => !c.horsScore).map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
   $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}${c.dit ? `<small><button type="button" class="bouton-lien lien" data-dedire="${esc(c.id)}">Annuler ce choix</button></small>` : ""}</li>`).join("");
-  const commune = phraseCommune(r.plan), g = gains(r);
+  const commune = phraseCommune(r.plan), g = gains(r), enCours = lignesEnCours();
   r.gains = g;
   const gainDe = (p) => { const x = g.get(p.id); if (!x) return "";
     return x.gain > 0 ? `<span class="gain">+${x.gain} point${x.gain > 1 ? "s" : ""} si c'est vrai et écrit</span>`
@@ -412,6 +475,7 @@ function afficherEcart(r, avant = null) {
     ? `<p class="plan-commun"><b>Déjà fait ?</b> ${esc(commune)}</p><ol class="plan">${r.plan.map((p, i) =>
         `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}<div class="cas" data-id="${esc(p.id)}">${BOUTONS_CAS}</div></li>`).join("")}</ol>`
     : `<ol class="plan"><li><h4>Votre CV couvre tout le profil cible.</h4><p>Vérifiez que chaque ligne est appuyée par un exemple concret, puis postulez.</p></li></ol>`;
+  rendreLignes(enCours, r);
   approfondir(r);
   majBilan();
 }
@@ -456,15 +520,45 @@ function phraseCommune(plan) {
 const NOM_RUBRIQUE = { formation: "Formation", divers: "Informations utiles", langues: "Langues", qualites: "Qualités", competences: "Compétences", experiences: "Expériences" };
 function ouvrirCas(boite) {
   const c = dernier?.correspondances.find((x) => x.id === boite.dataset.id); if (!c) return;
-  const l = lignePour(c, base), exps = l.lettre === "" ? experiencesDuCv($("cv").value) : [], id = `cas-${c.id}`;
-  boite.dataset.lettre = l.lettre;
+  const l = lignePour(c, base), t = remplirCas(boite, c.texte, l.lettre, l.ligne);
+  t.focus({ preventScroll: true }); choisirBlanc(t);
+}
+const optionsOu = (exps) => exps.map((x) => `<option value="${x.ligne}">${esc(x.texte.replace(/^[-•*]\s*/, "").slice(0, 90))}</option>`).join("") + `<option value="">Ailleurs : rubrique Compétences</option>`;
+function remplirCas(boite, exigence, lettre, ligne) {
+  const exps = lettre === "" ? experiencesDuCv($("cv").value) : [], id = `cas-${boite.dataset.id}`;
+  boite.dataset.lettre = lettre; boite.exigence = exigence; boite.exps = exps;
   boite.innerHTML = `<label for="${id}">La ligne pour votre CV</label>
-    <textarea id="${id}" rows="2" aria-describedby="${id}-aide">${esc(l.ligne)}</textarea>
-    ${exps.length ? `<label for="${id}-ou">Où l'avez-vous fait ?</label><select id="${id}-ou">${exps.map((x) => `<option value="${x.ligne}">${esc(x.texte.replace(/^[-•*]\s*/, "").slice(0, 90))}</option>`).join("")}<option value="">Ailleurs : rubrique Compétences</option></select>` : ""}
+    <textarea id="${id}" rows="2" aria-describedby="${id}-aide">${esc(ligne)}</textarea>
+    ${exps.length ? `<label for="${id}-ou">Où l'avez-vous fait ?</label><select id="${id}-ou">${optionsOu(exps)}</select>` : ""}
     <p class="aide" id="${id}-aide" role="status"></p>
     <div class="barre"><button type="button" class="btn" data-ajouter>Ajouter à mon CV</button><button type="button" class="bouton-lien lien" data-fermer>Annuler</button></div>`;
   direBlancs(boite);
-  const t = $(id); t.focus({ preventScroll: true }); choisirBlanc(t);
+  return $(id);
+}
+// Une nouvelle mesure refait la liste : les lignes que la personne est en train d'écrire sont relevées avant, puis remises à leur place.
+// Si leur exigence n'est plus dans le plan, elles restent à la fin, tant qu'elles ont été modifiées.
+function lignesEnCours() {
+  return [...document.querySelectorAll("#e-plan .cas")].flatMap((boite) => {
+    const t = boite.querySelector("textarea"); if (!t) return [];
+    const ou = boite.querySelector("select");
+    return [{ exigence: boite.exigence, lettre: boite.dataset.lettre, proposee: t.defaultValue, ecrite: t.value, a: t.selectionStart, b: t.selectionEnd, ou: ou && (boite.exps.find((x) => String(x.ligne) === ou.value)?.texte ?? "") }];
+  });
+}
+function rendreLignes(lignes, r) {
+  lignes.forEach((l, i) => {
+    const c = r.correspondances.find((x) => x.texte === l.exigence);
+    let boite = c && [...document.querySelectorAll("#e-plan .cas")].find((x) => x.dataset.id === c.id);
+    if (!boite) {
+      if (l.ecrite === l.proposee) return;
+      const li = document.createElement("li"); li.className = "plan-dit"; li.style.animation = "none";
+      li.innerHTML = `<h4>${esc(l.exigence)}</h4><p>${c ? "Cette exigence se lit maintenant dans votre CV." : "Ce point n'est pas dans l'offre mesurée."} La ligne que vous écriviez est gardée ici.</p><div class="cas" data-id="gardee-${i}" data-gardee></div>`;
+      $("e-plan").querySelector(".plan").append(li); boite = li.querySelector(".cas");
+    }
+    const t = remplirCas(boite, l.exigence, l.lettre, l.proposee), ou = boite.querySelector("select");
+    t.value = l.ecrite; t.setSelectionRange(l.a, l.b);
+    if (ou && l.ou !== null) { const x = boite.exps.find((e) => e.texte === l.ou); ou.value = x ? String(x.ligne) : ""; }
+    direBlancs(boite);
+  });
 }
 function direBlancs(boite) {
   const t = boite.querySelector("textarea"), n = blancs(t.value).length, vide = !t.value.trim();
@@ -476,7 +570,10 @@ function choisirBlanc(t, depuis = 0) {
   const m = /\[[^\]\n]*\]/.exec(t.value.slice(depuis)); if (!m) return false;
   t.setSelectionRange(depuis + m.index, depuis + m.index + m[0].length); return true;
 }
-function fermerCas(boite, html = BOUTONS_CAS) { boite.innerHTML = html; boite.querySelector("button")?.focus({ preventScroll: true }); }
+function fermerCas(boite, html = BOUTONS_CAS) {
+  // Une ligne gardée à part n'a plus d'exigence à travailler : fermée, elle disparaît de la liste.
+  if ("gardee" in boite.dataset && html === BOUTONS_CAS) { boite.closest("li").remove(); $("ecart").focus({ preventScroll: true }); return; }
+  boite.innerHTML = html; (boite.querySelector("button") || $("ecart")).focus({ preventScroll: true }); }
 $("e-plan").addEventListener("input", (e) => { const b = e.target.closest(".cas"); if (b && e.target.matches("textarea")) direBlancs(b); });
 $("e-plan").addEventListener("keydown", (e) => {
   if (!e.target.matches(".cas textarea")) return;
@@ -484,7 +581,7 @@ $("e-plan").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); e.target.closest(".cas").querySelector("[data-ajouter]").click(); }
   if (e.key === "Escape") fermerCas(e.target.closest(".cas"));
 });
-$("e-plan").addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.matches(".cas select")) fermerCas(e.target.closest(".cas")); });
+$("e-plan").addEventListener("keydown", (e) => { if (e.key !== "Escape" || !e.target.matches(".cas select")) return; const b = e.target.closest(".cas"); if (b.querySelector("[data-retirer]")) montrerAjout(b); else fermerCas(b); });
 $("e-plan").addEventListener("click", (e) => {
   const b = e.target.closest("button"), boite = b?.closest(".cas"); if (!boite) return;
   if ("cas" in b.dataset) ouvrirCas(boite);
@@ -498,26 +595,65 @@ $("e-plan").addEventListener("click", (e) => {
   else if ("ajouter" in b.dataset) {
     const t = boite.querySelector("textarea"), ligne = t.value.replace(/\s+/g, " ").trim();
     if (b.getAttribute("aria-disabled") === "true") { t.focus({ preventScroll: true }); choisirBlanc(t); return; }
-    const ou = boite.querySelector("select")?.value, avant = $("cv").value;
-    $("cv").value = insererDansCv(avant, ligne, boite.dataset.lettre, ou ? Number(ou) : null);
-    const apres = $("cv").value; garder(); majPerime(); majExemple();
-    fermerCas(boite, `<p class="cas-fait" role="status"><b>Ajouté à votre CV :</b> ${esc(ligne)}</p><div class="barre"><button type="button" class="bouton-lien lien" data-refaire="mesurer">Mesurer à nouveau</button><button type="button" class="bouton-lien lien" data-defaire>Retirer cette ligne</button></div>`);
-    boite.defaire = () => {
-      // Rien d'autre n'a bougé : on rend le texte exact d'avant. Sinon, seule cette ligne part.
-      if ($("cv").value === apres) $("cv").value = avant;
-      else { const ls = $("cv").value.split("\n"), i = ls.findIndex((x) => x.replace(/^- /, "") === ligne); if (i >= 0) ls.splice(i, 1); $("cv").value = ls.join("\n"); }
-      garder(); majPerime(); majExemple();
-    };
-  } else if ("defaire" in b.dataset) { boite.defaire?.(); fermerCas(boite); }
+    const s = boite.querySelector("select"), avant = $("cv").value; let ou = s?.value ? Number(s.value) : null;
+    // Le CV a pu bouger depuis l'ouverture de cette case : l'expérience choisie est retrouvée par son texte, ou redemandée.
+    if (s) {
+      const exps = experiencesDuCv(avant), voulue = boite.exps.find((x) => x.ligne === ou)?.texte, memes = exps.filter((x) => x.texte === voulue);
+      if (ou !== null && !memes.some((x) => x.ligne === ou)) {
+        if (memes.length !== 1) { boite.exps = exps; s.innerHTML = optionsOu(exps); boite.querySelector(".aide").textContent = "Votre CV a changé : dites à nouveau où placer cette ligne, puis ajoutez-la."; s.focus({ preventScroll: true }); return; }
+        ou = memes[0].ligne;
+      }
+    }
+    changerCv(insererDansCv(avant, ligne, boite.dataset.lettre, ou));
+    boite.ajout = { ligne, avant, apres: $("cv").value }; montrerAjout(boite);
+  } else if ("defaire" in b.dataset) {
+    // Rien d'autre n'a bougé : on rend le texte exact d'avant. Sinon, la personne désigne la ligne : aucun retrait au jugé.
+    if ($("cv").value !== boite.ajout.apres) { choisirRetrait(boite); return; }
+    changerCv(boite.ajout.avant); fermerCas(boite);
+  }
+  else if ("laisser" in b.dataset) montrerAjout(boite);
+  else if ("retirer" in b.dataset) {
+    const s = boite.querySelector("select"), ls = boite.ajout.vu.split("\n");
+    if (!s.value) { boite.querySelector(".aide").textContent = "Choisissez d'abord la ligne à retirer."; s.focus({ preventScroll: true }); return; }
+    if ($("cv").value !== boite.ajout.vu) { choisirRetrait(boite, "Votre CV vient encore de changer. Choisissez à nouveau."); return; }
+    const [partie] = ls.splice(Number(s.value), 1); changerCv(ls.join("\n"));
+    fermerCas(boite, `<p class="cas-fait" role="status"><b>Retiré de votre CV :</b> ${esc(partie.trim())}</p>${"gardee" in boite.dataset ? "" : BOUTONS_CAS}`);
+  }
 });
+/** Le CV modifié par un bouton du plan : même suite que s'il avait été modifié au clavier. */
+function changerCv(texte) { $("cv").value = texte; champs.cv.frappe++; garder(); majPerime(); majExemple(); }
+function montrerAjout(boite) {
+  fermerCas(boite, `<p class="cas-fait" role="status"><b>Ajouté à votre CV :</b> ${esc(boite.ajout.ligne)}</p><div class="barre"><button type="button" class="bouton-lien lien" data-refaire="mesurer">Mesurer à nouveau</button><button type="button" class="bouton-lien lien" data-defaire>Retirer cette ligne</button></div>`);
+}
+function choisirRetrait(boite, dit = "Votre CV a changé depuis cet ajout. Rien ne part sans votre choix.") {
+  const vu = $("cv").value, id = `retrait-${boite.dataset.id}`, court = (t) => (t.length > 80 ? couper(t, 79) + "…" : t);
+  const lignes = vu.split("\n").map((t, n) => ({ t: t.trim(), n })).filter((x) => x.t), meme = (x) => x.t.replace(/^- /, "") === boite.ajout.ligne;
+  const groupe = (titre, l) => (l.length ? `<optgroup label="${titre}">${l.map((x) => `<option value="${x.n}">Ligne ${x.n + 1} : ${esc(court(x.t))}</option>`).join("")}</optgroup>` : "");
+  boite.ajout.vu = vu;
+  boite.innerHTML = lignes.length ? `<label for="${id}">Quelle ligne retirer de votre CV ?</label>
+    <select id="${id}" aria-describedby="${id}-aide"><option value="">Choisissez la ligne</option>${groupe("Même texte que l'ajout", lignes.filter(meme))}${groupe("Autres lignes", lignes.filter((x) => !meme(x)))}</select>
+    <p class="aide" id="${id}-aide" role="status">${esc(dit)}</p>
+    <div class="barre"><button type="button" class="btn" data-retirer>Retirer la ligne choisie</button><button type="button" class="bouton-lien lien" data-laisser>Ne rien retirer</button></div>`
+    : `<p class="cas-fait" role="status">Votre CV est vide : il n'y a rien à retirer.</p><div class="barre"><button type="button" class="bouton-lien lien" data-laisser>Revenir</button></div>`;
+  boite.querySelector("select, button").focus({ preventScroll: true });
+  // Deux lignes au même texte se distinguent par leurs voisines.
+  boite.querySelector("select")?.addEventListener("change", (e) => {
+    const i = lignes.findIndex((x) => String(x.n) === e.target.value), pres = [lignes[i - 1] && `après « ${court(lignes[i - 1].t)} »`, lignes[i + 1] && `avant « ${court(lignes[i + 1].t)} »`].filter(Boolean).join(", ");
+    boite.querySelector(".aide").textContent = i < 0 ? dit : `Ligne ${lignes[i].n + 1}${pres ? `, ${pres}` : ""}.`;
+  });
+}
 
 /* ---------- passerelle vers l'analyse complète (serveur, jury, CV adapté) ---------- */
 $("complet").addEventListener("click", (e) => {
-  const texte = $("offre").value.trim(), cv = $("cv").value.trim();
-  try { sessionStorage.setItem("larpeur.cvDraft", JSON.stringify(cv.slice(0, 12000))); } catch {}
-  const job = { v: 1, title: profil?.intitule || "", company: "", location: "", url: "", host: "", text: texte.slice(0, 30000) };
+  const texte = $("offre").value.trim(), cv = $("cv").value.trim(), el = $("complet");
+  const job = { v: 1, title: offreChangee() ? profilCible(texte).intitule : profil?.intitule || "", company: "", location: "", url: "", host: "", text: couper(texte) };
   const cible = "app/#job=" + encodeURIComponent(JSON.stringify(job));
-  if (window.justePassage) window.justePassage(cible, e, e.currentTarget); else location.href = cible;
+  const partir = (ev) => { $("aide-complet").textContent = ""; if (window.justePassage) window.justePassage(cible, ev, el); else location.href = cible; };
+  if (ecrire(VERS_ANALYSE, couper(cv, 12000))) { partir(e); return; }
+  // Le CV n'est pas passé. Un ancien CV resté là partirait à sa place : on l'efface, et on ne continue que s'il n'y en a plus.
+  const vide = effacer(VERS_ANALYSE);
+  proposer($("aide-complet"), `Rien n'est parti : ce navigateur a refusé de transmettre votre CV à l'analyse.${vide ? "" : " Une version plus ancienne y est encore : fermez cet onglet et recommencez si le refus persiste."}`,
+    [["Réessayer", () => { el.focus({ preventScroll: true }); el.click(); }], ...(vide ? [["Continuer et coller mon CV là-bas", partir]] : [])], true);
 });
 
 /* ---------- l'offre face à la base du métier : ce qu'elle confirme, ce qu'elle ajoute, ce qu'elle ne dit pas ---------- */
@@ -569,15 +705,45 @@ const guet = new IntersectionObserver((es) => {
 ["etape-offre", "profil", "etape-cv", "ecart"].forEach((id) => guet.observe(document.getElementById(id)));
 
 /* ---------- brouillon gardé le temps de l'onglet (sur l'appareil seulement) ---------- */
-let minuteur;
-function garder() {
-  clearTimeout(minuteur);
-  minuteur = setTimeout(() => { try { sessionStorage.setItem("juste.atelier", JSON.stringify({ offre: $("offre").value.slice(0, 30000), cv: $("cv").value.slice(0, 30000), annonce: annonceOuverte() || undefined })); } catch {} }, 300);
+let minuteur, aGarder = false, refus = null;
+function enregistrer() {
+  clearTimeout(minuteur); aGarder = false;
+  const offre = $("offre").value, cv = $("cv").value;
+  const fait = ecrire(BROUILLON, { offre: couper(offre), cv: couper(cv), annonce: annonceOuverte() || undefined, coupe: offre.length > MAX || cv.length > MAX || undefined });
+  // Dit une fois, sous le champ où la personne écrit ; effacé dès que l'enregistrement remarche.
+  if (fait) { if (refus?.textContent.startsWith(REFUS)) refus.textContent = "Votre texte est de nouveau gardé."; refus = null; }
+  else if (!refus) { refus = $(document.activeElement === $("cv") ? "aide-cv" : "aide-offre"); proposer(refus, REFUS, [["Réessayer", enregistrer]]); }
+  return fait;
 }
+const REFUS = "Ce navigateur refuse de garder votre brouillon : copiez votre texte avant de recharger ou de quitter la page.";
+function garder() { verifierLecture(); aGarder = true; clearTimeout(minuteur); minuteur = setTimeout(enregistrer, 300); }
 ["offre", "cv"].forEach((id) => $(id).addEventListener("input", garder));
+// Page rechargée, quittée ou mise de côté avant la fin des 300 ms : on enregistre tout de suite.
+const vider = () => { if (aGarder) enregistrer(); };
+addEventListener("pagehide", vider); document.addEventListener("visibilitychange", () => { if (document.hidden) vider(); });
+// Ces pages reprennent le brouillon : sans enregistrement confirmé, elles ouvriraient une version plus ancienne.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="modeles.html?doc"], #vers-entretien'); if (!a || enregistrer()) return;
+  e.preventDefault();
+  proposer($("aide-actions"), "Ce navigateur a refusé d'enregistrer votre dernier texte : la page suivante ouvrirait une version plus ancienne.", [["Réessayer", () => a.click()]], true);
+  $("aide-actions").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "nearest" });
+});
+/** Remet un texte gardé, sauf si le champ en contient déjà un autre : saisi avant la fin du chargement, ou rendu par le navigateur au rechargement. */
+function remettre(id, texte) {
+  const champ = $(id), la = champ.value, retour = performance.getEntriesByType?.("navigation")[0]?.type === "back_forward";
+  if (!la.trim() || retour || la === texte) { champ.value = texte; return true; }
+  champs[id].frappe++; garder();
+  if (!la.startsWith(texte)) proposer($(`aide-${id}`), "Le texte déjà présent dans le champ est resté en place.", [["Reprendre le brouillon précédent", () => {
+    champ.value = texte; $(`aide-${id}`).textContent = "Votre brouillon a été repris."; if (id === "cv") cvFictif = resteExemple(texte); garder(); majPerime(); champ.focus({ preventScroll: true }); }]]);
+  return false;
+}
 try {
-  const b = JSON.parse(sessionStorage.getItem("juste.atelier") || "null");
-  if (b) { if (b.annonce && typeof b.annonce === "object") annonce = b.annonce; if (b.offre) $("offre").value = b.offre; if (b.cv) { $("cv").value = b.cv; cvFictif = resteExemple(b.cv); } if (b.offre) $("aide-offre").textContent = "Votre brouillon a été retrouvé."; }
+  const b = JSON.parse(garde(BROUILLON) || "null");
+  if (b) {
+    if (b.annonce && typeof b.annonce === "object") annonce = b.annonce;
+    if (b.offre && remettre("offre", b.offre)) $("aide-offre").textContent = `Votre brouillon a été retrouvé.${b.coupe ? " Il dépassait 30 000 caractères : vérifiez la fin du texte." : ""}`;
+    if (b.cv) { remettre("cv", b.cv); cvFictif = resteExemple($("cv").value); if (b.coupe && !b.offre) $("aide-cv").textContent = "Votre brouillon dépassait 30 000 caractères : vérifiez la fin du texte."; }
+  }
   // CV collé sur l'accueil : on le dit dès l'arrivée, avec de quoi le retirer.
   if (b?.source === "accueil" && b.cv) {
     $("note-accueil-texte").textContent = "Votre CV collé sur l'accueil est déjà en place à l'étape 3." + (b.offre ? "" : " Il ne manque que l'offre.");
@@ -585,11 +751,18 @@ try {
   }
 } catch {}
 $("retirer-cv").addEventListener("click", () => {
-  // Seul le CV part : l'offre gardée reste dans le brouillon.
-  $("cv").value = ""; cvFictif = false; clearTimeout(minuteur);
-  try { sessionStorage.setItem("juste.atelier", JSON.stringify({ offre: $("offre").value.slice(0, 30000), cv: "", annonce: annonceOuverte() || undefined })); } catch {}
+  // Seul le CV part : l'offre gardée reste dans le brouillon. Si l'écriture est refusée, le brouillon entier est effacé ; la copie
+  // faite pour l'analyse complète part aussi. « CV retiré » n'est dit qu'une fois relu qu'il ne reviendra pas.
+  clearTimeout(minuteur); aGarder = false;
+  const offreGardee = ecrire(BROUILLON, { offre: couper($("offre").value), cv: "", annonce: annonceOuverte() || undefined });
+  if (!(offreGardee || effacer(BROUILLON)) || !effacer(VERS_ANALYSE)) {
+    $("note-accueil-texte").textContent = `${$("retirer-cv").dataset.essai ? "Nouvel essai refusé. " : ""}Votre CV n'est pas retiré : ce navigateur refuse la modification, et il reviendrait au rechargement. Réessayez, ou fermez cet onglet : le brouillon disparaît avec lui.`;
+    $("retirer-cv").textContent = "Réessayer de retirer ce CV"; $("retirer-cv").dataset.essai = "1"; $("note-cadre").className = "bandeau-perime"; return;
+  }
+  champs.cv.choix++; $("cv").value = ""; cvFictif = false; direFichier(AIDE_FICHIER); verifierLecture();
   // Le bouton disparaît : le curseur va à l'offre, ce qui manque encore ; la note (role=status) annonce le retrait.
-  $("note-accueil-texte").textContent = "CV retiré."; $("retirer-cv").hidden = true;
+  $("note-accueil-texte").textContent = offreGardee || !$("offre").value.trim() ? "CV retiré." : "CV retiré. Ce navigateur n'a pas pu garder votre offre : copiez-la avant de recharger la page.";
+  $("retirer-cv").hidden = true; $("note-cadre").className = "";
   majPerime(); majExemple(); $("offre").focus();
 });
 
@@ -610,7 +783,7 @@ function majExemple() {
 ["offre", "cv"].forEach((id) => $(id).addEventListener("input", majExemple));
 $("cv-exemple").addEventListener("click", () => {
   const d = offreExemple(); if (!d) return;
-  $("cv").value = d.cv; cvFictif = true; effacerErreur($("cv")); garder();
+  champs.cv.choix++; $("cv").value = d.cv; cvFictif = true; effacerErreur($("cv")); garder();
   direFichier("CV d'exemple chargé.");
   majPerime(); majExemple();
   // Le bouton vient de disparaître : le curseur va à l'étape suivante plutôt que de retomber sur la page.
@@ -630,12 +803,12 @@ async function voirExemple(id) {
   const d = exemple(id);
   // Une offre ou un CV personnel ne se remplace jamais.
   if (!libre()) { $("aide-offre").textContent = "Vous avez déjà commencé ici : l'exemple ne remplace ni votre offre, ni votre CV."; return; }
-  $("exemple").value = d.id; $("offre").value = d.offre; effacerErreur($("offre"));
+  champs.offre.choix++; $("exemple").value = d.id; $("offre").value = d.offre; effacerErreur($("offre"));
   assembler($("assembler"), true);
   // Les repères du métier arrivent un instant plus tard et poussent la page : on les attend, pour arriver pile sur l'écart.
   await (metier && chargerBase(metier));
   if ($("offre").value !== d.offre || !libre()) return;
-  $("cv").value = d.cv; cvFictif = true; effacerErreur($("cv")); garder(); majExemple();
+  champs.cv.choix++; direFichier(AIDE_FICHIER); $("cv").value = d.cv; cvFictif = true; effacerErreur($("cv")); garder(); majExemple();
   mesurer($("mesurer"), true); majVoir();
 }
 $("voir-exemple").addEventListener("click", () => voirExemple($("exemple").value || "soin"));
@@ -655,6 +828,7 @@ $("au-suivi").addEventListener("click", () => {
   if (!dernier) return;
   if (fictifMesure || offreExemple()) { $("aide-actions").textContent = "C'est un exemple : seules vos vraies offres vont dans le suivi."; return; }
   if (estBase($("offre").value)) { $("aide-actions").textContent = "C'est une base métier, pas une annonce : collez une vraie offre pour la suivre."; return; }
+  if (offreChangee()) { proposer($("aide-actions"), "L'offre a changé depuis cette mesure : mesurez à nouveau avant de l'ajouter.", [["Mesurer à nouveau", () => mesurer($("mesurer"), true)]]); return; }
   const muets = new Set(dernier.correspondances.filter((c) => c.absence === "muet").map((c) => c.id)), liste = (l) => l.map((p) => p.texte.replace(/[\s.;]+$/, "")).join(" ; ");
   const aConfirmer = liste(dernier.plan.filter((p) => muets.has(p.id))), aFaire = liste(dernier.plan.filter((p) => !p.horsScore && !muets.has(p.id)).slice(0, 3));
   const notes = [dernier.score && `Profil couvert à ${dernier.score.score} %.`, aConfirmer && `À confirmer : ${aConfirmer}.`, aFaire && `À travailler : ${aFaire}.`].filter(Boolean).join(" ");
@@ -709,17 +883,21 @@ $("b-partager").addEventListener("click", () => { navigator.share({ title: "Mon 
   const code = location.hash.match(/^#seance=(.+)$/)?.[1];
   if (!code) { try { laSeance = JSON.parse(sessionStorage.getItem("juste.seance") || "null"); } catch {} direSeance(); return; }
   history.replaceState(null, "", location.pathname + location.search);
+  const etat = commencer("offre");
   try { laSeance = await lireSeance(code); }
   catch (e) {
     $("aide-offre").textContent = e.message === "navigateur" ? "Ce navigateur est trop ancien pour ouvrir ce lien. Mettez-le à jour, ou demandez le texte de l'offre et collez-le ici."
       : "Ce lien de séance est incomplet. Demandez à le recevoir à nouveau, ou collez le texte de l'offre ici."; return;
   }
   try { sessionStorage.setItem("juste.seance", JSON.stringify(laSeance)); } catch {}
-  $("offre").value = laSeance.offre; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir(); direSeance();
-  assembler($("assembler"), true);
+  poserOffre(etat(), "Prendre l'offre de la séance", () => {
+    $("offre").value = laSeance.offre; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir(); direSeance();
+    assembler($("assembler"), true);
+  });
 })();
 $("imprimer").addEventListener("click", () => window.print());
 $("recommencer").addEventListener("click", () => {
+  arreterLecture(); champs.offre.choix++; $("e-plan").innerHTML = "";
   profil = null; dernier = null; metier = null; base = null; offreAssemblee = null; cvMesure = null;
   $("offre").value = ""; $("exemple").value = ""; effacerErreur($("offre")); effacerErreur($("cv")); garder(); majPerime();
   ["profil", "etape-cv", "ecart"].forEach((id) => { $(id).hidden = true; });
