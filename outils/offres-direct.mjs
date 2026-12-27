@@ -2,25 +2,35 @@
 // Offres du moment, métier par métier, depuis l'API publique « Offres d'emploi v2 » de France Travail.
 //
 //   FT_CLIENT_ID=… FT_CLIENT_SECRET=… node outils/offres-direct.mjs DOSSIER_DE_SORTIE
-//   node outils/offres-direct.mjs DOSSIER_DE_SORTIE --essai DOSSIER_DE_REPONSES   (réponses enregistrées, sans réseau)
+//     --precedent DOSSIER   la dernière publication : un métier en échec y reprend sa dernière version valide, avec sa vraie date
+//     --essai DOSSIER       réponses enregistrées, sans réseau (réponse manquante = collecte en échec)
+//   node outils/offres-direct.mjs --verifier DOSSIER   (code 1 si l'index et les fichiers ne concordent pas)
 //
-// Écrit DOSSIER/<CODE ROME>.json (les offres les plus récentes et ce qu'elles demandent) et DOSSIER/index.json.
+// Écrit DOSSIER/<CODE ROME>.json (les offres les plus récentes et ce qu'elles demandent) et DOSSIER/index.json, où chaque métier est :
+//   a-jour         relevé à ce passage ; total 0 veut dire zéro offre confirmé par France Travail
+//   repris         relevé en échec, dernière version valide gardée telle quelle : `maj` est la date du vrai relevé
+//   indisponible   relevé en échec et rien de valide depuis moins de FRAICHEUR_H heures : pas de fichier
+// Le dossier n'apparaît qu'une fois complet et vérifié : une collecte interrompue ne laisse rien à publier.
 // Les identifiants s'obtiennent gratuitement sur francetravail.io (application « Offres d'emploi v2 »).
 // Ils ne vont jamais dans le site : le script tourne dans GitHub Actions et publie des fichiers JSON publics.
 // Aucune donnée de candidat ici : uniquement des annonces publiques, reprises telles quelles.
 
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 
 const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const sortie = process.argv[2];
-const essai = process.argv.includes("--essai") ? process.argv[process.argv.indexOf("--essai") + 1] : null;
-if (!sortie) { console.error("Usage : node outils/offres-direct.mjs DOSSIER_DE_SORTIE [--essai DOSSIER]"); process.exit(2); }
+const option = (nom) => (process.argv.includes(nom) ? process.argv[process.argv.indexOf(nom) + 1] : null);
+const essai = option("--essai"), precedent = option("--precedent"), aVerifier = option("--verifier");
+const sortie = aVerifier || process.argv[2];
+if (!sortie || sortie.startsWith("--")) { console.error("Usage : node outils/offres-direct.mjs DOSSIER_DE_SORTIE [--precedent DOSSIER] [--essai DOSSIER] | --verifier DOSSIER"); process.exit(2); }
 
 const GARDEES = 24;          // offres détaillées par métier (les plus récentes)
 const ECHANTILLON = 150;     // offres lues pour mesurer ce que le marché demande (le maximum d'un appel)
 const TEXTE_MAX = 3500;      // texte de l'annonce gardé pour l'atelier
 const PAUSE = 260;           // ms entre deux appels (l'API limite le débit)
+const ATTENTE = 20000;       // ms au plus pour une réponse
+const DUREE_MAX = 18 * 6e4;  // ms : au-delà, on cesse de lire et on publie ce qui est prêt (le travail est coupé à 25 minutes)
+const FRAICHEUR_H = 72;      // heures : âge maximal d'une version reprise (même limite dans offres.js)
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -36,19 +46,23 @@ async function jeton() {
 
 async function chercher(code, cle) {
   if (essai) {
-    try { return JSON.parse(await readFile(path.join(essai, `${code}.json`), "utf8")); } catch { return { resultats: [], total: 0 }; }
+    return JSON.parse(await readFile(path.join(essai, `${code}.json`), "utf8"));
   }
   const url = `https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search?codeROME=${code}&range=0-${ECHANTILLON - 1}&sort=1`;
+  let refus = "";
   for (let essaiN = 0; essaiN < 4; essaiN++) {
-    const r = await fetch(url, { headers: { Authorization: `Bearer ${cle}`, Accept: "application/json" } });
-    if (r.status === 204) return { resultats: [], total: 0 };
-    if (r.status === 429 || r.status >= 500) { await dormir(1500 * (essaiN + 1)); continue; }
-    if (!r.ok) throw new Error(`${code} : ${r.status}`);
+    let r;
+    try { r = await fetch(url, { headers: { Authorization: `Bearer ${cle}`, Accept: "application/json" }, signal: AbortSignal.timeout(ATTENTE) }); }
+    catch (e) { refus = `réseau (${e.name})`; await dormir(1500 * (essaiN + 1)); continue; }
+    if (r.status === 204) return { resultats: [], total: 0 };    // zéro offre, dit par France Travail
+    if (r.status === 429 || r.status >= 500) { refus = r.status; await dormir(1500 * (essaiN + 1)); continue; }
+    if (!r.ok) throw new Error(`réponse ${r.status}`);
     const plage = r.headers.get("content-range") || "";          // « offres 0-149/2345 »
-    const j = await r.json();
-    return { resultats: j.resultats || [], total: Number(plage.split("/")[1]) || (j.resultats || []).length };
+    const j = await r.json().catch(() => null);
+    if (!Array.isArray(j?.resultats)) throw new Error("réponse illisible");      // surtout pas « zéro offre »
+    return { resultats: j.resultats, total: Math.max(Number(plage.split("/")[1]) || 0, j.resultats.length) };
   }
-  throw new Error(`${code} : trop de refus`);
+  throw new Error(`quatre essais sans réponse, dernier refus : ${refus}`);
 }
 
 // ---------- mise en forme ----------
@@ -124,26 +138,95 @@ function marche(rs) {
   };
 }
 
+/** Ce qui cloche dans le fichier d'un métier, ou une chaîne vide. Zéro offre n'est admis que confirmé : total 0 et liste vide. */
+function defaut(f, code, limite = FRAICHEUR_H) {
+  if (!f || typeof f !== "object" || f.code !== code) return "ce n'est pas le fichier de ce métier";
+  const age = Date.now() - Date.parse(f.maj);
+  if (!(age > -6e5)) return "date de relevé absente ou future";
+  if (age > limite * 36e5) return `relevé du ${f.maj}, plus de ${limite} h`;
+  if (!Array.isArray(f.offres) || f.offres.length > GARDEES || f.offres.some((o) => !o?.id || !o.titre)) return "liste d'offres invalide";
+  if (!Number.isInteger(f.total) || f.total < f.offres.length || (f.total > 0) !== (f.offres.length > 0)) return "le total ne va pas avec la liste";
+  return f.marche && typeof f.marche === "object" ? "" : "mesures absentes";
+}
+
+async function relever(m, cle) {
+  const { resultats, total } = await chercher(m.code, cle);
+  const bons = resultats.filter((o) => o?.id && o.intitule);     // une annonce abîmée ne fait pas perdre les autres
+  const tri = [...bons].sort((a, b) => String(b.dateCreation).localeCompare(String(a.dateCreation)));
+  const fiche = { code: m.code, nom: m.nom, maj: new Date().toISOString(), total, offres: tri.slice(0, GARDEES).map(offre), marche: marche(bons) };
+  const d = defaut(fiche, m.code);
+  if (d) throw new Error(d);
+  return fiche;
+}
+
+/** La dernière version valide et assez récente d'un métier, sans y toucher ; null s'il n'y en a pas. */
+async function reprendre(code) {
+  if (!precedent) return null;
+  let fiche;
+  try { fiche = JSON.parse(await readFile(path.join(precedent, `${code}.json`), "utf8")); }
+  catch (e) { console.error(`${code} : pas de version à reprendre (${e.code === "ENOENT" ? "aucun fichier" : "fichier illisible"})`); return null; }
+  const d = defaut(fiche, code);
+  if (d) console.error(`${code} : version précédente écartée, ${d}`);
+  return d ? null : fiche;
+}
+
+/** Les désaccords entre l'index, les fichiers et la liste des métiers. Aucun = le dossier peut être publié. */
+async function verifier(dossier, metiers) {
+  const lire = async (f) => { try { return JSON.parse(await readFile(path.join(dossier, f), "utf8")); } catch { return null; } };
+  const index = await lire("index.json"), l = [];
+  if (!index?.metiers || !Date.parse(index.maj)) return ["index.json absent ou illisible"];
+  const prevus = new Set(metiers.map((m) => m.code)), fichiers = new Set((await readdir(dossier)).filter((f) => f !== "index.json"));
+  for (const code of Object.keys(index.metiers)) if (!prevus.has(code)) l.push(`${code} : métier inconnu dans l'index`);
+  for (const code of prevus) {
+    const e = index.metiers[code], present = fichiers.delete(`${code}.json`);
+    if (e?.etat === "indisponible") { if (present) l.push(`${code} : dit indisponible, mais un fichier existe`); continue; }
+    if (e?.etat !== "a-jour" && e?.etat !== "repris") { l.push(`${code} : absent de l'index`); continue; }
+    const f = await lire(`${code}.json`), d = defaut(f, code, FRAICHEUR_H + 2);   // 2 h de marge : la limite a pu être atteinte pendant la collecte
+    if (d) l.push(`${code} : ${d}`);
+    else if (f.maj !== e.maj || f.total !== e.total) l.push(`${code} : l'index et le fichier ne viennent pas du même relevé`);
+  }
+  for (const f of fichiers) l.push(`${f} : fichier inconnu de l'index`);
+  return l;
+}
+
+/** Le dossier de sortie sera remplacé : on refuse d'effacer autre chose qu'une ancienne sortie. */
+async function verifierSortie() {
+  const l = await readdir(sortie).catch((e) => { if (e.code === "ENOENT") return []; throw e; });
+  const autre = l.find((f) => !/^([A-N]\d{4}|index)\.json$/.test(f));
+  if (autre) throw new Error(`${sortie} contient autre chose que des offres (${autre}) : choisissez un autre dossier.`);
+}
+
 async function main() {
   const { metiers } = JSON.parse(await readFile(path.join(RACINE, "donnees", "rome-metiers.json"), "utf8"));
+  if (aVerifier) {
+    const l = await verifier(aVerifier, metiers);
+    if (l.length) throw new Error(`${l.join("\n")}\nDossier incohérent : rien ne doit être publié.`);
+    console.log(`Index et fichiers concordent (${metiers.length} métiers).`); return;
+  }
   const cle = essai ? "essai" : await jeton();
   if (!cle) { console.log("FT_CLIENT_ID / FT_CLIENT_SECRET absents : rien à faire."); return; }
-  await mkdir(sortie, { recursive: true });
-  const maj = new Date().toISOString(), index = { maj, source: "France Travail, API Offres d'emploi v2", metiers: {} };
-  let ok = 0, ko = 0;
+  const travail = `${sortie}.en-cours`, bilan = { "a-jour": 0, repris: 0, indisponible: 0 };
+  const index = { maj: "", source: "France Travail, API Offres d'emploi v2", fraicheurHeures: FRAICHEUR_H, metiers: {} };
+  const fin = Date.now() + DUREE_MAX;
+  await verifierSortie();
+  await rm(travail, { recursive: true, force: true }); await mkdir(travail, { recursive: true });
   for (const m of metiers) {
-    try {
-      const { resultats, total } = await chercher(m.code, cle);
-      const tri = [...resultats].sort((a, b) => String(b.dateCreation).localeCompare(String(a.dateCreation)));
-      const fiche = { code: m.code, nom: m.nom, maj, total, offres: tri.slice(0, GARDEES).map(offre), marche: marche(resultats) };
-      await writeFile(path.join(sortie, `${m.code}.json`), JSON.stringify(fiche));
-      index.metiers[m.code] = total; ok++;
-    } catch (err) { console.error(String(err.message || err)); ko++; }
-    if (!essai) await dormir(PAUSE);
+    let fiche, etat = "a-jour";
+    try { if (Date.now() > fin) throw new Error("temps de collecte écoulé"); fiche = await relever(m, cle); }
+    catch (err) { console.error(`${m.code} : ${err.message || err}`); fiche = await reprendre(m.code); etat = fiche ? "repris" : "indisponible"; }
+    if (fiche) await writeFile(path.join(travail, `${m.code}.json`), JSON.stringify(fiche));
+    index.metiers[m.code] = fiche ? { etat, total: fiche.total, maj: fiche.maj } : { etat };
+    bilan[etat]++;
+    if (!essai && Date.now() < fin) await dormir(PAUSE);
   }
-  await writeFile(path.join(sortie, "index.json"), JSON.stringify(index));
-  console.log(`${ok} métiers à jour, ${ko} en échec.`);
-  if (!ok) process.exit(1);
+  console.log(`${bilan["a-jour"]} métiers à jour, ${bilan.repris} repris de la publication précédente, ${bilan.indisponible} indisponibles.`);
+  if (!bilan["a-jour"]) throw new Error("Aucun relevé réussi : rien à publier, la dernière publication reste en place.");
+  index.maj = new Date().toISOString();
+  await writeFile(path.join(travail, "index.json"), JSON.stringify(index));
+  const l = await verifier(travail, metiers);
+  if (l.length) throw new Error(l.join("\n"));
+  await rm(sortie, { recursive: true, force: true });
+  await rename(travail, sortie);                                 // le dossier attendu n'apparaît qu'ici, entier
 }
 
 main().catch((e) => { console.error(e.message || e); process.exit(1); });

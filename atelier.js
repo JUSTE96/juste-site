@@ -12,7 +12,7 @@ import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/appr
 import { METIERS } from "./moteur/metiers.mjs";
 import { matchScore } from "./moteur/match-score.mjs";
 import { lireSeance, bilan } from "./moteur/partage.mjs";
-import { chargerOffres, ilya } from "./offres.js?v=5";
+import { chargerOffres, ilya, releve } from "./offres.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -224,11 +224,11 @@ async function offresDuMetier() {
   if (fold($("metier-direct").value) !== q) return;
   const recherche = encodeURIComponent(nomMetier(m));
   if (!d || !d.offres.length) {
-    boite.innerHTML = `<p class="aide">Les annonces en direct ne sont pas disponibles pour le moment. Vous pouvez continuer sans elles : copiez une annonce trouvée ailleurs et collez-la ici.</p><p><button type="button" class="btn" id="coller-offre">Coller mon annonce</button></p><p class="aide">Pour en chercher une : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
+    boite.innerHTML = `<p class="aide">${d ? `Aucune offre ouverte sur France Travail pour ce métier. ${esc(releve(d))}` : "Les annonces en direct ne sont pas disponibles pour le moment."} Vous pouvez continuer sans elles : copiez une annonce trouvée ailleurs et collez-la ici.</p><p><button type="button" class="btn" id="coller-offre">Coller mon annonce</button></p><p class="aide">Pour en chercher une : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
     $("coller-offre").addEventListener("click", allerColler);
     return;
   }
-  boite.innerHTML = `<p class="aide">${d.total ? `${Number(d.total).toLocaleString("fr-FR")} offres ouvertes` : "Offres récentes"} · mises à jour ${esc(ilya(d.maj))}</p><ul class="offres-mini">${d.offres.slice(0, 6).map((o, i) =>
+  boite.innerHTML = `<p class="aide">${d.total ? `${Number(d.total).toLocaleString("fr-FR")} offre${d.total > 1 ? "s" : ""} ouverte${d.total > 1 ? "s" : ""}` : "Offres récentes"}. ${esc(releve(d))}</p><ul class="offres-mini">${d.offres.slice(0, 6).map((o, i) =>
     `<li><button type="button" class="bouton-lien" data-prendre="${i}"><b>${esc(o.titre)}</b><span>${esc([o.entreprise, o.lieu, o.contrat === "MIS" ? "Intérim" : o.contrat].filter(Boolean).join(" · "))}${o.date ? ` · ${esc(ilya(o.date))}` : ""}</span></button></li>`).join("")}</ul>`;
   boite.querySelectorAll("[data-prendre]").forEach((b) => b.addEventListener("click", () => prendreOffre(d.offres[+b.dataset.prendre], m.rome)));
 }

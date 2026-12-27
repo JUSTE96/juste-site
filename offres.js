@@ -5,6 +5,11 @@
 const BASE = document.documentElement.dataset.offres || "https://raw.githubusercontent.com/JUSTE96/juste-site/offres-direct/offres/";
 const cache = new Map();
 
+// Une liste reprise garde la date de son vrai relevé. Au-delà de FRAICHEUR, elle n'est plus montrée (même limite dans la collecte) ;
+// au-delà de RETARD, deux tours de collecte, la page le dit.
+const FRAICHEUR = 72 * 36e5, RETARD = 12 * 36e5;
+const fraiche = (d) => (d && Date.now() - Date.parse(d.maj) < FRAICHEUR ? d : null);
+
 // Un 404 ne dit pas s'il manque un métier ou toute la publication. index.json, publié avec chaque série, tranche :
 // absent lui aussi, rien n'est publié et aucun métier n'est redemandé ; présent, seul le métier absent attend.
 // Chaque constat vaut une demi-heure dans l'onglet. Une panne ou un doute ne retient rien contre les autres métiers.
@@ -33,7 +38,7 @@ export function chargerOffres(code) {
     if (recent(code) || recent("rien")) return Promise.resolve(null);
     cache.set(code, fetch(BASE + code + ".json", { cache: "no-cache" })
       .then((r) => { if (r.status === 404) noterAbsence(code); else if (r.ok) noter("publie"); return r.ok ? r.json() : null; })
-      .then(nettoyer)
+      .then(nettoyer).then(fraiche)
       .catch(() => null)
       .then((d) => { if (!d) cache.delete(code); return d; }));   // un échec n'est pas gardé : seul le constat ci-dessus fait attendre
   }
@@ -49,6 +54,7 @@ export const lienSur = (u) => { try { const x = new URL(String(u)); return x.pro
 const paires = (l, max = 40) => (Array.isArray(l) ? l : []).slice(0, max).filter((p) => Array.isArray(p)).map(([a, n]) => [txt(a, 120), ent(n)]);
 export function nettoyer(d) {
   if (!d || typeof d !== "object" || !Array.isArray(d.offres)) return null;
+  if (!d.offres.length && d.total !== 0) return null;            // zéro offre ne se croit que confirmé
   const m = d.marche && typeof d.marche === "object" ? d.marche : null, s = (m && typeof m.salaires === "object" && m.salaires) || {};
   return {
     code: txt(d.code, 5), nom: txt(d.nom, 120), maj: txt(d.maj, 40), total: ent(d.total),
@@ -76,6 +82,13 @@ export function ilya(iso) {
   if (h < 24) return `il y a ${Math.round(h)} h`;
   const j = Math.round(h / 24);
   return j === 1 ? "hier" : j < 31 ? `il y a ${j} jours` : `le ${new Date(t).toLocaleDateString("fr-FR")}`;
+}
+
+/** De quand date la liste, en toutes lettres quand les mises à jour suivantes ont manqué. */
+export function releve(d) {
+  const t = new Date(d.maj);
+  if (Date.now() - t < RETARD) return `Mis à jour ${ilya(d.maj)}.`;
+  return `Relevé du ${t.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} à ${t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}, les mises à jour suivantes n'ont pas abouti.${d.offres.length ? " Vérifiez que l'annonce est encore ouverte." : ""}`;
 }
 
 // « Mensuel de 1955.00 Euros à 2202.00 Euros sur 12 mois » -> « 1 955 à 2 202 € brut par mois »
@@ -133,16 +146,16 @@ async function fiche(sec) {
   liste.innerHTML = `<p class="muted small offres-attente">Lecture des offres du moment…</p>`;
   const d = await chargerOffres(code);
   if (!d || !d.offres.length) {
-    // Pas de flux : la fiche garde une suite utile, coller une annonce trouvée ailleurs.
+    // Rien à montrer : la fiche garde une suite utile, coller une annonce trouvée ailleurs. Zéro offre confirmé et panne ne se disent pas pareil.
     liste.innerHTML = `<p class="coller-offre"><a class="btn btn-primary btn-sm" href="../atelier.html#offre">Coller une annonce</a></p>`;
-    etat.textContent = "Les annonces en direct ne sont pas disponibles pour le moment. Ces liens cherchent le métier sur les grands sites d'emploi : copiez le texte d'une annonce, puis collez-le dans l'atelier.";
+    etat.textContent = `${d ? `Aucune offre ouverte sur France Travail pour ce métier. ${releve(d)}` : "Les annonces en direct ne sont pas disponibles pour le moment."} Ces liens cherchent le métier sur les grands sites d'emploi : copiez le texte d'une annonce, puis collez-le dans l'atelier.`;
     return;
   }
   etat.innerHTML = `<b>${nb(d.total || d.offres.length)} offre${(d.total || 0) > 1 ? "s" : ""} ouverte${(d.total || 0) > 1 ? "s" : ""}</b> en France sur France Travail. Les plus récentes ci-dessous : un clic les envoie dans l'atelier, face à votre CV.`;
   const tout = d.offres;
   liste.innerHTML = `<label class="offres-filtre"><span>Ville ou département</span><input type="search" placeholder="Lyon, 33, Nantes…" autocomplete="off"></label>
     <ul class="offres"></ul><p class="offres-vide muted small" hidden>Aucune offre récente à cet endroit. Essayez les recherches ci-dessous.</p>
-    <p class="src">Source : France Travail (API Offres d'emploi). Mis à jour ${esc(ilya(d.maj))}. Chercher aussi sur :</p>`;
+    <p class="src">Source : France Travail (API Offres d'emploi). ${esc(releve(d))} Chercher aussi sur :</p>`;
   const ul = liste.querySelector("ul"), vide = liste.querySelector(".offres-vide"), champ = liste.querySelector("input");
   const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const montrer = () => {
