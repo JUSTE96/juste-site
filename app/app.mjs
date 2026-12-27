@@ -44,6 +44,9 @@ function show(name) {
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v !== vue; });
   document.body.dataset.view = name;
   if (name !== "jobs" && history.state?.offres) history.replaceState(null, "");
+  // Page rechargée, ou onglet vidé par le téléphone : cette marque ramène au résultat. Une nouvelle visite ne la porte pas.
+  if ((name === "result") !== !!history.state?.resultat) { const { resultat, ...reste } = history.state || {}; history.replaceState(name === "result" ? { ...reste, resultat: state.result?.analysisId || 1 } : Object.keys(reste).length ? reste : null, ""); }
+  if (name !== "setup") session.del("brouillon");
   $("go-profile").hidden = !profileReady() || name === "setup";
   // Une liste d'offres est encore là : l'analyse, son résultat et son échec y ramènent directement.
   const liste = jobs.offers.length > 0 && jobs.cv === (state.profile?.cv || "");
@@ -173,7 +176,12 @@ function updateQuality() {
   document.querySelector('[data-step="cv"]').classList.toggle("done", len >= 80 && found.exp && found.form);
   document.querySelector('[data-step="contact"]').classList.toggle("done", $("name").value.trim().length >= 3);
 }
-["cv", "name", "city", "email", "phone"].forEach((id) => $(id).addEventListener("input", updateQuality));
+const CHAMPS = ["name", "city", "email", "phone", "cv"];
+CHAMPS.forEach((id) => $(id).addEventListener("input", () => { updateQuality(); garderBrouillon(); }));
+/** La saisie en cours reste dans l'onglet jusqu'à l'enregistrement ou jusqu'à ce qu'on quitte l'écran. `sur` : ce que l'écran montrait au départ. */
+let sur = "";
+const saisie = () => Object.fromEntries(CHAMPS.map((id) => [id, $(id).value]));
+function garderBrouillon() { session.set("brouillon", { sur, saisie: saisie() }); }
 
 function openSetup() {
   const garde = state.profile || {}, recu = cvRecu(), pending = attendue(), choix = !!recu && profileReady();
@@ -195,14 +203,21 @@ function openSetup() {
   $("setup-title").textContent = choix ? "Quel CV analyser ?" : profileReady() ? "Votre CV" : "Ajoutez votre CV une fois.";
   $("save").textContent = choix ? (pending ? "Analyser le CV de l'atelier" : "Enregistrer le CV de l'atelier") : pending ? "Enregistrer et analyser l'offre" : profileReady() ? "Enregistrer les modifications" : "Enregistrer mon CV";
   $("setup-status").textContent = choix && lu.name && autre ? `Coordonnées reprises du CV affiché, au nom de ${lu.name}. Vérifiez-les.` : ""; $("setup-status").dataset.tone = "";
-  proposerNom(); updateQuality();
+  proposerNom();
+  const b = session.get("brouillon"); sur = signe(JSON.stringify(saisie()));
+  if (b?.sur === sur && b.saisie) {
+    for (const id of CHAMPS) $(id).value = b.saisie[id] || "";
+    nomVide = !$("name").value.trim();
+    $("setup-status").textContent = "Votre saisie est revenue. Elle n'est pas encore enregistrée."; $("setup-status").dataset.tone = "";
+  }
+  updateQuality();
   show("setup");
 }
 /** Le nom en tête du CV remplit le champ resté vide : c'est lui qu'on masque avant l'envoi. Vidé à la main, il n'est plus proposé. */
 let nomVide = false;
 $("name").addEventListener("input", () => { nomVide = !$("name").value.trim(); });
 function proposerNom() { if (!$("name").value.trim() && !nomVide) $("name").value = nomDuCv($("cv").value); }
-$("cv").addEventListener("change", () => { proposerNom(); updateQuality(); });
+$("cv").addEventListener("change", () => { proposerNom(); updateQuality(); garderBrouillon(); });
 $("setup-garder").addEventListener("click", () => poursuivre("Votre CV enregistré n'a pas changé"));
 
 let pdfjs = null;
@@ -261,7 +276,7 @@ $("file").addEventListener("change", async () => {
   try {
     const text = (await readFile(file)).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
     if (text.length < 80) throw new Error("Le texte récupéré est trop court. Collez le texte à la main.");
-    $("cv").value = text; proposerNom(); updateQuality();
+    $("cv").value = text; proposerNom(); updateQuality(); garderBrouillon();
     $("setup-status").textContent = "CV lu. Vérifiez le texte, puis enregistrez."; $("setup-status").dataset.tone = "ok";
   } catch (e) {
     $("setup-status").textContent = e.message || "Impossible de lire ce fichier."; $("setup-status").dataset.tone = "error";
@@ -284,12 +299,21 @@ function goHome() {
   const first = (state.profile?.name || "").split(/\s+/)[0];
   $("home-hello").textContent = first ? `Bonjour ${first}` : "Bonjour";
   $("last-result").hidden = !store.get("last")?.result;
-  show("home"); renderQuota(); refreshMe();
+  direReprise(); show("home"); renderQuota(); refreshMe();
 }
+/** Une analyse lancée qui n'est pas revenue (page rechargée, réseau coupé) : son offre reste dans l'onglet. Rien ne repart sans un geste. */
+function direReprise() {
+  const job = state.analyzing ? null : session.get("interrompue");
+  $("reprise").hidden = !job; if (job) $("reprise-texte").innerHTML = `<b>Analyse interrompue\u00a0:</b> ${esc(nomOffre(job))}. La reprendre peut compter comme une nouvelle analyse.`;
+}
+$("reprise-oui").addEventListener("click", () => { const job = session.get("interrompue"); if (job) runAnalysis(job); });
+$("reprise-non").addEventListener("click", () => { session.del("interrompue"); direReprise(); $("home-hello").nextElementSibling.focus({ preventScroll: true }); });
+$("paste").value = session.get("collee") || "";
+$("paste").addEventListener("input", () => session.set("collee", $("paste").value.slice(0, 30000)));
 $("analyze-paste").addEventListener("click", () => {
   const text = $("paste").value.trim();
   if (text.length < 150) { $("paste-status").textContent = "Collez l'offre complète : au moins quelques lignes de description."; $("paste-status").dataset.tone = "error"; return; }
-  $("paste-status").textContent = "";
+  $("paste-status").textContent = ""; session.del("collee");
   runAnalysis({ title: text.split("\n")[0].slice(0, 120), company: "", location: "", text: text.slice(0, 30000), host: "texte collé", url: "" });
 });
 $("last-result").addEventListener("click", () => {
@@ -299,8 +323,11 @@ $("last-result").addEventListener("click", () => {
   const last = store.get("last"); if (!last?.result) return;
   state.result = last.result; state.job = last.job; state.auteur = last.auteur || state.profile; state.cle = state.job ? empreinte(state.job, masquer(auteur().cv, auteur())) : null;
   renderResult(state.result, state.job); show("result");
-  if (!state.result.cv_adapte) setCvPending(false, "Il n'avait pas été terminé. Relancez l'analyse de cette offre.");
-  if (!state.result.jury && !state.result.juryState) { state.result.juryState = "missing"; renderJury(state.result); }
+  // Page rechargée avant la fin : le serveur garde la suite une demi-heure, on va la chercher au lieu de refaire l'analyse.
+  const d = state.result, id = d.analysisId && !expiree(d) ? d.analysisId : "";
+  if (!d.cv_adapte) { if (id) loadAdaptedCv(id, d); else setCvPending(false, "Il n'avait pas été terminé. Relancez l'analyse de cette offre."); }
+  if (!d.jury && !d.juryState) { if (id) loadJury(id, d); else { d.juryState = "missing"; renderJury(d); } }
+  if (!d.second) { if (id) loadSecond(id, d); else if (d.jury) { d.secondState = "error"; renderJury(d); } }
 });
 
 /* ---------- offres France Travail ---------- */
@@ -495,7 +522,7 @@ async function runAnalysis(job, liste = false) {
   const de = state.profile, cv = masquer(de.cv, de), cle = empreinte(job, cv);
   if (state.prete?.cle === cle) { poserResultat({ ...state.prete, job }); return entrer("result"); }
   if (state.cvPending && state.result && state.cle === cle) { state.job = job; renderResult(state.result, job); return entrer("result"); }
-  state.analyzing = true; state.job = state.enCours = job;
+  state.analyzing = true; state.job = state.enCours = job; session.set("interrompue", job);
   $("loading-job").textContent = job.juryOnly ? "Le jury lit votre CV…" : job.title ? job.title : "Lecture de l'offre…";
   entrer("loading"); playSteps();
   // La personne est partie voir autre chose avant la réponse : on ne lui change pas d'écran, on la prévient.
@@ -504,7 +531,7 @@ async function runAnalysis(job, liste = false) {
     const deja = dejaLire(cle);
     if (deja) {
       state.result = deja.result; state.cle = cle; state.auteur = de;
-      store.set("last", { result: deja.result, job, at: Date.now(), auteur: de });
+      store.set("last", { result: deja.result, job, at: Date.now(), auteur: de }); session.del("interrompue");
       renderResult(deja.result, job); entrer("result"); renderQuota();
       toast("Déjà analysée : résultat retrouvé, sans toucher à votre quota");
       return;
@@ -514,7 +541,7 @@ async function runAnalysis(job, liste = false) {
     if (pendingCv) { data.analysisId = pendingCv; data.analysisAt = Date.now(); }
     state.me = { remaining: data.remaining, premium: data.premium, resetAt: data.resetAt };
     store.set("last", { result: data, job, at: Date.now(), auteur: de });
-    dejaNoter(cle, data, job);
+    dejaNoter(cle, data, job); session.del("interrompue");
     const ailleurs = partie(), pret = { data, job, cle, pendingCv, auteur: de };
     // Un autre résultat est à l'écran : il y reste, celui-ci attend son tour.
     if (ailleurs && document.body.dataset.view === "result") state.prete = pret; else poserResultat(pret);
@@ -528,6 +555,7 @@ async function runAnalysis(job, liste = false) {
     // « Réessayer » seulement si le même envoi peut réussir : réseau coupé, serveur en panne, trop de demandes à la fois. Pas pour un quota fini ou une offre refusée.
     const encore = !e.status || e.status >= 500 || e.data?.code === "rate_limited";
     state.echec = encore ? { job, liste } : null; $("err-encore").hidden = !encore;
+    if (!encore) session.del("interrompue");
     if (partie()) {
       if (e.status === 429 && e.data?.code === "quota_exhausted") { state.me = e.data; renderQuota(); }
       const message = e.message || "Réessayez dans un instant.";
@@ -540,7 +568,7 @@ async function runAnalysis(job, liste = false) {
     } else if (e.data?.code === "cv_incomplete") {
       openSetup(); $("setup-status").textContent = e.data.error; $("setup-status").dataset.tone = "error";
     } else showError(e.status ? "L'analyse n'a pas pu aboutir" : "Serveur injoignable", e.message || "Réessayez dans un instant.");
-  } finally { state.analyzing = false; state.enCours = null; clearInterval(stepTimer); }
+  } finally { state.analyzing = false; state.enCours = null; clearInterval(stepTimer); direReprise(); }
 }
 $("err-encore").addEventListener("click", () => { if (state.echec) runAnalysis(state.echec.job, state.echec.liste); });
 function showError(title, message) { $("err-title").textContent = title; $("err-msg").textContent = message; show("error"); }
@@ -717,29 +745,49 @@ $("match").addEventListener("click", (event) => {
 
 /* ---------- jury : 7 évaluateurs, second passage, questions ---------- */
 const JURY_WAIT = `<div class="jury-wait" role="status"><strong><span class="dot-pulse" aria-hidden="true"></span>Le jury délibère…</strong><span>Le jury lit votre CV : logiciel de tri et recruteur, puis, avec Premium, manager, concurrent, patron, expert métier et sceptique. Chacun cherche ce qui pourrait le faire rejeter.</span><div class="jury-dots" aria-hidden="true"><i class="jd"></i><i class="jd"></i><i class="jd"></i><i class="jd"></i><i class="jd"></i><i class="jd"></i><i class="jd"></i></div></div>`;
+let juryLu = null;
 function renderJury(d) {
   const box = $("tab-jury");
+  // Le second passage arrive pendant la lecture : l'avis ouvert le reste, et le curseur aussi.
+  const avis = () => [...box.querySelectorAll(".judge")], ouverts = avis().map((e) => e.open), ici = d === juryLu ? avis().findIndex((e) => e.contains(document.activeElement)) : -1;
   if (d.jury) {
     box.innerHTML = juryHtml(d.jury, { second: d.second, secondState: d.secondState, correspondances: d.correspondances, supposed: d.mode === "jury" });
+    if (d === juryLu) avis().forEach((e, i) => { e.open = !!ouverts[i]; if (i === ici) e.querySelector("summary").focus({ preventScroll: true }); });
     $("count-jury").textContent = `${d.second?.retenus ?? d.jury.retenus}/${d.jury.juges.length}`;
   } else if (d.juryState) {
     box.innerHTML = `<div class="jury-wait failed" role="alert"><strong>Le jury n'a pas pu délibérer.</strong><span>${d.juryState === "missing" ? "Il n'était pas terminé pour cette analyse." : "Le service était indisponible."} Relancez l'analyse pour l'obtenir.</span></div>`;
     $("count-jury").textContent = "–";
   } else { box.innerHTML = JURY_WAIT; $("count-jury").textContent = "…"; }
+  juryLu = d;
 }
 const questionList = (d) => (d.questions ? buildQuestions(d.questions, d.correspondances) : []);
+const expiree = (d) => !d.analysisId || Date.now() - (d.analysisAt || 0) > 29 * 60 * 1000;
+/** Les réponses en cours, par question : la suite de l'analyse ou un rechargement ne les efface pas. Dans l'onglet seulement. */
+const ecrites = (d) => { const r = session.get("reponses"); return r?.par && r.id === d.analysisId ? r : { id: d.analysisId, par: {}, garder: true }; };
 function renderQuestions(d) {
-  const expired = !d.analysisId || Date.now() - (d.analysisAt || 0) > 29 * 60 * 1000;
-  const list = expired ? [] : questionList(d);
-  $("qa-box").innerHTML = list.length ? questionsHtml(list, { remaining: d.completionsLeft ?? 2, busy: !!state.completing, keyQuestions: d.second?.questions_cles || [] }) : "";
+  const box = $("qa-box"), list = expiree(d) ? [] : questionList(d), r = ecrites(d), a = document.activeElement;
+  const ici = box.contains(a) && a.matches("textarea") ? { q: a.closest("li")?.querySelector(".qa-q")?.lastChild?.textContent, de: a.selectionStart, a: a.selectionEnd } : null;
+  box.innerHTML = list.length ? questionsHtml(list, { remaining: d.completionsLeft ?? 2, busy: !!state.completing, keyQuestions: d.second?.questions_cles || [] }) : "";
+  if (!list.length) return;
+  box.querySelector("[data-qa-keep]").checked = r.garder;
+  for (const t of box.querySelectorAll("textarea[data-qa]")) {
+    const q = list[Number(t.dataset.qa)].question; t.value = r.par[q] || "";
+    if (ici && ici.q === q && !t.disabled) { t.focus({ preventScroll: true }); t.setSelectionRange(ici.de, ici.a); }
+  }
 }
+$("qa-box").addEventListener("input", (event) => {
+  const d = state.result; if (!d) return;
+  const r = ecrites(d), t = event.target;
+  if (t.matches("[data-qa-keep]")) r.garder = t.checked; else if (t.dataset.qa) { const q = questionList(d)[Number(t.dataset.qa)]?.question; if (q) r.par[q] = t.value; }
+  session.set("reponses", r);
+});
 const saveLast = (d) => { if (state.result === d) { store.set("last", { result: d, job: state.job, at: Date.now(), auteur: auteur() }); if (state.cle) dejaNoter(state.cle, d, state.job); } };
 async function loadJury(id, data) {
-  try { const jury = await api(`/api/analyze/${encodeURIComponent(id)}/jury`); if (state.result !== data) return; data.jury = jury; renderJury(data); saveLast(data); }
+  try { const jury = await api(`/api/analyze/${encodeURIComponent(id)}/jury`); if (state.result !== data) return; if (!jury?.juges) throw 0; data.jury = jury; renderJury(data); saveLast(data); }
   catch { if (state.result === data) { data.juryState = "error"; renderJury(data); } }
 }
 async function loadSecond(id, data) {
-  try { const second = await api(`/api/analyze/${encodeURIComponent(id)}/second`); if (state.result !== data) return; data.second = second; delete data.secondState; renderJury(data); renderQuestions(data); saveLast(data); }
+  try { const second = await api(`/api/analyze/${encodeURIComponent(id)}/second`); if (state.result !== data) return; if (!second?.juges) throw 0; data.second = second; delete data.secondState; renderJury(data); renderQuestions(data); saveLast(data); }
   catch { if (state.result === data) { data.secondState = "error"; renderJury(data); } }
 }
 $("tab-jury").addEventListener("click", (event) => {
@@ -773,7 +821,7 @@ $("tab-cv").addEventListener("click", async (event) => {
     // Les réponses rejoignent le CV enregistré seulement si le résultat vient de lui, pas d'un autre CV.
     const garde = keep && serre(state.profile?.cv) === serre(p.cv);
     if (garde) { state.profile = { ...state.profile, cv: (p.cv + answersAsCvText(answers)).slice(0, 12000) }; store.set("profile", state.profile); if (state.result === data) state.auteur = state.profile; }
-    state.completing = false;
+    state.completing = false; session.del("reponses");
     renderCv(data.cv_adapte, data.guard); renderJury(data); renderQuestions(data); saveLast(data);
     const done = $("qa-box").querySelector("[data-qa-status]");
     if (done) done.textContent = `CV complété. Le jury l'a relu : ${res.second.retenus}/${res.second.juges.length} le retiennent.`;
@@ -781,7 +829,6 @@ $("tab-cv").addEventListener("click", async (event) => {
     $("cv-paper").scrollIntoView({ block: "start", behavior: reduced() ? "instant" : "smooth" });
   } catch (e) {
     state.completing = false; renderQuestions(data);
-    for (const a of answers) { const t = [...$("qa-box").querySelectorAll("textarea[data-qa]")].find((x) => list[Number(x.dataset.qa)]?.question === a.question); if (t) t.value = a.reponse; }
     const s2 = $("qa-box").querySelector("[data-qa-status]"); if (s2) s2.textContent = e.data?.error || "Le CV n'a pas pu être complété. Réessayez.";
   }
 });
@@ -889,6 +936,8 @@ function boot() {
   if (incoming?.error && (recu || !profileReady())) offreRefusee = incoming;
   if (!profileReady() || recu || aColler) return openSetup();
   // Page rouverte par « Suivant » ou rechargée : on retrouve l'écran des offres et sa saisie, sans relancer la recherche.
+  const vu = store.get("last")?.result;   // un autre onglet a pu en faire un plus récent : dans ce cas, l'accueil
+  if (history.state?.resultat && !incoming && vu && (vu.analysisId || 1) === history.state.resultat) { goHome(); return $("last-result").click(); }
   if (history.state?.offres && !incoming) { const m = history.state.offres; goHome(); return rouvrirOffres(m); }
   goHome();
   if (incoming?.error) direOffreRefusee(incoming);

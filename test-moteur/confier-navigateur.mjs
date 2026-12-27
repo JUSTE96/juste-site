@@ -54,7 +54,7 @@ scene('Alpha enregistré, Beta vient de l\'atelier', async (x) => {
   x.ok(await x.p.inputValue('#name') === 'Beta Exemple' && await x.p.inputValue('#email') === 'beta@exemple.invalid' && await x.p.inputValue('#city') === '', 'pas les coordonnées d\'Alpha', await x.p.inputValue('#name')); await x.large();
   await x.p.click('#save'); await x.attendreVue('result'); x.ok(x.qui() === 'Beta', 'Beta est analysé', x.qui()); x.ok(!/Beta Exemple|beta@|06 02/.test(x.envois[0].cv) && !/Alpha|Ormeau/.test(JSON.stringify(x.envois)), 'sans son nom ni ses coordonnées', x.envois[0].cv.slice(0, 80));
   x.ok((await x.p.textContent('#cv-paper')).includes('Beta Exemple'), 'le CV adapté porte le nom de Beta'); x.ok(!await x.lire('larpeur.cvDraft', 'sessionStorage'), 'le CV confié ne revient pas');
-  await x.p.reload(); await x.p.waitForTimeout(250); x.ok(await x.vue() === 'home' && x.envois.length === 1, 'rechargement : aucune deuxième analyse', x.envois.length);
+  await x.p.reload(); await x.p.waitForTimeout(250); x.ok(await x.vue() === 'result' && x.envois.length === 1, 'rechargement : le résultat reste, aucune deuxième analyse', x.envois.length);
 });
 scene('Alpha enregistré, Beta vient de l\'atelier, on garde Alpha', async (x) => {
   await x.semer({ 'larpeur.profile': profil('Alpha'), 'larpeur.cvDraft': cv('Beta') }); await x.studio();

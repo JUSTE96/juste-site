@@ -90,3 +90,13 @@ html[data-nuit] :is(body, #s_) .judge.is-ok .j-verdict { color: #7fd6b0 !importa
 
 /* le titre qui reçoit le curseur au changement d'écran n'est pas un bouton : pas de cadre */
 :is(h1, h2, h3, [data-arrivee])[tabindex="-1"]:focus { outline: none; }
+
+/* analyse interrompue : l'offre à reprendre, en haut de l'accueil */
+#reprise { display: grid; gap: 10px; margin-bottom: 16px; }
+#reprise[hidden] { display: none; }
+#reprise p { margin: 0; }
+.reprise-gestes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* « Ajouter aussi ces précisions » : la case prenait la moitié de la ligne, loin de son texte */
+:is(body, #s_) .qa-keep { gap: 10px; }
+:is(body, #s_) .qa-keep input { flex: none; width: 20px; height: 20px; margin: 0; }

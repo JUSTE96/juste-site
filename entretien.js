@@ -8,6 +8,8 @@ import { chargerBase, texteBase, nomMetier } from "./moteur/bases.mjs";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** Un signe double ne passe jamais seul à la ligne. À l'affichage seulement. */
+const fr = (s) => String(s).replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const versLe = (el) => { el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
 const horloge = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -16,23 +18,40 @@ const MAX = 5 * 60000, PAS = 50;
 
 /* ---------- 1. le poste ---------- */
 $("i-metiers").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetier(m))}"></option>`).join("");
-const dire = (texte, erreur = false) => { $("i-aide").textContent = texte; $("i-aide").classList.toggle("alerte", erreur); if (erreur) $("i-offre").setAttribute("aria-invalid", "true"); else $("i-offre").removeAttribute("aria-invalid"); };
+const dire = (texte, erreur = false) => { $("i-aide").textContent = fr(texte); $("i-aide").classList.toggle("alerte", erreur); if (erreur) $("i-offre").setAttribute("aria-invalid", "true"); else $("i-offre").removeAttribute("aria-invalid"); };
 $("i-offre").addEventListener("input", () => dire(""));
 async function prendreMetier(m) {
   const b = await chargerBase(m); if (!b) { dire("La base de ce métier ne s'est pas chargée. Vérifiez votre connexion, ou collez une annonce.", true); return false; }
-  $("i-offre").value = texteBase(m, b); $("i-metier").value = nomMetier(m); dire(`Attentes habituelles du métier « ${nomMetier(m)} ». Avec une vraie annonce, les questions seront plus justes.`); return true;
+  $("i-offre").value = texteBase(m, b); $("i-metier").value = nomMetier(m); dire(`Attentes habituelles du métier « ${nomMetier(m)} ». Avec une vraie annonce, les questions seront plus justes.`); garder(); return true;
 }
 $("i-metier").addEventListener("change", () => { const t = $("i-metier").value.trim(); if (!t) return; const m = chercherMetier(t); if (m) prendreMetier(m); else dire("Aucun métier trouvé. Essayez un mot plus courant, ou collez une annonce.", true); });
 
-let liste = [], n = 0;
-function lancer() {
+/* ---------- ce qui reste dans l'onglet : l'offre, le CV, les notes, les points cochés. Jamais la voix. ---------- */
+const CLE = "juste.entretien", net = (t) => String(t || "").replace(/\s+/g, " ").trim();
+const dansOnglet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch { return null; } };
+let liste = [], n = 0, preparee = "", garde = true;
+/** Vrai si l'onglet a bien gardé la séance. `atelier` : l'offre que l'atelier montrait alors, pour savoir s'il en apporte une nouvelle. */
+function garder() {
+  const x = Object.fromEntries(liste.filter((q) => q.mesure || q.notes || q.coches.some(Boolean)).map((q) => [q.q, { coches: q.coches, notes: q.notes, mesure: q.mesure }]));
+  const v = JSON.stringify({ offre: $("i-offre").value.slice(0, 30000), metier: $("i-metier").value, cv: $("i-cv").value.slice(0, 30000), atelier: net(dansOnglet("juste.atelier")?.offre), preparee, n, ecran: !$("bilan").hidden ? "bilan" : !$("salle").hidden ? "salle" : "", x });
+  try { sessionStorage.setItem(CLE, v); garde = sessionStorage.getItem(CLE) === v; } catch { garde = false; }
+  $("b-garde").textContent = garde ? "Les enregistrements s'effacent quand vous quittez la page. L'offre, vos notes et vos points cochés restent dans cet onglet, jusqu'à sa fermeture ou « Préparer un autre poste »." : "Rien n'est gardé : en quittant la page, les enregistrements et les notes s'effacent.";
+  return garde;
+}
+["i-offre", "i-metier", "i-cv"].forEach((id) => $(id).addEventListener("input", garder));
+
+/** `d` : la séance gardée dans l'onglet. Même offre : on retrouve ses notes, à la même question. */
+function lancer(d = null) {
   const offre = $("i-offre").value.trim(), cv = $("i-cv").value.trim();
   if (offre.replace(/\s/g, "").length < 80) { dire(offre ? "Il manque du texte : collez l'annonce entière, rubrique « Profil » comprise." : "Collez une annonce ou choisissez un métier.", true); $("i-offre").focus(); return; }
   const p = profilCible(offre), avecCv = cv.split(/\s+/).length >= 20; if (cv && !avecCv) dire("Le CV est trop court pour être lu : les questions viennent de l'offre seule."); else dire("");
-  oublier(); liste = preparer(p, avecCv ? ecart(p, cv) : null).map((x) => ({ ...x, coches: [], notes: "", mesure: null, son: null })); n = 0;
-  $("q-poste").textContent = p.intitule; $("bilan").hidden = true; $("salle").hidden = false; montrer(); versLe($("salle"));
+  oublier(); liste = preparer(p, avecCv ? ecart(p, cv) : null).map((x) => ({ ...x, coches: [], notes: "", mesure: null, son: null, ...(d?.preparee === net(offre) ? d.x?.[x.q] : null) })); preparee = net(offre);
+  const connue = d?.preparee === preparee; n = connue ? Math.min(d.n || 0, liste.length - 1) : 0;
+  $("q-poste").textContent = p.intitule; $("bilan").hidden = true; $("salle").hidden = false; montrer();
+  if (connue && d.ecran === "bilan") faireBilan(); else versLe($("salle"));
+  if (connue && liste.some((x) => x.mesure || x.notes)) dire("Vos notes et vos points cochés sont revenus. Les enregistrements, eux, ne vivent que le temps de la page.");
 }
-$("i-form").addEventListener("submit", (e) => { e.preventDefault(); lancer(); });
+$("i-form").addEventListener("submit", (e) => { e.preventDefault(); garder(); lancer(dansOnglet(CLE)); });
 
 /* ---------- 2. la salle : une question à la fois ---------- */
 const courante = () => liste[n];
@@ -40,10 +59,10 @@ function montrer() {
   const x = courante();
   $("q-rang").textContent = `Question ${n + 1} sur ${liste.length}`;
   $("q-avance").innerHTML = liste.map((y, i) => `<i data-e="${i === n ? "ici" : y.mesure ? "faite" : ""}"></i>`).join("");
-  $("q-texte").textContent = x.q; $("q-aide-texte").textContent = x.aide; $("q-aide").open = false;
-  $("q-relire").innerHTML = x.relire.map((t, i) => `<label><input type="checkbox" data-i="${i}"${x.coches[i] ? " checked" : ""}><span>${esc(t)}</span></label>`).join("");
+  $("q-texte").textContent = fr(x.q); $("q-aide-texte").textContent = fr(x.aide); $("q-aide").open = false;
+  $("q-relire").innerHTML = x.relire.map((t, i) => `<label><input type="checkbox" data-i="${i}"${x.coches[i] ? " checked" : ""}><span>${esc(fr(t))}</span></label>`).join("");
   $("q-notes").value = x.notes; $("q-avant").disabled = n === 0; $("q-suivante").textContent = n === liste.length - 1 ? "Voir mon bilan" : "Question suivante";
-  afficherReponse();
+  afficherReponse(); garder();
 }
 const COURT = 20000, LONG = 180000;
 function commentaire(m) {
@@ -57,13 +76,13 @@ function afficherReponse() {
   const x = courante(), fait = !!x.mesure; $("q-reponse").hidden = !fait; $("q-micro").textContent = fait ? "Recommencer ma réponse" : "Répondre à voix haute";
   $("q-chrono").textContent = fait ? "Recommencer sans micro" : "Répondre sans micro"; $("q-temps").textContent = horloge(fait ? x.mesure.duree : 0); $("q-etat").textContent = "";
   if (!fait) return;
-  $("q-mesure").textContent = commentaire(x.mesure);
+  $("q-mesure").textContent = fr(commentaire(x.mesure));
   const a = $("q-son"); a.hidden = !x.son; if (x.son) { a.src = x.son; a.load(); } else a.removeAttribute("src");
 }
 // Chrome n'écrit pas la durée dans ce qu'il enregistre : on va une fois au bout pour qu'il la calcule.
 $("q-son").addEventListener("loadedmetadata", (e) => { const a = e.target; if (a.duration !== Infinity) return; a.addEventListener("durationchange", () => { a.currentTime = 0; }, { once: true }); a.currentTime = 1e7; });
-$("q-relire").addEventListener("change", (e) => { courante().coches[e.target.dataset.i] = e.target.checked; });
-$("q-notes").addEventListener("input", (e) => { courante().notes = e.target.value; });
+$("q-relire").addEventListener("change", (e) => { courante().coches[e.target.dataset.i] = e.target.checked; garder(); });
+$("q-notes").addEventListener("input", (e) => { courante().notes = e.target.value; garder(); });
 
 let prise = null;
 function enCours(on, micro) {
@@ -131,21 +150,27 @@ function faireBilan() {
   $("b-phrase").textContent = !faites ? "Vous n'avez encore répondu à aucune question. Revenez à la première quand vous voulez."
     : solides === liste.length ? "Tous vos points de relecture sont cochés. Refaites-le une fois la veille, à voix haute."
     : `${faites} réponse${faites > 1 ? "s" : ""} sur ${liste.length}, dont ${solides} avec tous les points cochés. Les autres sont à reprendre.`;
-  $("b-liste").innerHTML = liste.map((x, i) => `<li class="${reprendre(x) ? "a-reprendre" : "solide"}"><b>${esc(x.q)}</b><span>${x.mesure ? `Réponse de ${enMots(x.mesure.parole || x.mesure.duree)}` : "Pas encore de réponse"}</span>${x.mesure ? `<ul>${x.relire.map((t, k) => `<li data-ok="${!!x.coches[k]}">${esc(t)}<span class="sr-seul"> : ${x.coches[k] ? "oui" : "à reprendre"}</span></li>`).join("")}</ul>` : ""}${x.notes.trim() ? `<p class="b-notes">${esc(x.notes.trim())}</p>` : ""}<button type="button" class="b-aller" data-i="${i}">${x.mesure ? "Reprendre cette question" : "Répondre"}</button></li>`).join("");
-  $("bilan").hidden = false; versLe($("bilan"));
+  $("b-liste").innerHTML = liste.map((x, i) => `<li class="${reprendre(x) ? "a-reprendre" : "solide"}"><b>${esc(fr(x.q))}</b><span>${x.mesure ? `Réponse de ${enMots(x.mesure.parole || x.mesure.duree)}` : "Pas encore de réponse"}</span>${x.mesure ? `<ul>${x.relire.map((t, k) => `<li data-ok="${!!x.coches[k]}">${esc(fr(t))}<span class="sr-seul"> : ${x.coches[k] ? "oui" : "à reprendre"}</span></li>`).join("")}</ul>` : ""}${x.notes.trim() ? `<p class="b-notes">${esc(x.notes.trim())}</p>` : ""}<button type="button" class="b-aller" data-i="${i}">${x.mesure ? "Reprendre cette question" : "Répondre"}</button></li>`).join("");
+  $("bilan").hidden = false; garder(); versLe($("bilan"));
 }
 $("b-liste").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (!b) return; n = Number(b.dataset.i); montrer(); versLe($("salle")); });
 $("b-imprimer").addEventListener("click", () => window.print());
-$("b-autre").addEventListener("click", () => { oublier(); liste = []; n = 0; $("salle").hidden = $("bilan").hidden = true; $("i-offre").value = ""; $("i-metier").value = ""; dire("Collez une nouvelle offre. Votre CV est gardé le temps de cette page."); versLe($("poste")); $("i-offre").focus({ preventScroll: true }); });
+$("b-autre").addEventListener("click", () => { oublier(); liste = []; n = 0; preparee = ""; $("salle").hidden = $("bilan").hidden = true; $("i-offre").value = ""; $("i-metier").value = ""; dire(garder() ? "Collez une nouvelle offre. Votre CV est gardé dans cet onglet." : "Collez une nouvelle offre. Votre CV est gardé le temps de cette page."); versLe($("poste")); $("i-offre").focus({ preventScroll: true }); });
 // Quitter la page coupe le micro et efface les enregistrements.
 addEventListener("pagehide", () => { prise?.flux?.getTracks().forEach((t) => t.stop()); taire(); });
 
 /* ---------- arrivée : depuis l'atelier (brouillon du même onglet) ou depuis une fiche métier ---------- */
 (async () => {
   const voulu = new URLSearchParams(location.search).get("metier"), depuis = location.hash === "#atelier"; if (voulu || depuis) history.replaceState(null, "", location.pathname);
-  if (voulu) { const m = METIERS.find((x) => ficheMetier(x) === voulu); if (m && await prendreMetier(m)) lancer(); return; }
-  let b = null; try { b = JSON.parse(sessionStorage.getItem("juste.atelier") || "null"); } catch {}
+  const d = dansOnglet(CLE), b = dansOnglet("juste.atelier");
+  if (voulu) { const m = METIERS.find((x) => ficheMetier(x) === voulu); if (m && await prendreMetier(m)) lancer(d); return; }
+  // La séance de cet onglet revient, sauf si l'atelier apporte une autre offre depuis.
+  if (d && !depuis && (d.offre || d.cv) && (!b?.offre || net(b.offre) === d.atelier)) {
+    $("i-offre").value = d.offre || ""; $("i-metier").value = d.metier || ""; $("i-cv").value = d.cv || ""; if (d.cv) $("i-cv-bloc").open = true;
+    if (d.ecran && d.preparee === net(d.offre)) lancer(d); else if (d.offre) dire("Votre offre est toujours là.");
+    return;
+  }
   if (!b?.offre && !b?.cv) return;
   $("i-offre").value = b.offre || ""; $("i-cv").value = b.cv || ""; if (b.cv) $("i-cv-bloc").open = true;
-  if (depuis && b.offre) lancer(); else dire(`Repris de l'atelier : ${[b.offre && "l'offre", b.cv && "votre CV"].filter(Boolean).join(" et ")}.`);
+  if (depuis && b.offre) lancer(d); else dire(`Repris de l'atelier : ${[b.offre && "l'offre", b.cv && "votre CV"].filter(Boolean).join(" et ")}.`);
 })();
