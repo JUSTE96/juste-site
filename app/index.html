@@ -17,7 +17,7 @@
   <link rel="preload" href="../fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="shared/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="appli.min.css?v=8" />
-  <link rel="stylesheet" href="simple.css?v=4" />
+  <link rel="stylesheet" href="simple.css?v=5" />
   <script>try { if (sessionStorage.getItem("juste.passage") !== "1") document.documentElement.classList.add("direct"); } catch { document.documentElement.classList.add("direct"); }</script>
   <script src="../nuit.js?v=6"></script>
   <script src="config.js" defer></script>
@@ -57,7 +57,7 @@
         </label>
         <div class="or"><span>ou collez le texte</span></div>
         <label for="cv" class="sr">Texte de votre CV</label>
-        <textarea id="cv" rows="9" placeholder="Expérience&#10;2023–2024 — Vendeur, magasin de sport : conseil client, stocks…&#10;&#10;Formation&#10;BTS MCO…&#10;&#10;Compétences&#10;Excel, anglais B2…"></textarea>
+        <textarea id="cv" rows="9" placeholder="Expérience&#10;2023 - 2024 : Vendeur en magasin de sport, conseil client, stocks…&#10;&#10;Formation&#10;BTS MCO…&#10;&#10;Compétences&#10;Excel, anglais B2…"></textarea>
         <div class="quality" aria-live="polite">
           <div class="quality-row"><span>Qualité du CV</span><span><span id="chars">0</span> caractères</span></div>
           <span class="meter"><i id="meter"></i></span>
@@ -99,7 +99,7 @@
         <h2>Depuis Indeed</h2>
         <ol class="share-steps">
           <li><span class="n">1</span><span>Ouvrez l'offre dans <b>Safari</b></span></li>
-          <li><span class="n">2</span><span>Touchez <span class="share-ico" aria-label="Partager"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg></span> <b>Partager</b></span></li>
+          <li><span class="n">2</span><span>Touchez <span class="share-ico" role="img" aria-label="Partager"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg></span> <b>Partager</b></span></li>
           <li><span class="n">3</span><span>Choisissez <b>Analyser avec JusteCV</b></span></li>
         </ol>
         <p class="muted small">Le résultat s'affiche ici, en quelques secondes. Fonctionne aussi avec Welcome to the Jungle, HelloWork, France Travail, APEC et JobTeaser.</p>
@@ -147,7 +147,7 @@
         </div>
         <div class="score-copy">
           <span class="score-caption">Correspondance avec l'offre</span>
-          <p id="score-label" class="score-label"></p>
+          <p id="score-label" class="score-label" data-arrivee></p>
           <p id="result-job" class="muted small"></p>
         </div>
         <div class="score-scale" aria-hidden="true"><i></i></div>
@@ -226,7 +226,7 @@
       <form id="jobs-form" class="card jobs-form" novalidate>
         <label class="field"><span id="jobs-terms-label">Métiers tirés de votre CV</span><input id="jobs-terms" aria-describedby="jobs-erreur jobs-terms-help" autocomplete="off" maxlength="160" /></label>
         <p id="jobs-terms-help" class="muted small">Séparés par des virgules, trois au plus. Modifiez-les si besoin.</p>
-        <label class="field"><span>Département ou code postal</span><input id="jobs-dep" aria-describedby="jobs-erreur" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="54 ou 54000 (vide : toute la France)" /></label>
+        <label class="field"><span>Département ou code postal</span><input id="jobs-dep" aria-describedby="jobs-erreur" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="54 ou 54000 (vide : partout)" /></label>
         <p id="jobs-erreur" class="status" data-tone="error" role="alert" hidden></p>
         <div id="jobs-corse" class="jobs-corse" role="group" aria-label="Votre département en Corse" tabindex="-1" hidden>
           <button type="button" class="btn btn-ghost" data-dep="2A"><b>2A</b> Corse-du-Sud</button>
@@ -244,26 +244,26 @@
     <section id="v-guide" class="view" hidden>
       <button class="back" data-go="home"><span aria-hidden="true">←</span> Retour</button>
       <div class="hero compact">
-        <h1>Le bouton « Analyser avec JusteCV »</h1>
+        <h1>Le bouton «&nbsp;Analyser avec JusteCV&nbsp;»</h1>
         <p>Il apparaît dans le menu Partager de Safari, sur iPhone et iPad.</p>
       </div>
       <a id="shortcut-link" class="btn btn-primary btn-block" hidden>Ajouter le raccourci en un geste</a>
       <ol class="guide">
-        <li><b>Autorisez les scripts des raccourcis.</b> Réglages → Apps → Raccourcis → Avancé → activez « Autoriser l'exécution de scripts ». <span class="muted">(Avant iOS 18 : Réglages → Raccourcis → Avancé.)</span></li>
-        <li><b>Créez le raccourci.</b> Ouvrez l'app Raccourcis, touchez <b>+</b>, puis nommez-le « Analyser avec JusteCV ».</li>
-        <li><b>Ajoutez l'action « Exécuter JavaScript sur la page web ».</b> Remplacez le code d'exemple par le script ci-dessous.
+        <li><b>Autorisez les scripts des raccourcis.</b> Réglages → Apps → Raccourcis → Avancé → activez «&nbsp;Autoriser l'exécution de scripts&nbsp;». <span class="muted">(Avant iOS 18 : Réglages → Raccourcis → Avancé.)</span></li>
+        <li><b>Créez le raccourci.</b> Ouvrez l'app Raccourcis, touchez <b>+</b>, puis nommez-le «&nbsp;Analyser avec JusteCV&nbsp;».</li>
+        <li><b>Ajoutez l'action «&nbsp;Exécuter JavaScript sur la page web&nbsp;».</b> Remplacez le code d'exemple par le script ci-dessous.
           <div class="code-box"><button id="copy-script" class="btn btn-ghost btn-sm">Copier le script</button><pre id="script-preview" class="code"></pre></div>
         </li>
-        <li><b>Ajoutez l'action « Ouvrir les URL ».</b> Elle reçoit automatiquement le « Résultat JavaScript ».</li>
-        <li><b>Affichez-le dans Partager.</b> Touchez ⓘ (en bas), activez « Afficher dans la feuille de partage », puis gardez « Pages web Safari ».</li>
+        <li><b>Ajoutez l'action «&nbsp;Ouvrir les URL&nbsp;».</b> Elle reçoit automatiquement le «&nbsp;Résultat JavaScript&nbsp;».</li>
+        <li><b>Affichez-le dans Partager.</b> Touchez ⓘ (en bas), activez «&nbsp;Afficher dans la feuille de partage&nbsp;», puis gardez «&nbsp;Pages web Safari&nbsp;».</li>
       </ol>
       <div class="card tip">
         <h2>Pour l'utiliser</h2>
-        <p>Sur une offre ouverte dans Safari : <b>Partager</b> → <b>Analyser avec JusteCV</b>. La première fois, iOS demande d'autoriser l'accès au site : choisissez « Toujours autoriser ».</p>
+        <p>Sur une offre ouverte dans Safari : <b>Partager</b> → <b>Analyser avec JusteCV</b>. La première fois, iOS demande d'autoriser l'accès au site : choisissez «&nbsp;Toujours autoriser&nbsp;».</p>
       </div>
       <details class="card more">
         <summary>Sur Android ou un autre navigateur : un favori</summary>
-        <p class="muted small">Créez un favori nommé « Analyser avec JusteCV » et remplacez son adresse par ce code. Sur une offre, ouvrez vos favoris et touchez-le.</p>
+        <p class="muted small">Créez un favori nommé «&nbsp;Analyser avec JusteCV&nbsp;» et remplacez son adresse par ce code. Sur une offre, ouvrez vos favoris et touchez-le.</p>
         <div class="code-box"><button id="copy-bookmarklet" class="btn btn-ghost btn-sm">Copier le code du favori</button></div>
       </details>
     </section>
@@ -273,7 +273,8 @@
       <div class="empty">
         <h1 id="err-title">L'analyse n'a pas pu aboutir</h1>
         <p id="err-msg" class="muted"></p>
-        <button class="btn btn-primary" data-go="offres" hidden>Revenir aux offres</button>
+        <button id="err-encore" class="btn btn-primary" type="button" hidden>Réessayer</button>
+        <button id="err-offres" class="btn btn-primary" data-go="offres" hidden>Revenir aux offres</button>
         <button id="err-accueil" class="btn btn-primary" data-go="home">Revenir à l'accueil</button>
       </div>
     </section>

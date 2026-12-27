@@ -11,7 +11,7 @@ html:not([data-nuit]), html:not([data-nuit]) body { background: #f7f4ef; }
   .qa, .qa-badge, .jury-wait, .jury-locked, .jury-intro, .seg, .seg button, .jc-fit, .jc-ok, .jc-gap, .jc-plus, .sticky-bar, .job, .jobs-list > li, .loading, .empty) { border-radius: 2px !important; }
 
 /* en-tête : la marque au centre, un trait dessous */
-:is(header.top, #s_) { background: color-mix(in srgb, var(--s-papier) 94%, transparent); border: 0; border-bottom: 1px solid var(--s-fil); box-shadow: none; color: var(--s-encre); }
+:is(header.top, #s_) { background: var(--s-papier); border: 0; border-bottom: 1px solid var(--s-fil); box-shadow: none; color: var(--s-encre); }
 :is(header.top, #s_) .brand { position: absolute; left: 50%; translate: -50% 0; color: inherit; font: 500 1.45rem/1 var(--s-titre); letter-spacing: .01em; }
 :is(header.top, #s_) .brand img { display: none; }
 :is(header.top, #s_) .brand b { color: inherit; font: inherit; }
@@ -34,7 +34,7 @@ html:not([data-nuit]), html:not([data-nuit]) body { background: #f7f4ef; }
 :is(body, #s_) .btn-primary { background: var(--s-encre); color: var(--s-papier); }
 :is(body, #s_) .btn-sm { min-height: 44px; letter-spacing: .1em; }
 :is(body, #s_) .btn:focus-visible { outline: 2px solid #ff6b4a; outline-offset: 3px; }
-:is(body, #s_) .sticky-bar { background: color-mix(in srgb, var(--s-papier) 94%, transparent); border: 0; border-top: 1px solid var(--s-fil); box-shadow: none; }
+:is(body, #s_) .sticky-bar { background: var(--s-papier); border: 0; border-top: 1px solid var(--s-fil); box-shadow: none; }
 @media print { :is(body, #s_) :is(.card, .item) { border-color: #ccc; } }
 
 /* résultat, bureau : le contenu de l'onglet se colle sous les onglets, sans attendre la fin du bloc de score */
@@ -70,3 +70,23 @@ html[data-nuit] :is(body, #s_) .judge.is-ok .j-verdict { color: #7fd6b0 !importa
 /* téléphone : la marque à gauche. Au centre, le bouton de nuit la recouvrait, et « 2 restantes » s'écrivait en blanc sur clair */
 :is(header.top, #s_) .quota-pill { color: var(--s-doux); border: 1px solid var(--s-fil); background: none; }
 @media (max-width: 560px) { :is(header.top, #s_) .brand { position: static; translate: none; } }
+
+/* étape faite : une coche nette. Le chiffre restait visible sous elle */
+:is(body, #s_) .step.done { background: none; color: transparent; }
+:is(body, #s_) .step.done::after { border-color: var(--s-encre); }
+
+/* onglets qui restent à l'écran : un fond plein, le CV qui défile dessous ne se mélange pas à leur texte */
+:is(body, #s_) .tabs { background: var(--s-papier); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(body, #s_) .disclaimer { color: var(--s-doux); }
+
+/* barre du bas : posée au bord de l'écran, de nuit aussi. Une bande de texte défilait encore sous elle */
+:is(body, #s_) .sticky-bar { bottom: 0; }
+
+/* petits écrans : un libellé de bouton coupé en deux lignes égales, un numéro de téléphone jamais coupé, un e-mail trop long pour la ligne coupé plutôt que débordant */
+:is(body, #s_) .btn { text-wrap: balance; }
+:is(header.top, #s_) .quota-pill { white-space: nowrap; }
+.cv-coord { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 360px) { :is(body, #s_) .btn { letter-spacing: .07em; } }
+
+/* le titre qui reçoit le curseur au changement d'écran n'est pas un bouton : pas de cadre */
+:is(h1, h2, h3, [data-arrivee])[tabindex="-1"]:focus { outline: none; }

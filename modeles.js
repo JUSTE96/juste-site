@@ -351,7 +351,7 @@ const comparer = () => {
   try { la = sessionStorage.getItem(PASSE); } catch { /* */ }
   dit.hidden = la === remis;
   if (la !== remis) {
-    dit.innerHTML = 'Ce navigateur a refusé de transmettre votre CV à l\'atelier. Rien n\'est perdu : il est toujours ici. <button type="button" class="lien" data-geste="encore">Réessayer</button> <button type="button" class="lien" data-geste="copier">Copier le texte du CV</button> <span role="status"></span>';
+    dit.innerHTML = 'Ce navigateur a refusé de transmettre votre CV à l\'atelier. Rien n\'est perdu : il est toujours ici.<span style="display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:.3rem"><button type="button" class="lien" data-geste="encore">Réessayer</button><button type="button" class="lien" data-geste="copier">Copier le texte du CV</button></span><span role="status"></span>';
     dit.querySelector('[data-geste="encore"]').addEventListener("click", comparer);
     dit.querySelector('[data-geste="copier"]').addEventListener("click", async () => { let ok = true; try { await navigator.clipboard.writeText(cv); } catch { ok = false; } dit.lastElementChild.textContent = ok ? "Texte copié : ouvrez l'atelier et collez-le à l'étape 3." : "Le navigateur a aussi refusé la copie."; });
     dit.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "center" }); dit.querySelector("button").focus({ preventScroll: true }); return;

@@ -40,15 +40,21 @@ const state = { profile: store.get("profile"), auteur: null, creds: store.get("c
 
 /* ---------- vues ---------- */
 function show(name) {
-  document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "v-" + name; });
+  const vue = $("v-" + name), depuis = document.activeElement?.closest(".view");
+  document.querySelectorAll(".view").forEach((v) => { v.hidden = v !== vue; });
   document.body.dataset.view = name;
   if (name !== "jobs" && history.state?.offres) history.replaceState(null, "");
   $("go-profile").hidden = !profileReady() || name === "setup";
   // Une liste d'offres est encore là : l'analyse, son résultat et son échec y ramènent directement.
   const liste = jobs.offers.length > 0 && jobs.cv === (state.profile?.cv || "");
   for (const b of document.querySelectorAll('[data-go="offres"]')) b.hidden = !liste || (b.id === "retour-offres" && name !== "loading" && name !== "result");
-  $("err-accueil").className = "btn " + (liste ? "btn-ghost" : "btn-primary");
+  // Un seul bouton plein par écran d'erreur : réessayer, sinon revenir aux offres, sinon l'accueil.
+  const encore = !$("err-encore").hidden;
+  $("err-offres").className = "btn " + (encore ? "btn-ghost" : "btn-primary");
+  $("err-accueil").className = "btn " + (liste || encore ? "btn-ghost" : "btn-primary");
   window.scrollTo({ top: 0, behavior: "instant" });
+  // Le bouton touché vient de disparaître avec son écran : le curseur va au titre du nouveau, au lieu de se perdre en haut de la page.
+  if (depuis && depuis !== vue) { const t = [...vue.querySelectorAll("[data-arrivee], h1, h2, h3")].find((x) => x.offsetParent); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } }
 }
 document.addEventListener("click", (event) => {
   const go = event.target.closest("[data-go]");
@@ -519,6 +525,9 @@ async function runAnalysis(job, liste = false) {
     if (data.deja) toast("Déjà analysée : résultat retrouvé, sans toucher à votre quota");
   } catch (e) {
     if (liste) jobs.suite = "error";
+    // « Réessayer » seulement si le même envoi peut réussir : réseau coupé, serveur en panne, trop de demandes à la fois. Pas pour un quota fini ou une offre refusée.
+    const encore = !e.status || e.status >= 500 || e.data?.code === "rate_limited";
+    state.echec = encore ? { job, liste } : null; $("err-encore").hidden = !encore;
     if (partie()) {
       if (e.status === 429 && e.data?.code === "quota_exhausted") { state.me = e.data; renderQuota(); }
       const message = e.message || "Réessayez dans un instant.";
@@ -533,6 +542,7 @@ async function runAnalysis(job, liste = false) {
     } else showError(e.status ? "L'analyse n'a pas pu aboutir" : "Serveur injoignable", e.message || "Réessayez dans un instant.");
   } finally { state.analyzing = false; state.enCours = null; clearInterval(stepTimer); }
 }
+$("err-encore").addEventListener("click", () => { if (state.echec) runAnalysis(state.echec.job, state.echec.liste); });
 function showError(title, message) { $("err-title").textContent = title; $("err-msg").textContent = message; show("error"); }
 
 function setCvPending(pending, failed = "") {
@@ -620,11 +630,11 @@ function renderResult(d, job) {
 
 function renderCv(cv, guard) {
   const p = auteur();
-  const parts = [`<header><h3>${esc(p.name || "")}</h3><p>${esc([p.city, p.email, p.phone].filter(Boolean).join(" · "))}</p></header>`];
+  const parts = [`<header><h3>${esc(p.name || "")}</h3><p>${[p.city, p.email, p.phone].filter(Boolean).map((x) => `<span class="cv-coord">${esc(x)}</span>`).join(" · ")}</p></header>`];
   if (cv.titre) parts.push(`<p class="cv-title">${withTodos(cv.titre)}</p>`);
   if (cv.accroche) parts.push(`<p class="cv-hook">${withTodos(cv.accroche)}</p>`);
-  if (cv.experiences?.length) parts.push(`<h4>Expériences</h4>` + cv.experiences.map((x) => `<div class="cv-entry"><div class="cv-row"><b>${esc(x.poste)}${x.entreprise ? " — " + esc(x.entreprise) : ""}</b><small>${esc(x.periode || "")}</small></div>${x.puces?.length ? `<ul>${x.puces.map((b) => `<li>${withTodos(b)}</li>`).join("")}</ul>` : ""}</div>`).join(""));
-  if (cv.formations?.length) parts.push(`<h4>Formation</h4>` + cv.formations.map((x) => `<div class="cv-entry"><div class="cv-row"><b>${esc(x.intitule)}${x.etablissement ? " — " + esc(x.etablissement) : ""}</b><small>${esc(x.periode || "")}</small></div>${x.detail ? `<p>${withTodos(x.detail)}</p>` : ""}</div>`).join(""));
+  if (cv.experiences?.length) parts.push(`<h4>Expériences</h4>` + cv.experiences.map((x) => `<div class="cv-entry"><div class="cv-row"><b>${esc(x.poste)}${x.entreprise ? ", " + esc(x.entreprise) : ""}</b><small>${esc(x.periode || "")}</small></div>${x.puces?.length ? `<ul>${x.puces.map((b) => `<li>${withTodos(b)}</li>`).join("")}</ul>` : ""}</div>`).join(""));
+  if (cv.formations?.length) parts.push(`<h4>Formation</h4>` + cv.formations.map((x) => `<div class="cv-entry"><div class="cv-row"><b>${esc(x.intitule)}${x.etablissement ? ", " + esc(x.etablissement) : ""}</b><small>${esc(x.periode || "")}</small></div>${x.detail ? `<p>${withTodos(x.detail)}</p>` : ""}</div>`).join(""));
   if (cv.competences?.length) parts.push(`<h4>Compétences</h4><p>${cv.competences.map(esc).join(" · ")}</p>`);
   if (cv.langues?.length) parts.push(`<h4>Langues</h4><p>${cv.langues.map(esc).join(" · ")}</p>`);
   if (cv.autres?.length) parts.push(`<h4>Informations complémentaires</h4><ul>${cv.autres.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`);

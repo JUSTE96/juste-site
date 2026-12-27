@@ -24,7 +24,7 @@ async function jouer(largeur, nom, f) {
       const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type' };
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
       const corps = q.postDataJSON?.() || {};
-      if (u.pathname === '/api/analyze') { x.envois.push(corps); if (x.mode === 'panne') return r.fulfill({ status: 503, headers: h, json: { error: 'Serveur fictif en panne' } }); if (x.attente) await x.attente; return r.fulfill({ headers: h, json: resultat(/Entreprise Tilleul/.test(corps.cv) ? 'Beta' : 'Alpha') }); }
+      if (u.pathname === '/api/analyze') { x.envois.push(corps); if (x.reponse) return r.fulfill({ headers: h, ...x.reponse }); if (x.mode === 'panne') return r.fulfill({ status: 503, headers: h, json: { error: 'Serveur fictif en panne' } }); if (x.attente) await x.attente; return r.fulfill({ headers: h, json: resultat(/Entreprise Tilleul/.test(corps.cv) ? 'Beta' : 'Alpha') }); }
       if (/\/complete$/.test(u.pathname)) { x.reponses = corps.answers; const d = resultat('Alpha'); return r.fulfill({ headers: h, json: { cv: { cv_adapte: d.cv_adapte, questions: d.questions }, second: { retenus: 1, juges: [{}, {}] }, remaining: 1 } }); }
       if (u.pathname === '/api/letter') { x.lettres.push(corps); return r.fulfill({ headers: h, json: { texte: 'Lettre fictive', remaining: 2 } }); }
       return r.fulfill({ headers: h, json: { uid: 'essai', token: 'essai', remaining: 3 } });
@@ -145,6 +145,47 @@ scene('Retour dans l\'atelier avec un CV', async (x) => {
   await x.p.click('#retirer-cv', { timeout: 1500 }); x.ok(/CV retiré/.test(await x.p.textContent('#note-accueil-texte')) && await x.p.isVisible('#note-accueil'), 'le retrait est annoncé'); await x.p.reload(); await x.p.waitForTimeout(400); x.ok(await x.p.inputValue('#cv') === '' && await x.p.inputValue('#offre') === OFFRE, 'le CV ne revient pas, l\'offre reste'); x.ok(await x.p.isHidden('#note-accueil'), 'plus rien à retirer');
 });
 scene('CV vidé à la main', async (x) => { await x.semer({ 'juste.atelier': { offre: OFFRE, cv: cv('Beta') } }); await x.p.goto('https://justecv.fr/atelier.html'); await x.p.waitForTimeout(400); await x.p.click('#assembler'); await x.p.waitForSelector('#etape-cv:not([hidden])'); x.ok(await x.p.isVisible('#note-accueil'), 'la note est là'); await x.p.fill('#cv', ''); x.ok(await x.p.isHidden('#note-accueil'), 'puis elle disparaît'); });
+
+/* ---------- finitions : panne, curseur, écran ---------- */
+const actif = (x) => x.p.evaluate(() => { const a = document.activeElement; return a === document.body ? 'perdu' : (a.id || a.textContent.trim().slice(0, 40)); });
+const visible = (x, q) => x.p.locator(q).isVisible();
+scene('Panne du serveur, puis Réessayer', async (x) => {
+  x.mode = 'panne'; await x.semer({ 'larpeur.profile': profil('Alpha') }); await x.studio(); await x.attendreVue('error');
+  x.ok(await visible(x, '#err-encore'), 'un bouton Réessayer est proposé');
+  x.ok((await x.p.locator('#v-error .btn-primary:visible').count()) === 1, 'un seul bouton plein');
+  x.mode = 'ok'; await x.p.click('#err-encore'); await x.attendreVue('result');
+  x.ok(x.envois.length === 2 && JSON.stringify(x.envois[0]) === JSON.stringify(x.envois[1]), 'la même offre et le même CV repartent, une seule fois', x.envois.length);
+  x.ok((await actif(x)) === 'score-label', 'le curseur est sur le verdict', await actif(x)); await x.large();
+});
+scene('Deux pannes de suite', async (x) => {
+  x.mode = 'panne'; await x.semer({ 'larpeur.profile': profil('Alpha') }); await x.studio(); await x.attendreVue('error');
+  await x.p.locator('#err-encore').dblclick(); await x.p.waitForTimeout(400); await x.attendreVue('error');
+  x.ok(x.envois.length === 2, 'un double appui ne part qu\'une fois', x.envois.length); x.ok(await visible(x, '#err-encore'), 'Réessayer reste proposé');
+});
+scene('Quota fini puis offre refusée : pas de Réessayer', async (x) => {
+  await x.semer({ 'larpeur.profile': profil('Alpha') });
+  for (const [status, json, dit] of [[429, { error: 'Quota', code: 'quota_exhausted', remaining: 0 }, 'quota fini'], [400, { error: 'Offre refusée', code: 'job_invalid' }, 'offre refusée']]) {
+    x.reponse = { status, json }; await x.p.goto('https://justecv.fr/vide'); await x.studio(); await x.attendreVue('error');
+    x.ok(!(await visible(x, '#err-encore')) && (await x.p.locator('#v-error .btn-primary:visible').textContent()) === 'Revenir à l\'accueil', `${dit} : retour à l'accueil seulement`);
+  }
+  x.reponse = { status: 429, json: { error: 'Trop de demandes', code: 'rate_limited' } }; await x.p.goto('https://justecv.fr/vide'); await x.studio(); await x.attendreVue('error'); x.ok(await visible(x, '#err-encore'), 'trop de demandes : Réessayer proposé');
+});
+scene('Le curseur suit l\'écran', async (x) => {
+  await x.semer({ 'larpeur.profile': profil('Alpha') }); await x.studio('https://justecv.fr/app/');
+  x.ok((await actif(x)) === 'perdu', 'à l\'arrivée, rien n\'est déplacé', await actif(x));
+  for (const [geste, titre] of [['#v-home [data-go="guide"]', /Le bouton/], ['#v-guide [data-go="home"]', /Analysez une offre/], ['#v-home [data-mode="cv"]', /Des offres/], ['#v-jobs [data-go="home"]', /Analysez une offre/]]) {
+    await x.p.locator(geste).first().focus(); await x.p.keyboard.press('Enter'); await x.p.waitForTimeout(150);
+    x.ok(titre.test(await actif(x)), `après ${geste}, le titre du nouvel écran`, await actif(x));
+  }
+});
+scene('Rien ne se voit au travers des barres', async (x) => {
+  await x.semer({ 'larpeur.profile': profil('Alpha') }); await x.studio(); await x.attendreVue('result');
+  const plein = (q) => x.p.evaluate((s) => { const c = getComputedStyle(document.querySelector(s)).backgroundColor; const m = c.match(/[\d.]+/g); return !/rgba|\//.test(c) || +m.at(-1) === 1; }, q);
+  for (const nuit of [false, true]) { await x.p.evaluate((n) => document.documentElement.toggleAttribute('data-nuit', n), nuit); for (const q of ['header.top', '.tabs', '.sticky-bar']) x.ok(await plein(q), `${q} ${nuit ? 'de nuit' : 'de jour'} : fond plein`); }
+  await x.p.click('[data-tab="cv"]'); x.ok(await x.p.evaluate(() => [...document.querySelectorAll('.cv-coord')].length === 3 && [...document.querySelectorAll('.cv-coord')].every((e) => e.offsetHeight < 30)), 'le téléphone et l\'e-mail du CV tiennent sur une ligne');
+  await x.p.evaluate(() => { document.querySelectorAll('.cv-coord')[1].textContent = 'prenom.nom-compose-tres-long@une-adresse-de-messagerie-longue.exemple.invalid'; }); await x.large(); x.ok(await x.p.evaluate(() => { const f = document.querySelector('#cv-paper'); return f.scrollWidth <= f.clientWidth; }), 'un e-mail très long reste dans la feuille');
+  x.ok(!(await x.p.textContent('#cv-paper')).includes('—'), 'pas de tiret long ajouté au CV adapté');
+});
 
 /* ---------- lancement : trois scènes à la fois ---------- */
 let total = 0;
