@@ -25,6 +25,9 @@
 <link rel="stylesheet" href="nuit.css?v=3">
 <link rel="stylesheet" href="modeles-cv.css?v=3">
 <link rel="stylesheet" href="modeles-impression.css?v=1" media="print">
+<style>/* La place des aperçus est gardée pendant que la page se charge : rien ne descend d'un coup sous le doigt. */
+.js .galerie-filtres:empty { min-height: 46px; } .js .galerie-liste:empty { min-height: 760px; }
+@media (max-width: 640px) { .js .galerie-liste:empty { min-height: calc(212vw + 14rem); } }</style>
 <script>document.documentElement.classList.add("js")</script>
 <script src="nuit.js?v=6"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -32,6 +35,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JusteCV">
 <script src="appli.js?v=1" defer></script>
+<link rel="modulepreload" href="modeles.js?v=9" fetchpriority="low">
+<link rel="modulepreload" href="moteur/lire-cv.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/exemples-cv.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/exemples.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/modeles-cv.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/metiers.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/reperes.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/bases.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/cv-metier.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/lettre.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/decors-cv.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/portraits.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/profil-cible.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/francais.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/match-score.mjs" fetchpriority="low">
+<link rel="modulepreload" href="moteur/mots.mjs" fetchpriority="low">
 </head>
 <body>
 <a class="sr-lien" href="#contenu">Aller au contenu</a>
@@ -198,7 +217,7 @@
   <div class="restes-choix"><button class="btn btn-primary" type="button" id="restes-voir">Voir ces textes</button><button class="btn btn-ghost" type="button" id="restes-retirer">Les retirer</button><button class="btn btn-ghost" type="button" id="restes-vrai">Tout est vrai, enregistrer</button></div>
   <button class="lien" type="button" id="restes-non">Annuler</button>
 </dialog>
-<script type="module" src="modeles.js?v=8"></script>
+<script type="module" src="modeles.js?v=9"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

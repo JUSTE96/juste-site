@@ -1,6 +1,6 @@
 // Suivi des candidatures : ce qui se calcule sans la page (rangement, messages prêts, rappel, import et export).
 // La liste vit dans le navigateur, sous la clé CLE. Rien ne part tout seul : ni message, ni rappel.
-import { de } from "./lettre.mjs";
+import { de } from "./francais.mjs";
 
 export const CLE = "juste.suivi.v1", CLE_NOM = "juste.suivi.nom", MAX = 1000;
 export const STATUTS = { brouillon: "À envoyer", envoyee: "Envoyée", relance: "À relancer", entretien: "Entretien", offre: "Proposition", refus: "Refus" };

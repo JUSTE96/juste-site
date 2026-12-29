@@ -1,6 +1,6 @@
 // JusteCV : comparer plusieurs offres avec un seul CV. Tout est calculé et gardé dans cet onglet.
 import { mesurerOffre, classer, coudeACoude, manquesCommuns, cleDe, VERDICTS, MAX_OFFRES, MAX_TEXTE } from "./moteur/comparer.mjs?v=3";
-import { ajouterOffre, suivie, empreinte, lienSur, STATUTS } from "./moteur/suivi.mjs?v=3";
+import { ajouterOffre, suivie, empreinte, lienSur, STATUTS } from "./moteur/suivi.mjs?v=4";
 import { lireFichierCv, nbMots } from "./moteur/lire-fichier.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
 import { SITUATIONS } from "./moteur/situations.mjs";

@@ -13,8 +13,8 @@ async function dessiner() {
     const etat = { cv, dessin: C.enTenue(ex?.dessin, famille), ordre: Object.keys(M.SECTIONS), caches: [] }, f = document.createElement("div"), vue = a.querySelector(".cm-vue");
     f.className = "feuille"; f.dataset.doc = lettre ? "lettre" : "cv"; f.dataset.photo = M.sortePhoto(etat); M.habiller(f, m);
     f.innerHTML = lettre ? M.rendreLettre(m, etat, ecrireLettre(cv, { remplie: true, famille }).lettre, false) : M.rendreFeuille(m, etat, false);
-    vue.replaceChildren(f); M.ajusterPage(f);
-    // Les polices du modèle changent la hauteur du texte : on ajuste une seconde fois quand elles sont là.
+    vue.replaceChildren(f);
+    // Les polices du modèle changent la hauteur du texte : on ajuste une fois, quand elles sont là ; la feuille se montre ensuite.
     Promise.all([m.titre, m.texte].flatMap((p) => [400, 700].map((g) => document.fonts.load(`${g} 12px ${M.POLICES[p].split(",")[0]}`)))).catch(() => {}).then(() => { M.ajusterPage(f); f.classList.add("prete"); });
     await new Promise((r) => setTimeout(r));   // un aperçu à la fois : la page répond pendant qu'ils se dessinent
   }

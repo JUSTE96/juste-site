@@ -4,6 +4,8 @@
 import { profilCible, ecart } from "./profil-cible.mjs";
 import { sansFormule } from "./bases.mjs";
 import { SECTIONS, BLANC } from "./modeles-cv.mjs";
+import { de } from "./francais.mjs";
+export { de };   // une page gardée en mémoire par le navigateur peut encore le demander ici
 
 const maj = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 /** Minuscule au premier mot, sauf un sigle ou un nom propre d'une seule lettre (« SAP », « CAP »). */
@@ -11,8 +13,6 @@ const min = (s) => (/^([A-ZÀ-Ü][a-zà-ü'’-]|[ÀÉ] )/.test(s) ? s.charAt(0)
 const pli = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const net = (s) => String(s || "").replace(/\s+/g, " ").trim().replace(/\s*[.;,:]+$/, "");
 const bon = (s) => !!s && !!String(s).trim() && !BLANC.test(s);
-/** « de » ou « d' » devant un métier : poste d'aide-soignant, poste d'hôtesse, poste de barman. */
-export const de = (nom) => (/^([aeiouy]|h(?!arp|and|ock|aut|uit))/.test(pli(nom)) ? "d'" : "de ") + nom;
 /** « a, b et c », ou « a ; b ; c » quand un élément contient déjà une virgule ou un « et ». */
 const enumerer = (l) => (l.length < 2 ? l.join("") : l.some((x) => x.includes(",")) ? l.join(" ; ") : l.slice(0, -1).some((x) => / et /.test(x)) || / et /.test(l[l.length - 1]) ? l.join(", ") : `${l.slice(0, -1).join(", ")} et ${l[l.length - 1]}`);
 

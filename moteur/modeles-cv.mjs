@@ -325,8 +325,10 @@ export function ajusterPage(el, forcer = false) {
   const pour = (t) => Object.fromEntries(Object.entries(NORMAL).map(([k, n]) => { const v = t < 0 ? n + (n - SERRE[k]) * t : n + (AERE[k] - n) * t; return [k, Math.round(Math.floor(v / PAS[k] + 1e-6) * PAS[k] * 100) / 100]; }));
   const tient = (t) => { espacer(el, pour(t)); return hauteurPapier(el) <= A4 - 1; };
   if (tient(max)) return { reglages: pour(max), tient: true };
+  // Les réglages avancent par crans : deux essais au même cran donnent la même page, on ne la mesure qu'une fois.
+  const cle = (t) => Object.values(pour(t)).join();
   let bas = -1, haut = max; const ok = tient(-1);
-  if (ok) for (let i = 0; i < 6; i++) { const m = (bas + haut) / 2; if (tient(m)) bas = m; else haut = m; }
+  if (ok) for (let i = 0; i < 6; i++) { const m = (bas + haut) / 2, r = cle(m); if (r === cle(bas)) bas = m; else if (r === cle(haut)) haut = m; else if (tient(m)) bas = m; else haut = m; }
   if (!ok && !forcer) bas = 0;
   espacer(el, pour(bas)); return { reglages: pour(bas), tient: ok };
 }

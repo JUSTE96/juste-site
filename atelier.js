@@ -2,7 +2,7 @@
 import { profilCible, ecart } from "./moteur/profil-cible.mjs";
 import { offerSignals } from "./moteur/offer-signals.mjs";
 import { lireFichierCv } from "./moteur/lire-fichier.mjs";
-import { ajouterOffre, empreinte } from "./moteur/suivi.mjs?v=3";
+import { ajouterOffre, empreinte } from "./moteur/suivi.mjs?v=4";
 import { repereMetier, chercherMetier, ficheMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, estBase, comparer, lignePour, blancs, experiencesDuCv, insererDansCv, nomMetier, RUBRIQUE } from "./moteur/bases.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";

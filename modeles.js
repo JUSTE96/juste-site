@@ -373,7 +373,7 @@ function ranger() {
   trier();
 }
 $("galerie-filtres").innerHTML = GENRES.map(([g, t]) => `<button type="button" data-g="${g}" aria-pressed="${g === "tous"}">${t} <small>${MODELES.filter((m) => estDuGenre(m, g)).length}</small></button>`).join("");
-// Chaque aperçu est une vraie feuille, dessinée quand on s'en approche.
+// Chaque aperçu est une vraie feuille, dessinée quand on s'en approche, puis ajustée une seule fois, quand ses polices sont là.
 const echelle = () => { const v = galerie.querySelector(".cm:not([hidden]) .cm-vue"); if (v) galerie.style.setProperty("--kv", v.clientWidth / 793.7); };
 new ResizeObserver(echelle).observe(galerie);
 const premieres = (m) => Promise.all([m.titre, m.texte].flatMap((f) => [400, 700].map((g) => document.fonts.load(`${g} 12px ${POLICES[f].split(",")[0]}`)))).catch(() => {});
@@ -382,7 +382,7 @@ function dessiner(c) {
   const e = avecMoi ? { ...etat, dessin: null } : { cv: d.cv, dessin: d.dessin, ordre: Object.keys(SECTIONS), caches: [] };
   f.className = "feuille"; f.dataset.doc = etat.doc; f.dataset.photo = sortePhoto(e); habiller(f, m);
   f.innerHTML = enLettre() ? rendreLettre(m, e, avecMoi ? lettre() : ecrireLettre(e.cv, { remplie: true }).lettre, false, avecMoi && etat.face) : rendreFeuille(m, e, false);
-  c.querySelector(".cm-vue").replaceChildren(f); ajusterPage(f); premieres(m).then(() => { if (f.isConnected) { ajusterPage(f); f.classList.add("prete"); } });
+  c.querySelector(".cm-vue").replaceChildren(f); premieres(m).then(() => { if (f.isConnected) { ajusterPage(f); f.classList.add("prete"); } });
 }
 const file = [], suivant = () => { dessiner(file[0]); file.shift(); if (file.length) setTimeout(suivant); };   // un aperçu à la fois : la page répond pendant qu'ils se dessinent
 const guetteur = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { guetteur.unobserve(x.target); file.push(x.target); if (file.length === 1) setTimeout(suivant); } }), { rootMargin: "500px 0px" });

@@ -1,5 +1,5 @@
 // JusteCV : suivi des candidatures. La liste est lue et écrite dans ce navigateur ; aucun message ne part tout seul.
-import { STATUTS, CLE_NOM, CLE_VUES, SANS_NOM, MAX, lire, ecrire, ranger, lienSur, jour, attente, aRelancer, messages, aCompleter, enleve, sansTrous, courriel, rappel, rappelPropose, enCsv, lireCsv, fusionner } from "./moteur/suivi.mjs?v=3";
+import { STATUTS, CLE_NOM, CLE_VUES, SANS_NOM, MAX, lire, ecrire, ranger, lienSur, jour, attente, aRelancer, messages, aCompleter, enleve, sansTrous, courriel, rappel, rappelPropose, enCsv, lireCsv, fusionner } from "./moteur/suivi.mjs?v=4";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
