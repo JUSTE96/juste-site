@@ -63,7 +63,7 @@ export function datesDe(ligne) {
   const spans = [], trous = [], libre = (i, n) => !trous.some(([a, b]) => i < b && i + n > a);
   const poser = (m, m1, a1, m2, a2) => {   // a2 vide : en cours
     a1 = Number(a1); if (!libre(m.index, m[0].length) || a1 > an + 1) return;
-    const de = a1 + (m1 ? (m1 - 1) / 12 : 0), fin = a2 ? Math.min(Number(a2) + (m2 || 0) / 12, m1 || m2 ? maint : an) : m1 ? maint : an;
+    const de = a1 + (m1 ? (m1 - 1) / 12 : 0), fin = a2 ? Math.min(Number(a2) + (m2 || 0) / 12, m1 || m2 ? maint : an) : m1 ? maint : a1 < an ? a1 + Math.max(0.5, Math.round((maint - 0.5 - a1) * 2) / 2) : an + (maint - an) / 2;   // « 2025 - aujourd'hui », sans mois : comme si c'était mi-2025, sinon deux ans dès le 1er janvier 2027
     if ((a2 && Number(a2) < a1) || fin - de > 50) return;
     spans.push({ debut: dire(m1, a1), fin: a2 ? dire(m2, a2) : "", de, a: Math.max(fin, de) }); trous.push([m.index, m.index + m[0].length]);
   };

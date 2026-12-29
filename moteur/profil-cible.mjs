@@ -560,6 +560,18 @@ const NIE = /^objectif(?!s? .{0,20}\b(atteint|depasse|realise))|^(je )?(passer|p
 const FAIBLE = /\b(notions|notion (?=(?:de|d|en|du|des)\b)|vue?s? (en|pendant la|lors d une) formation|un peu(?! (plus|partout))|bases?(?! de donnees)|debutant\w*|decouverte|initiation|introduction|quelques (?!annees?|mois|semaines?|jours|saisons?|exemples?|references?|chiffres|clients?|collegues|uns?|unes|mots|kilometres?|km|minutes|heures)[a-z]+|(?<!(soutien|accompagnement|aide|suivi|restauration|restaurant|transport|transports|cantine|etablissement|groupe|car|cuisine|vie|milieu|assistante?|surveillante?|securite|education|agent|animation|temps|centre) )scolaire)\b/;
 // « BTS Tourisme, 2025 - 2027 » : l'année de fin n'est pas arrivée. Une date de validité (« valable jusqu'en 2028 ») n'en est pas une.
 const aVenir = (t0, t = t0.replace(/\b(inscriptions?|admissions?|candidatures?|dossiers?) (valide|confirme|accepte)\w*/g, " ")) => !/valable|valid|jusqu|recycl|expire|a jour/.test(t) && Math.max(0, ...(t.match(/\b20\d\d\b/g) || []).map(Number)) > new Date().getFullYear();
+// « BTS, 2025 - 2027 » lu en février 2027 : les examens sont en juin, il n'est pas encore obtenu. À partir de juillet, il compte ; un mois écrit tranche, « obtenu » aussi.
+const MOIS_LUS = ["jan", "fev", "mar", "avr", "mai", "juin", "juil", "aou", "sep", "oct", "nov", "dec"], SCOLAIRE = /\b(bac|baccalaureat|bts|btsa|but|dut|cap|capa|bep|licence|bachelor|master|mastere|m2|l3|ingenieur|dcg|dscg|dnb|dnmade)\b/;
+const pasEncore = (t) => {
+  const d = new Date(), an = d.getFullYear(), a = [...new Set((t.match(/\b(?:19|20)\d\d\b/g) || []).map(Number))];
+  if (!a.length || Math.max(...a) !== an || /\b(obtenue?|validee?|recue?|diplomee|diplome (?:en|depuis)|titulaire|mention|en poche|reussie?|decroche|valable|validite|jusqu|recycl\w*|expire|a jour|sst|ssiap|pse|caces|afgsu|fco|fimo|habilitation|haccp|permis)\b/.test(t)) return false;
+  const m = new RegExp(`(?:\\b(janv?|fevr?|mars|avr|mai|juin|juil|aout|sept?|oct|nov|dec)[a-z]*\\.?|\\b(0?[1-9]|1[0-2]) ?[/.-]) ?${an}\\b`).exec(t);
+  const cursus = a.length > 1 || /\b(session|promo(tion)?) /.test(t) || SCOLAIRE.test(t);
+  if (m) { const reste = (m[1] ? MOIS_LUS.findIndex((x) => m[1].startsWith(x)) : m[2] - 1) - d.getMonth(); return reste > 0 || (cursus && !reste); }
+  return d.getMonth() < 6 && cursus;
+};
+// « BTS MCO, 2026 - aujourd'hui » : il se prépare. « Professeur en BTS, 2019 - aujourd'hui » est un emploi.
+const OUVERTE = /\b(19|20)\d\d ?(?:[-–—]|a|au|jusqu a)? ?(aujourd hui|present|ce jour|maintenant|actuel\w*|en cours)\b/, sePrepare = (t) => OUVERTE.test(t) && SCOLAIRE.test(t) && (/^[\W\d]*(?:(?:aujourd hui|present|ce jour|a|au)\b[\W\d]*)*(?:preparation |formation )?(?:d un |du |de |au )?[a-z]+/.exec(t)?.[0].match(SCOLAIRE) || !estPoste(t));
 // « Étudiante en BTS », « licence, 2e année », « terminale » : en cours, sauf si les dates de la ligne sont passées.
 const TERMINALE = /(?<!phase )\bterminale\b/;
 /** « Terminale, 2025-2026 » : à partir de septembre 2026, cette année-là est finie. */
@@ -567,7 +579,7 @@ const anneeFinie = (t) => { const a = (t.match(/\b(?:19|20)\d\d\b/g) || []).map(
 const DERNIERE = /\b(master ?2|m2|licence ?3|l3)\b/;
 const ETUDIE = /\b(en|annee de) cesure\b|\bfutur(e|s|es)? (etudiante?|alternante?|apprentie?)\b|\badmise?\b(?= (en|au|a)\b|\))|\b(etudiante?|eleve|apprentie?|alternante?|inscrite?) (en|a)\b|\b(1 ?(re|ere)|premiere|2 ?(e|nde|eme)|deuxieme|seconde|3 ?(e|eme)|troisieme) annee\b|\b(bts|but|licence|bachelor|master|bac pro|cap|dut) ?(1|2|3)\b(?! ?\w*[-\/]|\d)|(?<!phase )\bterminale\b|\b(l[123]|m[12]|b[123])\b(?= |,|$)|\bdepuis (sept|octobre|la rentree)|\bactuellement\b/;
 const finie = (t) => { const a = (t.match(/\b(?:19|20)\d\d\b/g) || []).map(Number), an = new Date().getFullYear(); return a.length > 0 && Math.max(...a) < an && !/\bdepuis\b/.test(t); };
-const enCours = (t) => EN_COURS.test(t) || aVenir(t) || (ETUDIE.test(t.replace(DERNIERE, " ")) && !finie(t) && !/\b(obtenue?|validee?|diplomee?|mention)\b/.test(t));
+const enCours = (t) => EN_COURS.test(t) || aVenir(t) || pasEncore(t) || sePrepare(t) || (ETUDIE.test(t.replace(DERNIERE, " ")) && !finie(t) && !/\b(obtenue?|validee?|diplomee?|mention)\b/.test(t));
 const PERIME = /(recyclage|renouvellement|mise a jour) (non|pas)\b|\bperime|\bexpire|\bplus valable|\bnon (recycl\w*|renouvel\w*|valide|a jour)/;
 
 const LOISIRS = /^(mes )?(loisirs?|centres? d ?interets?|hobb(y|ies)|passions?|activites? (extra ?professionnelles?|personnelles?)|sports?( et loisirs?)?)\b/;
@@ -584,6 +596,17 @@ function lignesLoisirs(lignes) {
 }
 // « (la partie frigo était faite par une autre entreprise) », « bilan établi par l'expert-comptable » : fait par quelqu'un d'autre, ce n'est pas une preuve.
 const AUTRUI = /\b(faite?s?|geree?s?|realisee?s?|assuree?s?|effectuee?s?|etablie?s?|confiee?s?|traitee?s?) (par|a) (une? autre|l|le|la|les|des|un|une|notre) ?(autre )?(entreprise|prestataire|expert|service|collegue|sous traitant|cabinet|equipe d a cote|fournisseur|siege)/;
+// « BTS Comptabilité », « Lycée Pasteur », « 2026 - 2028 » sur trois lignes : la date est celle du diplôme. Elle suit la ligne derrière un signe invisible, retiré avant l'affichage.
+const JOINT = "\u2063", sansDate = (l) => (l ? l.split(JOINT)[0].trimEnd() : l), DATE_DIP = /\b(?:19|20)\d\d\b|^\W*(?:en cours|depuis la rentree)\b/;
+const MOTS_DATE = /\b(?:depuis|a|au|ce jour|maintenant|en cours|aujourd hui|present|actuel\w*|obtenue?|validee?|prevue?|session|mention|non|pas|janv?\w*|fevr?\w*|mars|avr\w*|mai|juin|juil\w*|aout|sept\w*|oct\w*|nov\w*|dec\w*|la rentree|(?:\d{1,2}[/.-])?(?:19|20)\d\d)\b/g;
+function datesDiplomes(lignes) {
+  const dates = new Map(), dip = (l) => niveauDe_(l) > 0 || DIPLOME_NOMME.test(l), poser = (L) => {
+    const seche = (x) => !x.dip && DATE_DIP.test(x.f), premier = L.find((x) => seche(x) || (x.dip && !DATE_DIP.test(x.f))), pas = premier && !premier.dip ? -1 : 1;
+    L.forEach((x, i) => { if (!x.dip || DATE_DIP.test(x.f)) return; for (let k = 1; k < 4; k++) { const y = L[i + k * pas]; if (!y || y.dip) return; if (seche(y)) return dates.set(x.l, (y.f.match(MOTS_DATE) || []).join(" ")); } });
+  };
+  let L = null; for (const l of [...lignes, "Expériences"]) { const r = l.trim() && rubriqueCv(l); if (r && !(r.rub === "formation" && r.reste)) { if (L) poser(L); L = r.rub === "formation" ? [] : null; continue; } if (L && l.trim()) { const f = fold(l).trim(); L.push({ l: l.trim(), f, dip: dip(f) }); } }
+  return dates;
+}
 /** Le CV en morceaux qui comptent comme preuves, avec ses périodes. */
 function lireLeCv(cv) {
   cv = depuisEuropass(cv).split("\n").map((l) => { if (!AUTRUI.test(fold(l))) return l; const r = l.replace(/\([^)]*\)/g, (x) => (AUTRUI.test(fold(x)) ? "" : x)); return AUTRUI.test(fold(r)) ? "" : r; }).join("\n");
@@ -597,14 +620,14 @@ function lireLeCv(cv) {
     const sur = FAIBLE.test(fold(garde)) ? garde.split(/\s*[,;|•·]\s*|\s{2,}|\)\s*/).filter((x) => !FAIBLE.test(fold(x))).join(", ") : garde;
     if (sur.trim()) surs.push(sur);
   }
-  const { exps } = rangerCv(cv), now = new Date().getFullYear();
+  const { exps } = rangerCv(cv), now = new Date().getFullYear(), dates = datesDiplomes(cv.split("\n")), dater = (l) => (dates.has(l.trim()) ? `${l.trim()} ${JOINT}${dates.get(l.trim())}` : l);
   const blocs = exps.filter((e) => !e.pause).map((e) => ({ spans: e.spans.map((s) => [s.de, s.a]), mois: e.spans.length ? 0 : e.mois || (e.seule && e.seule <= now ? 2 : 0), date: e.spans.length > 0 || !!e.seule, texte: e.texte, tete: enrichir((e.tetes || []).join(" ")) }))
     .filter((b) => b.texte && (b.date || b.mois));
   // « 15 ans d'expérience », « déménageur depuis 6 ans » : ce que la personne affirme sans dates.
   const dit = Math.max(0, ...lignes.map((l) => { const m = /\b(\d{1,2})\s*ans? (d )?(experience|metier|pratique|anciennete)|\bdepuis (\d{1,2}) ans\b|(?:\||–|-)\s*(\d{1,2}) ans\s*$|\b(\d{1,2}) ans (aupres|dans|en|comme|chez) /.exec(fold(l)); return m && !/danse|boxe|sport|musique|foyer|basket|foot|tennis|judo|karate|rugby|natation|guitare|piano|chant|hand|volley|escalade|randonnee|course a pied|en club|mariee?\b|habite/.test(fold(l)) ? Number(m[1] || m[4] || m[5] || m[6]) : 0; }));
   const texte = dits.join("\n"), ansDits = lignes.map((l) => [Number(/\b(\d{1,2}) ans? (d |de )(experience|metier|pratique)/.exec(fold(l))?.[1] || 0), l]).filter(([n]) => n).map(([n, l]) => ({ n, sens: enrichir(l) }));
   const metier = dits.filter((l) => !jeux.has(l)).join("\n"), vecus = new Set(exps.flatMap((e) => String(e.texte || "").split("\n").map((x) => fold(x).trim())));
-  return { ansDits, jeux, vecus, cv, lignes: dits, texte, tcv: fold(texte), tmetier: fold(exps.map((e) => e.texte).join("\n")), tout: fold(cv), sCV: enrichir(metier), surs: enrichir(surs.join("\n")), blocs, dit, sens: blocs.map((b) => enrichir(b.texte)) };
+  return { ansDits, jeux, vecus, cv: cv.split("\n").map(dater).join("\n"), lignes: dits.map(dater), texte, tcv: fold(texte), tmetier: fold(exps.map((e) => e.texte).join("\n")), tout: fold(cv), sCV: enrichir(metier), surs: enrichir(surs.join("\n")), blocs, dit, sens: blocs.map((b) => enrichir(b.texte)) };
 }
 
 /** Années d'expérience d'après les dates du CV, en ne gardant que les périodes qui passent le filtre. */
@@ -775,7 +798,7 @@ function parDiplome(e, f, C, profil) {
   const prefere = /^(.{0,60}\bbac ?\+ ?\d.{0,25}?)(?:,| \() ?(?:idealement|de preference|si possible|dans l ideal)\b.*$/.exec(f); if (prefere) f = prefere[1];
   // « un diplôme qui permet d'encadrer : CQP escalade, BPJEPS ou licence STAPS » : la liste dit les diplômes acceptés.
   const enListe = /^([^:]{10,110}?) ?: (.+)$/.exec(f); if (enListe && /\bdiplome/.test(enListe[1]) && !DIPLOMES.some((d) => d.re.test(enListe[1])) && (enListe[2].match(/\b(cqp|cap|bep|bac|bts|but|dut|licence|master|titre|bpjeps|dejeps|deust|staps)\b/g) || []).length > 1) f = enListe[2].replace(/,? et (la|le|une?|votre) (carte|permis|casier)\b.*$/, "").replace(/, (?=(cqp|cap|bep|bac|bts|but|dut|licence|master|titre|bpjeps|dejeps|deust)\b)/g, " ou ");
-  const demande = f.replace(EXPERIENCE_VAUT, " "), xp = EXPERIENCE_VAUT.test(f), enCoursOk = /en cours (d obtention|de preparation|de formation|de validation)/.test(f) || (!OBTENU.test(f) && (PREPARE.test(f) || !!profil?.pourEtudiant));
+  const demande = f.replace(EXPERIENCE_VAUT, " "), xp = EXPERIENCE_VAUT.test(f), enCoursOk = /en cours (d obtention|de preparation|de formation|de validation)|\b(obtenue?|validee?) ou (en cours|en preparation|a venir|prepare)|\ben cours ou (deja )?(obtenu|valide)/.test(f) || (!OBTENU.test(f) && (PREPARE.test(f) || !!profil?.pourEtudiant));
   // « … de service social (DEASS), article L.411-1 du CASF » : l'abréviation répète le nom, l'article de loi n'est pas un diplôme.
   const sansLoi = String(e.texte).replace(/,?\s*\b(articles?|art\.|loi|d[ée]cret|arr[êe]t[ée])\s+(n°|[LRD]\.|du |\d).*$/iu, ""), repete = new Set([...sansLoi.matchAll(/\p{Ll}\s\(([A-Z]{2,7})\)/gu)].map((m) => fold(m[1])));
   const sigles = (sansLoi.match(MAJ) || []).map(fold).filter((s) => !repete.has(s) && !PAS_SIGLE.has(s) && !NOMMES[s] && !DIP_GENERIQUE.has(s) && !STOP.has(s) && !FORT.test(s) && !REMPLISSAGE.has(s) && s !== "h" && s !== "f");
@@ -837,7 +860,7 @@ function parDiplome(e, f, C, profil) {
     if (j.ok && memeLigne && profil?.pourEtudiant && PREPARE.test(f) && !OBTENU.test(f) && x.req && niveauDe_(acquis) === x.req && !juge(x, suivis.split("\n").filter((l) => enCours(l)).join("\n")).ok && lignesDip.some((l) => juge(x, l).ok && (finie(l) || anneeFinie(l) || /\bobtenu/.test(l)))) { niv = 1; note = "Votre CV montre ce diplôme déjà terminé, alors que l'offre cherche quelqu'un qui le prépare : dites ce que vous préparez maintenant."; }
     else if (j.ok && memeLigne) niv = 2;
     else if (j.ok) { niv = 1; note = "Le niveau y est, mais pas dans la spécialité demandée."; }
-    else if (juge(x, etat && !x.noms.length ? tous.split("\n").filter((l) => enCours(l)).join("\n") : tous).ok && !(PREPARE.test(f) && !OBTENU.test(f) && !juge(x, suivis).ok)) { const suivi = enCoursOk && juge(x, suivis).ok; niv = suivi ? 2 : 1; note = suivi ? "Votre CV dit que vous le préparez : c'est ce que cette offre demande." : /\bniveau (bac|bts|cap|bep|licence|dut)\b|non (obtenu|valide|termine)/.test(tous) ? "Le CV ne dit pas ce diplôme obtenu." : "Le CV indique ce diplôme en cours : il n'est pas encore obtenu."; }
+    else if (juge(x, etat && !x.noms.length ? tous.split("\n").filter((l) => enCours(l)).join("\n") : tous).ok && !(PREPARE.test(f) && !OBTENU.test(f) && !juge(x, suivis).ok)) { const suivi = enCoursOk && juge(x, suivis).ok; niv = suivi ? 2 : 1; note = suivi ? "Votre CV dit que vous le préparez : c'est ce que cette offre demande." : /\bniveau (bac|bts|cap|bep|licence|dut)\b|non (obtenu|valide|termine)/.test(tous) ? "Le CV ne dit pas ce diplôme obtenu." : suivis.split("\n").some((l) => pasEncore(l) && juge(x, l).ok) ? `Le CV indique ce diplôme en cours, avec une fin en ${new Date().getFullYear()} : s'il est déjà obtenu, écrivez-le.` : "Le CV indique ce diplôme en cours : il n'est pas encore obtenu."; }
     else if (j.demi) { niv = 1; note = "Le niveau y est et la spécialité est proche, mais pas exactement celle demandée."; }
     else if (x.req && j.lvl && !x.noms.length && x.spec.length) { niv = oblig || (x.req <= 4 && /\b(cap|bep|bac pro|bp|cqp|bma)\b/.test(x.a)) ? 0 : 1; note = "Le niveau y est, mais pas dans la spécialité demandée."; } // un CAP d'un autre métier ne remplace pas ce CAP ; un bac +2 garde sa valeur de niveau
     else if (j.lvl && equivalent) { niv = 0; note = "Le niveau y est, mais pas dans la spécialité demandée."; }
@@ -1013,7 +1036,7 @@ const CONDITIONS = [
 ];
 /** Statut d'étudiant et âge : ce que le CV en dit, sans rien deviner. */
 function parStatut(f, C) {
-  const etudie = C.cv.split("\n").some((l) => { const p = fold(l); return enCours(p) && !/\bpermis\b/.test(p) && (niveauDe_(p) > 0 || DIPLOME_NOMME.test(p) || /\b(formation|ecole|universite|cfa|lycee|terminale|etudiante?)\b/.test(p)) && !/\bancien/.test(p) && !anneeFinie(p) && !ARRETE.test(p); }), cherche = /\b(alternance|apprentissage|contrat pro\w*)\b/.test(C.tout) || /\b(recherche|cherche|disponible|souhaite)\b.{0,60}\bstage\b/.test(C.tout);
+  const etudie = C.cv.split("\n").some((l) => { const p = fold(l); return enCours(p) && !/\bpermis\b/.test(p) && (niveauDe_(p) > 0 || DIPLOME_NOMME.test(p) || /\b(etudiante?|eleve en|apprentie?|alternante?|terminale)\b/.test(p) || !pasEncore(p) && !OUVERTE.test(p) && /\b(formation|ecole|universite|cfa|lycee|terminale|etudiante?)\b/.test(p)) && !/\bancien/.test(p) && !anneeFinie(p) && !ARRETE.test(p); }), cherche = /\b(alternance|apprentissage|contrat pro\w*)\b/.test(C.tout) || /\b(recherche|cherche|disponible|souhaite)\b.{0,60}\bstage\b/.test(C.tout);
   const mini = /\b(1[5-8]|2\d) ans\b/.exec(f), plafond = /\bmoins de (\d{2}) ans/.exec(f), seuil = plafond ? 0 : /\bmajeur/.test(f) ? 18 : mini ? Number(mini[1]) : 0;
   const bornes = /(\d{2}) (?:a|et|ans et) (\d{2}) ans/.exec(f) || /mini\w* (\d{2})(?: ans)?\b.{0,15}maxi\w* (\d{2}) ans/.exec(f);
   if (seuil || plafond || bornes) {
@@ -1103,7 +1126,7 @@ function dementi(e, cv) {
 const SPORTS = /\b(sporti(f|ve)|athletisme|football|foot|rugby|handball|basket\w*|volley\w*|tennis|natation|judo|karate|boxe|escalade|gymnastique|musculation|fitness|crossfit|cyclisme|vtt|course a pied|running|marathon|trail|triathlon|equitation|escrime|aviron|voile|surf|ski|danse|badminton|randonnee)\b/;
 export function ecart(profil, cvTexte) {
   const cv = String(cvTexte || "").replace(/\u00a0/g, " "), C = lireLeCv(cv);
-  const nivCV = niveauDe_(cv.split("\n").map(fold).filter((l) => !enCours(l)).join("\n"));
+  const nivCV = niveauDe_(C.cv.split("\n").map(fold).filter((l) => !enCours(l)).join("\n"));
   const ansCV = C.blocs.length ? Math.round(annees(C.blocs) * 10) / 10 : null;
 
   // « 2 ans d'expérience en espaces verts Cet élément est obligatoire » : la mention de France Travail dit le niveau, déjà lu, pas une compétence.
@@ -1187,7 +1210,7 @@ export function ecart(profil, cvTexte) {
     const absence = !e.eliminatoire || r.niv ? undefined : r.enCours ? "encours" : /^Permis obtenu|suspendu/.test(r.note || "") ? "note" : dementi(e, cv) ? "nie" : "muet";
     const vecue = (l) => C.vecus.has(fold(l).trim()) || [...C.vecus].some((v) => v.length > 12 && fold(l).includes(v)), dit = (l) => r.re.some((re) => re.test(fold(l)));
     // Un indice tiré du parcours se montre dans le parcours : le métier visé en titre n'est pas une preuve.
-    const ligne = statut === "absente" ? null : r.ligne ? abreger(r.ligne) : r.re ? abreger((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find(dit) || null) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat());
+    const ligne = sansDate(statut === "absente" ? null : r.ligne ? abreger(r.ligne) : r.re ? abreger((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find(dit) || null) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat()));
     return { ...e0, competence: e0.texte, exigence: e0.niveau, statut, ...(absence && { absence }), note: r.note || (statut === "absente" && e.categorie === "condition" && /ne postule[zs] pas si|jamais (fait|effectue|eu)/.test(fold(e.texte)) ? "Un CV ne le dit pas : vérifiez que cette règle vous permet de postuler." : statut === "absente" && e.categorie === "condition" ? "Un CV ne le dit pas toujours : si c'est votre cas, dites-le dans votre candidature." : ""), preuve: ligne };
   });
 

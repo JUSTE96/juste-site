@@ -19,7 +19,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const NIVEAU = { obligatoire: "Obligatoire", souhaitee: "Souhaitée", atout: "Atout" };
 const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent du CV" };
 // Une condition pratique (horaires, déplacements) que le CV ne dit pas : à confirmer, et elle ne compte pas dans le score.
-const nomStatut = (c) => (c.horsScore ? "À confirmer" : STATUT[c.statut]), classeStatut = (c) => (c.horsScore ? "confirmer" : c.statut);
+const nomStatut = (c) => (c.horsScore ? "À confirmer" : c.absence === "encours" ? "En cours, pas obtenu" : STATUT[c.statut]), classeStatut = (c) => (c.horsScore ? "confirmer" : c.statut);
 const BOUTONS_CAS = `<span class="cas-choix"><button type="button" class="bouton-lien lien" data-cas>C'est mon cas : écrire la ligne</button><button type="button" class="bouton-lien lien" data-deja>C'est déjà dans mon CV</button></span>`;
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aller = (el) => { el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
