@@ -19,7 +19,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="juste.css?v=19">
+<link rel="stylesheet" href="juste.css?v=20">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="nuit.css?v=3">
 <script src="nuit.js?v=6"></script>
@@ -157,14 +157,20 @@
           <div class="jalons" id="e-jalons" aria-hidden="true"></div>
           <p class="mesure-detail" id="e-detail"></p>
         </div>
+        <div class="actions-resultat">
+          <button class="btn plein" id="corriger" type="button">Corriger mon CV et re-mesurer</button>
+          <a class="btn" href="modeles.html?doc=cv">Mettre mon CV en page</a>
+          <a class="btn" href="modeles.html?doc=lettre">Écrire la lettre</a>
+        </div>
         <ul class="lignes correspondances" id="e-lignes"></ul>
-        <div class="missions" id="e-missions" hidden>
-          <h3 class="petit-titre">Le travail décrit par l'offre</h3>
+        <h3 class="petit-titre plan-titre" id="t-plan" tabindex="-1">Le plan</h3>
+        <div class="plan-bloc" id="e-plan"></div>
+        <p class="barre fin-plan"><button class="btn" id="fin-corriger" type="button">Revenir à mon CV</button></p>
+        <details class="partie missions" hidden id="e-missions">
+          <summary><h3 class="petit-titre">Le travail décrit par l'offre</h3> <span class="partie-compte" id="e-missions-compte"></span><i class="chevron" aria-hidden="true"></i></summary>
           <p class="aide" id="e-missions-resume"></p>
           <ul class="lignes correspondances" id="e-missions-liste"></ul>
-        </div>
-        <h3 class="petit-titre plan-titre">Le plan</h3>
-        <div class="plan-bloc" id="e-plan"></div>
+        </details>
         <div class="bilan" id="e-bilan" hidden>
           <h3 class="petit-titre" id="b-titre">Rendre mon bilan</h3>
           <p>La personne qui anime la séance voit quels points travailler avec le groupe. Votre CV, lui, reste ici : le bilan ne contient que les demandes de l'offre et leur statut.</p>
@@ -175,22 +181,23 @@
           <p class="aide" id="b-aide" role="status">Le bouton copie un lien. Collez-le dans la messagerie du groupe : rien ne part tout seul.</p>
         </div>
         <div class="approfondi" id="e-approfondi">
-          <h3 class="petit-titre">Ce qu'un recruteur voit d'abord</h3>
-          <p class="aide">Chaque point est compté sur votre CV, sans rien deviner.</p>
-          <ul class="lisibilite" id="e-lisibilite"></ul>
-          <h3 class="petit-titre">Les mots de l'offre</h3>
-          <p class="aide" id="e-mots-resume"></p>
-          <p class="mots-offre" id="e-mots"></p>
-          <div class="marche-cv" id="e-marche" hidden></div>
-          <h3 class="petit-titre">Questions probables en entretien</h3>
-          <p class="aide">Tirées de l'offre et de votre écart. Préparez pour chacune un exemple vrai : la situation, ce que vous avez fait, le résultat.</p>
-          <ol class="questions-entretien" id="e-questions"></ol>
-          <p class="barre vers-entretien"><a class="btn" id="vers-entretien" href="entretien.html#atelier">M'entraîner à voix haute</a></p>
-        </div>
-        <div class="actions-resultat">
-          <button class="btn plein" id="corriger" type="button">Corriger mon CV et re-mesurer</button>
-          <a class="btn" href="modeles.html?doc=cv">Mettre mon CV en page</a>
-          <a class="btn" href="modeles.html?doc=lettre">Écrire la lettre</a>
+          <details class="partie" id="e-recruteur">
+            <summary><h3 class="petit-titre">Ce qu'un recruteur voit d'abord</h3> <span class="partie-compte" id="e-recruteur-compte"></span><i class="chevron" aria-hidden="true"></i></summary>
+            <p class="aide">Chaque point est compté sur votre CV, sans rien deviner.</p>
+            <ul class="lisibilite" id="e-lisibilite"></ul>
+          </details>
+          <details class="partie" id="e-vocabulaire">
+            <summary><h3 class="petit-titre">Les mots de l'offre</h3> <span class="partie-compte" id="e-mots-compte"></span><i class="chevron" aria-hidden="true"></i></summary>
+            <p class="aide" id="e-mots-resume"></p>
+            <p class="mots-offre" id="e-mots"></p>
+            <div class="marche-cv" id="e-marche" hidden></div>
+          </details>
+          <details class="partie" id="e-entretien">
+            <summary><h3 class="petit-titre">Questions probables en entretien</h3> <span class="partie-compte" id="e-questions-compte"></span><i class="chevron" aria-hidden="true"></i></summary>
+            <p class="aide">Tirées de l'offre et de votre écart. Préparez pour chacune un exemple vrai : la situation, ce que vous avez fait, le résultat.</p>
+            <ol class="questions-entretien" id="e-questions"></ol>
+            <p class="barre vers-entretien"><a class="btn" id="vers-entretien" href="entretien.html#atelier">M'entraîner à voix haute</a></p>
+          </details>
         </div>
         <p class="actions-outils"><button class="bouton-lien lien" id="copier" type="button">Copier le plan</button><button class="bouton-lien lien" id="imprimer" type="button">Imprimer ou enregistrer en PDF</button><button class="bouton-lien lien" id="au-suivi" type="button">Ajouter au suivi</button><button class="bouton-lien lien" id="recommencer" type="button">Essayer une autre offre</button><a class="lien" id="autres-offres" href="offres.html">Chercher d'autres offres</a><a class="lien" href="comparer.html">Comparer plusieurs offres</a></p>
         <p class="aide" id="aide-actions" role="status" aria-live="polite"></p>
@@ -244,7 +251,7 @@
     <p class="pied-bas"><span>© JusteCV</span><span>Bêta gratuite, éditée par un particulier</span></p>
   </div>
 </footer>
-<script type="module" src="atelier.js?v=18"></script>
+<script type="module" src="atelier.js?v=19"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

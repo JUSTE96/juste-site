@@ -12,7 +12,7 @@ export const RELIRE = {
 const RAPPEL = "Préparez la situation, ce que vous avez fait, le résultat. Un stage, une formation ou un engagement associatif comptent aussi.";
 /** Une demande de l'offre, citée telle quelle, coupée à un mot entier si elle est très longue. */
 export const citer = (t) => { const x = String(t).replace(/\.{2,}/g, "…").replace(/[\s.;:,]+$/, ""); return `« ${x.length > 170 ? x.slice(0, 170).replace(/\s+\S*$/, "") + "…" : x} »`; };
-const surLaLigne = (c) => (c.preuve ? `Votre CV le dit ici : « ${c.preuve.replace(/^\s*[-–•*]\s*/, "")} ». Dites la situation, ce que vous avez fait, le résultat.` : RAPPEL);
+const surLaLigne = (c) => (c.preuve ? `Votre CV le dit ici : « ${c.preuve.replace(/^\s*[-–•*]\s*|\s*\.$/g, "")} ». Dites la situation, ce que vous avez fait, le résultat.` : RAPPEL);
 
 // Une condition physique se confirme : on ne raconte pas « une situation où vous avez montré du port de charges ».
 export const seMontre = (e) => e.categorie === "savoir-etre" && !/condition physique|r[ée]sistance physique|port de charges?|port des? epi|charges lourdes|v[ée]hicul|p[ée]nible|debout/i.test(e.texte);

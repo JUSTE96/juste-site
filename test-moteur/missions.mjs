@@ -48,4 +48,13 @@ relevees('troisième personne', "Agent d'accueil H/F\nMairie de Testville\n\nL'a
 relevees("une phrase d'infinitifs", 'Cherche pizzaiolo H/F\nFaire la pâte, garnir et cuire les pizzas, tenir le poste propre.\nExpérience obligatoire.', ['Faire la pâte', 'garnir et cuire les pizzas', 'tenir le poste propre']);
 essai("ce que fait l'entreprise n'est pas une mission", () => { const m = profilCible("Boulanger H/F\nL'entreprise assure la formation. Le magasin accueille 300 clients.\n\nProfil\n- CAP Boulanger").missions; assert.deepEqual(m, []); });
 
+// La ligne proposée pour le CV : la mission à l'infinitif, sans le « vous » de l'annonce, et un blanc que seule la personne peut remplir.
+const { ligneMission } = await import((process.env.MOTEUR || '../moteur/profil-cible.mjs').replace('profil-cible', 'ligne-mission'));
+for (const [mission, attendu] of [
+  ['Vous réceptionnez et rangez les marchandises', 'Réceptionner et ranger les marchandises'], ['tu tiens la vitrine', 'Tenir la vitrine'], ["tu m'aides sur les compositions de deuil", 'Aider sur les compositions de deuil'],
+  ['Vous encaissez les clients et tenez votre fond de caisse', 'Encaisser les clients et tenir le fond de caisse'], ['vous remplissez la fiche de suivi', 'Remplir la fiche de suivi'], ['vous reprenez les invendus', 'Reprendre les invendus'],
+  ['Vous pourrez aussi porter secours à une victime', 'Porter secours à une victime'], ['vous conseillerez nos clients', 'Conseiller les clients'], ['Fidéliser ton portefeuille', 'Fidéliser le portefeuille'], ['Optimiser les requêtes de notre base', 'Optimiser les requêtes de la base'],
+  ["vous l'accompagnez à ses rendez-vous", "L'accompagner à ses rendez-vous"], ['rendez-vous avec les parents', 'Rendez-vous avec les parents'], ['la réception des commandes et la gestion des périmés', 'Réception des commandes et gestion des périmés'], ['Dresser la salle', 'Dresser la salle'],
+]) essai(`ligne « ${mission} »`, () => assert.equal(ligneMission(mission), `${attendu} : [nombre, fréquence ou résultat]`));
+
 console.log(`${n} essais, ${ko} en échec`); process.exitCode = ko ? 1 : 0;

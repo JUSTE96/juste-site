@@ -9,7 +9,7 @@ const CV = (exp, form, comp) => `Lou Martin\nCaissière\nlou.martin@exemple.fr -
 // Rubriques : un titre courant est reconnu, un titre absent est dit.
 for (const [e, f, c] of [['EXPÉRIENCES', 'FORMATION', 'COMPÉTENCES'], ['Mon parcours', 'Diplômes', 'Ce que je sais faire'], ['Expérience professionnelle', 'Formations', 'Logiciels'], ['Mes jobs', 'Études', 'Savoir-faire']])
   essai(`rubriques « ${e}, ${f}, ${c} »`, () => { const x = point('rubriques', CV(e, f, c)); assert.ok(x.ok, x.detail); });
-essai('rubrique Compétences absente', () => { const x = point('rubriques', 'Lou Martin\n\nExpérience\nCaissière, 2020 - 2024\n\nFormation\nCAP Commerce, 2019'); assert.ok(!x.ok); assert.match(x.detail, /^Rubrique sans titre clair : Compétences\./); });
+essai('rubrique Compétences absente', () => { const x = point('rubriques', 'Lou Martin\n\nExpérience\nCaissière, 2020 - 2024\n\nFormation\nCAP Commerce, 2019'); assert.ok(!x.ok); assert.match(x.detail, /^Pas de titre « Compétences » repéré dans votre CV\./); });
 
 // Titre du CV : le même métier, au féminin ou dit autrement, est bien annoncé ; un autre métier ne l'est pas.
 const offre = (t) => `${t} H/F\nCDI\n\nVotre profil\n- Autonomie`;

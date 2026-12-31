@@ -1162,8 +1162,8 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .cv-trame { margin: .2rem 0 .8rem; }
 
 /* « c'est mon cas » : la ligne prête, à compléter avant de l'ajouter */
-.plan .cas { margin-top: .7rem; }
-.plan .cas:has(textarea, select) { display: grid; gap: .45rem; padding: 1rem 1.1rem; border: 1px solid var(--s-fil, #15172b1f); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
+:is(.plan, .missions) .cas { margin-top: .7rem; }
+:is(.plan, .missions) .cas:has(textarea, select) { display: grid; gap: .45rem; padding: 1rem 1.1rem; border: 1px solid var(--s-fil, #15172b1f); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
 .cas label { font-weight: 500; font-size: .9rem; }
 .cas textarea, .cas select { width: 100%; box-sizing: border-box; min-height: 46px; padding: .65rem .8rem; border: 1px solid var(--s-fil, #15172b1f); border-radius: 0; background-color: #fff; color: #15172b; font: inherit; resize: vertical; }
 .cas select { max-width: none; padding-right: 2.4rem; text-overflow: ellipsis; }
@@ -1187,9 +1187,31 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .plan .gain.nul { color: var(--s-doux, #5d6072); white-space: normal; }
 
 /* analyse approfondie */
-.approfondi { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid var(--s-fil, #15172b1f); }
-.approfondi > .petit-titre { margin-top: 1.8rem; }
-.approfondi > .petit-titre:first-child { margin-top: 0; }
+.approfondi { margin-top: 0; }
+/* Les parties du résultat : dépliées sur un grand écran, résumées en une ligne sur un téléphone. Le compte se lit sans ouvrir. */
+.partie { margin: 0; border-top: 1px solid var(--s-fil, #15172b1f); }
+.partie[hidden] { display: none; }
+.partie > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .15rem 1rem; min-height: 44px; padding: 1.05rem 0; }
+.partie > summary::-webkit-details-marker { display: none; }
+.partie > summary:focus-visible { outline: 2px solid var(--s-encre, #15172b); outline-offset: 2px; }
+.partie > summary .petit-titre { margin: 0; }
+.partie-compte { grid-column: 1; font-size: .92rem; color: var(--s-doux, #5d6072); }
+.partie-compte:empty { display: none; }
+.partie .chevron { grid-column: 2; grid-row: 1 / span 2; width: 28px; height: 28px; display: grid; place-items: center; transition: transform .25s var(--elan, ease); }
+.partie .chevron::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); }
+.partie[open] > summary .chevron { transform: rotate(180deg); }
+.partie[open] { padding-bottom: 1.8rem; }
+.partie > .aide:first-of-type { margin: 0 0 .9rem; }
+.partie + .bilan { margin-top: 0; margin-bottom: 1.8rem; }
+@media (hover: hover) { .partie > summary:hover .petit-titre { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; } }
+/* Une partie qu'on ouvre se lit tout de suite : pas l'attente prévue à l'arrivée du résultat. */
+.partie .correspondances li { animation-duration: .35s; animation-delay: calc(var(--i, 0) * 25ms); }
+@media (prefers-reduced-motion: reduce) { .partie .chevron { transition: none; } .piece .lignes li, .correspondances li, .partie .correspondances li, .plan li { animation: none; } }
+.fin-plan { margin: 1.4rem 0 2.2rem; }
+/* Les trois suites du résultat se voient avec le score, avant le détail. */
+#ecart .actions-resultat { margin: 0 0 2rem; gap: .6rem; }
+#ecart .actions-resultat .btn { padding: .5rem 1.15rem; text-align: center; text-wrap: balance; }
+@media (max-width: 640px) { #ecart .actions-resultat { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; } #ecart .actions-resultat .btn { justify-content: center; padding: .5rem .6rem; } #ecart .actions-resultat .plein { grid-column: 1 / -1; } }
 .marche-cv > .petit-titre { margin-top: 1.8rem; }
 .lisibilite, .marche-liste, .questions-entretien { display: grid; gap: .45rem; margin: .7rem 0 0; padding: 0; list-style: none; }
 .lisibilite li, .marche-liste li { display: grid; gap: .15rem; padding: .7rem .9rem; border-left: 3px solid var(--vert, #1f7a52); background: color-mix(in srgb, var(--s-papier, #f7f4ef) 55%, #fff); }
@@ -1209,8 +1231,8 @@ html[data-nuit] .fil::before { background: linear-gradient(90deg, rgba(18,25,64,
 .questions-entretien li::before { content: counter(q, decimal-leading-zero); grid-row: span 2; font: 400 1rem/1.4 var(--s-titre, serif); color: var(--s-doux, #5d6072); }
 .questions-entretien b { font-weight: 500; }
 .questions-entretien span { font-size: .9rem; color: var(--s-doux, #5d6072); }
-html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, .plan .cas:has(textarea, select)) { background: #ffffff0d; }
-@media print { .approfondi { break-before: page; } .offres-atelier, .plan .cas, .plan-dit, [data-dedire] { display: none; } }
+html[data-nuit] :is(.lisibilite li, .marche-liste li, .note-base, .cas-fait, :is(.plan, .missions) .cas:has(textarea, select)) { background: #ffffff0d; }
+@media print { .approfondi { break-before: page; } .partie > summary .chevron, .fin-plan { display: none; } .partie::details-content { content-visibility: visible; } .offres-atelier, .plan .cas, .missions .cas, .plan-dit, [data-dedire] { display: none; } }
 /* condition pratique que le CV ne dit pas : ni oui ni non */
 .statut.confirmer { color: var(--s-doux, #5d6072); }
 html[data-nuit] .statut.confirmer { color: #b9bfd6; }
@@ -1232,8 +1254,7 @@ html[data-nuit] .statut.confirmer { color: #b9bfd6; }
 @media print { .bilan, .note-seance, .vers-entretien { display: none !important; } }
 
 /* le travail décrit par l'offre : une liste à part, hors score */
-.missions { margin-top: 2.2rem; }
-.missions .aide { margin: .4rem 0 .9rem; }
+.missions .cas { grid-column: 1 / -1; margin-top: .2rem; }
 /* un lien au milieu d'une phrase reste dans la phrase, même quand il passe à la ligne (la zone à toucher, elle, reste haute) */
 .cv-trame .lien { display: inline; }
 /* Le fil des étapes porte déjà un filet : la première étape n'en ajoute pas un second juste dessous. */
@@ -1297,7 +1318,7 @@ html[data-nuit] .page-atelier { --a-feuille: #1b2148; }
 
 /* nuit : les champs et le bloc « c'est mon cas » prennent la feuille de nuit */
 html[data-nuit] :is(.page-atelier, #s_) :is(.champ-direct, .cas textarea, .cas select) { background-color: var(--a-feuille); color: var(--s-encre); color-scheme: dark; }
-html[data-nuit] :is(.page-atelier, #s_) :is(.plan .cas:has(textarea, select), .note-base) { background: #f7f1e80d; }
+html[data-nuit] :is(.page-atelier, #s_) :is(.plan .cas:has(textarea, select), .missions .cas:has(textarea, select), .note-base) { background: #f7f1e80d; }
 /* JusteCV, couche « simple » commune : le même en-tête et le même pied que l'accueil, sur toutes les pages.
    Dernière couche de pages.css (pages de contenu, fiches métiers) et de juste.css (atelier).
    La marque au centre, le menu centré dessous, pas de capsule ni de bouton plein dans l'en-tête ; un pied centré, trois colonnes.

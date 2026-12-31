@@ -126,4 +126,15 @@ voir('titre ancien mais recyclé, dit dans la même phrase', 'SSIAP 1 à jour (r
 voir('« vous avez déjà passé trois ans en paie »', 'Vous avez déjà passé au moins trois ans en paie, de préférence en cabinet', `Expérience\nGestionnaire de paie, cabinet Test\n${an - 6} - ${an - 1}`, 'presente');
 lues('« Conditions à remplir : … » sur une ligne', 'Surveillant H/F\nCollège Test\n\nConditions à remplir : être titulaire du baccalauréat, avoir 20 ans au moins et présenter un casier judiciaire vierge.', ['obligatoire être titulaire du baccalauréat', 'obligatoire avoir 20 ans au moins', 'obligatoire présenter un casier judiciaire vierge']);
 
+// Ce qui est cité : la phrase qui prouve, telle qu'écrite dans le CV, sans coordonnées ni titre de rubrique.
+const cite = (nom, demande, cv, attendu) => essai(nom, () => { const p = profilCible(`Employé H/F\n\nVotre profil\n- ${demande}\n- Autonomie`), c = ecart(p, cv).correspondances[0]; assert.ok(c.preuve && cv.includes(c.preuve.replace(/ ?…$/, "")), `« ${c.preuve} » n'est pas dans le CV`); assert.match(c.preuve, attendu); });
+cite('une longue ligne est citée par la phrase qui prouve', 'Tenue de caisse', `Expériences\n${an - 3} - ${an}\nVendeur, Boutique Test\nJe compose les bouquets devant le client selon son budget et l'occasion. Deux fois par semaine je reçois le camion du grossiste. Je tiens la caisse et je ferme seule le soir.`, /^Je tiens la caisse/);
+cite('le permis est cité sans le téléphone', 'Permis B', `Lou Martin\nLyon - 06 39 98 00 00 - lou@exemple.fr - Permis B, voiture\n\nExpériences\n${an - 3} - ${an} : Vendeur, Boutique Test`, /^(?!.*(?:06 39|@)).*Permis B/);
+essai('un titre de rubrique n\'est pas une preuve', () => { const c = ecart(profilCible('Formateur H/F\n\nVotre profil\n- Titre professionnel de formateur exigé\n- Autonomie'), `Lou Martin\n\nFORMATION\nBac général, 2015\n\nEXPÉRIENCES\n${an - 3} - ${an} : Vendeur`).correspondances[0]; assert.notEqual(c.statut, 'presente'); });
+// Le métier : ce que l'annonce cherche, pas l'enseigne ni une phrase.
+titre('Boutique de fleurs cherche une fleuriste pour la saison !' + SUITE, 'Fleuriste');
+titre('Faire preuve de rigueur et de ponctualité' + SUITE, 'Poste sans intitulé');
+// Les années : le lieu où s'exerce le métier, et une phrase d'accroche datée.
+essai('« deux ans de boutique » pour une fleuriste, « Fleuriste depuis … »', () => assert.equal(ecart(profilCible('Fleuriste H/F\n\nVotre profil\n- Deux ans de boutique\n- Autonomie'), `Lou Martin\nFleuriste depuis ${an - 5}, j'aime le contact.\n\nCe que j'ai fait\nAu Pré Test, Niort\ndepuis septembre ${an - 3}\nJe compose les bouquets.\n\nAtelier Test, Niort\nsept. ${an - 5} à août ${an - 3} - apprentie\nPréparation des feuillages.\n\nFormation\nCAP Fleuriste, ${an - 3}`).correspondances[0].statut, 'presente'));
+
 console.log(`${n} essais, ${ko} en échec`); process.exitCode = ko ? 1 : 0;

@@ -13,6 +13,7 @@ import { METIERS } from "./moteur/metiers.mjs";
 import { matchScore } from "./moteur/match-score.mjs";
 import { lireSeance, bilan, annonce as lienAnnonce, lireAnnonce, adresseATransmettre } from "./moteur/partage.mjs";
 import { lireAdresse, lireLien, nomDuSite } from "./moteur/liens-offres.mjs";
+import { ligneMission } from "./moteur/ligne-mission.mjs";
 import { chargerOffres, ilya, releve, garderRecherche } from "./offres.js?v=7";
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,7 @@ const NIVEAU = { obligatoire: "Obligatoire", souhaitee: "Souhaitée", atout: "At
 const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent du CV" };
 // Une condition pratique (horaires, déplacements) que le CV ne dit pas : à confirmer, et elle ne compte pas dans le score.
 const nomStatut = (c) => (c.horsScore ? "À confirmer" : c.absence === "encours" ? "En cours, pas obtenu" : STATUT[c.statut]), classeStatut = (c) => (c.horsScore ? "confirmer" : c.statut);
+const BOUTON_MISSION = `<button type="button" class="bouton-lien lien" data-cas>Je l'ai fait : écrire la ligne</button>`;
 const BOUTONS_CAS = `<span class="cas-choix"><button type="button" class="bouton-lien lien" data-cas>C'est mon cas : écrire la ligne</button><button type="button" class="bouton-lien lien" data-deja>C'est déjà dans mon CV</button></span>`;
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aller = (el) => { el.hidden = false; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
@@ -455,7 +457,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-refaire]"); if (!b) return;
   if (b.dataset.refaire === "assembler") assembler($("assembler"), true); else mesurer($("mesurer"), true);
 });
-$("corriger").addEventListener("click", versCv);
+$("corriger").addEventListener("click", versCv); $("fin-corriger").addEventListener("click", versCv);
 
 // Phrase de tête : uniquement des faits comptés, jamais un pronostic. Un éliminatoire absent passe avant tout,
 // même quand le score est déjà sous 49 % (la mention « plafonné » n'apparaît alors pas).
@@ -532,8 +534,8 @@ function afficherEcart(r, avant = null) {
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
   $("e-jalons").innerHTML = r.correspondances.filter((c) => !c.horsScore).map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
   $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}${c.dit ? `<small><button type="button" class="bouton-lien lien" data-dedire="${esc(c.id)}">Annuler ce choix</button></small>` : ""}</li>`).join("");
-  afficherMissions(r);
   const commune = phraseCommune(r.plan), g = gains(r), enCours = lignesEnCours();
+  afficherMissions(r);
   r.gains = g;
   const gainDe = (p) => { const x = g.get(p.id); if (!x) return "";
     return x.gain > 0 ? `<span class="gain">+${x.gain} point${x.gain > 1 ? "s" : ""} si c'est vrai et écrit</span>`
@@ -543,6 +545,7 @@ function afficherEcart(r, avant = null) {
         `<li style="--i:${i}"><h4>${esc(p.texte)} <span class="poids" data-niveau="${p.niveau}">${NIVEAU[p.niveau]}${p.eliminatoire ? " · éliminatoire" : ""}</span>${gainDe(p)}</h4>${p.siDejaFait !== commune ? `<p><b>Déjà fait ?</b> ${esc(p.siDejaFait)}</p>` : ""}${p.sinon ? `<p><b>Sinon :</b> ${esc(p.sinon)}</p>` : ""}<div class="cas" data-id="${esc(p.id)}">${BOUTONS_CAS}</div></li>`).join("")}</ol>`
     : `<ol class="plan"><li><h4>Votre CV couvre tout le profil cible.</h4><p>Vérifiez que chaque ligne est appuyée par un exemple concret, puis postulez.</p></li></ol>`;
   rendreLignes(enCours, r);
+  $("fin-corriger").parentElement.hidden = !r.plan.length;
   approfondir(r);
   majBilan();
   insecables($("ecart"));
@@ -555,8 +558,9 @@ const MISSION = { presente: "Votre CV en parle", partielle: "À préciser", abse
 function afficherMissions(r) {
   const l = r.missions = missionsVues(profil, cvMesure), n = l.filter((m) => m.statut === "presente").length, reste = l.length - n;
   $("e-missions").hidden = l.length < 2; if (l.length < 2) return;
-  $("e-missions-resume").textContent = `${n ? `Votre CV parle déjà de ${n} mission${n > 1 ? "s" : ""} sur ${l.length}.` : `Votre CV ne parle clairement d'aucune des ${l.length} missions.`} Hors score : l'offre les décrit, elle ne les exige pas.${reste ? " Pour les autres, relisez votre CV : si vous l'avez déjà fait, reprenez les mots de l'offre dans l'expérience concernée." : ""}`;
-  $("e-missions-liste").innerHTML = l.map((m, i) => `<li style="--i:${i}"><span>${esc(m.texte.charAt(0).toUpperCase() + m.texte.slice(1))}</span><span class="statut ${m.statut === "absente" ? "confirmer" : m.statut}">${MISSION[m.statut]}</span>${m.preuve ? `<small>${m.statut === "presente" ? "Dans votre CV" : "Le plus proche dans votre CV"} : « ${esc(m.preuve)} »</small>` : ""}</li>`).join("");
+  $("e-missions-resume").textContent = `${n ? `Votre CV parle déjà de ${n} mission${n > 1 ? "s" : ""} sur ${l.length}.` : `Votre CV ne parle clairement d'aucune des ${l.length} missions.`} Hors score : l'offre les décrit, elle ne les exige pas.${reste ? " Pour les autres, relisez votre CV : si vous l'avez déjà fait, écrivez-le avec les mots de l'offre, dans l'expérience concernée." : ""}`;
+  $("e-missions-liste").innerHTML = l.map((m, i) => `<li style="--i:${i}"><span>${esc(m.texte.charAt(0).toUpperCase() + m.texte.slice(1))}</span><span class="statut ${m.statut === "absente" ? "confirmer" : m.statut}">${MISSION[m.statut]}</span>${m.preuve ? `<small>${m.statut === "presente" ? "Dans votre CV" : "Le plus proche dans votre CV"} : « ${esc(m.preuve)} »</small>` : ""}${m.statut === "presente" ? "" : `<div class="cas" data-id="${esc(m.id)}">${BOUTON_MISSION}</div>`}</li>`).join("");
+  $("e-missions-compte").textContent = n ? `${n} sur ${l.length} dans votre CV` : `${l.length} missions à relire`;
 }
 
 /** Espaces insécables du français dans un texte posé par le script : jamais un « : » ou un « » » seul en début de ligne sur téléphone. */
@@ -570,12 +574,16 @@ function approfondir(r) {
   const cv = $("cv").value, offre = $("offre").value;
   r.lisibilite = lisibilite(cv, profil);
   $("e-lisibilite").innerHTML = r.lisibilite.map((x) => `<li class="${x.ok ? "ok" : "a-revoir"}"><b>${esc(x.titre)}</b><span>${esc(x.detail)}</span></li>`).join("");
+  const revoir = r.lisibilite.filter((x) => !x.ok).length;
+  $("e-recruteur-compte").textContent = revoir ? `${revoir} point${revoir > 1 ? "s" : ""} à revoir` : "Rien à revoir";
   const mo = motsOffre(offre, cv, profil); r.mots = mo;
+  $("e-mots-compte").textContent = mo.mots.length < 3 ? "" : `${mo.mots.filter((m) => m.vu).length} sur ${mo.mots.length} dans votre CV`;
   $("e-mots-resume").textContent = mo.mots.length < 3 ? "L'offre répète peu de mots : rien de plus à compter ici."
     : `${mo.mots.filter((m) => m.vu).length} des ${mo.mots.length} mots qui reviennent le plus dans l'offre sont déjà dans votre CV. Ceux qui manquent ne s'ajoutent que s'ils décrivent ce que vous avez fait.`;
   $("e-mots").innerHTML = mo.mots.length < 3 ? "" : mo.mots.map((m) => `<span class="${m.vu ? "vu" : "absent"}" title="${m.n} fois dans l'offre">${esc(m.mot)}<small>${m.vu ? "dans le CV" : "absent"}</small></span>`).join("");
   r.questions = questions(profil, r);
   $("e-questions").innerHTML = r.questions.map((x) => `<li><b>${esc(x.q)}</b>${x.aide ? `<span>${esc(x.aide)}</span>` : ""}</li>`).join("");
+  $("e-questions-compte").textContent = `${r.questions.length} question${r.questions.length > 1 ? "s" : ""}`;
   const boite = $("e-marche"); boite.hidden = true;
   if (!metier?.rome) return;
   const pour = metier;
@@ -604,8 +612,8 @@ function phraseCommune(plan) {
 // et jamais tant qu'il reste un blanc entre crochets : le chiffre, la date ou l'employeur sont ceux de la personne.
 const NOM_RUBRIQUE = { formation: "Formation", divers: "Informations utiles", langues: "Langues", qualites: "Qualités", competences: "Compétences", experiences: "Expériences" };
 function ouvrirCas(boite) {
-  const c = dernier?.correspondances.find((x) => x.id === boite.dataset.id); if (!c) return;
-  const l = lignePour(c, base), t = remplirCas(boite, c.texte, l.lettre, l.ligne);
+  const c = dernier?.correspondances.find((x) => x.id === boite.dataset.id) || dernier?.missions?.find((x) => x.id === boite.dataset.id); if (!c) return;
+  const l = c.categorie ? lignePour(c, base) : { ligne: ligneMission(c.texte), lettre: "" }, t = remplirCas(boite, c.texte, l.lettre, l.ligne);
   t.focus({ preventScroll: true }); choisirBlanc(t);
 }
 const optionsOu = (exps) => exps.map((x) => `<option value="${x.ligne}">${esc(x.texte.replace(/^[-•*]\s*/, "").slice(0, 90))}</option>`).join("") + `<option value="">Ailleurs : rubrique Compétences</option>`;
@@ -622,8 +630,9 @@ function remplirCas(boite, exigence, lettre, ligne) {
 }
 // Une nouvelle mesure refait la liste : les lignes que la personne est en train d'écrire sont relevées avant, puis remises à leur place.
 // Si leur exigence n'est plus dans le plan, elles restent à la fin, tant qu'elles ont été modifiées.
+const CAS = "#e-plan .cas, #e-missions-liste .cas";
 function lignesEnCours() {
-  return [...document.querySelectorAll("#e-plan .cas")].flatMap((boite) => {
+  return [...document.querySelectorAll(CAS)].flatMap((boite) => {
     const t = boite.querySelector("textarea"); if (!t) return [];
     const ou = boite.querySelector("select");
     return [{ exigence: boite.exigence, lettre: boite.dataset.lettre, proposee: t.defaultValue, ecrite: t.value, a: t.selectionStart, b: t.selectionEnd, ou: ou && (boite.exps.find((x) => String(x.ligne) === ou.value)?.texte ?? "") }];
@@ -631,12 +640,12 @@ function lignesEnCours() {
 }
 function rendreLignes(lignes, r) {
   lignes.forEach((l, i) => {
-    const c = r.correspondances.find((x) => x.texte === l.exigence);
-    let boite = c && [...document.querySelectorAll("#e-plan .cas")].find((x) => x.dataset.id === c.id);
+    const c = r.correspondances.find((x) => x.texte === l.exigence) || r.missions?.find((x) => x.texte === l.exigence);
+    let boite = c && [...document.querySelectorAll(CAS)].find((x) => x.dataset.id === c.id);
     if (!boite) {
       if (l.ecrite === l.proposee) return;
       const li = document.createElement("li"); li.className = "plan-dit"; li.style.animation = "none";
-      li.innerHTML = `<h4>${esc(l.exigence)}</h4><p>${c ? "Cette exigence se lit maintenant dans votre CV." : "Ce point n'est pas dans l'offre mesurée."} La ligne que vous écriviez est gardée ici.</p><div class="cas" data-id="gardee-${i}" data-gardee></div>`;
+      li.innerHTML = `<h4>${esc(l.exigence)}</h4><p>${c ? (c.categorie ? "Cette exigence se lit maintenant dans votre CV." : "Ce travail se lit maintenant dans votre CV.") : "Ce point n'est pas dans l'offre mesurée."} La ligne que vous écriviez est gardée ici.</p><div class="cas" data-id="gardee-${i}" data-gardee></div>`;
       $("e-plan").querySelector(".plan").append(li); boite = li.querySelector(".cas");
     }
     const t = remplirCas(boite, l.exigence, l.lettre, l.proposee), ou = boite.querySelector("select");
@@ -655,19 +664,22 @@ function choisirBlanc(t, depuis = 0) {
   const m = /\[[^\]\n]*\]/.exec(t.value.slice(depuis)); if (!m) return false;
   t.setSelectionRange(depuis + m.index, depuis + m.index + m[0].length); return true;
 }
-function fermerCas(boite, html = BOUTONS_CAS) {
+const boutonsDe = (boite) => (/^m\d/.test(boite.dataset.id) ? BOUTON_MISSION : BOUTONS_CAS);
+function fermerCas(boite, html = boutonsDe(boite)) {
   // Une ligne gardée à part n'a plus d'exigence à travailler : fermée, elle disparaît de la liste.
-  if ("gardee" in boite.dataset && html === BOUTONS_CAS) { boite.closest("li").remove(); $("ecart").focus({ preventScroll: true }); return; }
+  if ("gardee" in boite.dataset && html === boutonsDe(boite)) { boite.closest("li").remove(); $("ecart").focus({ preventScroll: true }); return; }
   boite.innerHTML = html; (boite.querySelector("button") || $("ecart")).focus({ preventScroll: true }); }
-$("e-plan").addEventListener("input", (e) => { const b = e.target.closest(".cas"); if (b && e.target.matches("textarea")) direBlancs(b); });
-$("e-plan").addEventListener("keydown", (e) => {
+/** Les boutons « écrire la ligne » servent au plan et aux missions. */
+function surListes(type, f) { for (const id of ["e-plan", "e-missions-liste"]) $(id).addEventListener(type, f); }
+surListes("input", (e) => { const b = e.target.closest(".cas"); if (b && e.target.matches("textarea")) direBlancs(b); });
+surListes("keydown", (e) => {
   if (!e.target.matches(".cas textarea")) return;
   if (e.key === "Tab" && !e.shiftKey && choisirBlanc(e.target, e.target.selectionEnd)) e.preventDefault();   // Tab passe au blanc suivant
   if (e.key === "Enter") { e.preventDefault(); e.target.closest(".cas").querySelector("[data-ajouter]").click(); }
   if (e.key === "Escape") fermerCas(e.target.closest(".cas"));
 });
-$("e-plan").addEventListener("keydown", (e) => { if (e.key !== "Escape" || !e.target.matches(".cas select")) return; const b = e.target.closest(".cas"); if (b.querySelector("[data-retirer]")) montrerAjout(b); else fermerCas(b); });
-$("e-plan").addEventListener("click", (e) => {
+surListes("keydown", (e) => { if (e.key !== "Escape" || !e.target.matches(".cas select")) return; const b = e.target.closest(".cas"); if (b.querySelector("[data-retirer]")) montrerAjout(b); else fermerCas(b); });
+surListes("click", (e) => {
   const b = e.target.closest("button"), boite = b?.closest(".cas"); if (!boite) return;
   if ("cas" in b.dataset) ouvrirCas(boite);
   else if ("deja" in b.dataset) ouvrirDit(boite);
@@ -702,7 +714,7 @@ $("e-plan").addEventListener("click", (e) => {
     if (!s.value) { boite.querySelector(".aide").textContent = "Choisissez d'abord la ligne à retirer."; s.focus({ preventScroll: true }); return; }
     if ($("cv").value !== boite.ajout.vu) { choisirRetrait(boite, "Votre CV vient encore de changer. Choisissez à nouveau."); return; }
     const [partie] = ls.splice(Number(s.value), 1); changerCv(ls.join("\n"));
-    fermerCas(boite, `<p class="cas-fait" role="status"><b>Retiré de votre CV :</b> ${esc(partie.trim())}</p>${"gardee" in boite.dataset ? "" : BOUTONS_CAS}`);
+    fermerCas(boite, `<p class="cas-fait" role="status"><b>Retiré de votre CV :</b> ${esc(partie.trim())}</p>${"gardee" in boite.dataset ? "" : boutonsDe(boite)}`);
   }
 });
 /** Le CV modifié par un bouton du plan : même suite que s'il avait été modifié au clavier. */
@@ -762,9 +774,11 @@ function afficherReperes(cv) {
     communs.length && `${communs.length} attente${communs.length > 1 ? "s" : ""} habituelle${communs.length > 1 ? "s" : ""}`, tus.length && `${tus.length} non écrite${tus.length > 1 ? "s" : ""}`].filter(Boolean).join(", ");
 }
 // À l'impression, les repères sont toujours dépliés ; on rend ensuite l'état choisi.
-let repliAvantImpression = false;
-addEventListener("beforeprint", () => { const d = $("p-reperes"); repliAvantImpression = !d.open; d.open = true; });
-addEventListener("afterprint", () => { if (repliAvantImpression) $("p-reperes").open = false; repliAvantImpression = false; });
+let replis = [];
+addEventListener("beforeprint", () => { replis = [$("p-reperes"), ...document.querySelectorAll(".partie")].filter((d) => !d.open); replis.forEach((d) => { d.open = true; }); });
+addEventListener("afterprint", () => { replis.forEach((d) => { d.open = false; }); replis = []; });
+// Sur un grand écran, tout est déplié. Sur un téléphone, chaque partie se résume en une ligne et s'ouvre d'un geste.
+if (matchMedia("(min-width: 760px)").matches) document.querySelectorAll(".partie").forEach((d) => { d.open = true; });
 
 /* ---------- passer à l'étape suivante sans chercher ---------- */
 function versCv() {

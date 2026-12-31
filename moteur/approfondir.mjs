@@ -48,7 +48,9 @@ export function lisibilite(cv, profil) {
 
   // Le même métier dit autrement compte : « Hôtesse de caisse » pour « Hôte de caisse », « Employée d'étage » pour « Valet de chambre ».
   const intitule = /^poste sans intitul/i.test(profil?.intitule || "") ? "" : String(profil?.intitule || ""), coeur = intitule.split(/\s*[,:(]|\s+à\s+(?=\p{Lu})/u)[0];
-  const voulus = [...new Set([coeur, ...coeur.split(/\s*\/\s*/)])].filter((t) => t.trim().length > 3), haut = lignes.slice(0, 7).filter((l) => !rubriqueCv(l) && !/^(je|j['’]|en |passionn|motiv|apr[èe]s |fort|dipl[ôo]m)/i.test(l) && !(/\.$/.test(l) && l.length > 60)).flatMap((l) => l.split(/\s{3,}|\t|\s[-–|·]\s|,\s/)).filter((l) => /\p{L}{4}/u.test(l) && !/@|\d{2}[ .]\d{2}[ .]\d{2}|https?:/.test(l));
+  const voulus = [...new Set([coeur, ...coeur.split(/\s*\/\s*/)])].filter((t) => t.trim().length > 3), haut = lignes.slice(0, 7).filter((l) => !rubriqueCv(l) && !/^(je|j['’]|en |passionn|motiv|apr[èe]s |fort|dipl[ôo]m)/i.test(l))
+    // Une phrase d'accroche ne vaut titre que par son début : « Fleuriste depuis 2021, j'aime… ».
+    .map((l) => (/\.$/.test(l) && l.length > 60 ? l.split(/,| depuis | avec /)[0] : l)).filter((l) => l.length <= 60 || !/\.$/.test(l)).flatMap((l) => l.split(/\s{3,}|\t|\s[-–|·]\s|,\s/)).filter((l) => /\p{L}{4}/u.test(l) && !/@|\d{2}[ .]\d{2}[ .]\d{2}|https?:/.test(l));
   const memeTitre = (t) => { const w = [...new Set(mots(t).map(racine))], l = idees(t), rome = repereMetier(t)?.rome; return haut.some((h) => { const m = mots(h).map(racine); return (w.length && w.filter((x) => m.includes(x)).length / w.length >= 0.6) || (l.length && l.every((g) => g[0][0] === "=") && vues(l, enrichir(h)) === l.length) || (rome && h.length < 70 && repereMetier(h)?.rome === rome); }); };
   if (voulus.length) { const bon = voulus.some(memeTitre); ok("titre", bon, "Titre du CV",
     bon ? `Le haut du CV annonce bien le métier de l'offre : « ${coeur} ».`
@@ -59,7 +61,7 @@ export function lisibilite(cv, profil) {
   const manque = ["experience", "formation", "competences"].filter((k) => !trouvees.has(k));
   const NOMS = { experience: "Expérience", formation: "Formation", competences: "Compétences" };
   ok("rubriques", !manque.length, "Rubriques", !manque.length ? "Expérience, Formation et Compétences sont titrées."
-    : `Rubrique${manque.length > 1 ? "s" : ""} sans titre clair : ${manque.map((k) => NOMS[k]).join(", ")}. Un logiciel de tri range le CV par rubriques : nommez-les simplement.`);
+    : `Pas de titre ${manque.map((k) => `« ${NOMS[k]} »`).join(manque.length > 2 ? ", " : " ni ").replace(/, (?=[^,]*$)/, " ni ")} repéré dans votre CV. Un logiciel de tri range le CV par rubriques : donnez un titre simple à chacune.`);
 
   const annees = (texte.match(/\b(19[6-9]\d|20[0-4]\d)\b/g) || []).length;
   ok("dates", annees >= 2, "Dates", annees >= 2 ? `${annees} dates repérées : le parcours se suit.` : "Presque aucune date : indiquez au moins l'année de début et de fin de chaque expérience et de chaque diplôme.");
@@ -113,7 +115,7 @@ export function questions(profil, r) {
   for (const c of cs.filter((c) => c.statut === "presente" && c.categorie === "experience").slice(0, 1))
     q.push({ q: "Parlez-moi de votre expérience la plus proche de ce poste.", aide: c.preuve ? `Appuyez-vous sur cette ligne de votre CV : « ${c.preuve} ».` : "" });
   for (const c of cs.filter((c) => c.statut === "presente" && seRaconte(c)).slice(0, 2))
-    q.push({ q: `L'offre demande ${citer(c.texte)}. Donnez un exemple concret.`, aide: c.preuve ? `Votre CV le dit ici : « ${c.preuve} ». Préparez la situation, ce que vous avez fait, le résultat.` : "" });
+    q.push({ q: `L'offre demande ${citer(c.texte)}. Donnez un exemple concret.`, aide: c.preuve ? `Votre CV le dit ici : « ${c.preuve.replace(/\s*\.$/, "")} ». Préparez la situation, ce que vous avez fait, le résultat.` : "" });
   for (const c of cs.filter(seMontre).slice(0, 1))
     q.push({ q: `L'offre demande ${citer(c.texte)}. Racontez une situation où vous l'avez montré.`, aide: "Un fait daté vaut mieux qu'un adjectif." });
   q.push({ q: "Pourquoi ce poste, et pourquoi chez nous ?", aide: "Reliez une mission de l'offre à ce que vous avez déjà aimé faire." });

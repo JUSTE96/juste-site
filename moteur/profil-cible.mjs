@@ -76,7 +76,7 @@ const PAS_OUTIL = { vue: "(?= ?\\.?js|,|/| ou )", sage: "(?![ -]femme)", tableau
 const aOutil = (t, o) => new RegExp(`\\b${o.replace(".", "\\.")}\\b${PAS_OUTIL[o] || ""}`).test(t);
 
 // « Véhicule personnel » est une exigence de mobilité ; « entretien du véhicule » est une tâche.
-const PERMIS = /(?<!\b(?:passe|passent|passer|repasse|repassent|repasser|prepare|preparent|preparer) (?:son|leur|leurs|le) )(?:\b(le|du|ton|votre) be\b(?=.*remorque)|\bvoiture (perso\w*|indispensable|obligatoire|exigee|necessaire|requise)|\bpermis\b(?! (de (construire|demolir|travail|feu|visite)|d (amenager|exploitation))\b)|\bvehicule(e)?\b(?= (personnel|exige|indispensable|obligatoire|souhaite|necessaire|requis|apprecie))|^(un )?vehicule$|\b(avec|et|ou|posseder|disposer d|avoir) (un |votre |son )?vehicule\b(?! (de|du|des)\b))/;
+const PERMIS = /(?<!\b(?:passe|passent|passer|repasse|repassent|repasser|prepare|preparent|preparer) (?:son|leur|leurs|le) )(?:\b(le|du|ton|votre) be\b(?=.*remorque)|\bvoiture (perso\w*|indispensable|obligatoire|exigee|necessaire|requise)|\bpermis\b(?! (de (construire|demolir|travail|feu|visite)|d (amenager|exploitation))\b)|\bvehicule(e)?\b(?= (personnel|exige|indispensable|obligatoire|souhaite|necessaire|requis|apprecie|de preference|imperati|obligatoirement))|\bvehicule ?\(e\)|^(un )?vehicule$|\b(avec|et|ou|posseder|disposer d|avoir) (un |votre |son )?vehicule\b(?! (de|du|des)\b))/;
 const HABILITATION = /\b(caces(\s*r?\s*\d+)?|habilitations?( [a-z]+)?|sst|carte (professionnelle|(de )?conducteur)|(formation|attestation|certificat|certification|habilitation) (a la methode |aux regles |aux normes |en )?haccp|haccp a jour|ssiap\s*\d?|bafa|bafd|cqp|fimo|fco|aipr|psc ?1|pse ?[12]|adr|inscription (a l |au )(ordre|barreau|orias)|agrement \w+|aptitude (medicale|prefectorale|a la conduite)|concours|licence europeenne|permis d exploitation|badge d acces|autorisation d enseigner|certification de \w+ par|certification amf|capacite professionnelle|attestation d aptitude|attestation d\w* \w+|afgsu|gestes et soins d urgence|r ?408|certiphyto|habilitation \w+)\b/;
 
 const ATOUT = /(?<!\w)aide(?:rait|ra)? (?:souvent|beaucoup|bien)\b|\b(?:\w+ jours?|\w+ semaines?) suffi\w*\b|\b(regardee?s? avec (interet|attention|bienveillance)|(est|sera|serait|seront|sont) (tres |bien )?utiles?|bienvenues?$|si (t as|tu as|vous avez) deja (?!un|une|le|la|votre|ton)\w+|(le|du) gros lot|mieux paye\w*|si (vous|tu) .{3,70} c est (bien|super|top|parfait)$|(gros|vrai|sacre|petit) plus|si en plus (tu|vous)|(est|serai(t|ent)|sera) precieu(x|se|ses)|rendrai(t|ent) (bien )?service|mais (il|elle|cela|ca) facilite|optionnel(le|s|les)?|serai(t|ent) (vraiment |bien |tres )?(formidables?|genia(l|le|ux)|super|pratiques?|chouettes?)|c est (deja )?(du temps (de )?gagne|un bon point)|(nous|on) (en )?(serons|serions|serait|sera) ravis?|(on|nous) (a|avons|aurait|aurions) (tres |vraiment |bien )?envie de (te|vous)|nous interesserai(t|ent)|(gagner(ez|as|a|ont)|gagneriez) (du temps|.{2,12} (mois|semaines?|jours?))|(on|nous) (aura|aurons) des choses a|facilitera(it)? (votre|ta|la) (prise|integration)|(un|une?) (vrai |vraie |gros |reel |petit |serieux |grand |veritable |sacre |bel |precieux |joli |beau |bon )?(plus|atout|avantage|bonus)\b|(sont|seront|seraient|font|feront) des atouts|en atout|appreci(e|es|ee|ees|able|ables)|bonus|idealement|dans l ideal|(est|serait|serai) (l )?ideal|souhaitable|serai(t|ent) (un )?top|c (est )?(encore )?(mieux|top|parfait|l ideal)|(est|sont|serai(t|ent)|sera) (aussi |egalement |la |le )?bienvenue?s?|longueur d avance|fera(it)? gagner du temps|cerise sur le gateau|facultati\w*|fer(ont|a) la difference|votre candidature se demarquera|tant mieux|(on|nous) (adorerait|adorerions|appreci(ait|erait|erions|erons|era))|(on est|nous sommes) preneurs?|avec beaucoup d interet|de preference|retiendra (toute )?notre attention)\b/;
@@ -89,7 +89,9 @@ const IMPLICITE = /\b((ans?|mois) mini\b|tu maitrises|vous detenez|tu detiens|vo
 // « souhaité mais pas obligatoire », « non exigé » : la négation retire le caractère obligatoire.
 const NEGATION = /\b(pas|non|sans etre|ni)\s+(forcement\s+|obligatoirement\s+)?(obligatoire|obligatoirement|oblige|exige|requis|indispensable|necessaire|imperati|demande)\w*/g;
 // « ADR non nécessaire », « un diplôme, on s'en fiche » : la phrase dit elle-même qu'elle ne demande rien.
-const SANS_EXIGENCE = /\b(pas|non|ni)\s+(forcement\s+)?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)|\bon s en (fiche|moque|fout)|peu importe|sans importance|pas grave|ne (te |vous )?(demande|demandons|demande ?t on) pas|\bje m en (fiche|moque|fous)|\bou pas\b|\baucune? (permis|diplome|caces|certificat|habilitation|qualification)( [a-z0-9]+){0,2} (n est )?(demande|exige|requis|necessaire|obligatoire)|\baucune? (connaissance|competence|experience|maitrise|formation|notion|pratique)s?\b[^,;.]{0,40} (n est )?(demande|exige|requis|necessaire|obligatoire|attendu)|\bsans (permis|diplome|caces)( [a-e]\d?)? (accepte|bienvenu|possible)|debutant\w* (sont |est )?(les |la |le )?(bienvenu|accepte)|pas besoin d|\b(n est|ne sont|ne sera|ne seront) (pas )?(une condition|demande)|\bsera pas (une condition|demande)/;
+// Le bonjour d'un message, la passation, « l'expérience compte tout autant » : on ne demande rien de plus à la personne.
+const PAS_UNE_DEMANDE = /^(?:bonjour|bonsoir|salut|hello|coucou)\b(?!.*\b(?:permis|experience|diplome|cap|bep|bac|bts|anglais|caces|vehicul\w*|ans|disponib\w*|autonome|serieu\w* et)\b)|^(?:l )?(?:experience|motivation|parcours) (?:compte|importe|vaut) (?:tout )?(?:autant|plus)\b|\b(?:mois|semaines?|jours?) en (?:double|binome|tuilage)\b|\bavant son depart\b/;
+const SANS_EXIGENCE = /\b(pas|non|ni)\s+(forcement\s+)?(obligatoire|oblige|exige|requis|indispensable|necessaire|demande)|\bon s en (fiche|moque|fout)|peu importe|sans importance|pas grave|ne (te |vous )?(demande|demandons|demande ?t on) pas|\bje m en (fiche|moque|fous)|\bou pas\b|\b(?:nous |on |je )?(?:n (?:attend\w*|exig\w*)|ne (?:cherch\w*|regard\w*)) (?:pas|aucune?|plus) (?:d |de |le |la |les )?(?:annees?|diplome|experience|formation|cv|permis|niveau)\b|\baucune? (permis|diplome|caces|certificat|habilitation|qualification)( [a-z0-9]+){0,2} (n est )?(demande|exige|requis|necessaire|obligatoire)|\baucune? (connaissance|competence|experience|maitrise|formation|notion|pratique)s?\b[^,;.]{0,40} (n est )?(demande|exige|requis|necessaire|obligatoire|attendu)|\bsans (permis|diplome|caces)( [a-e]\d?)? (accepte|bienvenu|possible)|debutant\w* (sont |est )?(les |la |le )?(bienvenu|accepte)|pas besoin d|\b(n est|ne sont|ne sera|ne seront) (pas )?(une condition|demande)|\bsera pas (une condition|demande)/;
 // « …, idéalement dans le textile » : la précision qui suit ne change pas le niveau de l'exigence principale.
 const PRECISION = /\s*[,;(]\s*(idealement|de preference|si possible|voire|notamment|en particulier)\b.*$/;
 // Ouverture de l'offre, pas une exigence : « débutant accepté », « pas de diplôme requis », « formation assurée ».
@@ -308,6 +310,7 @@ function categorie(t) {
   if (/\bcasier judiciaire|\bautorisation de travailler\b|\bressortissant|\b(ouvert\w*|reserve\w*|accessible\w*) (a tous |aux |a )?(les )?(jeunes|personnes|candidats) (de|entre|ages?) .{0,12}\d{2} ans|\b\d{2} ans revolus|ne postule[zs] pas si (?!.*\b(permis|caces|diplome|habilitation|anglais|experience|carte)\b)/.test(t)) return "condition";
   if (/\b(deuxieme|seconde|troisieme|autre) langue\b|\blangues? etrangeres?\b/.test(t)) return "langue";
   if (/^\W*(au moins |minimum )?(\d+|une?|deux|trois|cinq) (ans?|annees?) (minimum )?(de |d )(metier|pratique|experience|anciennete|bouteille|terrain)/.test(t) || /\b\d+ ans? (minimum )?(de |d )(atelier|chantier|cuisine|route|scene|plateau|labo\w*|terrain|salle)\b/.test(t)) return "experience";
+  if (/\b(?:\d+|une?|deux|trois|quatre|cinq) (?:ans?|annees?) (?:mini\w* |au moins )?(?:dans|de) (?:le |la |ce )?(?:metier|profession|partie)\b/.test(t)) return "experience";
   if (/^\W*(?:au moins |minimum |mini )?(?:\d+|une?|deux|trois|quatre|cinq) (?:ans?|annees?) (?:mini\w* )?(?:derriere|dans|en|au|aux|sur|a) (?!formation|bac)/.test(t) && !/\bpermis\b/.test(t)) return "experience";
   if (/^\W*(une? )?((premiere|bonne|solide|reelle) )?experience\b/.test(t) && !DIPLOMES.some((d) => d.re.test(t)) && !DIPLOME_NOMME.test(t) && !/\bdiplome/.test(t)) return "experience";
   if (DIPLOMES.some((d) => d.re.test(t)) || DIPLOME_NOMME.test(t) || /\b(diplome|formation superieure|formation (en|de)(?! (l|la|s|nouveaux?|\w+ (utilisateurs|salaries)) )|(?<!(sorties?|sortie|devoirs|a l|dans l) (d )?)ecole)\b/.test(t)) return "diplome";
@@ -334,7 +337,7 @@ function categorie(t) {
 
 // Ce qui entoure l'intitulé sans en faire partie : contrat, rythme, lieu, date.
 const PAS_TITRE = /^((?:(?:pas |non )?(?:indispensables?|obligatoires?|souhaitee?s?|apprecie?e?s?|necessaires?|exigee?s?|requis\w*)|un plus|pour|de|du|avec|et|ou|au|aux|dans|sans|par|depuis|theatre|musee|camping|boulangerie|boucherie|clinique)\b|perles?|pepites?|talents?|personnes?|profils?|collegues?|collaborateurs?$|renfort|cdi|cdd|interim|alternance|apprentissage|stage|mission|temps (plein|partiel)|\d+ ?h\b|\d+ mois|urgent|nouveau|poste|offre|annonce|recrutement|avis de recrutement|fiche de poste|offre d emploi|filiere|categorie|secteur|rayon|agence|magasin|region|regional|ville|commune|mairie|departement|direction|service|centre|groupe|cabinet|societe|entreprise|sarl|sas|association|maison|hotel|restaurant|domaine|rejoi|bonjour|coucou|hello|salut|nous|on|vous|tu|notre|envoie|appel|ref|bts|cap|capa|bep|bac|diplom\w*|permis|titulaire|experience|sur site|hybride|a distance|teletravail|\d)/;
-const EN_CONTRAT = /\s+(en (cdi|cdd|alternance)|cdi|cdd)\b.*$/iu, SIGLES_TITRE = /^(RH|SPL|PL|VL|TIG|MIG|CNC|ATSEM|AESH|AES|ASH|IDE|IT|SI|QA|QSE|HSE|BTP|VRD|SAV|ADV|BI|UX|UI|CVC|DSI|DAF|DRH|B2B|BTOB|SEO|CMS|VTC|TP|GMS|IARD|VIE|CPE|EHPAD|MECS|II|III|N\d)$/;
+const EN_CONTRAT = /\s+(en (cdi|cdd|alternance)|cdi|cdd)\b.*$/iu, SIGLES_TITRE = /^(RH|SPL|PL|VL|TIG|MIG|CNC|ATSEM|AESH|AES|ASH|IDE|IT|SI|QA|QSE|HSE|BTP|VRD|SAV|ADV|BI|UX|UI|CVC|DSI|DAF|DRH|B2B|BTOB|SEO|CMS|VTC|TP|GMS|IARD|VIE|CPE|EHPAD|MECS|SMR|SSR|SSIAP|USLD|SSIAD|IME|ESAT|ULIS|AED|CNRACL|HACCP|HTA|BT|MCO|GPEC|ITV|SQL|PHP|HTML|CSS|II|III|N\d)$/i;
 /** L'intitulé tel qu'on le dirait : sans « (H/F) », sans marques inclusives, sans contrat ni ville, et pas en capitales. */
 function nettoyerTitre(s, long = false) {
   let t = String(s).replace(/^\W*(?:urgent|nouveau|important)\b[\s!*:–-]*/i, "").replace(/^\d{1,2}\s+(?=\p{L}{4})/u, "").replace(/[\p{Extended_Pictographic}\uFE0F★☆]/gu, " ").replace(/\(?\b[hfmx]\s?[\/.]\s?[hfmx](\s?[\/.]\s?[hfmx])?\b\)?/gi, "  ").replace(/([\p{L}])\((?:e|ne|se|ve|le|te|fe|FE|E|NE|ère|ere|ÈRE|euse|EUSE|rice|trice|TRICE|ière|ienne)\)/gu, "$1").replace(/([\p{L}]{2,})[·•‧.](?:e|ne|se|ve|le|te|fe|ère|euse|rice|trice|ière|ienne)(?:[·•‧.]s)?(?!\p{L})/giu, "$1").replace(/\((?![A-Z]{2,6}\))[^)]*\)/g, " ");
@@ -346,7 +349,11 @@ function nettoyerTitre(s, long = false) {
   const deux = /^(\p{L}{5,})(.*?)\s*(?:\/|\bou\b|\bet\b)\s*(\p{L}{5,})(.*)$/iu.exec(t); if (deux && fold(deux[1]).slice(0, 5) === fold(deux[3]).slice(0, 5)) t = deux[2].trim().length > 1 ? deux[1] + deux[2] : deux[1].replace(/s$/, "") + deux[4];
   t = t.replace(/[\s,;:!?./–—-]+$/, "").replace(/^[\s,;:!?./–—-]+/, "").replace(/\s+/g, " ").trim();
   // Tout en capitales : on ne garde que les sigles.
-  if ((t.match(/\p{Lu}/gu) || []).length > (t.match(/\p{Ll}/gu) || []).length && t.length > 5) t = t.split(" ").map((w) => (SIGLES_TITRE.test(w) || /\d|^\([A-Z]{2,5}\)$/.test(w) ? w : w.toLowerCase())).join(" ");
+  t = t.replace(/^(?:(?:j['’]ai|on a|nous avons|avons)\s+)?(?:besoin\s+)?d(?:['’]une?|e la|u)\s+(?=\p{L}{4})/iu, "").replace(/,?\s+(?:dispo(?:nibles?)?|libres?|motivée?s?|de suite|tout de suite|asap)(?!\p{L}).*$/iu, "").replace(/(?:,|\s[-–])\s*\p{Lu}[\p{L}' -]{2,30}$/u, (x) => (/\(\d\d[\dAB]?\)\W*$/.test(String(s).trim()) ? "" : x)).replace(/\s+à\s+(?!Distance|Domicile|Temps|Mi)\p{Lu}\p{Ll}[\p{L}' -]*(?:,.*)?$/u, "");
+  if ((t.match(/\p{Lu}/gu) || []).length > (t.match(/\p{Ll}/gu) || []).length && t.length > 5) t = t.split(" ").map((w) => ((SIGLES_TITRE.test(w) && !/ de VIE\b/i.test(t)) || /\d|^\([A-Z]{2,5}\)$/.test(w) ? w : w.toLowerCase())).join(" ");
+  // « MAÇON confirmé », « 3 préparateurs de commandes » : un métier, dit simplement.
+  t = t.replace(/(?<!\p{L})\p{Lu}{5,}(?!\p{L})/gu, (w) => (SIGLES_TITRE.test(w) ? w : w.toLowerCase())).replace(/^(\p{L}{3,}(?:eur|euse|rice|ier|ière|iste|aire|ien|ienne|ant|ante|agent|vendeu|on))s(?= (?:de|d['’]|en|du|au)|$)/iu, "$1");
+  t = t.replace(/^(\p{L}{4,}(?:eur|euse|ier|ière|iste|aire|ien|ienne|ant|agent))s (\p{L}{4,})s$/iu, "$1 $2");
   return (long || t.length <= 80) && t.length > 2 ? t.charAt(0).toUpperCase() + t.slice(1) : "";
 }
 const estTitre = (x) => (estPoste(fold(x)) ? 2 : 0) - (PAS_TITRE.test(fold(x)) ? 1 : 0);
@@ -372,8 +379,25 @@ function intitule(lines) {
     const nb = /cherch\p{L}*\s+(?:\d+|deux|trois|quatre|plusieurs|du|des)?\s*(?:personnes|monde|bras|renforts?)\s+pour\s+(?:la |le |les |l['’])?([^.,;!?:\n]{4,60})/iu.exec(c); if (nb && i < 6) voir(nb[1].split(/\s(?:et|du \d|de (?:mi|fin|début)|à partir|pour|chez|dans)\s/i)[0], 5 - loin);
     const poste = /\b(?:c['’]est|pour|propos\p{L}+|sur) un (?:poste|emploi|job) d(?:e |['’])([^.,;!?:\n]{4,70})/iu.exec(c); if (poste && i < 10) voir(poste[1].split(/\s(?:pour|à (?!domicile)|dans|chez|avec|en (?:cdi|cdd))\s/iu)[0], 5 - loin);
   });
-  return best || "Poste sans intitulé";
+  // « Boutique de fleurs », « Bistrot du port » : c'est l'employeur. Le métier se lit alors plus loin, dans le diplôme demandé ou la place à prendre.
+  const fb = fold(best), sur = best && !VERBE_TITRE.test(fb) && (estPoste(fb) || !(LIEU_TITRE.test(fb) || PHRASE_TITRE.test(fb)));
+  return accents(sur ? best : metierDuTexte(lines) || (PHRASE_TITRE.test(fb) ? "" : best)) || "Poste sans intitulé";
 }
+// « L'institut ouvre une cabine et cherche sa perle », « Faire preuve de rigueur » : une phrase, pas un métier.
+const VERBE_TITRE = /^(?:faire|avoir|etre|savoir|travailler|gerer|participer|assurer|rejoindre|venir)\b/, PHRASE_TITRE = /^(?:faire|avoir|etre|savoir|travailler|gerer|participer|assurer|rejoindre|venir)\b|\S \S.*\b(?:ouvre|cherche|recrute|recherche|agrandit|renforce|embauche|a besoin)\b/;
+const LIEU_TITRE = /^(?:(?:petite?|grande?|belle|jolie?|ma|mon|notre) )?(?:boutiques?|magasins?|commerces?|restos?|restaurants?|bistrots?|bars?|cafes?|brasseries?|salons?|instituts?|garages?|ateliers?|hotels?|campings?|fermes?|domaines?|cabinets?|mairies?|communes?|villes?|colleges?|lycees?|ecoles?|cliniques?|hopita\w+|creches?|residences?|associations?|agences?|entreprises?|societes?|pharmacies?|boulangeries?|boucheries?|epiceries?|supermarches?|foyers?|chantiers?)\b/;
+const PLACES = [[/^(?:au service )?en salle\b|^au service\b|^pour (?:le|faire le) service\b/, "Serveur"], [/^en cuisine\b|^aux fourneaux\b/, "Cuisinier"], [/^a la plonge\b/, "Plongeur"], [/^(?:au|derriere le) bar\b/, "Barman"], [/^(?:a la|en) caisse\b/, "Hôte de caisse"], [/^(?:a|au) (?:l )?accueil\b/, "Agent d'accueil"], [/^(?:a la|en) vente\b|^en magasin\b|^en boutique\b/, "Vendeur"], [/^au (?:menage|nettoyage)\b|^pour (?:le|faire le) menage\b/, "Agent d'entretien"]];
+const SPECIALITES = { coiffure: "Coiffeur", boulangerie: "Boulanger", patisserie: "Pâtissier", boucherie: "Boucher", cuisine: "Cuisinier", esthetique: "Esthéticien", maconnerie: "Maçon", plomberie: "Plombier", electricite: "Électricien", menuiserie: "Menuisier", carrelage: "Carreleur", couverture: "Couvreur", peinture: "Peintre", mecanique: "Mécanicien", poissonnerie: "Poissonnier", charcuterie: "Charcutier", chocolaterie: "Chocolatier", fleuristerie: "Fleuriste", vente: "Vendeur" };
+function metierDuTexte(lines) {
+  for (const l of lines.slice(0, 25)) {
+    const c = cleanLine(l), q = /(?:cherch|recrut|recherch|besoin d|manque)[^.!?]{0,40}?(?:quelqu['’]un|une personne|du monde|un renfort|des bras)\s+([^.!?]{4,60})/iu.exec(c), p = q && PLACES.find(([re]) => re.test(fold(q[1])))?.[1]; if (p) return p;
+    const d = /\b(?:CAP|BEP|BP|BTM|brevet professionnel|titre pro(?:fessionnel)?|métier|poste|place|comme)\s+(?:de |d['’])?(\p{L}[\p{L}-]{4,}(?:\s+(?:de |du |en |d['’])?\p{Ll}[\p{L}-]{3,})?)/iu.exec(c); if (d) for (const x of [d[1], d[1].split(/\s/)[0]]) { const f = fold(x), t = estPoste(f) ? nettoyerTitre(x) : /\b(?:CAP|BEP|BP|titre pro\w*|brevet)/i.test(d[0]) ? Object.entries(SPECIALITES).find(([s]) => f.startsWith(s))?.[1] : ""; if (t) return t; }
+  }
+  return "";
+}
+// Une annonce en capitales perd ses accents : « AGENT DE SECURITE ». On les rend aux mots de métier qui n'ont qu'une écriture.
+const ACCENTS = new Map("aéronautique aéroport affréteur agréé âgées aménagement bénévole bâtiment bâtiments béton bibliothécaire bûcheron café chargé chargée chaîne clientèle collège comptabilité contrôle contrôleur créateur création décorateur découpe découverte déménageur dépanneur dépannage déploiement développement développeur développeuse diététicien ébéniste échafaudeur éducateur éducatrice éducatif électricien électricienne électricité électrique électromécanicien électromécanique électronicien électronique électrotechnicien élagueur élèves élevage employé employée énergie enquêteur entrepôt épicier équipe équipement équipements équipier équipière ergothérapeute esthéticien esthéticienne étanchéité étanchéiste études évènement événementiel expédition expéditeur extérieur façade façadier façonnage financière génie géomètre gérant général générale gériatrie hébergement hôpital hôte hôtel hôtelier hôtelière hôtellerie hôtesse hygiène immobilière industrialisation ingénierie ingénieur ingénieure intégrateur intérieur intérim intérimaire itinérant kinésithérapeute lycée légumes maçon maçonnerie maître maîtresse maraîcher marée matériaux matériel mécanicien mécanicienne mécanique médecin médiateur médiathèque médical médicale médico ménage ménager ménagère métallerie métallier métallurgie métier métreur numérique opérateur opératrice opérations pâtisserie pâtissier pâtissière pépiniériste périscolaire polyvalent préparateur préparatrice préparation prévention propreté prothésiste psychomotricité puériculture puéricultrice qualité réception réceptionnaire réceptionniste régisseur régleur remplaçant rénovation réparateur représentant réseau réseaux réservation résidence santé secrétaire secrétariat sécurité séjour sidérurgie spécialisé spécialisée spécialiste stratégie supermarché système systèmes technicité télécom téléconseiller téléconseillère télésecrétaire télévente thérapeute tôlerie tôlier trésorerie végétaux véhicule véhicules vélo vérificateur vétérinaire vidéo vidéosurveillance".split(" ").map((w) => [fold(w), w]));
+const accents = (t) => String(t || "").replace(/[a-z]{4,}/gi, (w, i, s) => { if (/\p{L}/u.test(s[i - 1] || "") || /\p{L}/u.test(s[i + w.length] || "")) return w; const a = ACCENTS.get(w.toLowerCase()); return a && a !== w.toLowerCase() ? (/[A-Z]/.test(w[0]) ? a[0].toUpperCase() + a.slice(1) : a) : w; });
 
 // Un intertitre court, reconnu en entier : « Le profil que nous recherchons », « Rémunération et avantages », « Vos principales missions ».
 const ART = "(?:(?:l|le|la|les|un|une|votre|vos|ton|ta|tes|notre|nos|le la) )?", LIEN = "(?: ?(?:et|ou|&|/|,|-) ?(?:l |le |la |les |vos |votre |tes |d )?)";
@@ -620,6 +644,7 @@ export function profilCible(texte) {
       if (/^c est (absolument |vraiment |tres )?(indispensable|obligatoire|necessaire|imperatif|important|essentiel) (pour|car|afin|parce|vu)\b/.test(f)) { const d = exigences[exigences.length - 1]; if (d) { d.niveau = marqueur(f) || d.niveau; continue; } }
       if (/^ni (d |de |des |du |aucun)/.test(f) || /^disons\b/.test(f) || /\bne (convien\w*|suffi\w*|sera\w*) pas( retenue?s?)?\W*$|\b(donnee?|delivree?|assuree?|passee?) (a l arrivee|en interne|par nos soins)\W*$/.test(f) || /\bpeuvent (egalement|aussi) (postuler|candidater)/.test(f)) continue;
       if (/\S@\S/.test(part) || /^(votre |ton |un |le )?((cv|dossier de candidature|candidature) (a|et|avec|par)|dossier( de candidature| complet)?[\s,:]+(cv|lettre)|cv[\s,]+(lettre|pretentions))\b/.test(f)) continue;
+      if (PAS_UNE_DEMANDE.test(f)) continue;
       if (BRUIT.test(f) || (PAIE.test(f) && !ATTENTE.test(f) && !FORT.test(f))) continue;
       // Clé de doublon : les lettres seules comptent (« permis B » n'est pas « permis C »).
       const cle = f.split(/[^a-z0-9+#]+/).filter((w) => w && !STOP.has(w)).map(stem).sort().join(" ") || (qual || /experience/.test(f) ? f : "");
@@ -658,7 +683,8 @@ export function profilCible(texte) {
   const exp = t.match(/(\d{1,2})\s*(?:a|-|à)?\s*(?:\d{1,2}\s*)?ans?\s*(?:minimum\s*)?(?:d\s*)?experience|experience\s*(?:de|d au moins|minimum de|significative de)?\s*(\d{1,2})\s*ans?/);
   const experienceAns = exp ? Number(exp[1] || exp[2]) : (/debutant(e)?s? accepte|premiere experience|sans experience|aucune experience/.test(t) ? 0 : null);
   const dip = DIPLOMES.filter((d) => d.re.test(t)).sort((a, b) => a.niveau - b.niveau)[0] || null;
-  const contrat = (t.match(/\b(cdi|cdd|alternance|apprentissage|stage|interim|freelance|contrat de professionnalisation)\b/) || [])[1] || null;
+  // « Au moins un an d'alternance », « alternance comprise », « 13h-20h en alternance » : un parcours ou des horaires, pas le contrat proposé.
+  const contrat = (t.replace(/\b(?:\d+|une?|deux|trois|six) (?:ans?|annees?|mois) (?:d |de |d['’])(?:alternance|apprentissage)\b|\b(?:alternances?|stages?|apprentissages?) (?:non |pas )?(?:compris|inclus|accept|bienvenu)\w*|\b(?:deja|as|avez|avoir) (?:fait|suivi|effectue)\b.{0,40}\b(?:alternance|stage|apprentissage)\b|\d ?h ?\d* en alternance\b/g, " ").match(/\b(cdi|cdd|alternance|apprentissage|stage|interim|freelance|contrat de professionnalisation)\b/) || [])[1] || null;
 
   return {
     pourEtudiant,
@@ -740,26 +766,37 @@ const sansTiers = (t) => (/service|cabinet|technicien|expert|chauffagiste|presta
 // Les exigences puis les missions lisent le même CV : il n'est découpé qu'une fois.
 let dernierLu = ["", null];
 function lireLeCv(cv) { if (dernierLu[0] !== cv || !dernierLu[1]) dernierLu = [cv, decouperCv(cv)]; return dernierLu[1]; }
+// « FORMATION », « Mon parcours » : un titre de rubrique ne prouve rien, même s'il ressemble à « formateur ».
+const sansNie = (l) => { const x = l.split(/(\s*[.,;(|]\s*|\s+mais\s+)/); let s = ""; for (let i = 0; i < x.length; i += 2) if (x[i].trim() && !NIE.test(fold(x[i]))) s += (s ? (/mais|\(/.test(x[i - 1]) ? ", " : x[i - 1]) : "") + x[i]; return s; };
+const seulTitre = (l) => { const r = l.length < 46 && rubriqueCv(l); return !!r && !r.reste && !r.enLigne; };
 function decouperCv(cv) {
   cv = depuisEuropass(cv).split("\n").map((l) => { if (!AUTRUI.test(fold(l))) return l; const r = l.replace(/\([^)]*\)/g, (x) => (AUTRUI.test(fold(x)) ? "" : x)); return AUTRUI.test(fold(r)) ? "" : r; }).join("\n");
-  const lignes = cv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), dits = [], surs = [], loisirs = lignesLoisirs(cv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)), jeux = new Set();
+  const lignes = cv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), dits = [], surs = [], loisirs = lignesLoisirs(cv.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)), jeux = new Set(), titres = new Set();
   for (const l of lignes) {
     const p = fold(l), nie = NIE.test(p);
     // Dans une ligne qui nie quelque chose, on garde les autres morceaux ; un permis suspendu ou un projet emporte toute la ligne.
-    const garde = !nie ? l : /\b(suspen|annul|invalid|a passer|a repasser|repassage (de|du) (permis|code|caces|examen)|je compte|souhait|recherche)/.test(p) ? l.split(/\.\s+/).filter((x) => !NIE.test(fold(x))).join(". ") : l.split(/\s*[.,;(|]\s*|\s+mais\s+/).filter((x) => !NIE.test(fold(x))).join(", ");
+    if (seulTitre(l)) titres.add(l);
+    const garde = !nie ? l : /\b(suspen|annul|invalid|a passer|a repasser|repassage (de|du) (permis|code|caces|examen)|je compte|souhait|recherche)/.test(p) ? l.split(/\.\s+/).filter((x) => !NIE.test(fold(x))).join(". ") : sansNie(l);
     if (!garde.trim()) continue;
     dits.push(garde); if (loisirs.has(l)) { jeux.add(garde); continue; }
     const sur = FAIBLE.test(fold(garde)) ? garde.split(/\s*[,;|•·]\s*|\s{2,}|\)\s*/).filter((x) => !FAIBLE.test(fold(x))).join(", ") : garde;
-    if (sur.trim()) surs.push(sur);
+    if (sur.trim() && !titres.has(l)) surs.push(sur);
   }
   const { exps } = rangerCv(cv), now = new Date().getFullYear(), dates = datesDiplomes(cv.split("\n")), dater = (l) => (dates.has(l.trim()) ? `${l.trim()} ${JOINT}${dates.get(l.trim())}` : l);
   const blocs = exps.filter((e) => !e.pause).map((e) => ({ spans: e.spans.map((s) => [s.de, s.a]), mois: e.spans.length ? 0 : e.mois || (e.seule && e.seule <= now ? 2 : 0), date: e.spans.length > 0 || !!e.seule, texte: e.texte, tete: enrichir((e.tetes || []).join(" ")) }))
     .filter((b) => b.texte && (b.date || b.mois));
   // « 15 ans d'expérience », « déménageur depuis 6 ans » : ce que la personne affirme sans dates.
   const dit = Math.max(0, ...lignes.map((l) => { const m = /\b(\d{1,2})\s*ans? (d )?(experience|metier|pratique|anciennete)|\bdepuis (\d{1,2}) ans\b|(?:\||–|-)\s*(\d{1,2}) ans\s*$|\b(\d{1,2}) ans (aupres|dans|en|comme|chez) /.exec(fold(l)); return m && !/danse|boxe|sport|musique|foyer|basket|foot|tennis|judo|karate|rugby|natation|guitare|piano|chant|hand|volley|escalade|randonnee|course a pied|en club|mariee?\b|habite/.test(fold(l)) ? Number(m[1] || m[4] || m[5] || m[6]) : 0; }));
-  const texte = dits.join("\n"), ansDits = lignes.map((l) => { const x = fold(l), y = /\b(?:travaille|exerce|suis|metier|pratique|m occupe)\b.{3,70}\bdepuis (?:\w+ )?((?:19|20)\d\d)\b/.exec(x)?.[1]; return [Number(/\b(\d{1,2}) ans? (d |de )(experience|metier|pratique)/.exec(x)?.[1] || (y ? Math.max(0, new Date().getFullYear() - y) : 0)), l]; }).filter(([n]) => n).map(([n, l]) => ({ n, sens: enrichir(l) }));
-  const metier = dits.filter((l) => !jeux.has(l)).join("\n"), vecus = new Set(exps.flatMap((e) => String(e.texte || "").split("\n").map((x) => fold(x).trim())));
-  return { ansDits, jeux, vecus, cv: cv.split("\n").map(dater).join("\n"), lignes: dits.map(dater), texte, tcv: fold(texte), tmetier: fold(exps.map((e) => e.texte).join("\n")), tout: fold(cv), sCV: enrichir(sansTiers(metier)), surs: enrichir(sansTiers(surs.join("\n"))), blocs, dit, sens: blocs.map((b) => enrichir(sansTiers(b.texte))) };
+  const texte = dits.join("\n"), ansDits = lignes.map((l) => { const x = fold(l), y = /\b(?:travaille|exerce|suis|metier|pratique|m occupe)\b.{3,70}\bdepuis (?:\w+ )?((?:19|20)\d\d)\b/.exec(x)?.[1] || metierDepuis(l); return [Number(/\b(\d{1,2}) ans? (d |de )(experience|metier|pratique)/.exec(x)?.[1] || (y ? Math.max(0, new Date().getFullYear() - y) : 0)), l]; }).filter(([n]) => n).map(([n, l]) => ({ n, sens: enrichir(l) }));
+  const metier = dits.filter((l) => !jeux.has(l) && !titres.has(l)).join("\n"), vecus = new Set(exps.flatMap((e) => String(e.texte || "").split("\n").map((x) => fold(x).trim())));
+  const tetes = new Set(exps.flatMap((e) => (e.tetes || []).map((x) => fold(x).trim())));
+  return { ansDits, jeux, titres, tetes, vecus, cv: cv.split("\n").map(dater).join("\n"), lignes: dits.map(dater), texte, tcv: fold(texte), tmetier: fold(exps.map((e) => e.texte).join("\n")), tout: fold(cv), sCV: enrichir(sansTiers(metier)), surs: enrichir(sansTiers(surs.join("\n"))), blocs, dit, sens: blocs.map((b) => enrichir(sansTiers(b.texte))) };
+}
+
+/** « Fleuriste depuis 2021, j'aime le contact » : un métier en tête de phrase, et l'année où il commence. */
+function metierDepuis(l) {
+  const m = /^\s*(?:[-–•*]\s*)?(\p{L}[^,;:.()\d]{3,50}?),? depuis (?:l['’]année |le mois de |\p{L}{3,9}\.? )?((?:19|20)\d\d)(?!\d)/iu.exec(l);
+  return m && estPoste(m[1]) ? m[2] : null;
 }
 
 /** Années d'expérience d'après les dates du CV, en ne gardant que les périodes qui passent le filtre. */
@@ -775,16 +812,31 @@ function annees(blocs, filtre = () => true) {
 }
 
 const abreger = (l) => (l && l.length > 140 ? l.slice(0, 137) + "…" : l);
+/**
+ * Une longue ligne ne se cite pas depuis son début : on montre la phrase qui prouve et, si elle est longue elle aussi, à partir du morceau qui le dit.
+ * Toujours un passage exact du CV, pour que l'atelier puisse le surligner. `note` compte ce qu'un morceau contient de la demande.
+ */
+const COORDONNEE = /@\w|\b(?:0|\+33 ?)[1-9](?:[ .-]?\d\d){4}\b/;
+function extrait(l, note) {
+  // « 06 39 98 00 00 - lou@exemple.fr - Permis B, véhiculé » : ni le téléphone ni l'adresse ne prouvent quoi que ce soit.
+  if (l && COORDONNEE.test(l)) { const x = l.split(/\s+[-–—|/.•·]\s+|\s{3,}|\t+|\s*[|•·]\s*|,\s+/).filter((y) => y.trim() && !COORDONNEE.test(y)), n = x.map(note), k = n.indexOf(Math.max(...n)); if (x.length && n[k] > 0) return x[k].trim(); }
+  if (!l || l.length <= 140) return l;
+  const mieux = (x) => { let a = x[0], n = note(a); for (const b of x.slice(1)) { const m = note(b); if (m > n) { a = b; n = m; } } return n ? a : null; };
+  const phrase = mieux(l.split(/(?<=[.;!?])\s+/)); if (!phrase || phrase.length <= 140) return phrase || abreger(l);
+  const bout = mieux(phrase.split(/(?<=[,:])\s+|\s+(?=(?:et|puis) )/)), i = bout ? phrase.indexOf(bout) : 0;
+  return abreger(i + bout?.length > 137 ? phrase.slice(i) : phrase);
+}
+const combien = (termes) => (x) => { const s = enrichir(x); return termes.filter((w) => s.has(w) || s.has(stem(w))).length; };
 /** Morceau du CV où le terme apparaît, pour montrer la preuve. */
 function preuve(C, termes, parmi = null) {
   let best = null, bestN = 0;
   for (const l of C.lignes) {
-    if (C.jeux.has(l) || (parmi && !parmi(l))) continue;
+    if (C.jeux.has(l) || C.titres.has(l) || (parmi && !parmi(l))) continue;
     const s = enrichir(l);
     const n = termes.filter((x) => s.has(x) || s.has(stem(x))).length;
     if (n > bestN) { best = l; bestN = n; }
   }
-  return abreger(best);
+  return extrait(best, combien(termes));
 }
 
 /* ---------- comparaisons par type d'exigence (0 absente, 1 partielle, 2 présente) ---------- */
@@ -922,7 +974,7 @@ const EN_SIGLE = [[/\bdiplome de comptabilite et de gestion\b/, "dcg"], [/\bdipl
 const enLettres = (t) => EN_SIGLE.reduce((s, [re, k]) => (re.test(s) ? s.replace(re, `$& ${k}`) : s), t).replace(/\b(bts|dut|but|bac pro|bachelor|licence pro\w*|titre pro\w*)( en)? ([a-z][a-z0-9]{1,4})\b/g, (m, a, b, s) => (SIGLES_DIP[s] ? `${m} ${SIGLES_DIP[s]}` : m));
 function parDiplome(e, f, C, profil) {
   f = f.replace(/,? qu (il|elle) soit\b.*$/, "");
-  const cv = sigleDip(C.cv), propres = new Set(C.lignes.map((l) => fold(sigleDip(l))));
+  const cv = sigleDip(C.cv.split("\n").filter((l) => !seulTitre(l.trim())).join("\n")), propres = new Set(C.lignes.filter((l) => !C.titres.has(l)).map((l) => fold(sigleDip(l))));
   const dip = (l) => DIPLOMES.some((d) => d.re.test(l)) || DIPLOME_NOMME.test(l) || /\b(diplome|titre|formation|certificat|concours|cap|bep|bpa?|btsa?|dts|dma|bma|capes|cqp|bepecaser|licence|master)\b/.test(l) || Object.values(NOMMES).some((re) => re.test(l)) || /\b(bafa|bafd|psc ?1|sst|ssiap)\b/.test(l);
   // « Terminale générale » : le bac se prépare, même si le mot n'y est pas.
   const lignes = cv.split("\n").map(fold).map((l) => (TERMINALE.test(l) && !/\bbac\b/.test(l) ? l + " bac" : l)).filter(dip), dites = [...propres].filter(dip);
@@ -1012,7 +1064,7 @@ function parDiplome(e, f, C, profil) {
   if (best.niv < 2) { const x = parXp(); if (x && x.niv > best.niv) return x; }
   const nivCV = niveauDe_(acquis);
   if (best.niv && !best.ligne && !best.note.startsWith("L'offre accepte")) best.ligne = C.lignes.find((o) => { const l = fold(o); return dip(l) && nivCV && niveauDe_(l) === nivCV; }) || C.lignes.find((o) => dip(fold(o)) && !NIE.test(fold(o))) || null;
-  if (!best.note) best.note = nivCV ? `Niveau lu dans votre CV : ${DIPLOMES.find((d) => d.niveau === nivCV)?.nom}.` : best.niv ? "" : "Aucun diplôme reconnu dans le CV.";
+  if (!best.note) best.note = best.niv === 2 && best.ligne ? "" : nivCV ? `Niveau lu dans votre CV : ${DIPLOMES.find((d) => d.niveau === nivCV)?.nom}.` : best.niv ? "" : "Aucun diplôme reconnu dans le CV.";
   return best;
 }
 
@@ -1031,7 +1083,12 @@ function anneesDans(l, C, titre = "") {
   return { fort, voisin, n: part.filter((x) => x >= seuil).length };
 }
 const NOMBRES = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, dix: 10 };
-const AU_CONTACT = /accueil|vendeu|serveu|\bvente|caisse|guichet/, CLIENTS = /\b(relations?|contacts?|service|accueil) (avec )?(la |les |des |du |de )?client\w*|\bexperience (d |en |dans l |de l )accueil\b|\baccueil (du |de )?(public|clientele)/;
+const AU_CONTACT = /accueil|vendeu|serveu|\bvente|caisse|guichet/, PUBLIC = /\b(?:au |en |le |de )contact (?:avec le |avec du |du |de |des )?(?:grand )?public\b|\baccueil (?:du |de |des )?public/, CLIENTS = /\b(?:au |en |le |de )contact (?:avec le |avec du |du |de |des )?(?:grand )?public\b|\b(relations?|contacts?|service|accueil) (avec )?(la |les |des |du |de )?client\w*|\bexperience (d |en |dans l |de l )accueil\b|\baccueil (du |de )?(public|clientele)/;
+const LIEU_DU_METIER = /\b(?:ans?|annees?|mois|experience|saisons?) (?:de |d |en |dans |au |a )?(?:la |l |le |une? |un )?(?:boutique|magasin|atelier|salon|garage|fournil|chantier|terrain|comptoir|rayon|institut|spa|officine)s?\b(?! (?:de|d|du|des)\b)/;
+/** « Magasin d'optique » et « opticien », « salon de coiffure » et « coiffeur » : le lieu porte le nom du métier. */
+const lieuDuMetier = (f, l) => { const x = /\b(?:boutique|magasin|atelier|salon|institut|rayon|commerce) (?:de |d |du |des )(\w{5,})/.exec(f)?.[1]; return !!x && l.flat().some((w) => { const k = Math.min(w.length, x.length, 5); return k >= 4 && w.slice(0, k === 5 && !/^(?:opti|vent)/.test(w) ? 5 : 4) === x.slice(0, k === 5 && !/^(?:opti|vent)/.test(w) ? 5 : 4); }); };
+// Un « établissement recevant du public », dit par son nom : la personne qui y a surveillé ne pense pas toujours à écrire « ERP ».
+const ERP = /\b(erp|etablissements? recevant du public)\b/, UN_ERP = /\b(centres? commercia\w+|galeries? marchandes?|hypermarches?|supermarches?|hopita\w+|chu\b|cliniques?|musees?|stades?|theatres?|cinemas?|salles? de (?:spectacle|concert)s?|parcs? (?:des )?expositions?|universites?|mairies?|gares?|aeroports?|hotels?|magasins?|casinos?|bibliotheques?|mediatheques?)\b/, SURVEILLE = /\b(securite|surveillance|rondes?|ssiap|incendie|filtrage|vigile|gardien\w*|videosurveillance)\b/;
 /** Expérience demandée : la durée se compte sur les périodes du CV qui parlent du même domaine. */
 function parExperience(e, brut, C, profil) {
   brut = brut.replace(/^(?:vous avez |tu as |avoir )?(?:deja )?passe (?=(?:au moins |plus de |minimum )?(?:\d+|une?|deux|trois|quatre|cinq|six|dix) (?:ans?|annees?|mois)\b)/, "").replace(/,? mais (?:nous|on) (?:etudi|accept|regard|consider|accueill|form)\w*\b.*$/, "").replace(/\bmini\b/g, "minimum").replace(/\b(derriere (?:le |un )?(?:fauteuil|comptoir|billot|volant|bar|fourneaux?)|au fourneau|en poste)\b/g, "metier").replace(/,? (?:alternance|stages?)(?: et (?:alternance|stages?))? (?:non |pas )?comprise?s?\b/g, " ").replace(/\b(?:un |des |de |du )?publics? (?:fragil\w*|dependants?|vulnerables?)/g, " personnes agees ou handicap ou malades ou precarite").replace(/\bpublics? (?=en situation|fragil|specifique|adulte|jeune|scolaire|handicap|en difficulte)/g, " ").replace(/\ben situation d(?:e )?/g, " ").replace(/\b(?:un|le|du|votre) service(?= \w)/g, " ");
@@ -1057,16 +1114,20 @@ function parExperience(e, brut, C, profil) {
   const listes = [...net.matchAll(/\(([^)]*,[^)]*)\)/g)].flatMap((x) => x[1].split(/\s*,\s*|\s+ou\s+/)).filter((x) => /[a-z]{3}/.test(x) && x.split(" ").length <= 4).map((x) => idees(x)).filter((l) => l.length);
   if (alts.length) alts = alts.concat(listes);
   // « 3 ans de métier minimum, je peux pas être derrière » : le métier de l'offre, rien d'autre.
-  if (/\b\d+ ans? (minimum )?(de |d |en )?(metier|bouteille|terrain|pratique|atelier|chantier|route|scene|plateau)\b(?! (de|d|en|dans|comme|du|des)\b)/.test(f)) alts = [];
+  if (/\b\d+ ans? (minimum )?(de |d |en )?(metier|bouteille|terrain|pratique|atelier|chantier|route|scene|plateau)\b(?! (de|d|en|dans|comme|du|des)\b)|\b(?:ans?|annees?) (?:minimum |au moins )?dans (?:le |la |ce )(?:metier|profession|partie)\b/.test(f)) alts = [];
   const metier = !alts.length; if (metier) { const l = idees((profil?.intitule || "").split(/\s[|·–—-]\s|,/)[0]).slice(0, 3); if (l.length && !/poste sans intitule/.test(fold(profil?.intitule))) alts = l.length > 1 && !TITRE_VIDE.has(l[0][0]) && !PASSE_PARTOUT.has(l[0][0]) && !/^(vente|commer|aide|projet|cadre|profes|encadr|ouvrie)/.test(l[0][0]) ? [l, [l[0]]] : [l]; }
   // « … sur un poste similaire en hôtellerie » : le métier de l'offre, où qu'il ait été exercé.
   if (!metier && /\b(postes?|fonctions?|metiers?) (similaires?|equivalente?s?|identiques?|comparables?)\b/.test(brut)) { const l = idees((profil?.intitule || "").split(/\s[|·–—-]\s|,/)[0]).slice(0, 2); if (l.length && !/poste sans intitule/.test(fold(profil?.intitule))) alts.push(l); }
+  // « Deux ans de boutique derrière toi », pour une place de fleuriste : la boutique, c'est là que le métier s'exerce.
+  if (!metier) { const l = metierOffre(profil, 2); if (l.length && (LIEU_DU_METIER.test(f) || lieuDuMetier(f, l)) && !/poste sans intitule/.test(fold(profil?.intitule))) alts.push(l); }
   const total = Math.max(annees(C.blocs), 0), termes = alts.flat(2);
   const juge = (ans) => ans >= req - 0.1 ? 2 : ans >= Math.min(req / 3, 0.45) && ans > 0 ? 1 : 0;
   if (!C.blocs.length) {
     if (C.dit && alts.some((l) => vues(l, C.sCV) / l.length >= 0.5)) return { niv: juge(C.dit), termes, note: `Votre CV annonce ${C.dit} ans, sans dates : ajoutez-les, un recruteur les cherche.` };
     return chiffre ? { niv: 1, termes, note: "Le CV n'a pas de périodes datées : impossible de compter les années." } : null;
   }
+  // Le métier n'est nommé nulle part : on ne sait pas si ces années sont les bonnes.
+  if (!alts.length && chiffre && /\b(?:metier|profession)\b/.test(f)) return { niv: Math.min(juge(total), 1), termes, note: `Environ ${dire(total)} d'après les dates de votre CV. L'offre ne nomme pas le métier : vérifiez que ces années comptent.` };
   if (!alts.length) return chiffre ? { niv: juge(total), termes, note: `Environ ${dire(total)} d'après les dates de votre CV.` } : null;
   let r = null;
   for (const l of alts) {
@@ -1084,8 +1145,10 @@ function parExperience(e, brut, C, profil) {
   // « Expérience en relation client » : vendre, servir ou accueillir met au contact de clients, même si le CV ne le dit pas.
   if (r.niv === 0 && !metier && CLIENTS.test(net)) {
     const ans = annees(C.blocs, (b) => AU_CONTACT.test(fold(b.texte)));
+    if (ans > 0 && PUBLIC.test(net)) return { niv: chiffre ? juge(ans) : ans < 0.15 ? 1 : 2, termes: [], re: [AU_CONTACT], vecu: true, note: `Environ ${dire(ans)} au contact du public d'après les dates de votre CV.` };
     if (ans > 0) return { niv: chiffre ? Math.min(juge(ans), 1) : 1, termes: [], re: [AU_CONTACT], vecu: true, note: `Environ ${dire(ans)} au contact de clients d'après vos dates, mais le CV ne parle pas de relation client : dites-le.` };
   }
+  if (r.niv === 0 && ERP.test(f)) { const ans = annees(C.blocs, (b) => { const t = fold(b.texte); return UN_ERP.test(t) && SURVEILLE.test(t); }); if (ans > 0) return { niv: 1, termes: [], re: [UN_ERP], vecu: true, note: `Environ ${dire(ans)} dans un lieu ouvert au public d'après vos dates : c'est un ERP, écrivez le mot.` }; }
   // Bon métier, autre environnement (« en cabinet » alors que la personne a fait de la comptabilité en entreprise).
   if (r.niv === 0 && !metier && chiffre) { const d = anneesDans(metierOffre(profil, 1), C); if (d.fort > 0) r = { niv: 1, note: `Environ ${dire(d.fort)} dans ce métier, mais votre CV ne montre pas ce domaine précis.` }; }
   // « Un peu de PHP » dans une période de quatre ans n'en fait pas quatre ans de PHP.
@@ -1116,6 +1179,7 @@ function parLangue(f, C) {
   const rangLangue = /\b(deuxieme|2 ?(e|eme|nde)|seconde|autre)\b/.test(f) ? 2 : /\btroisieme\b/.test(f) ? 2 : 0;
   if (rangLangue && !l.length) { const su = LANGUES.filter((x) => x !== "francais" && lignes.some((y) => aLangue(y, x) && !/\b(notions?|scolaire|debutant|bases?)\b/.test(y))), peu = LANGUES.filter((x) => x !== "francais" && lignes.some((y) => aLangue(y, x))); return { niv: su.length >= rangLangue ? 2 : peu.length >= rangLangue ? 1 : 0, termes: (su.length >= rangLangue ? su : peu).map(stem) }; }
   if (!l.length && /langues? etrangeres?/.test(f)) { const su = LANGUES.filter((x) => x !== "francais" && lignes.some((y) => aLangue(y, x))); return { niv: su.length ? 2 : 0, termes: su.map(stem) }; }
+  if (rangLangue && l.length > 1 && /\(|\bcomme\b|exemple|\bou\b/.test(f)) { const o = l.map((x) => [x, un(x)]).filter(([, y]) => y?.niv).sort((a, b) => b[1].niv - a[1].niv)[0]; if (o) return { ...o[1], termes: [stem(o[0])] }; }
   const r = l.map(un); if (!r.length) return { niv: 0, termes: [] };
   // « Une langue étrangère, l'allemand serait idéal » : l'anglais du CV répond à la première moitié.
   if (r.every((x) => !x.niv) && /\b(une|d une) (autre |deuxieme |seconde )?langue\b/.test(f) && /\b(ideal\w*|notamment|de preference|par exemple|comme|un plus|surtout)\b/.test(f)) { const su = LANGUES.filter((x) => x !== "francais" && lignes.some((y) => aLangue(y, x) && !/\b(notions?|scolaire|debutant|bases?)\b/.test(y))); if (su.length) return { niv: 1, termes: su.map(stem), note: "Votre CV montre une autre langue que celle préférée par l'offre." }; }
@@ -1360,7 +1424,7 @@ export function ecart(profil, cvTexte) {
     const absence = !e.eliminatoire || r.niv ? undefined : r.note === NON_OBTENU ? "note" : r.enCours ? "encours" : /^Permis obtenu|suspendu/.test(r.note || "") ? "note" : dementi(e, cv) ? "nie" : "muet";
     const vecue = (l) => C.vecus.has(fold(l).trim()) || [...C.vecus].some((v) => v.length > 12 && fold(l).includes(v)), dit = (l) => r.re.some((re) => re.test(fold(l)));
     // Un indice tiré du parcours se montre dans le parcours : le métier visé en titre n'est pas une preuve.
-    const ligne = sansDate(statut === "absente" ? null : r.ligne ? abreger(r.ligne) : r.re ? abreger((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find(dit) || null) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat()));
+    const ligne = sansDate(statut === "absente" ? null : r.ligne ? extrait(sansDate(r.ligne), combien(ideesDe(e.texte).flat())) : r.re ? extrait(sansDate((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find((l) => dit(l) && !C.titres.has(l)) || C.lignes.find(dit) || null), (x) => r.re.filter((re) => re.test(fold(x))).length) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat()));
     return { ...e0, competence: e0.texte, exigence: e0.niveau, statut, ...(absence && { absence }), note: r.note || (statut === "absente" && e.categorie === "condition" && /ne postule[zs] pas si|jamais (fait|effectue|eu)/.test(fold(e.texte)) ? "Un CV ne le dit pas : vérifiez que cette règle vous permet de postuler." : statut === "absente" && e.categorie === "condition" ? "Un CV ne le dit pas toujours : si c'est votre cas, dites-le dans votre candidature." : ""), preuve: ligne };
   });
 
@@ -1381,6 +1445,8 @@ export function ecart(profil, cvTexte) {
   return { correspondances, score, plan, anneesCV: ansCV, niveauCV: nivCV };
 }
 
+/** Ce qui précise sans changer la tâche : « main courante électronique », « DSN mensuelles et événementielles ». */
+const NUANCE = /^(?:electron|inform|numeriq|mensue|hebdom|annuel|trimest|evenem|quotid|reguli|automat|manuel|mecaniq|dispos|courant|periodi|ponctue|divers|ensembl|collegu|general|neces|princip|simple|petit|grand|nouve|existan|interne|externe|eventu)/;
 /** Les missions de l'offre, une par une, avec la ligne du CV qui montre que c'est déjà fait. Hors score : l'offre les décrit, elle ne les exige pas. */
 // « Le réglage étant fait par le technicien », « des bouquets à la maison », « la vidange de ma voiture » : pas un travail que la personne a fait.
 const PAR_AUTRUI = /[^,;.(]*\p{L}{3}(?:é|ée|és|ées|it|its|ite|ites)\s+par\s+(?:le|la|les|l['’]|un|une|notre|des)\s?(?:technicien|chauffagiste|électricien|plombier|comptable|cabinet|médecin|infirmi|titulaire|prestataire|sous-traitant|fournisseur|autre)[^,;.)]*/giu, CHEZ_SOI = /\b(?:a la maison|chez moi|mon jardin|ma (?:propre )?(?:voiture|moto)|mes (?:amis|proches|enfants|voisins)|en famille|pour (?:le |mon )?plaisir)\b/;
@@ -1388,19 +1454,23 @@ export function missionsVues(profil, cvTexte) {
   if (!profil.missions?.length) return [];
   const C = lireLeCv(String(cvTexte || "").replace(/\u00a0/g, " ")), vide = (g) => g.every((w) => estVide(w) || (w.length < 3 && !/\d/.test(w)));
   // Ce qui montre un travail fait : les expériences et les compétences. Ni les loisirs, ni l'adresse, ni un diplôme seul.
-  const tete = new Set(C.lignes.slice(0, 4).filter((l) => !C.vecus.has(fold(l).trim()))), lignes = C.lignes.filter((l) => !C.jeux.has(l) && !(tete.has(l) && C.lignes.length > 8)).flatMap((l) => (l.length > 150 || CHEZ_SOI.test(fold(l)) ? l.split(/(?<=[.;!?])\s+/) : [l])).map((l) => { const n = sansTiers(l.replace(PAR_AUTRUI, " ")); return { l, f: fold(n), s: enrichir(n) }; })
+  const tete = new Set(C.lignes.slice(0, 4).filter((l) => !C.vecus.has(fold(l).trim()))), lignes = C.lignes.filter((l) => !C.jeux.has(l) && !C.titres.has(l) && !(tete.has(l) && C.lignes.length > 8)).flatMap((l) => (l.length > 150 || CHEZ_SOI.test(fold(l)) ? l.split(/(?<=[.;!?])\s+/) : [l])).map((l) => { const n = sansTiers(l.replace(PAR_AUTRUI, " ")); return { l, f: fold(n), s: enrichir(n) }; })
     .filter(({ l, f }) => !CHEZ_SOI.test(f) && !/@|\b0[1-9](?:[ .]?\d\d){4}\b/.test(l) && !(/\bpermis\b/.test(f) && f.length < 60) && !(/^(?:\W*(?:19|20)\d\d\W+)*(?:cap|bep|bac|bts|but|dut|licence|master|titre pro|diplome|brevet)\b/.test(f)) && !/^(?:je cherche(?! les? (?:pannes?|fuites?|defauts?))|recherche(?! (?:de |des |d )(?:pannes?|fuites?|defauts?|causes?|infos?|informations?|candidats?|fournisseurs?|clients?|prospects?|partenaires?|financements?))|objectif|disponib)/.test(f))
     .map((x) => ({ ...x, g: gestesDe(x.f), faible: PEU_SUR.test(x.f) }));
   const faits = new Set(lignes.filter((x) => !x.faible).flatMap((x) => [...x.g])), mots = new Set(lignes.flatMap((x) => [...x.s]));
   return profil.missions.map((texte, i) => {
-    const { gestes: g, reste } = lireMission(fold(texte.replace(/\([^)]*\)/g, " ").replace(/^(.{14,}?),? (?:pour|afin d|selon|suivant|conformément|dans le respect|en respectant|sous l[ae'’]|dans une? |chaque|pendant|quand|lorsque|avec (?:le|la|les|l['’]|un|une|moi|nous)|en tenant compte|avant [dl]|au moment d|lors d|jusqu['’])(?![\p{Ll}\p{M}]).*$/iu, "$1"))), r = idees(reste).filter((x) => !vide(x)), poids = !g.length ? 1 : g.some(seSuffit) ? Math.min(0.35, 0.5 / (r.length || 1)) : 0.35, precis = g.some(seSuffit), pese = (k) => (precis && !seSuffit(k) ? 0.4 : 1), somme = (l) => l.reduce((n, k) => n + pese(k), 0), total = somme(g) + r.length * poids, dans = (k, s) => [...k].some((x) => s.has(x));
+    // Le but, le cadre et ce qui décrit l'objet ne sont pas la tâche : « des API qui alimentent l'application voyageurs », c'est écrire des API.
+    const net = texte.replace(/\([^)]*\)/g, " "), court = net.replace(/^(.{14,}?),? (?:qui |dont |pour|afin d|selon|suivant|conformément|dans le respect|en respectant|sous l[ae'’]|dans une? |chaque|pendant|quand|lorsque|avec (?:le|la|les|l['’]|un|une|moi|nous)|en tenant compte|avant [dl]|au moment d|lors d(?!es changements? de (?:format|série|outil))|jusqu['’])(?:(?<=\s)|(?![\p{Ll}\p{M}])).*$/iu, "$1");
+    // « Vous assurez votre service en respectant l'itinéraire » : si la tâche est dans la suite, on relit la phrase entière.
+    let { gestes: g, reste } = lireMission(fold(court)); if (!g.length && court !== texte) { for (const t of [net, texte]) { const x = lireMission(fold(t)); if (x.gestes.length && !g.length) ({ gestes: g, reste } = x); } }
+    const r = idees(reste).filter((x) => !vide(x) && !(g.length && x.every((w) => NUANCE.test(w) || estVide(w)))), poids = !g.length ? 1 : g.some(seSuffit) ? Math.min(0.35, 0.5 / (r.length || 1)) : 0.35, precis = g.some(seSuffit), pese = (k) => (precis && !seSuffit(k) ? 0.4 : 1), somme = (l) => l.reduce((n, k) => n + pese(k), 0), total = somme(g) + r.length * poids, dans = (k, s) => [...k].some((x) => s.has(x));
     let best = null, haut = 0;
-    for (const x of lignes) { const n = somme(g.filter((k) => dans(k, x.g))) * (x.faible ? 0.5 : 1) + r.filter((h) => dans(h, x.s)).length * poids; if (n > haut) { haut = n; best = x; } }
+    for (const x of lignes) { const n = somme(g.filter((k) => dans(k, x.g))) * (x.faible ? 0.5 : 1) + r.filter((h) => dans(h, x.s)).length * poids - (C.tetes.has(fold(x.l).trim()) ? 0.01 : 0); if (n > haut) { haut = n; best = x; } }
     const vus = g.filter((k) => dans(k, faits)), gn = vus.length, rn = r.filter((h) => dans(h, mots)).length, taux = total ? Math.max(somme(vus) + rn * poids * 0.7, haut) / total : 0;
     // Le même geste sur un autre objet (« installer des transats » pour « installer les appareils ») : en partie seulement.
     const ailleurs = r.length > 0 && !rn && ((r.length > 1 && gn < 2) || !g.some((k) => seSuffit(k) && dans(k, faits)));
     const statut = !best || taux < 0.28 ? "absente" : taux >= 0.62 && !ailleurs && (g.length ? g.some((k) => dans(k, best.g)) : haut >= Math.min(2, r.length)) ? "presente" : "partielle";
-    return { id: `m${i + 1}`, texte, statut, preuve: statut === "absente" ? null : abreger(sansDate(best.l)) };
+    return { id: `m${i + 1}`, texte, statut, preuve: statut === "absente" ? null : extrait(sansDate(best.l), (x) => { const k = gestesDe(fold(x)), s = enrichir(x); return g.filter((y) => dans(y, k)).length * 2 + r.filter((h) => dans(h, s)).length; }) };
   });
 }
 

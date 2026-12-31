@@ -285,7 +285,7 @@ const SYNONYMES = {
   tricv: /\b(((pre)?selection|sourcing|tri|prequalification|analyse|reception)( et \w+)? (de |des |du |d )?(cv|candidats?|candidatures?)|prequalification|preselection|tri de cv)\b/g,
   annonceemploi: /\b((redaction|diffusion|publication|redige\w*|diffuse\w*)( et (la )?\w+)? (de |des |d |les |l )?(annonces?|offres? d emplois?))\b/g,
   absences: /\b((suivi|gestion|saisie) (de |des |du )?(absences?|conges|absenteisme)( et (de |des |les )?(arrets? maladie|absences?|conges|retards?))?|arrets? maladie|conges payes)\b/g,
-  recrutement: /\b(recrut\w*|entretiens? d embauche)\b/g,
+  recrutement: /\b(recrut\w*|entretiens? d embauche|(?:acquisition|chasseu\w*|chasse) (?:de |d )(?:talents?|tetes?)|talent acquisition)\b/g,
   seo: /\b(seo|referencement( naturel)?|semrush|search console)\b/g,
   sea: /\b(sea|google ads|adwords|liens sponsorises|publicite en ligne|campagnes? (payantes?|publicitaires?))\b/g,
   emailing: /\b(emailings?|e mailings?|newsletters?|mailchimp|brevo|sendinblue|mailjet|infolettres?)\b/g,
