@@ -130,7 +130,7 @@ function page(s) {
   <div class="cta">
     <h2>À vous, avec une vraie offre.</h2>
     <p class="muted">Collez l'annonce et votre CV : vous voyez ce qui est prouvé, ce qui est à moitié dit et ce qui manque. Le calcul se fait dans votre navigateur, sans compte. Rien n'est ajouté à votre place.</p>
-    <div class="chips"><a class="btn btn-primary" href="../atelier.html">Mesurer mon CV</a> <a class="btn btn-ghost" href="../entretien.html">M'entraîner à l'entretien</a></div>
+    <div class="chips"><a class="btn btn-primary" href="../atelier.html">Mesurer mon CV</a> <a class="btn btn-ghost" href="../entretien.html">M'entraîner à l'entretien</a> <a class="btn btn-ghost" href="../offres.html${{ alternance: "?contrat=alternance", stage: "?contrat=stage", "job-etudiant": "?contrat=etudiant" }[s.id] || ""}">${{ alternance: "Chercher une alternance", stage: "Chercher un stage", "job-etudiant": "Chercher un job étudiant" }[s.id] || "Trouver une offre"}</a></div>
   </div>
 
   <nav class="autres-situations" aria-label="Autres situations"><h2>Une autre situation</h2><p>${SITUATIONS.filter((x) => x !== s).map((x) => `<a href="${TEXTES[x.id].fichier}.html">${e(x.nom)}</a>`).join("")}</p></nav>

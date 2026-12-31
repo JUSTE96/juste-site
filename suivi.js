@@ -1,5 +1,6 @@
 // JusteCV : suivi des candidatures. La liste est lue et écrite dans ce navigateur ; aucun message ne part tout seul.
 import { STATUTS, CLE_NOM, CLE_VUES, SANS_NOM, MAX, lire, ecrire, ranger, lienSur, jour, attente, aRelancer, messages, aCompleter, enleve, sansTrous, courriel, rappel, rappelPropose, enCsv, lireCsv, fusionner } from "./moteur/suivi.mjs?v=4";
+import { lireAdresse } from "./moteur/liens-offres.mjs";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,9 +31,9 @@ function depuis(c, old) {
 function render() {
   const list = load(), f = $("filtre").value, shown = f ? list.filter((c) => c.statut === f) : list;
   rows.innerHTML = shown.map((c) => {
-    const old = c.statut === "envoyee" && aRelancer(c), poste = c.lien ? `<a href="${esc(c.lien)}" target="_blank" rel="noopener">${esc(c.poste)}</a>` : esc(c.poste);
+    const old = c.statut === "envoyee" && aRelancer(c), sur = c.lien && lireAdresse(c.lien)?.site, ou = [esc(c.lieu), sur && `sur ${esc(sur)}`].filter(Boolean).join(", "), poste = c.lien ? `<a href="${esc(c.lien)}" target="_blank" rel="noopener">${esc(c.poste)}</a>` : esc(c.poste);
     const geste = aRelancer(c) ? "Relancer" : "Message";
-    return `<tr id="c-${esc(c.id)}" data-id="${esc(c.id)}" tabindex="-1"><td class="poste"><strong>${poste}</strong>${c.lieu ? `<span class="small muted lieu">${esc(c.lieu)}</span>` : ""}</td><td class="entreprise">${esc(c.entreprise)}</td><td class="quand">${c.date ? `<span class="date">${esc(fmtDate(c.date))}</span>` : ""}${depuis(c, old)}</td><td class="statut-cell">${choix(c, old)}</td><td class="small notes">${esc(c.notes)}</td><td class="row-actions actions-cell"><button type="button" data-act="message" aria-label="${geste} : ${esc(nomme(c))}">${geste}</button> <button type="button" data-act="edit" aria-label="Modifier ${esc(c.poste)}">Modifier</button> <button type="button" data-act="del" aria-label="Supprimer ${esc(c.poste)}">Supprimer</button></td></tr>`;
+    return `<tr id="c-${esc(c.id)}" data-id="${esc(c.id)}" tabindex="-1"><td class="poste"><strong>${poste}</strong>${ou ? `<span class="small muted lieu">${ou}</span>` : ""}</td><td class="entreprise">${esc(c.entreprise)}</td><td class="quand">${c.date ? `<span class="date">${esc(fmtDate(c.date))}</span>` : ""}${depuis(c, old)}</td><td class="statut-cell">${choix(c, old)}</td><td class="small notes">${esc(c.notes)}</td><td class="row-actions actions-cell"><button type="button" data-act="message" aria-label="${geste} : ${esc(nomme(c))}">${geste}</button> <button type="button" data-act="edit" aria-label="Modifier ${esc(c.poste)}">Modifier</button> <button type="button" data-act="del" aria-label="Supprimer ${esc(c.poste)}">Supprimer</button></td></tr>`;
   }).join("");
   // Un filtre sans résultat n'est pas une liste vide : on ne dit pas « Aucune candidature pour l'instant ».
   $("empty").hidden = shown.length > 0 || (!!f && list.length > 0); $("table").hidden = shown.length === 0;
@@ -66,6 +67,7 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   const fd = new FormData(form), list = load(), c = Object.fromEntries(["poste", "entreprise", "lieu", "date", "statut", "lien", "notes"].map((k) => [k, (fd.get(k) || "").toString().trim()]));
   const avant = editing && list.find((x) => x.id === editing);
+  c.lien = lireAdresse(c.lien)?.url || c.lien;        // sans ce que les sites ajoutent pour compter les visites
   if (c.lien && !lienSur(c.lien)) { annonce.textContent = ""; annoncer("Le lien doit commencer par https:// ou http://."); annonce.classList.add("perimee"); form.elements.lien.focus(); return; }
   // (une ligne supprimée pendant qu'on la modifiait : on ne perd pas la saisie, elle est ajoutée)
   const n = ranger({ ...c, id: avant?.id, relancee: avant?.relancee, ref: avant?.ref });

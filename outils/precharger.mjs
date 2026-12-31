@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path"; import { fileURLToPath } from "node:url";
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // L'atelier n'y est pas : mesuré, le préchargement n'y gagne rien et retarde ses polices de 200 ms.
-const PAGES = ["modeles.html", "comparer.html", "suivi.html", "entretien.html", "groupes.html"];
+const PAGES = ["modeles.html", "comparer.html", "offres.html", "suivi.html", "entretien.html", "groupes.html"];
 const BLOC = /(?:<link rel="modulepreload"[^>]*>\n)+/;
 /** Les modules chargés d'office par un script, dans l'ordre où ils se découvrent. Les import() à la demande n'en font pas partie. */
 export function modulesDe(script) {

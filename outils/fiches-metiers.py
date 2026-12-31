@@ -29,8 +29,8 @@ def capitales(x):
 
 
 DONNEES = [capitales(m) for m in json.loads((RACINE / "donnees" / "rome-metiers.json").read_text())["metiers"]]
-V_PAGES = "19"          # pages.css?v=… (à garder égal à celui des autres pages)
-V_OFFRES = "6"          # offres.js?v=…
+V_PAGES = "20"          # pages.css?v=… (à garder égal à celui des autres pages)
+V_OFFRES = "7"          # offres.js?v=…
 V_FICHE_CV = "1"        # fiche-cv.js?v=…
 V_MODELES_CV = "3"      # modeles-cv.css?v=… (à garder égal à celui de modeles.html)
 CHROME = "https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl"
@@ -51,6 +51,30 @@ FAMILLES = [
 NOM_FAMILLE = {f: n for f, _, n in FAMILLES}
 
 e = lambda s: html.escape(str(s), quote=True)
+
+
+def _courants(x, vus):
+    """Les mots que le référentiel écrit aussi en minuscules : ceux-là ne sont ni une marque, ni un logiciel, ni un lieu."""
+    if isinstance(x, str):
+        vus.update(re.findall(r"(?<![\w'’-])[a-zà-ÿœ]{2,}(?!\w)", x))
+    elif isinstance(x, (dict, list)):
+        for v in (x.values() if isinstance(x, dict) else x):
+            _courants(v, vus)
+    return vus
+
+
+COURANTS = _courants(DONNEES, set())
+COURANTS |= {"argumentation", "nourrissons", "polyactivité", "prestataire", "équilibreuse", "écoute", "anatomie", "édition", "ponceuses", "phytothérapie", "orthogénie", "toxicologie", "traumatologie", "phoniatrie", "typologie",
+             "cryptologie", "infogérance", "connectique", "encres", "institution", "divertissements", "sténotypie", "écosystème", "économétrie", "biocontamination", "vignobles", "électricité", "électromécanique"}
+
+
+def fil(liste):
+    """Des intitulés mis bout à bout dans une phrase : une seule majuscule, et des points-virgules quand un intitulé contient déjà une virgule."""
+    def doux(x):
+        w = re.match(r"[^\W\d_]+", x)
+        return x[0].lower() + x[1:] if w and w.group(0)[1:].islower() and w.group(0).lower() in COURANTS else x
+    liste = list(liste)
+    return (" ; " if any("," in re.sub(r"\([^)]*\)", "", x) for x in liste) else ", ").join([*liste[:1], *(doux(x) for x in liste[1:])])
 
 
 def plier(s):
@@ -101,6 +125,44 @@ def savoirs(m):
 
 def certifs(m):
     return [x for c in m["savoirs"] if c["cat"].startswith("Certifications") for x in c["items"]]
+
+
+def outils_savoirs(m):
+    """Ce que la personne connaît ou utilise. Les diplômes et les habilitations ont leur propre liste."""
+    return [x for c in m["savoirs"] if not c["cat"].startswith("Certifications") for x in c["items"]]
+
+
+HABILITATION = re.compile(r"caces|\bpermis de conduire|habilitation|attestation d'aptitude|autorisation|\bssiap|\bsst\b|\bfimo\b|\bfco\b|\badr\b|premiers secours|secours civiques|certiphyto", re.I)
+
+
+def titres(m):
+    """Habilitations d'abord, puis diplômes. Les titres propres à un territoire et les CACES remplacés en 2020 restent dans le référentiel complet."""
+    ls = [x for x in certifs(m) if "Polynésie" not in x and not re.search(r"R ?\.?(?:3[78]\d|390)\b", x)]
+    return [x for x in ls if HABILITATION.search(x)] + [x for x in ls if not HABILITATION.search(x)]
+
+
+def bloc_savoirs(m):
+    sv, ti = outils_savoirs(m), titres(m)
+    return (f'<h3>Savoirs et outils</h3><div class="chips">{chips(sv[:10])}</div>' if sv else "") + (
+        f'\n        <h3>Diplômes, titres et habilitations</h3><p class="muted small">Cités par le référentiel. L\'offre dit lequel est exigé, s\'il y en a un : écrivez seulement ceux que vous avez, avec l\'année.</p><div class="chips">{chips(ti[:8])}</div>' if ti else "")
+
+
+def pratique(m):
+    ordre = ["Horaires et durée du travail", "Conditions de travail et risques professionnels", "Statut d'emploi", "Types de structures", "Lieux et déplacements", "Publics spécifiques"]
+    prat = [(c, contexte(m, c)) for c in ordre if contexte(m, c)]
+    prat += [(c["cat"], c["items"]) for c in m["contextes"] if c["cat"] not in ordre]
+    lis = "".join(f"<li><strong>{e(c)}</strong><br>{e(fil(i))}</li>" for c, i in prat)
+    if m["secteurs"]:
+        lis += f"<li><strong>Secteurs</strong><br>{e(fil(m['secteurs']))}</li>"
+    return lis
+
+
+def conseil_outils(m):
+    o = outils_savoirs(m)[:4]
+    return f"<li><strong>Les outils et savoirs nommés.</strong> {e(fil(o))} : citez ceux que vous maîtrisez vraiment, dans une rubrique Compétences.</li>" if o else ""
+
+
+VERIFIE = "<strong>Ce que JusteCV vérifie :</strong> chaque exigence de l'offre, une par une, avec la ligne de votre CV qui la prouve. Ce qui n'est pas prouvé est retiré et signalé, jamais inventé. L'atelier ajoute le gain de chaque point à travailler, la lisibilité de votre CV et les questions d'entretien probables pour l'offre."
 
 
 def contexte(m, cat):
@@ -159,14 +221,14 @@ TETE = """<!DOCTYPE html>
   <a class="logo" href="../" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
   <nav class="nav-links" aria-label="Pages"><a href="../metiers.html" aria-current="page">Métiers</a><a href="../modeles.html">Modèles</a><a href="../guides.html">Guides</a><a href="../suivi.html">Suivi</a><a href="../atelier.html">Atelier</a><a href="../#prix">Prix</a></nav>
   <a class="btn btn-primary btn-sm nav-cta" href="../atelier.html">Mesurer une offre</a>
-  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="../">Accueil</a><a href="../atelier.html">Atelier</a><a href="../modeles.html">Modèles de CV</a><a href="../app/">Analyse complète</a><a href="../metiers.html" aria-current="page">Métiers</a><a href="../situations.html">Par situation</a><a href="../guides.html">Guides</a><a href="../comparer.html">Comparer des offres</a><a href="../suivi.html">Suivi</a><a href="../entretien.html">Entretien</a><a href="../groupes.html">Pour un groupe</a><a href="../#prix">Prix</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="../">Accueil</a><a href="../atelier.html">Atelier</a><a href="../modeles.html">Modèles de CV</a><a href="../app/">Analyse complète</a><a href="../metiers.html" aria-current="page">Métiers</a><a href="../situations.html">Par situation</a><a href="../guides.html">Guides</a><a href="../offres.html">Trouver une offre</a><a href="../comparer.html">Comparer des offres</a><a href="../suivi.html">Suivi</a><a href="../entretien.html">Entretien</a><a href="../groupes.html">Pour un groupe</a><a href="../#prix">Prix</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
 </div></header>
 """
 
 PIED = """<footer class="pied-site"><div class="wrap pied-grille">
   <div class="pied-tete"><a class="pied-marque" href="../" aria-label="JusteCV, accueil">Juste<span>CV</span></a><p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p></div>
-  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="../atelier.html">Atelier</a><a href="../app/">Analyse complète</a><a href="../comparer.html">Comparer des offres</a><a href="../suivi.html">Suivi des candidatures</a><a href="../entretien.html">Entraînement à l'entretien</a><a href="../groupes.html">Atelier pour un groupe</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="../metiers.html">Métiers</a><a href="../situations.html">Par situation</a><a href="../modeles.html">Modèles de CV</a><a href="../guides.html">Guides</a><a href="../#apropos">À propos</a><a href="../#faq">Questions</a></div><div><h2>Cadre</h2><a href="../mentions-legales.html">Mentions légales</a><a href="../cgv.html">CGV</a><a href="../confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
-  <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="../atelier.html">Atelier</a><a href="../app/">Analyse complète</a><a href="../offres.html">Trouver une offre</a><a href="../comparer.html">Comparer des offres</a><a href="../suivi.html">Suivi des candidatures</a><a href="../entretien.html">Entraînement à l'entretien</a><a href="../groupes.html">Atelier pour un groupe</a><a href="{chrome}" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="../metiers.html">Métiers</a><a href="../situations.html">Par situation</a><a href="../modeles.html">Modèles de CV</a><a href="../guides.html">Guides</a><a href="../#apropos">À propos</a><a href="../#faq">Questions</a></div><div><h2>Cadre</h2><a href="../mentions-legales.html">Mentions légales</a><a href="../cgv.html">CGV</a><a href="../confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
+  <p class="pied-bas"><span>© JusteCV</span><span>Bêta gratuite, éditée par un particulier</span></p>
 </div><div class="wrap"><p class="src">Données : ROME 4.0 version 62 (France Travail, <a href="https://www.data.gouv.fr/fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome/" target="_blank" rel="noopener">Licence Ouverte</a>), offres d'emploi publiées par France Travail, RNCP (France compétences), enquête BMO 2026. Pages générées automatiquement, sans IA, à partir de ces données. JusteCV utilise une IA pour l'analyse des offres : relisez toujours votre CV avant de l'envoyer.</p></div></footer>
 <script src="../passage.js?v=5" defer></script>
 <script type="module" src="../offres.js?v={vo}"></script>
@@ -198,9 +260,11 @@ def questions(m):
         q.append(f"Racontez une situation où vous avez dû {e(infinitif(sf))}. Qu'avez-vous fait, et avec quel résultat ?")
     if m["savoirEtre"]:
         q.append(f"Donnez un exemple précis où vous avez su {e(infinitif(m['savoirEtre'][0]))}.")
-    c = certifs(m)
-    if c:
-        q.append(f"Le recruteur vérifiera « {e(c[0])} » : ayez l'intitulé exact, l'année d'obtention et, s'il y a lieu, le numéro sous la main.")
+    c = titres(m)
+    if c and HABILITATION.search(c[0]):
+        q.append(f"Avez-vous une habilitation ou un permis utile au poste, par exemple « {e(c[0])} » ? Ayez l'intitulé exact, la date et, s'il y a lieu, le numéro sous la main.")
+    elif c:
+        q.append("Quel diplôme ou titre vous a préparé à ce métier ? Ayez l'intitulé exact et l'année d'obtention sous la main.")
     h = contexte(m, "Horaires et durée du travail")
     if h:
         q.append(f"Le poste peut demander : {e(', '.join(x[0].lower() + x[1:] for x in h[:3]))}. Quelles sont vos disponibilités ?")
@@ -288,8 +352,8 @@ def bloc_marche(m):
     if sais >= .4:
         lire.append("Beaucoup de contrats sont saisonniers : écrivez vos dates de disponibilité dans le CV.")
     return f'''      <section class="card marche-2026" id="recrutement">
-        <h2>Qui recrute en 2026</h2>
-        <p class="muted small">Les embauches que les employeurs ont prévues dans l'année pour la famille de métiers « {e(x["nom"])} ». Ce sont des intentions, pas des annonces ouvertes.</p>
+        <h2>Qui recrute</h2>
+        <p class="muted small">Les embauches que les employeurs ont prévues en 2026 pour la famille de métiers « {e(x["nom"])} », d'après la dernière enquête publiée. Ce sont des intentions, pas des annonces ouvertes.</p>
         <dl class="chiffres-2026"><div><dt>Embauches prévues en France</dt><dd>{nombre(n)}</dd></div><div><dt>Jugées difficiles par les employeurs</dt><dd>{part(x["difficiles"], n)}<small>44 % tous métiers confondus</small></dd></div><div><dt>Emplois saisonniers</dt><dd>{part(x["saisonniers"], n)}</dd></div></dl>
         <h3>Où il y en a le plus</h3>
         <ol class="regions-2026">{regions}</ol>
@@ -382,7 +446,6 @@ def page(m):
     apps = m["appellations"]
     cs, au = coeur(m), autres(m)
     sf_chips = chips(cs[:14], "core") + chips(au[: max(0, 14 - len(cs))])
-    sv = savoirs(m)
     fam = m["famille"]
     out += f'''<main id="contenu"><div class="wrap">
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="../">Accueil</a> › <a href="../metiers.html">Métiers</a> › <span>{e(nom)}</span></nav>
@@ -398,7 +461,7 @@ def page(m):
         <h2>Les mots-clés du métier</h2>
         <p class="muted small">Tirés du référentiel public ROME 4.0. Les termes marqués d'une étoile sont le cœur du métier. Reprenez-les seulement s'ils correspondent à ce que vous avez fait.</p>
         <h3>Savoir-faire</h3><div class="chips">{sf_chips}</div>
-        {f'<h3>Savoirs et outils</h3><div class="chips">{chips(sv[:10])}</div>' if sv else ""}
+        {bloc_savoirs(m)}
         {f'<h3>Savoir-être attendus</h3><div class="chips">{chips(m["savoirEtre"])}</div>' if m["savoirEtre"] else ""}
         {par_enjeu(m)}
       </section>
@@ -409,9 +472,8 @@ def page(m):
         ex = (cs or au)[:2]
         conseils.append("<li><strong>Les savoir-faire, mot pour mot.</strong> Quand c'est vrai, reprenez la formulation du référentiel, par exemple "
                         + " ou ".join(f"« {e(x)} »" for x in ex) + ". Un logiciel de tri cherche ces termes, un recruteur les reconnaît.</li>")
-    outils = [x for c in m["savoirs"] if not c["cat"].startswith("Certifications") for x in c["items"]][:4]
-    if outils:
-        conseils.append(f"<li><strong>Les outils et savoirs nommés.</strong> {e(', '.join(outils))} : citez ceux que vous maîtrisez vraiment, dans une rubrique Compétences.</li>")
+    if conseil_outils(m):
+        conseils.append(conseil_outils(m))
     if m["regle"]:
         conseils.append("<li><strong>Métier réglementé.</strong> Le diplôme ou la certification est obligatoire : écrivez son intitulé officiel exact, l'année d'obtention et, s'il y a lieu, le numéro d'inscription. Sans lui, ne postulez pas sur cet intitulé, mais sur un poste d'accès.</li>")
     elif m["acces"]:
@@ -424,7 +486,7 @@ def page(m):
       </section>
 {bloc_entretien(m)}      <section class="card" id="juste">
         <h2>Avec JusteCV</h2>
-        <div class="verif"><p><strong>Ce que JusteCV vérifie :</strong> chaque exigence de l'offre, une par une, avec la ligne de votre CV qui la prouve. Ce qui n'est pas prouvé est retiré et signalé, jamais inventé. L'atelier ajoute le gain de chaque point à travailler, la lisibilité de votre CV et les questions d'entretien probables pour l'offre.</p></div>
+        <div class="verif"><p>{VERIFIE}</p></div>
         <div class="chips"><a class="btn btn-primary btn-sm" href="../atelier.html">Analyser une offre {e(dn)}</a> <a class="btn btn-ghost btn-sm" href="{CHROME}" target="_blank" rel="noopener">Ajouter à Chrome</a> <a class="btn btn-ghost btn-sm" href="../suivi.html">Suivre mes candidatures</a></div>
       </section>
 '''
@@ -440,12 +502,7 @@ def page(m):
     out += "    </div>\n    <aside class=\"side\">\n"
     if m["acces"]:
         out += f'      <section class="card">\n        <h2>Accès au métier</h2>\n        <p class="small">{e(m["acces"])}</p>\n      </section>\n'
-    ordre = ["Horaires et durée du travail", "Conditions de travail et risques professionnels", "Statut d'emploi", "Types de structures", "Lieux et déplacements", "Publics spécifiques"]
-    prat = [(c, contexte(m, c)) for c in ordre if contexte(m, c)]
-    prat += [(c["cat"], c["items"]) for c in m["contextes"] if c["cat"] not in ordre]
-    lis = "".join(f"<li><strong>{e(c)}</strong><br>{e(', '.join(i))}</li>" for c, i in prat)
-    if m["secteurs"]:
-        lis += f"<li><strong>Secteurs</strong><br>{e(', '.join(m['secteurs']))}</li>"
+    lis = pratique(m)
     if lis:
         out += f'      <section class="card"><h2>En pratique</h2><ul class="plain small">{lis}</ul></section>\n'
     out += f'''      <section class="card">
@@ -555,11 +612,26 @@ def relier(m, s):
         s = s.replace('<a href="../suivi.html">Suivi des candidatures</a>', '<a href="../comparer.html">Comparer des offres</a><a href="../suivi.html">Suivi des candidatures</a>')
         i = s.index('aria-label="Pages (mobile)"')
         s = s[:i] + s[i:].replace('<a href="../suivi.html">Suivi</a>', '<a href="../comparer.html">Comparer des offres</a><a href="../suivi.html">Suivi</a>', 1)
+    if "offres.html" not in s:
+        s = re.sub(r'<a href="\.\./comparer\.html">Comparer des offres</a>', r'<a href="../offres.html">Trouver une offre</a>\g<0>', s)
     if 'class="vers-entretien"' not in s:
         a = s.index('id="entretien"'); b = s.index("</section>", a)
         bouton = bloc_entretien(m); bouton = bouton[bouton.index('        <p class="vers-entretien">'):bouton.index("      </section>")]
         s = s[:b].rstrip(" ") + bouton + "      " + s[b:]
     return s
+
+
+def ranger(m, s):
+    """Fiches écrites avant ce générateur : les diplômes sortent de « Savoirs et outils », les conseils et les questions suivent."""
+    if '<h3>Diplômes, titres et habilitations</h3>' not in s:
+        s = re.sub(r'<h3>Savoirs et outils</h3><div class="chips">.*?</div>', lambda _: bloc_savoirs(m), s, count=1, flags=re.S)
+    s = re.sub(r"<li><strong>Les outils et savoirs nommés\.</strong>.*?</li>", lambda _: conseil_outils(m), s, count=1, flags=re.S)
+    if pratique(m):
+        s = re.sub(r'(<h2>En pratique</h2><ul class="plain small">).*?(</ul>)', lambda mo: mo.group(1) + pratique(m) + mo.group(2), s, count=1, flags=re.S)
+    a = s.index('id="entretien"'); b = s.index("</section>", a)
+    s = s[:a] + re.sub(r'(<ol class="conseils questions">).*?(</ol>)', lambda mo: mo.group(1) + questions(m) + mo.group(2), s[a:b], count=1, flags=re.S) + s[b:]
+    # Une promesse sans date n'aide personne : la fiche dit ce que l'atelier fait aujourd'hui.
+    return re.sub(r"<strong>Ce que JusteCV vérifie[^<]*:</strong> chaque exigence de l'offre, une par une[^<]*s'ajoutent au fil des mois\.", lambda _: VERIFIE, s, count=1)
 
 
 def accents_page(s):
@@ -576,7 +648,7 @@ def main():
     for m in DONNEES:
         f = d / f"{m['slug']}.html"
         if m["code"] in EXISTANTS and f.exists():
-            f.write_text(accents_page(poser_base(m, relier(m, completer(m, desserrer(f.read_text()))))))
+            f.write_text(accents_page(poser_base(m, ranger(m, relier(m, completer(m, desserrer(f.read_text())))))))
         else:
             f.write_text(poser_base(m, page(m))); neuves += 1
     index(); sitemap()

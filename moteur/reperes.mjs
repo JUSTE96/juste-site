@@ -12,6 +12,8 @@ const GENERIQUE = new Set("responsabl conseiller chef agent assistant charg tech
 /** Nom de fichier de la fiche du métier sur le site : metiers/<nom>.html */
 export const ficheMetier = (m) => m.fiche || fold(m.nom).replace(/ /g, "-");
 
+// Les noms du référentiel, découpés une seule fois : la recherche en parcourt plus de mille à chaque intitulé.
+let NOMS = null; const noms = () => (NOMS ||= METIERS.flatMap((m) => [m.nom, ...m.alias].map((nom) => ({ m, premier: nom === m.nom, f: fold(nom), mn: mots(nom) }))).filter((x) => x.f && x.mn.length));
 /** Fiche métier la plus proche de l'intitulé, ou null si rien de convaincant. */
 export function repereMetier(intitule) {
   // Les sigles des annonces, écrits en toutes lettres comme dans le référentiel.
@@ -19,16 +21,13 @@ export function repereMetier(intitule) {
   if (!mt.size) return null;
   const tete = mots(lu)[0];
   let best = null, score = 0;
-  for (const m of METIERS) {
-    for (const nom of [m.nom, ...m.alias]) {
-      const f = fold(nom), mn = mots(nom); if (!f || !mn.length) continue;
-      const communs = mn.filter((w) => mt.has(w)).length;
-      let s = 0;
-      if (t.includes(" " + f + " ")) s = 0.95 + mn.length / 10 + f.length / 1000;   // le nom entier est dans l'intitulé
-      else if (communs === mn.length) s = 0.9 + mn.length / 10;           // tous ses mots y sont, accordés ou non : « secrétaire médicale » passe avant « secrétaire »
-      else if (nom === m.nom && mn[0] === tete && (communs >= 2 || !GENERIQUE.has(tete))) s = 0.6 + communs / 10; // même métier de base
-      if (s > score) { score = s; best = m; }
-    }
+  for (const { m, premier, f, mn } of noms()) {
+    const communs = mn.filter((w) => mt.has(w)).length; if (!communs && !t.includes(f)) continue;
+    let s = 0;
+    if (t.includes(" " + f + " ")) s = 0.95 + mn.length / 10 + f.length / 1000;   // le nom entier est dans l'intitulé
+    else if (communs === mn.length) s = 0.9 + mn.length / 10;           // tous ses mots y sont, accordés ou non : « secrétaire médicale » passe avant « secrétaire »
+    else if (premier && mn[0] === tete && (communs >= 2 || !GENERIQUE.has(tete))) s = 0.6 + communs / 10; // même métier de base
+    if (s > score) { score = s; best = m; }
   }
   // « Électricien », « Infirmier·e » : un seul mot, le métier de tous les jours passe avant une spécialité.
   if (mt.size === 1 || (score < 0.9 && mt.size === 2)) { const mot = mots(lu).join(" "), code = !VAGUES.has(mot) && COURANTS[mot], m = code && METIERS.find((x) => x.rome === code); if (m) return m; }

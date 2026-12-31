@@ -16,11 +16,22 @@ def _texte(t):
     return re.sub(r"(?<=\S) (?=[»:;!?](?:[\s.,)»]|$))", INSECABLE, t)
 
 
+# « <strong>Premium</strong> : » : l'espace suit une balise, mais le deux-points ne doit pas s'en séparer non plus.
+APRES_BALISE = re.compile(r"</(?:strong|b|a|em|i|span|mark|code|abbr|cite|small)>$", re.I)
+
+
 def serrer(html):
     sortie, i = [], 0
     for m in MORCEAUX.finditer(html):
-        sortie += [_texte(html[i:m.start()]), m.group(0)]; i = m.end()
-    return "".join(sortie + [_texte(html[i:])])
+        sortie += [_suite(html, i, m.start()), m.group(0)]; i = m.end()
+    return "".join(sortie + [_suite(html, i, len(html))])
+
+
+def _suite(html, i, j):
+    t = _texte(html[i:j])
+    if re.match(r" [»:;!?](?:[\s.,)»]|$)", t) and APRES_BALISE.search(html, max(0, i - 12), i):
+        t = INSECABLE + t[1:]
+    return t
 
 
 def desserrer(html):

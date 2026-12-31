@@ -10,7 +10,7 @@ const PUCE = /^[\s•·*▪●○◦‣⁃■□▸►➤➢✓✔✅☑→›»
 const RUBRIQUES = [
   ["experiences", /^(mes |mon |les |autres? |mes autres )?(experiences?|parcours?|xp|emplois?( occupes?)?|jobs?|petits boulots|projets? (et|&) stages?|stages? (et|&) projets?|depuis (le |mon )?(bac|diplome)|saisons|missions|stages?|alternances?|postes? occupes?|vie professionnelle|carriere|activites? professionnelles?|ce que j ai (deja )?fait|ou j ai travaille)( (pro|pros|professionnel(le)?s?|de travail|en entreprise|et (stages?|jobs|emplois|missions|petits boulots)|interim|en interim|etudiants?|d ete|cles?|significatives?|anterieures?))*$|^((work|professional|relevant) experiences?|work history|employment( history)?)$/],
   ["formation", /^(mes |ma |les )?(education|formations?|diplomes?|etudes|cursus|scolarite|parcours scolaire|certifications?|habilitations?|caces)(( et | & | \/ |\/|, )(diplomes?|formations?|concours|certifications?|habilitations?|permis|titres?|licences?|qualifications?))*( (scolaires?|academiques?|initiales?|continues?|professionnelles?|universitaires?))*$|^education( (and|&) training)?$/],
-  ["competences", /^((key |technical |top |soft )?skills|languages and tools)$|^(mes |les |principales? |autres )*(competences?|savoir[- ]faire|outils|logiciels|informatique|stack( technique)?|specialites|savoirs|technologies|expertises?)( (cles?|techniques?|professionnelles?|informatiques?|metiers?|principales?|numeriques?|digitales?|organisationnelles?|transversales?))*( et outils)?$/],
+  ["competences", /^((key |technical |top |soft )?skills|languages and tools)$|^(mes |les |principales? |autres )*(competences?|savoir[- ]faire|outils|logiciels|informatique|stack( technique)?|specialites|savoirs|ce que je sais( bien)? faire|technologies|expertises?)( (cles?|techniques?|professionnelles?|informatiques?|metiers?|principales?|numeriques?|digitales?|organisationnelles?|transversales?))*( et outils)?$/],
   ["qualites", /^(mes |les )?(qualites|savoir[- ]etre|atouts|points forts|personnalite|soft skills|forces|aptitudes)( (personnelles|humaines|professionnel(le)?s))?$|^competences (humaines|sociales|relationnelles|comportementales|interpersonnelles)$/],
   ["langues", /^(mes )?langues?( (vivantes?|etrangeres?|parlees))?$|^languages?$|^competences? linguistiques?$/],
   ["profil", /^(summary|about( me)?|profile)$|^(mon )?(profil( professionnel)?|a propos( de moi)?|resume|qui suis[- ]je|objectifs?( professionnels?)?|accroche|presentation|en bref)$/],
@@ -170,7 +170,7 @@ export function depuisEuropass(texte) {
 export const remettre = (texte) => depuisEuropass(depuisLinkedin(texte));
 // Le début et la fin écrits chacun sur leur ligne : « 2023 », puis « 2026 » ; « Sept. 2022 », puis « à ce jour ».
 const DATE_SEULE = "[ \\t]*((?:(?:janv|févr?|fev|mars|avr|mai|juin|juil|juillet|août|aout|sept|oct|nov|déc|dec)[a-zéû]*\\.?[ \\t]+|\\d{1,2}[/.])?(?:19|20)\\d\\d)[ \\t]*", DEUX_LIGNES = new RegExp(`^${DATE_SEULE}\\r?\\n(?:${DATE_SEULE}|[ \\t]*((?:à|a|-|–)?[ \\t]*(?:ce jour|aujourd['’]hui|présent|actuel(?:lement)?|en cours))[ \\t]*)$`, "gim");
-const joindreDates = (t) => t.replace(DEUX_LIGNES, (tout, debut, fin, ouvert) => { if (ouvert) return `${debut} - ${ouvert.replace(/^(à|a|-|–)[ \t]*/i, "")}`; const a = Number(debut.slice(-4)), b = Number(fin.slice(-4)); return a <= b && b - a < 45 ? `${debut} - ${fin}` : tout; });
+const joindreDates = (t) => t.replace(DEUX_LIGNES, (tout, debut, fin, ouvert) => { if (ouvert) return `${debut} - ${ouvert.replace(/^(?:[àa][ \t]+|[-–][ \t]*)/i, "")}`; const a = Number(debut.slice(-4)), b = Number(fin.slice(-4)); return a <= b && b - a < 45 ? `${debut} - ${fin}` : tout; });
 export function rangerCv(texte) {
   texte = joindreDates(String(remettre(texte) || ""));
   const brutes = separerColonnes(String(texte || "").normalize("NFC").replace(/\t/g, "    ").replace(/\u00a0/g, " ").replace(/^#{1,4}\s+/gm, "").replace(/\*\*/g, "").split(/\r?\n/));
@@ -224,7 +224,7 @@ export function rangerCv(texte) {
   const date = (l) => l.d.spans.length > 0 || l.duree || enTeteDatee(l) || nommee(l) || (l.d.seule && !l.puce && !l.retrait && mots(l.d.reste) <= 14 && !/\.$/.test(l.t) && !/%|\bobjectifs?\b|\bmeilleur/i.test(l.t) && (!/\([^)]*\d{4}\)$/.test(l.t) || estPoste(l.t.replace(/\([^)]*\)$/, ""))));
   // « • Famille T., été 2026 », « • 3 semaines chez X (mars 2026) : … » : des expériences en puces, sauf sous un poste déjà daté.
   const enPuce = (l, i) => { if (!l.puce || !l.d.seule || !(l.d.mois || /^\W*(\(|\d{4}|ete|hiver|janv|fev|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)/.test(pli(l.t))) || /\bobjectifs?\b|%/.test(l.t)) return false; let k = i; while (k > 0 && E[k].puce && !(E[k].blanc && k < i && !E[k - 1].puce)) k--; return E[k].puce || !date(E[k]); };
-  const D = E.map((l, i) => (date(l) || enPuce(l, i)) && !/^(dont|y compris)\b/.test(pli(l.t))), seche = (i) => D[i] && !mots(E[i].d.reste.replace(/\b\d{1,2}\s*(semaines?|mois|jours?)\b/i, "")), tetes = (l) => !l.puce && !l.retrait && l.t.length <= 90 && !/[.;,]$/.test(l.t);
+  const D = E.map((l, i) => (date(l) || enPuce(l, i)) && !/^(dont|y compris)\b/.test(pli(l.t))), seche = (i) => D[i] && !mots(E[i].d.reste.replace(/\b\d{1,2}\s*(semaines?|mois|jours?)\b/i, "")), tetes = (l) => !l.puce && !l.retrait && (l.t.length <= 90 || (l.t.length <= 140 && estPoste(l.t))) && !/[.;,]$/.test(l.t);
   const premiere = E.findIndex((_, i) => seche(i)), dateAvant = premiere >= 0 && (premiere === 0 || E[premiere].blanc);
   const pris = new Array(E.length).fill(null);   // en-tête posé sur une autre ligne que la date
   E.forEach((l, i) => {
@@ -266,9 +266,11 @@ function enTete(tetes, maison) {
     const [tete, ...det] = t.split(/\s:\s/); if (det.length) suite = det.join(" : ").split(/\s*[;,]\s+(?=[a-zàâéèêîôûç])/i);
     return tete.split(/\s+[|–—@]\s+|\s+-\s+(?!(?:\p{Ll}|UI\b)[^,]*,)|\s{3,}|\s+chez\s+(?=\p{Lu})/u).map((x) => x.trim()).filter(Boolean);
   });
-  if (parts.length === 1) { const i = parts[0].indexOf(", "); if (i > 0) parts.splice(0, 1, parts[0].slice(0, i), parts[0].slice(i + 2)); }
+  if (parts.length === 1) { const i = parts[0].replace(/\([^)]*\)/g, (x) => "_".repeat(x.length)).indexOf(", "); if (i > 0) parts.splice(0, 1, parts[0].slice(0, i), parts[0].slice(i + 2)); }
   // L'employeur d'abord, le métier ensuite : on remet le métier devant. Ce qui est entre parenthèses décrit l'entreprise.
-  const metier = (x) => estPoste(x.replace(/\([^)]*\)?/g, " "));
+  // « Clinique vétérinaire des Trois Ponts, secrétaire d'accueil » : la clinique est l'employeur, même si « vétérinaire » est un métier.
+  parts.forEach((x, i) => { parts[i] = x.replace(/^(?:[\s,;:.>›]|\[\s*\]|\(\s*\))+(?=\S)/, ""); });   // « [avril 2026 - juin 2026] Technicien » : les crochets vides partent avec les dates
+  const metier = (x) => !/^(clinique|polyclinique|cabinet|garage|pharmacie|p[ée]pini[èe]res?|restaurant|h[ôo]tel|h[ôo]pital|[ée]cole|coll[èe]ge|lyc[ée]e|mairie|magasin|soci[ée]t[ée]|entreprise|centre|maison|r[ée]sidence|sarl|sas|eurl|ets|[ée]tablissements) /i.test(x) && estPoste(x.replace(/\([^)]*\)?/g, " "));
   if (parts.length && !metier(parts[0])) {
     const k = parts.findIndex(metier);
     if (k > 0) parts.unshift(...parts.splice(k, 1));
@@ -292,16 +294,97 @@ function regrouperFormation(lignes, l0) {
   }
   return G.map((x) => (x.seul ? x.l : [x.diplome, x.ecole, x.date].filter(Boolean).join(", ")));
 }
+const min = (x) => (/^\p{Lu}\p{Ll}/u.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x);
+/** Le texte tel qu'il sort d'un PDF ou d'un modèle : lignes coupées après « de », « à », lettres espacées, « 09/20 → ce jour », prénom et nom sur deux lignes. */
+function appreter(texte) {
+  const siecle = (a) => (Number(a) > (new Date().getFullYear() % 100) + 1 ? "19" : "20") + a;
+  return String(texte || "").replace(/\r\n?/g, "\n").normalize("NFC")
+    .replace(/(\s(?:de|du|des|la|le|les|et|à|en|pour|avec|sur|aux?|\(?depuis)|[\s(][dl]['’])[ \t]*\n[ \t]*(?=[\p{L}\d])/gu, "$1 ")
+    .replace(/((?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|avr\.|juil\.|sept\.|oct\.|nov\.|déc\.))[ \t]*\n[ \t]*(?=(?:19|20)\d\d\b)/gi, "$1 ")
+    .replace(/(?<![\d/])(0[1-9]|1[0-2])\/(\d\d)[ \t]*(?:→|->|[–-]|à)[ \t]*(?:(0[1-9]|1[0-2])\/(\d\d)(?![\d/])|(ce jour|aujourd['’]hui|présent))/gi, (_, m, a, m2, a2, o) => `${m}/${siecle(a)} - ${o || `${m2}/${siecle(a2)}`}`)
+    .replace(/^[ \t]*(?:(?:[\p{L}&/][ \t]+){4,}[\p{L}&/]|(?:\p{Lu}[ \t]+){2,}\p{Lu})[ \t]*$/gmu, (l) => l.trim().split(/\s{2,}/).map((m) => m.replace(/\s/g, "")).join(" "))
+    .replace(/^[ \t]*[-*•▪‣>–][ \t]+(?=(?:0[1-9]|1[0-2])\/\d{4} - [^:\n]{4,12}[ \t]*:)/gm, "\n")   // « * 02/2020 - 08/2020 : Garage… » ouvre une expérience, ce n'est pas une puce
+    // Le formulaire d'un site d'emploi : « Intitulé du poste : … », « Entreprise : … », « Lieu : … », puis les dates.
+    .replace(/^[ \t]*(?:intitul[ée](?: du poste)?|poste(?: occup[ée])?|fonction|m[ée]tier)[ \t]*:[ \t]*(.+)\n[ \t]*(?:entreprise|employeur|soci[ée]t[ée])[ \t]*:[ \t]*(.+)\n(?:[ \t]*(?:lieu|ville)[ \t]*:[ \t]*(.+)\n)?[ \t]*(?:(?:dates?|p[ée]riode)[ \t]*:[ \t]*)?(.*\d{4}.*)$/gimu, (_, poste, maison, ville, dates) => `${poste.trim()} | ${maison.trim()}${ville ? `, ${ville.trim()}` : ""} | ${dates.trim()}`)
+    .replace(/^[ \t]*description[ \t]*:[ \t]*(?=\S)/gimu, "")
+    .replace(/^\s*(\p{Lu}[\p{Lu}'’-]{2,})[ \t]*\n[ \t]*(\p{Lu}[\p{Lu}'’-]{2,})[ \t]*(?=\n)/u, "$1 $2");
+}
+const MAISON = /^(?:(?:la |le |les |l['’])?(?:clinique|cabinet|garage|pharmacie|restaurant|h[ôo]tel|h[ôo]pital|[ée]cole|coll[èe]ge|lyc[ée]e|mairie|magasin|supermarch[ée]|soci[ée]t[ée]|entreprise|centre|maison|r[ée]sidence|librairie|association|boutique|boulangerie|brasserie|agence|cr[èe]che|ehpad|universit[ée]|laboratoire|institut|[ée]tude|foyer|salon|atelier|transports?|groupe|sarl|sas|eurl|ets)(?= ))/i;
+/** « Supermarché Primavert, Angers » : un employeur et sa ville, seuls sur leur ligne. */
+const estMaison = (d) => { const m = /^([^,.;:(]{3,60}) \(\p{Lu}[\p{L}'’ -]{2,30}\)$/u.exec(d || "") || /^([^,.;:]{3,60}), (?:Les? |La |L['’])?\p{Lu}[\p{L}'’ -]{1,30}(?: \(\d{2,3}\))?$/u.exec(d || ""); return !!m && (MAISON.test(m[1]) || !estPoste(m[1]) && (m[1].match(/(?:^|[\s'’-])\p{Lu}\p{L}+/gu) || []).length > 1); };
+/** « Conseillère de vente pour la boutique X », « Professeure au lycée Y » : le métier et la maison dans la même phrase. */
+function separer(e) {
+  const tout = [e.poste, e.lieu].filter(Boolean).join(", ");
+  const je = /^(?:je travaille|j['’]ai travaillé|je suis|j['’]étais|j['’]ai été)(?: à \p{Lu}[\p{L}'’-]+)?(?:,? (?:comme|en tant que))? (?!à |au |aux |chez |en |dans |auprès )([^,.]{4,60}?) (?:chez|pour|au|à|dans)(?! (?:la |le |l['’])?(?:domicile|temps|mi-temps|personnes?|rayon|service|caisse|vente|comptoir|poste)\b)(?: (?:la |le |l['’]))? ?([^.,]{3,60})(?:[.,]\s*|$)/iu.exec(tout);
+  if (je && estPoste(je[1])) { const suite = tout.slice(je[0].length).trim(); e.poste = maj(je[1].replace(/^(?:une?|la|le) /i, "")); e.lieu = maj(je[2].trim()); const v = /^(?:à|près de|dans l['’]) ?(\p{Lu}[\p{L}'’-]+)\s*(?:[.,]\s*|$)/u.exec(suite); if (v) e.lieu += `, ${v[1]}`; const fin = v ? suite.slice(v[0].length) : suite; if (fin) e.details.unshift(fin); return; }
+  if (e.lieu) return;
+  const m = /^(.{4,60}?) (?:au|à la|à l['’]|aux|chez)\s?(.{3,60})$/u.exec(e.poste); if (m && estPoste(m[1]) && /\p{Lu}/u.test(m[2]) && !/^(mon|ma|mes|un|une|des) /i.test(m[2]) && (MAISON.test(m[2]) || / chez /.test(e.poste))) { e.poste = m[1]; e.lieu = maj(m[2]); }
+}
+/** Des puces « > » : une ligne sans puce qui commence en minuscule finit la précédente. */
+const recoller = (l) => { if (!l.some((d) => /^\s*[>›]/.test(d))) return l; const o = []; for (const d of l) { if (o.length && /^\s*\p{Ll}/u.test(d)) o[o.length - 1] += ` ${d.trim()}`; else o.push(d); } return o.map((d) => d.replace(/^\s*[>›]\s*/, "\u0001")); };
+/** Une ligne qui est un intitulé de poste, et rien d'autre : « Préparateur de commandes », « Chargée d'accueil et de clientèle ». */
+const intituleSeul = (d) => { if (!d || /^\u0001/.test(d) || d.length > 60 || /[.;:!]/.test(d) || /^aide (à|a|au|aux) (?!domicile|soignant)/i.test(d)) return false; const m = POSTE.exec(pli(d)); return !!m && m.index < 3; };
+/** Un CV peut écrire le poste, l'employeur, la ville, puis les dates ; ou les dates, l'employeur, la ville, puis le poste. Chaque ligne retrouve sa place. */
+function remettreEnTete(exps) {
+  const l = [];
+  for (const e of exps) {
+    const avant = l[l.length - 1], ligne = (x) => [x.poste, x.lieu].filter(Boolean).join(", ");
+    if (avant && / en$/.test(e.poste) && /^\d{4}$/.test(e.dates)) { avant.details.push(`${e.lieu ? `${e.lieu}, ${min(e.poste)}` : e.poste} ${e.dates}`, ...e.details); continue; }   // « première vendeuse de l'équipe en 2025 »
+    if (/^(janv|f[ée]vr?|mars|avr|mai|juin|juill?|ao[ûu]t|sept|oct|nov|d[ée]c)\.?$/i.test(e.poste)) e.poste = "";   // le mois resté devant la date
+    if (!/\p{L}{2,}/u.test(e.lieu || "")) e.lieu = "";
+    // « SALON TEST », « Bordeaux », les dates, puis « Coiffeur mixte ».
+    if (e.dates && e.lieu && e.lieu.length < 40 && !intituleSeul(e.lieu) && intituleSeul(e.details[0]) && !intituleSeul(e.poste) && (!estPoste(e.poste) || MAISON.test(e.poste) || /^[^\p{Ll}]{9,}$/u.test(e.poste))) { e.lieu = `${e.poste}, ${e.lieu}`; e.poste = e.details.shift(); }
+    // « GARAGE DES DEUX RIVES (Strasbourg), mécanicien automobile » : le métier est au bout de la ligne.
+    const bouts = [e.poste, e.lieu].filter(Boolean).join(", ").split(/,\s+(?![^(]*\))/), j = !intituleSeul(bouts[0]) && (!estPoste(bouts[0]) || MAISON.test(bouts[0]) || (/^[^\p{Ll}]{9,}(?:\(|$)/u.test(bouts[0]) && /\p{Ll}/u.test(bouts.slice(1).join("")))) ? bouts.findIndex((x, n) => n && intituleSeul(x)) : -1;
+    if (j > 0) { e.poste = maj(bouts.splice(j, 1)[0]); e.lieu = bouts.join(", "); }
+    if (e.dates && !e.lieu && !intituleSeul(e.poste) && (!estPoste(e.poste) || /^(la|le|les) \p{Lu}/iu.test(e.poste) && /\s\p{Lu}/u.test(e.poste))) {
+      const k = e.details.slice(0, 2).findIndex(intituleSeul);
+      if (k >= 0 && !e.details.slice(0, k).some((d) => /^\u0001/.test(d) || d.length > 40)) { e.lieu = [e.poste, ...e.details.slice(0, k)].filter(Boolean).join(", "); e.poste = e.details[k]; e.details = e.details.slice(k + 1); }
+      else if (avant && !avant.dates && intituleSeul(avant.poste) && avant.details.length < 2) { e.lieu = [avant.lieu, ...avant.details, e.poste].filter(Boolean).join(", "); e.poste = avant.poste; l.pop(); }
+      else if (avant && e.poste.length < 50) { const n = avant.details.length, i = [n - 2, n - 1].find((j) => j >= 0 && intituleSeul(avant.details[j]) && !avant.details.slice(j).some((d) => /^\u0001/.test(d) || d.length > 60)); if (i !== undefined) { const fin = avant.details.splice(i); e.lieu = [...fin.slice(1), e.poste].filter(Boolean).join(", "); e.poste = fin[0]; } }
+    }
+    l.push(e);
+  }
+  for (const e of l) {
+    separer(e);
+    // « Hôte de caisse », puis « Supermarché Primavert, Angers » en dessous.
+    if (estPoste(e.poste) && (!e.lieu || /^\p{Ll}/u.test(e.lieu)) && estMaison(e.details[0])) { const d = e.details.shift(); e.lieu = e.lieu ? `${d}, ${e.lieu}` : d; }
+    // « MUTUELLE EXEMPLE », puis « Rodez », chacun sur sa ligne.
+    else if (estPoste(e.poste) && !e.lieu && /^[^\p{Ll}\d\u0001]{6,60}$/u.test(e.details[0] || "") && /^\p{Lu}[\p{Ll}'’-]+(?:[ -]\p{Lu}?[\p{Ll}'’-]+){0,3}$/u.test(e.details[1] || "") && e.details[1].length < 28) { const [m, v] = e.details.splice(0, 2); e.lieu = `${m}, ${v}`; }
+  }
+  // « NOVALTIS | Lyon | 2016 – aujourd'hui », puis ses postes datés en dessous : la maison va avec chacun.
+  const an = (x) => (/aujourd/i.test(x) ? 9999 : Number(/\d{4}/.exec(x || "")?.[0])), bornes = (e) => e.dates.split(" – ").map(an);
+  for (let i = 0; i < l.length - 1; i++) {
+    const e = l[i]; if (e.details.length || (e.dates && !e.dates.includes(" – ")) || !e.poste || intituleSeul(e.poste)) continue;
+    const [a, b] = e.dates ? bornes(e) : [0, 9999]; let k = i + 1, maison = [e.poste, e.lieu].filter(Boolean).join(", ");
+    while (k < l.length && l[k].dates && !l[k].lieu && estPoste(l[k].poste) && bornes(l[k])[0] >= a && (bornes(l[k])[1] ?? bornes(l[k])[0]) <= b) {
+      // La maison suivante est restée sous le poste d'avant. Au moindre doute, on ne prête pas un employeur : la case reste vide.
+      const fin = k > i + 1 && l[k - 1].details.at(-1);
+      if (fin && (estMaison(fin.replace(/\s*\([^)]*\)$/, "")) || /^[^\p{Ll}\u0001]{6,}(?:,|\(|$)/u.test(fin))) maison = l[k - 1].details.pop();
+      else if (fin && !/[.;]$/.test(fin) && (fin.match(/\p{Lu}\p{L}+/gu) || []).length > 1) break;
+      l[k].lieu = maison; k++;
+    }
+    if (k > i + 1) l.splice(i--, 1);
+  }
+  for (const e of l) e.details = e.details.map((d) => maj(d.replace(/^\u0001/, "")));
+  return l;
+}
+/** « Brassac-les-Mines », « Saint-Nazaire (44) » : une ville seule sur sa ligne n'est pas un titre de CV. */
+const VILLE = /^(?:\p{Lu}[\p{L}'’]*-(?:sur|sous|les|lès|le|la|en|de|du|des|aux)-\p{L}[\p{L}'’-]*|Sainte?-\p{L}[\p{L}'’-]+)(?:\s\(\d{2,3}\))?$/u;
 export function lireCv(texte) {
-  const cv = vide(), { lignes, exps } = rangerCv(texte);
-  for (const { t, rub, puce } of lignes) {
+  const cv = vide(), { lignes, exps } = rangerCv(appreter(texte));
+  for (const { t: brute, rub, puce } of lignes) {
+    const t = rub === "experiences" ? brute : brute.replace(/^[>›]\s+/, "");
     if (rub === "tete" || rub === "contact") {
       const civil = /^(nom|pr[ée]nom|nom et pr[ée]nom|domicile|adresse|t[ée]l[ée]?p?h?o?n?e?|courriel|adresse [ée]lectronique|e-?mail|mail|ville|situation)\s*:\s*(\S.*)$/iu.exec(t);
       if (civil) { const k = pli(civil[1]); if (k === "prenom") cv.nom = `${civil[2]} ${cv.nom}`.trim(); else if (k.startsWith("nom")) cv.nom = `${cv.nom} ${civil[2]}`.trim(); else cv.contact = cv.contact ? `${cv.contact} · ${civil[2]}` : civil[2]; continue; }
     }
     if (rub === "contact") { cv.contact = cv.contact ? `${cv.contact} · ${t}` : t; continue; }
     if (rub === "tete") {
-      if (!cv.nom && !puce) { const [nom, ...reste] = t.split(/\s+[|–—-]\s+|\s{3,}/), c = reste.filter((x) => CONTACT.test(x)), autre = reste.filter((x) => !CONTACT.test(x)); cv.nom = nom; if (c.length) cv.contact = c.join(" · "); if (autre.length) cv.titre = autre.join(" – "); }
+      if (!cv.nom && !puce) { const [nom, ...reste] = t.split(/\s+[|–—-]\s+|\s{3,}/), c = reste.filter((x) => CONTACT.test(x)), autre = reste.filter((x) => !CONTACT.test(x)); cv.nom = nom; const m = /^(\p{Lu}[^,\d@]{3,40}),\s+([^@\d]{3,60})$/u.exec(nom); if (m && estPoste(m[2])) { cv.nom = m[1]; cv.titre = maj(m[2]); }   // « Lou Martin, pizzaiolo »
+        const age = /^(\p{Lu}[^,\d@]{3,40}),\s+(\d\d ans)$/u.exec(nom); if (age) { cv.nom = age[1]; c.unshift(age[2]); }
+        if (c.length) cv.contact = c.join(" · "); if (autre.length) cv.titre = autre.join(" – "); }
+      else if (VILLE.test(t) || (cv.titre && !puce && !cv.profil && (!estPoste(t) || /iers$/.test(t)) && /^(?:(?:Le|La|Les) )?\p{Lu}\p{Ll}{2,}(?:-\p{Lu}\p{Ll}+)*$/u.test(t))) cv.contact = cv.contact ? `${cv.contact} · ${t}` : t;
       else if (!cv.titre && t.length <= 90 && !/[.!?]$/.test(t)) cv.titre = t;
       else cv.profil = cv.profil ? `${cv.profil} ${t}` : t;
       continue;
@@ -315,13 +398,15 @@ export function lireCv(texte) {
     cv[rub].push(t);
   }
   cv.formation = regrouperFormation(lignes.filter((l) => l.rub === "formation" && cv.formation.includes(l.t)), cv.formation);
-  cv.experiences = exps.map((e) => { const h = enTete(e.tetes, e.maison); return { dates: periodeDite(e), poste: h.poste, lieu: h.lieu, details: [...h.suite, ...e.details].map((d) => maj(d.trim())).filter(Boolean) }; }).filter((e) => e.poste || e.details.length);
+  cv.experiences = exps.map((e) => { const h = enTete(e.tetes, e.maison); return { dates: periodeDite(e), poste: h.poste, lieu: h.lieu, details: recoller([...h.suite, ...e.details]).map((d) => maj(d.trim())).filter(Boolean) }; }).filter((e) => e.poste || e.details.length);
+  cv.experiences = remettreEnTete(cv.experiences);
   // Un employeur sans intitulé, en tête du parcours : le poste est celui que la personne écrit en titre.
   const e0 = cv.experiences[0]; if (e0 && !estPoste(e0.poste) && !e0.lieu && estPoste(cv.titre)) { e0.lieu = e0.poste; e0.poste = cv.titre.replace(/\s+[–|-]\s.*$/, ""); }
   if (!cv.nom) for (const k of ["formation", "competences", "langues", "divers"]) {
     const i = cv[k].findIndex((x) => /^\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)?(?: \p{Lu}[\p{Lu}'’-]+){1,3}$/u.test(x)); if (i < 0) continue;
     cv.nom = cv[k].splice(i, 1)[0]; if (!cv.titre && cv[k][i] && !DIPLOME.test(pli(cv[k][i])) && cv[k][i].length <= 60) cv.titre = cv[k].splice(i, 1)[0]; break;
   }
+  if (!cv.titre && cv.profil.length < 60 && estPoste(cv.profil) && !/[.!?]/.test(cv.profil)) { cv.titre = cv.profil; cv.profil = ""; }   // « Objectif : technicien support »
   if (!cv.titre && cv.experiences[0]) cv.titre = cv.experiences[0].poste;   // le titre vient du CV : le poste le plus récent
   return cv;
 }

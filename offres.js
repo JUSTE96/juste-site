@@ -2,6 +2,9 @@
 // Les fichiers JSON sont produits toutes les 6 heures par outils/offres-direct.mjs (GitHub Actions) et publiés sur
 // la branche « offres-direct ». S'ils manquent, la fiche garde ses liens de recherche en direct : rien ne casse.
 
+import { recherches } from "./moteur/liens-offres.mjs";
+import { lireLieu, dansLieu, chargerCommunes, suggerer } from "./moteur/lieux.mjs";
+
 const BASE = document.documentElement.dataset.offres || "https://raw.githubusercontent.com/JUSTE96/juste-site/offres-direct/offres/";
 const cache = new Map();
 
@@ -150,8 +153,49 @@ export function htmlMarche(d, { titre = true } = {}) {
     ${m.villes.length ? `<h3>Où ça recrute</h3><div class="chips">${m.villes.slice(0, 8).map(([v, n]) => `<span>${esc(v)} · ${nb(n)}</span>`).join("")}</div>` : ""}`;
 }
 
+/* ---------- les recherches en direct sur les sites d'emploi ---------- */
+// Le métier, le lieu et le contrat cherchés suivent la personne d'une page à l'autre, dans cet onglet seulement.
+const CHERCHE = "juste.recherche";
+export const recherche = () => { try { const v = JSON.parse(sessionStorage.getItem(CHERCHE)); return { metier: txt(v?.metier, 100), lieu: txt(v?.lieu, 80), contrat: txt(v?.contrat, 12) }; } catch { return { metier: "", lieu: "", contrat: "" }; } };
+export function garderRecherche(r) { try { sessionStorage.setItem(CHERCHE, JSON.stringify({ ...recherche(), ...r })); } catch {} }
+/** Ce que la personne doit savoir du lieu compris : une autre commune du même nom, un village au département inconnu, une recherche plus large que sa ville. */
+export function direLieu(lieu) {
+  const l = lireLieu(lieu), ft = recherches({ metier: "x", lieu })[0];
+  const proches = l.doute && !l.autres.length ? suggerer(lieu).slice(0, 3) : [];
+  if (proches.length) return `Vous cherchez peut-être : ${proches.join(", ")}.`;
+  if (l.doute) return l.autres.length ? `Plusieurs communes portent ce nom. Ajoutez le numéro du département : ${l.autres.slice(0, 6).join(", ")}${l.autres.length > 6 ? "…" : "."}` : `Commune non reconnue. Ajoutez le numéro du département : « ${l.texte} 34 », par exemple.`;
+  if (l.compris) return `Compris : ${l.texte} (${l.dep}). ${l.autres.length ? `Pour ${l.compris}, écrivez « ${l.compris} ${l.autres[0]} ».` : "Une autre commune ? Ajoutez le numéro de son département."}`;
+  if (l.dep && !l.ville && l.autres.length) return `Compris : le département ${l.texte} (${l.dep}). Pour la ville, écrivez « ${l.texte} ${l.autres[0]} ».`;
+  if (l.autres.length) return `Compris : ${l.texte} (${l.dep}). Pour ${l.autres.length > 1 ? "une autre commune du même nom" : "l'autre"}, écrivez « ${l.texte} ${l.autres[0]} ».`;
+  return ft?.entier ? `France Travail cherche dans tout le département : ${ft.zone}.` : "";
+}
+/** Un champ « Où ? » : ses propositions pendant la frappe. Les communes ne se chargent que si quelqu'un s'en sert ; les villages, que si le nom n'est pas parmi les plus grandes. */
+export function champLieu(champ, suivre) {
+  const liste = document.createElement("datalist"); liste.id = `lieux-${document.querySelectorAll("datalist").length}`; champ.after(liste); champ.setAttribute("list", liste.id);
+  const proposer = () => { liste.innerHTML = suggerer(champ.value).map((v) => `<option value="${esc(v)}"></option>`).join(""); };
+  let attente, vues = 0;
+  const charger = async (toutes) => { const n = await chargerCommunes(toutes); proposer(); if (n && n !== vues) { vues = n; if (champ.value.trim()) suivre(); } };
+  const chercher = async () => { await charger(); if (champ.value.trim().length > 2 && lireLieu(champ.value).doute && !suggerer(champ.value).length) await charger(true); };
+  champ.addEventListener("focus", () => charger(), { once: true });
+  champ.addEventListener("input", () => { proposer(); clearTimeout(attente); attente = setTimeout(chercher, 350); });
+  if (champ.value.trim()) chercher();
+}
+export const boutonsSites = (r) => recherches(r).map((s) => `<a class="btn btn-ghost btn-sm" data-site="${esc(s.nom)}" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.nom)}</a>`).join(" ");
+/** Sur une fiche métier : les liens écrits dans la page suivent la ville saisie. Sans JavaScript, ils cherchent dans toute la France. */
+function liensDuMetier(sec) {
+  const boite = sec.querySelector(".liens-direct"), metier = sec.dataset.nom; if (!boite || !metier) return () => {};
+  boite.insertAdjacentHTML("beforebegin", `<div class="liens-ou"><label class="offres-filtre"><span>Où ? Ville ou département</span><input type="text" maxlength="80" placeholder="Lyon, 69200, Bretagne…" autocomplete="off"></label><p class="muted small" role="status"></p></div>`);
+  const ou = boite.previousElementSibling, champ = ou.querySelector("input"), aide = ou.querySelector("p");
+  const suivre = (lieu) => { boite.innerHTML = boutonsSites({ metier, lieu }); aide.textContent = direLieu(lieu); };
+  champ.value = recherche().lieu; suivre(champ.value);
+  champ.addEventListener("input", () => { suivre(champ.value); garderRecherche({ metier, lieu: champ.value }); });
+  champLieu(champ, () => suivre(champ.value));
+  return { ou, champ, suivre };
+}
+
 /* ---------- fiche métier ---------- */
 async function fiche(sec) {
+  const liens = liensDuMetier(sec);
   const code = sec.dataset.rome, liste = sec.querySelector(".offres-liste"), etat = sec.querySelector("[data-etat]");
   liste.innerHTML = `<p class="muted small offres-attente">Lecture des offres du moment…</p>`;
   const d = await chargerOffres(code);
@@ -172,7 +216,8 @@ async function fiche(sec) {
     const q = fold(champ.value.trim());
     // `q` est en minuscules : « 2A » se compare à « 2a ». « 20 », l'ancien numéro de la Corse, montre les deux départements.
     const deps = q === "20" ? ["20", "2a", "2b"] : [q, q.padStart(2, "0")];
-    const l = tout.filter((o) => !q || fold(o.lieu).includes(q) || deps.includes(fold(o.dep)));
+    // « Vénissieux (69) », « 69200 » ou « Bretagne » : le lieu est compris comme pour les liens.
+    const la = lireLieu(champ.value), l = tout.filter((o) => !q || fold(o.lieu).includes(q) || deps.includes(fold(o.dep)) || (la.texte && !la.doute && dansLieu(la, o.lieu, o.dep)));
     const n = Math.min(vues, l.length), reste = l.length - n;
     ul.innerHTML = l.slice(0, n).map((o) => ligneOffre(o, code, "../atelier.html")).join("");
     vide.hidden = l.length > 0;
@@ -188,8 +233,22 @@ async function fiche(sec) {
   plus.addEventListener("click", () => { const i = ul.children.length; vues += PAGE; montrer(); const li = ul.children[i]; if (li) { li.tabIndex = -1; li.focus(); } });
   champ.addEventListener("input", montrer); montrer();
   sec.append(sec.querySelector(".liens-direct"));      // les recherches en direct passent sous la liste
+  // Un seul champ « ville » : celui de la liste règle aussi les liens.
+  if (liens.ou) { liens.ou.remove(); if (!champ.value && recherche().lieu) { champ.value = recherche().lieu; montrer(); } liens.suivre(champ.value); champ.addEventListener("input", () => { liens.suivre(champ.value); garderRecherche({ metier: sec.dataset.nom, lieu: champ.value }); }); champLieu(champ, () => { liens.suivre(champ.value); montrer(); }); }
   const marche = document.getElementById("marche");
   if (marche && d.marche?.n) { marche.innerHTML = htmlMarche(d); marche.hidden = false; }
+}
+
+/** Les dernières annonces d'un métier, dans une autre page. `champ` : le champ « lieu » de cette page, qui les filtre. Rend false s'il n'y a rien à montrer. */
+let suivi = null;
+export async function montrerOffres(boite, code, versAtelier, champ) {
+  suivi?.abort(); suivi = new AbortController(); boite.innerHTML = "";
+  const signal = suivi.signal, d = await chargerOffres(code); if (signal.aborted || !d?.offres.length) return false;
+  const montrer = () => {
+    const l = lireLieu(champ.value), ici = d.offres.filter((o) => dansLieu(l, o.lieu, o.dep, true));
+    boite.innerHTML = `<p class="muted small">${nb(d.total)} offre${d.total > 1 ? "s" : ""} en France, les ${nb(d.offres.length)} plus récentes sont lues ici${l.texte ? `, dont ${nb(ici.length)} pour ce lieu` : ""}. ${esc(releve(d))}</p>${ici.length ? `<ul class="offres">${ici.slice(0, 6).map((o) => ligneOffre(o, code, versAtelier)).join("")}</ul>` : ""}<p class="src">Source : France Travail (API Offres d'emploi).</p>`;
+  };
+  champ.addEventListener("input", montrer, { signal }); montrer(); return true;
 }
 
 document.querySelectorAll(".offres-direct[data-rome]").forEach(fiche);

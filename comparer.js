@@ -1,6 +1,7 @@
 // JusteCV : comparer plusieurs offres avec un seul CV. Tout est calculé et gardé dans cet onglet.
 import { mesurerOffre, classer, coudeACoude, manquesCommuns, cleDe, VERDICTS, MAX_OFFRES, MAX_TEXTE } from "./moteur/comparer.mjs?v=3";
 import { ajouterOffre, suivie, empreinte, lienSur, STATUTS } from "./moteur/suivi.mjs?v=4";
+import { lireAdresse, lireLien, nomDuSite } from "./moteur/liens-offres.mjs";
 import { lireFichierCv, nbMots } from "./moteur/lire-fichier.mjs";
 import { DOMAINES } from "./moteur/exemples.mjs";
 import { SITUATIONS } from "./moteur/situations.mjs";
@@ -184,15 +185,24 @@ const CHAMPS = { texte: "o-texte", entreprise: "o-entreprise", lien: "o-lien" };
 function garderBrouillon() { if (exemple) return; for (const k in CHAMPS) brouillon[k] = $(CHAMPS[k]).value.slice(0, MAX_TEXTE); garder(); }
 let attenteBrouillon; $("o-form").addEventListener("input", () => { clearTimeout(attenteBrouillon); attenteBrouillon = setTimeout(garderBrouillon, 400); });
 addEventListener("pagehide", () => { suivreCv(); garderBrouillon(); });
-$("o-texte").addEventListener("input", () => { if ($("o-texte").hasAttribute("aria-invalid")) direOffre(""); });
+$("o-texte").addEventListener("input", (e) => {
+  if ($("o-texte").hasAttribute("aria-invalid")) direOffre("");
+  if (/^insertFrom(Paste|Drop)/.test(e.inputType || "")) rangerLien();
+});
+/** Un lien collé avec l'annonce, ou à sa place, va dans son champ. Rend true s'il n'y avait que le lien. */
+function rangerLien() {
+  const l = lireLien($("o-texte").value); if (!l || (!l.seul && (!l.annonce || $("o-lien").value.trim()))) return false;
+  $("o-lien").value = l.url; if (!l.seul) return false;
+  $("o-texte").value = ""; direOffre(`Lien gardé (${nomDuSite(l)}). JusteCV ne peut pas lire la page d'un autre site : ouvrez l'offre, copiez son texte, puis collez-le ici.`); return true;
+}
 $("o-form").addEventListener("submit", (e) => {
-  e.preventDefault(); suivreCv();
+  e.preventDefault(); suivreCv(); if (rangerLien()) { $("o-texte").focus(); return; }
   const texte = $("o-texte").value.trim().slice(0, MAX_TEXTE), lien = $("o-lien").value.trim();
   if (offres.length >= MAX_OFFRES) { direOffre(`Huit offres au plus. Retirez-en une pour en ajouter une autre.`, true); return; }
   if (texte.replace(/\s/g, "").length < 80) { direOffre(texte ? "Il manque du texte : collez l'annonce entière, rubrique « Profil » comprise." : "Collez d'abord le texte d'une offre.", true); $("o-texte").focus(); return; }
   if (offres.some((o) => empreinte(o.texte) === empreinte(texte))) { direOffre("Cette offre est déjà dans la comparaison.", true); $("o-texte").focus(); return; }
   if (lien && !lienSur(lien)) { direOffre("Le lien doit commencer par https:// ou http://."); $("o-lien").focus(); return; }
-  const o = { id: Math.random().toString(36).slice(2, 10), texte, entreprise: $("o-entreprise").value.trim().slice(0, 120), lien: lienSur(lien) };
+  const o = { id: Math.random().toString(36).slice(2, 10), texte, entreprise: $("o-entreprise").value.trim().slice(0, 120), lien: lireAdresse(lien)?.url || lienSur(lien) };
   offres.push(o); e.target.reset(); garderBrouillon(); rendre();
   if (!cvPret()) { direOffre(`Offre gardée (${offres.length} sur ${MAX_OFFRES}). Il manque votre CV pour les classer.`); $("cv").focus(); return; }
   const m = mesure(o); etatCv();

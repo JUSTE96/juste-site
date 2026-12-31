@@ -16,7 +16,9 @@
   ],
   "shortcuts": [
     { "name": "Mesurer une offre", "url": "./atelier.html" },
+    { "name": "Trouver une offre", "url": "./offres.html" },
     { "name": "Modèles de CV", "url": "./modeles.html" },
     { "name": "Suivi des candidatures", "url": "./suivi.html" }
-  ]
+  ],
+  "share_target": { "action": "./atelier.html", "method": "GET", "params": { "title": "titre", "text": "texte", "url": "lien" } }
 }

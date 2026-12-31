@@ -6,6 +6,16 @@
   background: color-mix(in srgb, var(--s-papier, #f7f4ef) 70%, #fff); color: var(--s-encre, #15172b); font: inherit; }
 .page-atelier .champ-direct:focus-visible { outline: 2px solid var(--s-encre, #15172b); outline-offset: 1px; }
 .offres-atelier { margin-top: .6rem; }
+:is(.page-atelier, #s_) .etape-gauche .chercher-ailleurs { margin: .9rem 0 0; }
+/* le lien de l'offre, au-dessus de son texte */
+.lien-offre { margin: 0 0 1.1rem; }
+:is(.page-atelier, #s_) .lien-offre + .etiquette, .lien-offre .etiquette { margin-top: 0; }
+.lien-rang { display: flex; gap: .6rem; margin-top: .4rem; }
+.page-atelier .lien-rang .champ-direct { flex: 1 1 auto; min-width: 0; margin: 0; text-overflow: ellipsis; }
+:is(.page-atelier, #s_) .lien-rang .btn { flex: none; min-height: 46px; margin: 0; padding: 0 1.1rem; }
+:is(.page-atelier, #s_) .lien-rang .btn[hidden] { display: none; }
+.lien-offre .aide { margin: .4rem 0 0; } .lien-offre .aide:empty { display: none; }
+@media (max-width: 560px) { .lien-rang { flex-wrap: wrap; } .page-atelier .lien-rang .champ-direct { flex-basis: 100%; } :is(.page-atelier, #s_) .lien-rang .btn { width: 100%; justify-content: center; } }
 .offres-mini { list-style: none; margin: .4rem 0 0; padding: 0; border-top: 1px solid var(--s-fil, #15172b1f); }
 .offres-mini li { border-bottom: 1px solid var(--s-fil, #15172b1f); }
 .offres-mini button { display: grid; gap: .15rem; width: 100%; padding: .65rem 0; text-align: left; color: inherit; text-decoration: none; cursor: pointer; }
@@ -90,3 +100,13 @@ html[data-nuit] .statut.confirmer { color: #b9bfd6; }
 .vers-entretien { margin-top: 1.2rem; }
 @media (max-width: 640px) { .bilan { padding: 1.1rem 1rem 1.2rem; } .bilan .btn { width: 100%; justify-content: center; } }
 @media print { .bilan, .note-seance, .vers-entretien { display: none !important; } }
+
+/* le travail décrit par l'offre : une liste à part, hors score */
+.missions { margin-top: 2.2rem; }
+.missions .aide { margin: .4rem 0 .9rem; }
+/* un lien au milieu d'une phrase reste dans la phrase, même quand il passe à la ligne (la zone à toucher, elle, reste haute) */
+.cv-trame .lien { display: inline; }
+/* Le fil des étapes porte déjà un filet : la première étape n'en ajoute pas un second juste dessous. */
+#etape-offre.etape { border-top: 0; padding-top: clamp(1rem, 2vw, 1.6rem); }
+/* Les propositions viennent pendant la frappe : la flèche du navigateur ferait passer le champ pour une liste fermée. */
+input[list]::-webkit-calendar-picker-indicator { display: none !important; }

@@ -11,7 +11,7 @@
 //   repris         relevé en échec, dernière version valide gardée telle quelle : `maj` est la date du vrai relevé
 //   indisponible   relevé en échec et rien de valide depuis moins de FRAICHEUR_H heures : pas de fichier
 // Le dossier n'apparaît qu'une fois complet et vérifié : une collecte interrompue ne laisse rien à publier.
-// Les identifiants s'obtiennent gratuitement sur francetravail.io (application « Offres d'emploi v2 »).
+// Les identifiants se demandent sur francetravail.io (application « Offres d'emploi v2 ») : depuis l'automne 2026, l'accès semble accordé sur demande.
 // Ils ne vont jamais dans le site : le script tourne dans GitHub Actions et publie des fichiers JSON publics.
 // Aucune donnée de candidat ici : uniquement des annonces publiques, reprises telles quelles.
 

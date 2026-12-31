@@ -51,6 +51,7 @@ html[data-nuit] .page-atelier { --a-feuille: #1b2148; }
 /* étiquette de gain : alignée au texte quand elle passe à la ligne */
 :is(.page-atelier, #s_) .plan .gain { margin-left: 0; }
 :is(.page-atelier, #s_) .plan .poids { margin-right: .7rem; }
+@media (max-width: 640px) { :is(.page-atelier, #s_) .plan h4 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; } :is(.page-atelier, #s_) .plan h4 .poids { margin: 0; } }
 
 /* nuit : les champs et le bloc « c'est mon cas » prennent la feuille de nuit */
 html[data-nuit] :is(.page-atelier, #s_) :is(.champ-direct, .cas textarea, .cas select) { background-color: var(--a-feuille); color: var(--s-encre); color-scheme: dark; }

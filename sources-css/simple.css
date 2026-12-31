@@ -290,3 +290,6 @@ html[data-nuit] .presentoir-metier .bouton { background: #f7f1e8; color: #15172b
 .presentoir-metier p { margin: 1rem 0 0; color: var(--doux); font-size: .95rem; }
 .presentoir-metier p a { color: var(--encre); text-underline-offset: .3em; }
 @media (max-width: 560px) { .presentoir-metier > div { flex-direction: column; } .presentoir-metier .bouton { width: 100%; } }
+
+/* Pas de mot seul sur la dernière ligne d'un paragraphe. */
+:where(main, footer) :where(p, li, dd, figcaption, small):not(.feuille *) { text-wrap: pretty; }

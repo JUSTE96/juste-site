@@ -65,7 +65,7 @@ html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --
 /* ---------- pied ---------- */
 :is(footer.pied-site, footer.pied, #s_) { overflow: visible; background: none; border: 0; border-top: 1px solid var(--s-fil); margin-top: clamp(64px, 9vw, 120px);
   padding: clamp(56px, 8vw, 100px) 0 40px; color: var(--s-encre); font-size: .92rem; }
-:is(footer.pied-site, footer.pied, #s_) > :is(.wrap, .cadre) { display: block; max-width: 1240px; margin-inline: auto; padding-inline: var(--s-marge); }
+:is(footer.pied-site, footer.pied, #s_) > :is(.wrap, .cadre) { display: block; max-width: 1360px; margin-inline: auto; padding-inline: var(--s-marge); }
 :is(footer.pied-site, footer.pied, #s_) .pied-tete { display: grid; justify-items: center; text-align: center; gap: 1rem; margin: 0 0 clamp(40px, 6vw, 72px); }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque { display: inline-flex; align-items: center; min-height: 44px; font: 500 1.6rem/1 var(--s-titre); letter-spacing: .01em; color: var(--s-encre) !important; text-decoration: none; }
 :is(footer.pied-site, footer.pied, #s_) .pied-marque span { color: inherit; margin: 0; letter-spacing: inherit; }
@@ -90,3 +90,7 @@ html[data-nuit] { --s-encre: #f7f1e8; --s-papier: #141936; --s-doux: #a9aecd; --
   main { padding-top: 0 !important; }
   h1, h2, h3 { break-after: avoid; } li, .card, figure { break-inside: avoid; }
 }
+
+/* ---------- fins de paragraphe ----------
+   Pas de mot seul sur la dernière ligne. Les feuilles de CV gardent leur mise en page : elles s'impriment. */
+:where(main, footer) :where(p, li, dd, figcaption, small):not(.feuille *) { text-wrap: pretty; }

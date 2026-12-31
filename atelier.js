@@ -1,5 +1,5 @@
 // Juste — atelier : offre → profil cible → écart → plan. Tout est calculé sur l'appareil.
-import { profilCible, ecart } from "./moteur/profil-cible.mjs";
+import { profilCible, ecart, missionsVues } from "./moteur/profil-cible.mjs";
 import { offerSignals } from "./moteur/offer-signals.mjs";
 import { lireFichierCv } from "./moteur/lire-fichier.mjs";
 import { ajouterOffre, empreinte } from "./moteur/suivi.mjs?v=4";
@@ -11,8 +11,9 @@ import { compter } from "./moteur/compte.mjs";
 import { gains, lisibilite, motsOffre, questions, marcheCv } from "./moteur/approfondir.mjs";
 import { METIERS } from "./moteur/metiers.mjs";
 import { matchScore } from "./moteur/match-score.mjs";
-import { lireSeance, bilan } from "./moteur/partage.mjs";
-import { chargerOffres, ilya, releve } from "./offres.js?v=6";
+import { lireSeance, bilan, annonce as lienAnnonce, lireAnnonce, adresseATransmettre } from "./moteur/partage.mjs";
+import { lireAdresse, lireLien, nomDuSite } from "./moteur/liens-offres.mjs";
+import { chargerOffres, ilya, releve, garderRecherche } from "./offres.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -59,7 +60,7 @@ const dits = new Map();
 const EXEMPLES = [...DOMAINES, ...SITUATIONS], exemple = (id) => EXEMPLES.find((d) => d.id === id) || DOMAINES[0];
 const choix = (l) => l.map((d) => `<option value="${d.id}">${d.nom} : ${d.intitule}</option>`).join("");
 $("exemple").insertAdjacentHTML("beforeend", `<optgroup label="Par métier">${choix(DOMAINES)}</optgroup><optgroup label="Par situation">${choix(SITUATIONS)}</optgroup>`);
-$("exemple").addEventListener("change", (e) => { if (e.target.value) { champs.offre.choix++; $("offre").value = exemple(e.target.value).offre; effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
+$("exemple").addEventListener("change", (e) => { if (e.target.value) { champs.offre.choix++; $("offre").value = exemple(e.target.value).offre; poserLien(""); effacerErreur($("offre")); garder(); majPerime(); $("aide-offre").textContent = "Offre d'exemple chargée. Vous pouvez la modifier."; } });
 
 // Un court temps de lecture avant le résultat : la bande parcourt le texte collé et surligne, mot pour mot,
 // les phrases que l'outil retient (exigences de l'offre, lignes du CV qui les prouvent). Le calcul est déjà fait ;
@@ -194,9 +195,12 @@ const nbMots = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 // Rend true si l'offre a de quoi être lue. suivre : amène la personne au profil cible.
 function assembler(bouton, direct = false, suivre = true) {
   const texte = $("offre").value.trim(), n = texte.replace(/\s/g, "").length;
+  const seul = n ? lireLien(texte) : null; if (seul?.seul) { lienSeul(seul); return false; }
+  if (!n && lienPose()) { signaler($("offre"), "Le lien est gardé, il manque le texte. Ouvrez l'offre, copiez tout, puis collez-le ici."); return false; }
   if (!n) { signaler($("offre"), "Rien à lire pour l'instant. Collez l'annonce, ou choisissez une offre d'exemple."); return false; }
   if (n < 80) { signaler($("offre"), `Il manque du texte (${pluriel(n, "caractère")}, il en faut au moins 80). Collez l'annonce entière, rubrique «\u00a0Profil\u00a0» comprise.`); return false; }
   effacerErreur($("offre")); $("aide-offre").textContent = "";
+  accorderLien(texte); $("aide-partage").textContent = "";
   const p = profilCible(texte), type = estBase(texte), m = repereMetier(p.intitule), attente = chargerBase(m);
   lire({ zone: $("lecteur-offre"), champ: $("offre"), bouton, direct, libelle: "Lecture de l'offre…", teinte: "offre", lus: ["offre"], aide: $("aide-offre"),
     marques: p.exigences.map((e) => e.texte), fin: (n) => `${n} exigence${n > 1 ? "s" : ""} retenue${n > 1 ? "s" : ""}` }, (curseur) => {
@@ -212,7 +216,7 @@ function assembler(bouton, direct = false, suivre = true) {
     // Repères ouverts d'emblée sur grand écran ; repliés au pouce, où ils repoussaient l'étape 3 de quatre écrans.
     $("p-reperes").open = matchMedia("(min-width: 861px)").matches;
     $("etape-cv").hidden = false; $("ecart").hidden = true; dernier = null; cvMesure = null;
-    majPerime(); $("profil").hidden = false; majFil();
+    majPerime(); $("profil").hidden = false; majFil(); majOrigine();
     if (!curseur) $("aide-offre").textContent = "Profil cible prêt, juste en dessous."; else if (suivre) aller($("profil"));
   });
   return true;
@@ -244,11 +248,73 @@ const fold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g,
 $("metiers-liste").innerHTML = METIERS.map((m) => `<option value="${esc(nomMetier(m))}"></option>`).join("");
 // D'où vient l'annonce ouverte : son identifiant, son lien, son entreprise. Ne vaut que pour ce texte exact ; un autre collage l'oublie.
 let annonce = null;
-const annonceOuverte = () => (annonce && annonce.cle === empreinte($("offre").value) ? annonce : null);
+const annonceOuverte = () => {
+  const cle = empreinte($("offre").value), a = annonce && annonce.cle === cle ? annonce : null, l = lienPose();
+  return l ? { ...a, cle, lien: l.url, ref: a?.lien === l.url ? a.ref : undefined } : a && { ...a, lien: undefined };
+};
+
+/* ---------- le lien de l'offre : collé, reçu, ou trouvé dans l'annonce ---------- */
+// Un navigateur ne peut pas lire la page d'un autre site : le lien sert à rouvrir l'annonce, à la garder dans le suivi et à la partager.
+let lienPour = "";       // le texte déjà lu avec ce lien : si une tout autre annonce arrive, le lien ne la suit pas
+const lienPose = () => lireAdresse($("lien-offre").value);
+function majLien(dire) {
+  const brut = $("lien-offre").value.trim(), l = lienPose(), a = $("ouvrir-offre");
+  a.hidden = !l; if (l) { a.href = l.url; a.textContent = `Ouvrir sur ${nomDuSite(l)}`; } else a.removeAttribute("href");
+  $("aide-lien").textContent = dire ?? (!brut ? "" : !l ? "Ce lien n'est pas complet : il commence par https://" : l.site && !l.annonce ? "Ce lien ouvre une page de recherche. Ouvrez l'annonce elle-même pour garder son lien direct." : "");
+  majOrigine();
+}
+function poserLien(url, dire) { $("lien-offre").value = url || ""; lienPour = ""; majLien(dire); }
+function majOrigine() {
+  // La suite naturelle d'une mesure : les autres offres du même métier, avec le lieu et le contrat de celle-ci.
+  const type = { cdi: "cdi", cdd: "cdd", stage: "stage", alternance: "alternance", apprentissage: "alternance", interim: "interim" }[/^[a-z]+/.exec(fold(profil?.contrat || ""))?.[0]] || "";
+  const lieuOffre = annonceOuverte()?.lieu;
+  $("autres-offres").href = metier ? `offres.html?metier=${encodeURIComponent(ficheMetier(metier))}${lieuOffre ? `&lieu=${encodeURIComponent(lieuOffre)}` : ""}${type ? `&contrat=${type}` : ""}` : "offres.html";
+  const l = lienPose(), a = $("p-origine"); a.hidden = !l;
+  if (l) { a.href = l.url; a.textContent = `Voir l'offre sur ${nomDuSite(l)}`; }
+  const oui = !!profil && !!offreAssemblee && !estBase(offreAssemblee); $("partager-offre").hidden = !oui; lienPartage = "";
+  // Le lien est prêt avant le clic : Safari refuse une copie qui attend un calcul.
+  if (oui) { const n = ++tourPartage, { entreprise, lieu } = annonceOuverte() || {};
+    lienAnnonce({ texte: offreAssemblee, lien: l?.url, poste: profil.intitule, entreprise, lieu }).then((c) => { if (n === tourPartage) lienPartage = adresseATransmettre(`atelier.html#annonce=${c}`); }, () => {}); }
+}
+let lienPartage = "", tourPartage = 0;
+/** Un lien sans son annonce : il est gardé, et la suite est dite. */
+function lienSeul(l) {
+  $("offre").value = ""; $("exemple").value = ""; effacerErreur($("offre")); poserLien(l.url); garder(); majPerime();
+  proposer($("aide-offre"), `Lien gardé${l.titre ? ` : ${l.titre}` : ""}. JusteCV ne peut pas lire la page d'un autre site : ouvrez l'offre, copiez tout son texte, puis collez-le ici.`, [["Ouvrir l'offre", () => $("ouvrir-offre").click()]]);
+}
+$("lien-offre").addEventListener("input", () => {
+  const v = $("lien-offre").value, l = /\s/.test(v.trim()) ? lireLien(v) : null; if (l) $("lien-offre").value = l.url;
+  lienPour = ""; majLien(); garder();
+});
+// Au départ du champ, l'adresse perd ce que les sites y ajoutent pour compter les visites.
+$("lien-offre").addEventListener("change", () => { const l = lienPose(); if (l) { $("lien-offre").value = l.url; majLien(); garder(); } });
+$("offre").addEventListener("input", (e) => {
+  if (!/^insertFrom(Paste|Drop)/.test(e.inputType || "")) return;
+  const l = lireLien($("offre").value); if (!l) return;
+  if (l.seul) lienSeul(l); else if (l.annonce && !$("lien-offre").value.trim()) { poserLien(l.url, `Lien trouvé dans l'annonce (${nomDuSite(l)}).`); garder(); }
+});
+const motsDe = (t) => new Set(fold(t).split(/[^a-z0-9]+/).filter((m) => m.length > 3));
+/** Le lien déjà lu avec une autre annonce ne passe pas à celle-ci. Si la nouvelle porte le sien, il est pris. */
+function accorderLien(texte) {
+  if (lienPour && lienPour !== texte) {
+    const avant = motsDe(lienPour), ici = [...motsDe(texte)], communs = ici.filter((m) => avant.has(m)).length;
+    if ($("lien-offre").value.trim() && communs < ici.length / 2) poserLien("", "Le lien de l'offre précédente a été retiré.");
+  }
+  const l = !$("lien-offre").value.trim() && lireLien(texte); if (l && l.annonce) poserLien(l.url, `Lien trouvé dans l'annonce (${nomDuSite(l)}).`);
+  lienPour = texte;
+}
+$("partager-offre").addEventListener("click", async () => {
+  if (!profil) return;
+  const lien = lienPose(), url = lienPartage, dire = (t) => { $("aide-partage").textContent = t; };
+  if (!url) { dire("Cette offre est trop longue pour tenir dans un lien."); return; }
+  const contenu = `Il ouvre cette offre dans JusteCV${lien ? ", avec le lien d'origine" : ""}. Votre CV n'y est pas.`;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `Offre : ${profil.intitule}`, url }); dire(`Lien partagé. ${contenu}`); return; } catch (e) { if (e?.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); dire(`Lien copié. ${contenu}`); } catch { dire("Ce navigateur refuse la copie. Copiez l'adresse affichée après avoir ouvert ce lien :"); const a = document.createElement("a"); a.className = "lien"; a.href = url; a.textContent = "ouvrir le lien de l'offre"; $("aide-partage").append(" ", a); }
+});
 function prendreOffre(o, code) {
   champs.offre.choix++;
   annonce = { cle: empreinte(o.texte), ref: o.id, lien: o.url, entreprise: o.entreprise, lieu: o.lieu };
-  $("offre").value = o.texte; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
+  $("offre").value = o.texte; $("exemple").value = ""; poserLien(o.url); effacerErreur($("offre")); garder(); majPerime();
   $("aide-offre").textContent = `Offre chargée : ${o.titre}${o.entreprise ? `, ${o.entreprise}` : ""}${o.lieu ? `, ${o.lieu}` : ""} (France Travail).`;
   $("assembler").focus({ preventScroll: true });
 }
@@ -263,7 +329,7 @@ async function prendreBase(m) {
   if (etat() === "perime") return;
   if (!b) { $("aide-offre").textContent = "La base de ce métier ne s'est pas chargée. Vérifiez votre connexion, ou collez une annonce."; return; }
   poserOffre(etat(), "Prendre la base à la place", () => {
-    $("offre").value = texteBase(m, b); $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime();
+    $("offre").value = texteBase(m, b); $("exemple").value = ""; poserLien(""); effacerErreur($("offre")); garder(); majPerime();
     assembler($("assembler"));
   });
 }
@@ -276,9 +342,9 @@ async function offresDuMetier() {
   $("prendre-base").addEventListener("click", () => prendreBase(m));
   const boite = $("offres-direct"), d = await chargerOffres(m.rome);
   if (fold($("metier-direct").value) !== q) return;
-  const recherche = encodeURIComponent(nomMetier(m));
+  garderRecherche({ metier: nomMetier(m) });        // « Chercher une vraie offre » ouvre alors la page avec ce métier déjà écrit
   if (!d || !d.offres.length) {
-    boite.innerHTML = `<p class="aide">${d ? `Aucune offre ouverte sur France Travail pour ce métier. ${esc(releve(d))}` : "Les annonces en direct ne sont pas disponibles pour le moment."} Vous pouvez continuer sans elles : copiez une annonce trouvée ailleurs et collez-la ici.</p><p><button type="button" class="btn" id="coller-offre">Coller mon annonce</button></p><p class="aide">Pour en chercher une : <a class="lien" href="https://candidat.francetravail.fr/offres/recherche?motsCles=${recherche}&offresPartenaires=true&tri=1" target="_blank" rel="noopener">France Travail</a>, <a class="lien" href="https://fr.indeed.com/emplois?q=${recherche}&sort=date" target="_blank" rel="noopener">Indeed</a>, <a class="lien" href="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${recherche}" target="_blank" rel="noopener">HelloWork</a>.</p>`;
+    boite.innerHTML = `<p class="aide">${d ? `Aucune offre ouverte sur France Travail pour ce métier. ${esc(releve(d))}` : "Les annonces en direct ne sont pas disponibles pour le moment."} Vous pouvez continuer sans elles : copiez une annonce trouvée ailleurs et collez-la ici.</p><p><button type="button" class="btn" id="coller-offre">Coller mon annonce</button></p>`;
     $("coller-offre").addEventListener("click", allerColler);
     return;
   }
@@ -466,6 +532,7 @@ function afficherEcart(r, avant = null) {
   // Chaque segment pèse ce que pèse l'exigence dans le calcul : 3, 2 ou 1.
   $("e-jalons").innerHTML = r.correspondances.filter((c) => !c.horsScore).map((c, i) => `<i data-s="${c.statut}" style="--i:${i};flex:${POIDS[c.niveau] || 1}"></i>`).join("");
   $("e-lignes").innerHTML = r.correspondances.map((c, i) => `<li style="--i:${i}"><span>${esc(c.texte)}</span>${etat(c)}${c.preuve ? `<small>Dans votre CV : « ${esc(c.preuve)} »</small>` : ""}${c.note ? `<small>${esc(c.note)}</small>` : ""}${c.dit ? `<small><button type="button" class="bouton-lien lien" data-dedire="${esc(c.id)}">Annuler ce choix</button></small>` : ""}</li>`).join("");
+  afficherMissions(r);
   const commune = phraseCommune(r.plan), g = gains(r), enCours = lignesEnCours();
   r.gains = g;
   const gainDe = (p) => { const x = g.get(p.id); if (!x) return "";
@@ -478,6 +545,24 @@ function afficherEcart(r, avant = null) {
   rendreLignes(enCours, r);
   approfondir(r);
   majBilan();
+  insecables($("ecart"));
+}
+
+/* ---------- les missions : ce que la personne ferait là-bas, et ce que son CV montre déjà ---------- */
+// Hors score : l'offre décrit ce travail, elle ne l'exige pas. Une mission que le CV ne dit pas n'est donc pas un « manque ».
+// On lit un CV, pas une vie : « votre CV en parle », jamais « vous savez faire » ; et « pas repéré », car le même travail peut être dit avec des mots que l'outil ne relie pas.
+const MISSION = { presente: "Votre CV en parle", partielle: "À préciser", absente: "Pas repéré" };
+function afficherMissions(r) {
+  const l = r.missions = missionsVues(profil, cvMesure), n = l.filter((m) => m.statut === "presente").length, reste = l.length - n;
+  $("e-missions").hidden = l.length < 2; if (l.length < 2) return;
+  $("e-missions-resume").textContent = `${n ? `Votre CV parle déjà de ${n} mission${n > 1 ? "s" : ""} sur ${l.length}.` : `Votre CV ne parle clairement d'aucune des ${l.length} missions.`} Hors score : l'offre les décrit, elle ne les exige pas.${reste ? " Pour les autres, relisez votre CV : si vous l'avez déjà fait, reprenez les mots de l'offre dans l'expérience concernée." : ""}`;
+  $("e-missions-liste").innerHTML = l.map((m, i) => `<li style="--i:${i}"><span>${esc(m.texte.charAt(0).toUpperCase() + m.texte.slice(1))}</span><span class="statut ${m.statut === "absente" ? "confirmer" : m.statut}">${MISSION[m.statut]}</span>${m.preuve ? `<small>${m.statut === "presente" ? "Dans votre CV" : "Le plus proche dans votre CV"} : « ${esc(m.preuve)} »</small>` : ""}</li>`).join("");
+}
+
+/** Espaces insécables du français dans un texte posé par le script : jamais un « : » ou un « » » seul en début de ligne sur téléphone. */
+function insecables(racine) {
+  const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { if (/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(n.parentNode.tagName)) continue; const t = n.data.replace(/« /g, "«\u00a0").replace(/ (?=[»:;!?](?:[\s.,)»]|$))/g, "\u00a0"); if (t !== n.data) n.data = t; }
 }
 
 /* ---------- analyse approfondie : lisibilité, mots de l'offre, marché, entretien ---------- */
@@ -485,7 +570,7 @@ function approfondir(r) {
   const cv = $("cv").value, offre = $("offre").value;
   r.lisibilite = lisibilite(cv, profil);
   $("e-lisibilite").innerHTML = r.lisibilite.map((x) => `<li class="${x.ok ? "ok" : "a-revoir"}"><b>${esc(x.titre)}</b><span>${esc(x.detail)}</span></li>`).join("");
-  const mo = motsOffre(offre, cv); r.mots = mo;
+  const mo = motsOffre(offre, cv, profil); r.mots = mo;
   $("e-mots-resume").textContent = mo.mots.length < 3 ? "L'offre répète peu de mots : rien de plus à compter ici."
     : `${mo.mots.filter((m) => m.vu).length} des ${mo.mots.length} mots qui reviennent le plus dans l'offre sont déjà dans votre CV. Ceux qui manquent ne s'ajoutent que s'ils décrivent ce que vous avez fait.`;
   $("e-mots").innerHTML = mo.mots.length < 3 ? "" : mo.mots.map((m) => `<span class="${m.vu ? "vu" : "absent"}" title="${m.n} fois dans l'offre">${esc(m.mot)}<small>${m.vu ? "dans le CV" : "absent"}</small></span>`).join("");
@@ -502,7 +587,7 @@ function approfondir(r) {
       <p class="aide">${Number(m.n)} annonces récentes de France Travail pour « ${esc(metier.nom)} »${m.total ? `, sur ${Number(m.total).toLocaleString("fr-FR")} ouvertes en France` : ""}, mises à jour ${esc(ilya(m.maj))}.${s.median ? ` Salaire indiqué : médiane ${Number(s.median).toLocaleString("fr-FR")} € brut par mois.` : ""}</p>
       <ul class="marche-liste">${m.competences.map((c) => `<li class="${c.vu ? "vu" : "absent"}"><span>${esc(c.t)}</span><b>${Number(c.part)} % des offres</b><small>${c.vu ? "Visible dans votre CV" : "Pas visible dans votre CV"}</small></li>`).join("")}</ul>
       <p class="aide"><a class="lien" href="metiers/${esc(ficheMetier(metier))}.html#direct">Voir les offres du moment</a></p>`;
-    boite.hidden = false;
+    insecables(boite); boite.hidden = false;
   });
 }
 
@@ -741,7 +826,7 @@ function remettre(id, texte) {
 try {
   const b = JSON.parse(garde(BROUILLON) || "null");
   if (b) {
-    if (b.annonce && typeof b.annonce === "object") annonce = b.annonce;
+    if (b.annonce && typeof b.annonce === "object") { annonce = b.annonce; if (typeof annonce.lien === "string") poserLien(annonce.lien); }
     if (b.offre && remettre("offre", b.offre)) $("aide-offre").textContent = `Votre brouillon a été retrouvé.${b.coupe ? " Il dépassait 30 000 caractères : vérifiez la fin du texte." : ""}`;
     if (b.cv) { remettre("cv", b.cv); cvFictif = resteExemple($("cv").value); if (b.coupe && !b.offre) $("aide-cv").textContent = "Votre brouillon dépassait 30 000 caractères : vérifiez la fin du texte."; }
   }
@@ -806,7 +891,7 @@ async function voirExemple(id) {
   const d = exemple(id);
   // Une offre ou un CV personnel ne se remplace jamais.
   if (!libre()) { $("aide-offre").textContent = "Vous avez déjà commencé ici : l'exemple ne remplace ni votre offre, ni votre CV."; return; }
-  champs.offre.choix++; $("exemple").value = d.id; $("offre").value = d.offre; effacerErreur($("offre"));
+  champs.offre.choix++; $("exemple").value = d.id; $("offre").value = d.offre; poserLien(""); effacerErreur($("offre"));
   assembler($("assembler"), true);
   // Les repères du métier arrivent un instant plus tard et poussent la page : on les attend, pour arriver pile sur l'écart.
   await (metier && chargerBase(metier));
@@ -843,13 +928,14 @@ $("au-suivi").addEventListener("click", () => {
 function texteDuPlan() {
   if (!dernier) return "";
   const s = dernier.score, l = [...(fictifMesure ? ["CV d'exemple : une personne fictive, pour voir le résultat."] : []),
-    `JusteCV : ${profil.intitule}`, s ? `Profil cible couvert à ${s.score} %` : "Détail par exigence", ""];
+    `JusteCV : ${profil.intitule}`, ...(!fictifMesure && annonceOuverte()?.lien ? [`Offre : ${annonceOuverte().lien}`] : []), s ? `Profil cible couvert à ${s.score} %` : "Détail par exigence", ""];
   dernier.correspondances.forEach((c) => l.push(`[${nomStatut(c)}${c.dit ? ", compté par vous" : ""}] ${c.texte}`));
   if (dernier.plan.length) {
     const commune = phraseCommune(dernier.plan);
     l.push("", "Le plan", `Déjà fait ? ${commune}`);
     dernier.plan.forEach((p, i) => l.push(`${i + 1}. ${p.texte} (${NIVEAU[p.niveau]}${p.eliminatoire ? ", éliminatoire" : ""}${dernier.gains?.get(p.id)?.gain > 0 ? `, +${dernier.gains.get(p.id).gain} points si c'est vrai et écrit` : ""})`, ...(p.siDejaFait !== commune ? [`   Déjà fait ? ${p.siDejaFait}`] : []), ...(p.sinon ? [`   Sinon : ${p.sinon}`] : [])));
   }
+  if (dernier.missions?.length > 1) l.push("", "Le travail décrit par l'offre (hors score)", ...dernier.missions.map((m) => `[${MISSION[m.statut]}] ${m.texte}`));
   if (dernier.lisibilite) l.push("", "Ce qu'un recruteur voit d'abord", ...dernier.lisibilite.map((x) => `[${x.ok ? "OK" : "À revoir"}] ${x.titre} : ${x.detail}`));
   if (dernier.questions) l.push("", "Questions probables en entretien", ...dernier.questions.map((x, i) => `${i + 1}. ${x.q}`));
   return l.join("\n");
@@ -873,7 +959,7 @@ async function majBilan() {
   $("b-apercu").textContent = apercu.join("\n");
   // Le lien est prêt avant le clic : Safari refuse une copie qui attend un calcul.
   const code = await bilan(prenom, profil.intitule, r);
-  if (dernier === r && $("b-prenom").value === prenom) lienBilan = new URL(`groupes.html#bilan=${code}`, location.href).href;
+  if (dernier === r && $("b-prenom").value === prenom) lienBilan = adresseATransmettre(`groupes.html#bilan=${code}`);
 }
 $("b-prenom").addEventListener("input", majBilan);
 $("b-partager").hidden = !navigator.share;
@@ -894,15 +980,43 @@ $("b-partager").addEventListener("click", () => { navigator.share({ title: "Mon 
   }
   try { sessionStorage.setItem("juste.seance", JSON.stringify(laSeance)); } catch {}
   poserOffre(etat(), "Prendre l'offre de la séance", () => {
-    $("offre").value = laSeance.offre; $("exemple").value = ""; effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir(); direSeance();
+    $("offre").value = laSeance.offre; $("exemple").value = ""; poserLien(""); effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir(); direSeance();
     assembler($("assembler"), true);
   });
 })();
+/* ---------- une offre reçue : par un lien partagé (#annonce=), par le favori, ou par « Partager » sur un téléphone (#lien=) ---------- */
+async function recevoirAnnonce() {
+  const code = location.hash.match(/^#annonce=(.+)$/)?.[1], q = new URLSearchParams(location.search);
+  let brut = location.hash.match(/^#lien=(.+)$/)?.[1]; if (brut) try { brut = decodeURIComponent(brut); } catch { brut = ""; }
+  // Sans le service de l'application (première ouverture), le téléphone passe par l'adresse ordinaire.
+  if (!brut) brut = ["titre", "texte", "lien"].map((k) => q.get(k)).filter(Boolean).join("\n");
+  if (!code && !brut) return;
+  history.replaceState(null, "", location.pathname);
+  const etat = commencer("offre");
+  if (!code) {
+    const l = lireLien(brut), texte = brut.trim().slice(0, 12000);
+    if (l?.seul) lienSeul(l);
+    else if (texte.length > 200) poserOffre(etat(), "Prendre l'offre reçue", () => { $("offre").value = texte; $("exemple").value = ""; poserLien(l?.url); effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir(); $("aide-offre").textContent = "Offre reçue. Vérifiez qu'elle est entière."; });
+    else $("aide-offre").textContent = "Aucun lien d'offre n'a été reçu. Copiez le texte de l'annonce et collez-le ici.";
+    allerColler(); return;
+  }
+  let a; try { a = await lireAnnonce(code); }
+  catch (e) { $("aide-offre").textContent = e.message === "navigateur" ? "Ce navigateur est trop ancien pour ouvrir ce lien. Collez le texte de l'offre ici." : "Ce lien d'offre est incomplet. Demandez à le recevoir à nouveau, ou collez le texte de l'offre ici."; return; }
+  poserOffre(etat(), "Prendre l'offre reçue", () => {
+    annonce = { cle: empreinte(a.texte), entreprise: a.entreprise, lieu: a.lieu };
+    // Le titre et l'employeur ouvrent le texte quand la page d'origine les affichait à part : l'atelier lit le métier en première ligne.
+    const tete = [a.poste, [a.entreprise, a.lieu].filter(Boolean).join(", ")].filter((x) => x && !fold(a.texte.slice(0, 400)).includes(fold(x)));
+    const texte = tete.length ? `${tete.join("\n")}\n\n${a.texte}` : a.texte; annonce.cle = empreinte(texte);
+    $("offre").value = texte; $("exemple").value = ""; poserLien(a.lien, a.lien ? "Lien reçu avec l'offre. Vérifiez l'annonce sur le site avant de répondre." : ""); effacerErreur($("offre")); garder(); majPerime(); majExemple(); majVoir();
+    assembler($("assembler"), true);
+  });
+}
+recevoirAnnonce(); addEventListener("hashchange", recevoirAnnonce);
 $("imprimer").addEventListener("click", () => window.print());
 $("recommencer").addEventListener("click", () => {
   arreterLecture(); champs.offre.choix++; $("e-plan").innerHTML = "";
   profil = null; dernier = null; metier = null; base = null; offreAssemblee = null; cvMesure = null;
-  $("offre").value = ""; $("exemple").value = ""; effacerErreur($("offre")); effacerErreur($("cv")); garder(); majPerime();
+  $("offre").value = ""; $("exemple").value = ""; poserLien(""); $("aide-partage").textContent = ""; effacerErreur($("offre")); effacerErreur($("cv")); garder(); majPerime();
   ["profil", "etape-cv", "ecart"].forEach((id) => { $(id).hidden = true; });
   $("aide-offre").textContent = "Collez une nouvelle offre. Votre CV est gardé."; $("aide-actions").textContent = ""; majVoir();
   majFil(); $("etape-offre").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); $("offre").focus({ preventScroll: true });

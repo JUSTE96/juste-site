@@ -19,7 +19,7 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="juste.css?v=18">
+<link rel="stylesheet" href="juste.css?v=19">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="nuit.css?v=3">
 <script src="nuit.js?v=6"></script>
@@ -42,7 +42,7 @@
       <a href="atelier.html" aria-current="page">Atelier</a>
       <a href="./#prix">Prix</a>
     </nav>
-    <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html" aria-current="page">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="guides.html">Guides</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+    <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html" aria-current="page">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="guides.html">Guides</a><a href="offres.html">Trouver une offre</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
   </div>
 </header>
 
@@ -73,11 +73,17 @@
         <label for="metier-direct" class="etiquette">Ou partir d'un métier</label>
         <input id="metier-direct" class="champ-direct" type="search" list="metiers-liste" placeholder="Cariste, vendeuse…" autocomplete="off">
         <datalist id="metiers-liste"></datalist>
+        <p class="aide chercher-ailleurs"><a class="lien" href="offres.html">Chercher une vraie offre</a> sur six sites d'emploi, avec des liens déjà remplis.</p>
         <div class="offres-atelier" id="offres-atelier" aria-live="polite"></div>
       </div>
       <div class="etape-droite">
         <div id="note-cadre"><p class="note-accueil" id="note-accueil" hidden><span id="note-accueil-texte" role="status"></span> <button class="bouton-lien lien" id="retirer-cv" type="button">Retirer ce CV</button></p></div>
-        <label class="sr" for="offre">Texte de l'offre</label>
+        <div class="lien-offre">
+          <label for="lien-offre" class="etiquette">Lien de l'offre, facultatif</label>
+          <div class="lien-rang"><input id="lien-offre" class="champ-direct" type="url" inputmode="url" maxlength="2000" placeholder="https://…" autocomplete="off" aria-describedby="aide-lien"><a class="btn" id="ouvrir-offre" target="_blank" rel="noopener noreferrer" hidden>Ouvrir</a></div>
+          <p class="aide" id="aide-lien" role="status"></p>
+        </div>
+        <label class="etiquette" for="offre">Texte de l'offre</label>
         <div class="lecteur" id="lecteur-offre"><textarea id="offre" rows="12" aria-describedby="aide-offre" placeholder="Collez ici le texte de l'offre d'emploi…"></textarea></div>
         <div class="barre"><button class="btn plein" id="assembler" type="button">Assembler le profil cible</button><button class="btn" id="voir-exemple" type="button">Voir un exemple terminé</button><span class="aide" id="aide-offre"></span></div>
         <noscript><p class="aide noscript">L'atelier a besoin de JavaScript pour lire l'offre dans votre navigateur.</p></noscript>
@@ -102,6 +108,8 @@
           <ul class="lignes" id="p-exigences"></ul>
           <div class="pastilles" id="p-pastilles"></div>
         </div>
+        <p class="actions-outils origine"><a class="lien" id="p-origine" target="_blank" rel="noopener noreferrer" hidden>Voir l'offre</a><button class="bouton-lien lien" id="partager-offre" type="button" hidden>Partager cette offre</button></p>
+        <p class="aide" id="aide-partage" role="status"></p>
         <div class="signaux" id="p-signaux" hidden></div>
         <details class="reperes" id="p-reperes" hidden>
           <summary><span class="reperes-sommaire"><span class="petit-titre" id="r-titre"></span><span class="reperes-compte" id="r-compte"></span></span><i class="chevron" aria-hidden="true"></i></summary>
@@ -150,6 +158,11 @@
           <p class="mesure-detail" id="e-detail"></p>
         </div>
         <ul class="lignes correspondances" id="e-lignes"></ul>
+        <div class="missions" id="e-missions" hidden>
+          <h3 class="petit-titre">Le travail décrit par l'offre</h3>
+          <p class="aide" id="e-missions-resume"></p>
+          <ul class="lignes correspondances" id="e-missions-liste"></ul>
+        </div>
         <h3 class="petit-titre plan-titre">Le plan</h3>
         <div class="plan-bloc" id="e-plan"></div>
         <div class="bilan" id="e-bilan" hidden>
@@ -163,7 +176,7 @@
         </div>
         <div class="approfondi" id="e-approfondi">
           <h3 class="petit-titre">Ce qu'un recruteur voit d'abord</h3>
-          <p class="aide">Six points comptés sur votre CV, sans rien deviner.</p>
+          <p class="aide">Chaque point est compté sur votre CV, sans rien deviner.</p>
           <ul class="lisibilite" id="e-lisibilite"></ul>
           <h3 class="petit-titre">Les mots de l'offre</h3>
           <p class="aide" id="e-mots-resume"></p>
@@ -172,14 +185,14 @@
           <h3 class="petit-titre">Questions probables en entretien</h3>
           <p class="aide">Tirées de l'offre et de votre écart. Préparez pour chacune un exemple vrai : la situation, ce que vous avez fait, le résultat.</p>
           <ol class="questions-entretien" id="e-questions"></ol>
-          <p class="barre vers-entretien"><a class="btn" id="vers-entretien" href="entretien.html#atelier">M'entraîner à répondre à voix haute</a></p>
+          <p class="barre vers-entretien"><a class="btn" id="vers-entretien" href="entretien.html#atelier">M'entraîner à voix haute</a></p>
         </div>
         <div class="actions-resultat">
           <button class="btn plein" id="corriger" type="button">Corriger mon CV et re-mesurer</button>
           <a class="btn" href="modeles.html?doc=cv">Mettre mon CV en page</a>
           <a class="btn" href="modeles.html?doc=lettre">Écrire la lettre</a>
         </div>
-        <p class="actions-outils"><button class="bouton-lien lien" id="copier" type="button">Copier le plan</button><button class="bouton-lien lien" id="imprimer" type="button">Imprimer ou enregistrer en PDF</button><button class="bouton-lien lien" id="au-suivi" type="button">Ajouter au suivi</button><button class="bouton-lien lien" id="recommencer" type="button">Essayer une autre offre</button><a class="lien" href="comparer.html">Comparer plusieurs offres</a></p>
+        <p class="actions-outils"><button class="bouton-lien lien" id="copier" type="button">Copier le plan</button><button class="bouton-lien lien" id="imprimer" type="button">Imprimer ou enregistrer en PDF</button><button class="bouton-lien lien" id="au-suivi" type="button">Ajouter au suivi</button><button class="bouton-lien lien" id="recommencer" type="button">Essayer une autre offre</button><a class="lien" id="autres-offres" href="offres.html">Chercher d'autres offres</a><a class="lien" href="comparer.html">Comparer plusieurs offres</a></p>
         <p class="aide" id="aide-actions" role="status" aria-live="polite"></p>
         <p class="garde">Rien n'entre dans votre CV sans votre clic. N'écrivez que ce que vous pouvez raconter en entretien.</p>
         <div class="suite">
@@ -205,7 +218,7 @@
         <h2>L'outil</h2>
         <a href="atelier.html">Atelier</a>
         <a href="app/">Analyse complète</a>
-        <a href="comparer.html">Comparer des offres</a>
+        <a href="offres.html">Trouver une offre</a><a href="comparer.html">Comparer des offres</a>
         <a href="suivi.html">Suivi des candidatures</a>
         <a href="entretien.html">Entraînement à l'entretien</a>
         <a href="groupes.html">Atelier pour un groupe</a>
@@ -228,10 +241,10 @@
         <a href="mailto:contact@justecv.fr">contact@justecv.fr</a>
       </div>
     </nav>
-    <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+    <p class="pied-bas"><span>© JusteCV</span><span>Bêta gratuite, éditée par un particulier</span></p>
   </div>
 </footer>
-<script type="module" src="atelier.js?v=17"></script>
+<script type="module" src="atelier.js?v=18"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

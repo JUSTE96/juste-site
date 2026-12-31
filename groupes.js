@@ -1,7 +1,7 @@
 // JusteCV : atelier collectif. Préparer une séance (lien et QR code), puis rassembler les bilans rendus.
 // Tout est calculé dans ce navigateur : ni l'offre, ni les bilans ne sont envoyés.
 import { profilCible, ecart } from "./moteur/profil-cible.mjs";
-import { seance, offreCourte, codesBilan, bilan, lireBilan, rassembler, nomPropre, MAX_OFFRE } from "./moteur/partage.mjs";
+import { seance, offreCourte, codesBilan, bilan, lireBilan, rassembler, nomPropre, MAX_OFFRE, adresseATransmettre } from "./moteur/partage.mjs";
 import { METIERS } from "./moteur/metiers.mjs";
 import { chercherMetier } from "./moteur/reperes.mjs";
 import { chargerBase, texteBase, nomMetier } from "./moteur/bases.mjs";
@@ -37,7 +37,7 @@ let lien = "", nomSeance = "";
 function perimer() { if (!$("s-resultat").hidden) { $("s-resultat").hidden = true; dire("L'offre a changé : préparez à nouveau la séance."); } }
 ["s-offre", "s-nom"].forEach((id) => $(id).addEventListener("input", () => { $("s-offre").removeAttribute("aria-invalid"); perimer(); }));
 
-const adresse = (code) => new URL(`atelier.html#seance=${code}`, location.href).href;
+const adresse = (code) => adresseATransmettre(`atelier.html#seance=${code}`);
 function dessinerQr(boite, texte) {
   const q = encode(texte, { ecc: "L", border: 4 }); let d = "";
   q.data.forEach((ligne, y) => { for (let x = 0; x < ligne.length; x++) if (ligne[x]) { let w = 1; while (ligne[x + w]) w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w; } });

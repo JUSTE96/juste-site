@@ -290,6 +290,9 @@ html[data-nuit] .presentoir-metier .bouton { background: #f7f1e8; color: #15172b
 .presentoir-metier p { margin: 1rem 0 0; color: var(--doux); font-size: .95rem; }
 .presentoir-metier p a { color: var(--encre); text-underline-offset: .3em; }
 @media (max-width: 560px) { .presentoir-metier > div { flex-direction: column; } .presentoir-metier .bouton { width: 100%; } }
+
+/* Pas de mot seul sur la dernière ligne d'un paragraphe. */
+:where(main, footer) :where(p, li, dd, figcaption, small):not(.feuille *) { text-wrap: pretty; }
 /* JusteCV, couche « jeu » : la scène interactive de l'accueil (../jeu.js). Une offre, ce sont des exigences : chacune est une sphère, et le CV est la lumière.
    Les commandes suivent le reste du site : filets fins, capitales espacées, angles droits. Seules les sphères et la lumière sont rondes. */
 .jeu-scene { --creme: #fbf6ef; --gris: rgba(251,246,239,.84); --filet: rgba(251,246,239,.2); --lueur: #ffd9a8;

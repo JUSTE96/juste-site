@@ -8,7 +8,7 @@
 <meta name="description" content="Quelles données JusteCV traite, où elles sont stockées, et avec qui elles sont partagées.">
 <link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/lora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="pages.css?v=19">
+<link rel="stylesheet" href="pages.css?v=20">
 <style>
 :root{color-scheme:dark;--bg:#0d1813;--bg-2:#12221b;--surface:#172b22;--line:#2a4436;--fg:#eef3ef;--muted:#a7b9ae;--faint:#7f9488;--sapin:#3f8f68;--mark:#f2df4b;--mark-ink:#1b1a08;--display:"Fraunces",Georgia,serif;--body:"Hanken Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -54,7 +54,7 @@ mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em}
   <a class="logo" href="./" aria-label="JusteCV, accueil"><span>Juste</span><span class="cv">CV</span></a>
   <nav class="nav-links" aria-label="Pages"><a href="metiers.html">Métiers</a><a href="modeles.html">Modèles</a><a href="guides.html">Guides</a><a href="suivi.html">Suivi</a><a href="atelier.html">Atelier</a><a href="./#prix">Prix</a></nav>
   <a class="btn btn-primary btn-sm nav-cta" href="atelier.html">Mesurer une offre</a>
-  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="guides.html">Guides</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
+  <details class="nav-menu"><summary aria-label="Menu"><span></span><span></span><span></span></summary><nav aria-label="Pages (mobile)"><a href="./">Accueil</a><a href="atelier.html">Atelier</a><a href="modeles.html">Modèles de CV</a><a href="app/">Analyse complète</a><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="guides.html">Guides</a><a href="offres.html">Trouver une offre</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi</a><a href="entretien.html">Entretien</a><a href="groupes.html">Pour un groupe</a><a href="./#prix">Prix</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></nav></details>
 </div></header>
 <main id="contenu"><div class="wrap">
 <p class="eyebrow">Extension Chrome et site</p>
@@ -75,7 +75,7 @@ mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em}
   <li><strong>Une empreinte de votre adresse IP</strong>, pour limiter les abus de l'offre gratuite sur un même réseau.</li>
   <li><strong>Des journaux techniques</strong> (adresse IP, horodatage, erreurs), pour la sécurité du service.</li>
   <li><strong>Des totaux d'usage par jour</strong> (installations, analyses, avis « utile »), sans lien avec une personne.</li>
-  <li><strong>En cas d'achat d'un pass</strong> : votre adresse e-mail et les informations de paiement traitées par Stripe (nous ne voyons jamais votre numéro de carte).</li>
+  <li><strong>En cas d'achat d'un pass</strong> : votre adresse e-mail et les informations de paiement traitées par Stripe (nous ne voyons jamais votre numéro de carte).</li>
 </ul>
 <p>JusteCV ne collecte pas votre historique de navigation, votre position géographique, vos mots de passe ni vos communications personnelles. L'extension ne lit aucune autre page que celle de l'offre ouverte, et seulement quand vous la sollicitez.</p>
 
@@ -87,6 +87,7 @@ mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em}
 <p>La dernière liste d'offres trouvée dans l'analyse complète reste dans l'onglet ouvert, pour y revenir sans relancer la recherche. Une saisie en cours et l'offre d'une analyse interrompue y restent aussi, pour ne pas les perdre si la page se recharge. Tout cela s'efface à la fermeture de l'onglet.</p>
 <p>L'atelier (profil cible et mesure de l'écart) fonctionne entièrement dans votre navigateur : l'offre et le CV que vous y déposez ne sont envoyés à aucun serveur et ne sont pas conservés après la fermeture de la page.</p>
 <p>L'éditeur de CV et de lettre fonctionne lui aussi dans votre navigateur, et n'envoie rien. Il y garde votre feuille, votre photo, votre lettre et l'annonce collée pour que vous puissiez reprendre plus tard. « Feuille vide » efface les textes ; effacer les données du site dans votre navigateur efface tout.</p>
+<p>La page <a href="offres.html">Trouver une offre</a> remplit des liens vers des sites d'emploi sur votre appareil. JusteCV ne reçoit pas votre recherche. Quand vous ouvrez un de ces liens, le site choisi reçoit le métier et le lieu écrits dans l'adresse, et ses propres règles s'appliquent. Le bouton « Envoyer à JusteCV » ne lit une page que lorsque vous cliquez dessus. Une offre envoyée par ce bouton, ou partagée depuis l'atelier, voyage dans le lien, après le « # » : le texte de l'annonce, le poste, l'employeur, le lieu et l'adresse d'origine, jamais votre CV.</p>
 <p>Le <a href="comparer.html">comparateur d'offres</a> garde le CV, les offres et vos réponses dans l'onglet ouvert, sans rien envoyer. Fermer l'onglet ou choisir « Tout effacer » les supprime.</p>
 <p>Le <a href="suivi.html">suivi des candidatures</a> garde votre liste et, si vous l'écrivez, votre nom, dans votre navigateur, jusqu'à ce que vous les effaciez. Un message ou une ligne commencés restent dans l'onglet, jusqu'à sa fermeture. Les messages proposés sont préparés sur votre appareil : JusteCV n'en envoie aucun. « Ouvrir dans ma messagerie » confie le texte à votre propre messagerie, et le rappel est un fichier que vous ajoutez vous-même à votre agenda.</p>
 <p>L'<a href="entretien.html">entraînement à l'entretien</a> n'utilise le micro que si vous l'autorisez, et le coupe à la fin de chaque réponse. L'enregistrement reste dans la mémoire de la page, sur votre appareil : il n'est ni envoyé, ni transcrit, et il disparaît quand vous quittez la page. L'offre, le CV, vos notes et vos points cochés restent dans l'onglet ouvert, jusqu'à sa fermeture ; « Préparer un autre poste » efface l'offre et les notes.</p>
@@ -95,7 +96,7 @@ mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em}
 
 <h2><span>5.</span>Sous-traitants et transferts</h2>
 <p>Lorsque vous lancez une analyse, le texte de votre CV et celui de l'offre sont envoyés au serveur de JusteCV, qui les transmet à l'API d'<strong>OpenAI</strong>, uniquement pour produire l'analyse et la version adaptée de votre CV. Aucune donnée n'est envoyée sans action de votre part. Avant l'envoi, l'extension retire de votre CV votre nom, votre e-mail, votre téléphone, votre adresse, vos liens et d'autres coordonnées reconnaissables (dont IBAN et numéro de carte) ; ce retrait n'est pas une anonymisation complète. OpenAI, dont les serveurs peuvent se trouver hors de l'Union européenne, agit comme sous-traitant dans le cadre de son accord de traitement des données et des clauses contractuelles types de la Commission européenne. OpenAI n'utilise pas les données transmises par l'API pour entraîner ses modèles. Sa politique : <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener">openai.com/policies/privacy-policy</a>.</p>
-<p>Les paiements sont traités par <strong>Stripe</strong> : <a href="https://stripe.com/fr/privacy" target="_blank" rel="noopener">stripe.com/fr/privacy</a>.</p>
+<p>Les paiements sont traités par <strong>Stripe</strong> : <a href="https://stripe.com/fr/privacy" target="_blank" rel="noopener">stripe.com/fr/privacy</a>.</p>
 
 <h2><span>6.</span>Ce que nous ne faisons pas</h2>
 <ul>
@@ -108,10 +109,10 @@ mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em}
 
 <h2><span>7.</span>Autorisations du navigateur</h2>
 <ul>
-  <li><strong>activeTab</strong> et <strong>scripting</strong> : lire le texte de l'offre dans l'onglet ouvert, quand vous ouvrez l'extension.</li>
-  <li><strong>sidePanel</strong> : afficher l'analyse dans le panneau latéral.</li>
-  <li><strong>storage</strong> : enregistrer votre CV et vos réglages sur votre appareil.</li>
-  <li><strong>Accès aux sites d'emploi</strong> : détecter automatiquement l'annonce sur les sites pris en charge.</li>
+  <li><strong>activeTab</strong> et <strong>scripting</strong> : lire le texte de l'offre dans l'onglet ouvert, quand vous ouvrez l'extension.</li>
+  <li><strong>sidePanel</strong> : afficher l'analyse dans le panneau latéral.</li>
+  <li><strong>storage</strong> : enregistrer votre CV et vos réglages sur votre appareil.</li>
+  <li><strong>Accès aux sites d'emploi</strong> : détecter automatiquement l'annonce sur les sites pris en charge.</li>
 </ul>
 
 <h2><span>8.</span>Durées de conservation</h2>
@@ -139,8 +140,8 @@ mark{background:var(--mark);color:var(--mark-ink);padding:0 .15em}
 </div></main>
 <footer class="pied-site"><div class="wrap pied-grille">
   <div class="pied-tete"><a class="pied-marque" href="./" aria-label="JusteCV, accueil">Juste<span>CV</span></a><p class="pied-devise">Votre CV dit la vérité. Nous vous aidons à mieux la dire, jamais à l'arranger.</p></div>
-  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html">Entraînement à l'entretien</a><a href="groupes.html">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
-  <p class="pied-bas"><span>© JusteCV, 2026</span><span>Bêta gratuite, éditée par un particulier</span></p>
+  <nav aria-label="Pied de page"><div><h2>L'outil</h2><a href="atelier.html">Atelier</a><a href="app/">Analyse complète</a><a href="offres.html">Trouver une offre</a><a href="comparer.html">Comparer des offres</a><a href="suivi.html">Suivi des candidatures</a><a href="entretien.html">Entraînement à l'entretien</a><a href="groupes.html">Atelier pour un groupe</a><a href="https://chromewebstore.google.com/detail/bgdhendedbikcjndmjladddmgkkiaakl" target="_blank" rel="noopener">Extension Chrome</a></div><div><h2>Repères</h2><a href="metiers.html">Métiers</a><a href="situations.html">Par situation</a><a href="modeles.html">Modèles de CV</a><a href="guides.html">Guides</a><a href="./#apropos">À propos</a><a href="./#faq">Questions</a></div><div><h2>Cadre</h2><a href="mentions-legales.html">Mentions légales</a><a href="cgv.html">CGV</a><a href="confidentialite.html">Confidentialité</a><a href="mailto:contact@justecv.fr">contact@justecv.fr</a></div></nav>
+  <p class="pied-bas"><span>© JusteCV</span><span>Bêta gratuite, éditée par un particulier</span></p>
 </div></footer>
 <script src="passage.js?v=5" defer></script>
 </body>

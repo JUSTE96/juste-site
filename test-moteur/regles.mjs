@@ -83,4 +83,47 @@ essai('un stage recherché n\'est pas une expérience', () => assert.equal(range
 essai('la rubrique « profil » ne devient pas une expérience', () => { const cv = lireCv('Coralie BENAMOU\nInfirmière\n\nProfil\nInfirmière depuis 2017, je souhaite me rapprocher de la naissance.\n\nExpérience professionnelle\nINFIRMIÈRE EN CHIRURGIE\nHôpital de Rumilly\n09/2017 - 12/2020\nPansements complexes'); assert.equal(cv.experiences.length, 1); assert.match(cv.profil, /depuis 2017/); });
 essai('une pause n\'est pas un métier', () => assert.equal(rangerCv('PARCOURS\n2019 - 2023  Hotline informatique, Atos-Lyre\n2023 - 2025  pause (déménagement, proche aidante)').exps[1].pause, true));
 
+// Un CV se lit phrase par phrase : ce qu'il nuance, ce qu'il dit autrement, ce qui se ressemble sans être pareil.
+voir('« un peu de PHP » n\'est pas quatre ans de PHP', '3 ans de PHP minimum', `EXPÉRIENCES\n${an - 5} - ${an} : Graphiste, Studio Lune\nSites vitrines, retouche de thèmes, un peu de PHP`, 'partielle', /notions|bases/);
+voir('« Anglais, notions » : le niveau après la virgule', 'Anglais courant exigé', 'LANGUES\nAnglais, notions', 'partielle');
+voir('carte expirée : elle ne prouve plus le casier', 'Casier judiciaire vierge', 'FORMATION\ncarte professionnelle expirée depuis 2022', 'absente*');
+voir('véhiculé, ou tout près', 'Habiter à proximité ou être véhiculé', 'Permis B, véhiculée', 'presente');
+voir('« dépôt en grande distribution » : la supérette en est', 'Une première expérience en grande distribution', `EXPÉRIENCES\n${an - 3} - ${an} : Employée libre-service, Superette du Port`, 'presente');
+voir('jQuery laisse penser au JavaScript', 'Des bases en JavaScript', 'COMPÉTENCES\nMenus et carrousels en jQuery', 'presente');
+voir('accessibilité : le référentiel la dit', "Une sensibilité à l'accessibilité numérique", 'EXPÉRIENCES\nCorrections RGAA, contrastes et textes alternatifs', 'presente');
+voir('une clinique vétérinaire n\'est pas un cabinet médical', 'Expérience d\'un an en cabinet médical ou en centre de santé', `EXPÉRIENCES\n${an - 4} - ${an} : Secrétaire d'accueil, Clinique vétérinaire des Trois Ponts\nplanning, téléphone`, 'absente');
+voir('« secret » n\'est pas « secrétaire »', 'Respect absolu du secret professionnel', `EXPÉRIENCES\n${an - 4} - ${an} : Secrétaire, Garage Pellerin`, 'absente');
+voir('« cabinet CAE » n\'est pas un certificat d\'anglais', 'Anglais courant', 'EXPÉRIENCES\n2021 : surveillance, rapports pour la CPE', 'absente');
+lues('un permis collé à une compétence', "Maçon H/F\n\nVotre profil\n- Vous savez lire un plan et tracer une implantation, permis B obligatoire", ['souhaitee Vous savez lire un plan et tracer une implantation', 'obligatoire permis B obligatoire']);
+lues('les consignes pour postuler ne sont pas des exigences', "Agent H/F\n\nVotre profil\n- SST à jour exigé\n- Dossier incomplet = non traité\n- Réponse sous dix jours", ['obligatoire SST à jour exigé']);
+
+// Des titres et des justificatifs qui se ressemblent sans se valoir.
+voir('le permis D demandé n\'est pas la FIMO marchandises', 'Le permis D et la FIMO voyageurs sont indispensables', 'PERMIS\nB, C, CE\nFIMO marchandises (2011)', 'absente');
+voir('la FCO marchandises ne vaut pas celle des voyageurs', 'FCO voyageurs à jour exigée', `FCO marchandises renouvelée en ${an - 1}`, 'partielle', /voyageurs/);
+voir('la carte renouvelée ne rajeunit pas le SSIAP', 'SSIAP 1 à jour de recyclage', `J'ai ma carte professionnelle, renouvelée en ${an - 1}. J'ai passé le SSIAP 1 en ${an - 9}.`, 'partielle', /Daté de/);
+voir('ce qu\'on transmet au cabinet n\'est pas le métier du cabinet', 'Expérience de 2 ans en cabinet comptable', `EXPÉRIENCES\n${an - 4} - ${an} : Assistante, Verrerie du Val\nEnvoi des heures au cabinet comptable`, 'absente');
+voir('le modèle de la voiture vaut le véhicule', 'Permis B et véhicule exigés', 'Permis B, Clio personnelle', 'presente');
+voir('« 3 ans mini en atelier »', '3 ans mini en atelier', `EXPÉRIENCES\n${an - 5} - ${an} : Mécanicien, Garage du Pont\nentretien et réparation en atelier`, 'presente');
+voir('un message en file d\'attente : RabbitMQ répond à Kafka', 'Avoir déjà manipulé Kafka ou un autre broker de messages', 'EXPÉRIENCES\nÉchanges entre modules via RabbitMQ', 'presente');
+lues('« qui repasse son permis » ne demande pas de permis', "Moniteur H/F\n\nVotre profil\n- Autorisation d'enseigner exigée\n- S'adapter à la personne qui repasse son permis", ["obligatoire Autorisation d'enseigner exigée", "souhaitee S'adapter à la personne qui repasse son permis"]);
+// L'intitulé, comme on le dirait.
+const titre = (texte, attendu) => essai(`intitulé : ${attendu}`, () => assert.equal(profilCible(texte).intitule, attendu));
+const SUITE = '\n\nVotre profil\n- Permis B exigé\n- Anglais courant';
+titre(`ON RECRUTE : VENDEUR EN BOULANGERIE H/F${SUITE}`, 'Vendeur en boulangerie');
+titre(`Le théâtre de la Halle recrute un·e\nRÉGISSEUR·SE LUMIÈRE${SUITE}`, 'Régisseur lumière');
+titre(`[ALTERNANCE] Assistant RH H/F${SUITE}`, 'Assistant RH');
+titre(`Cherche 8 personnes pour la récolte des asperges${SUITE}`, 'Récolte des asperges');
+titre(`Psychologue\nPoste à temps partiel.\n\nIndispensable\n- Diplôme exigé`, 'Psychologue');
+
+// Un diplôme abandonné n'est pas un diplôme, une licence de sport n'est pas une licence, un titre à recycler n'est plus à jour.
+voir('diplôme non poursuivi', 'BP coiffure exigé', 'BP coiffure, 1re année (non poursuivi), 2020', 'absente', /n'a pas été obtenu/);
+voir('diplôme abandonné', 'BP coiffure exigé', 'BP coiffure, 1re année, abandonné en 2020', 'absente', /n'a pas été obtenu/);
+voir('un autre diplôme abandonné ne gêne pas', 'BP coiffure exigé', 'Licence de droit abandonnée, 2018\nBP coiffure, 2020', 'presente');
+voir('licence de boxe', 'Baccalauréat exigé', 'Loisirs\nBoxe anglaise, 10 ans de licence', 'absente');
+voir('licence universitaire', 'Baccalauréat exigé', 'Licence de droit, 2019', 'presente');
+voir('SST à recycler', 'SST valide', 'SST 2022 (recyclage à prévoir)', 'partielle', /n'est plus à jour/);
+voir('titre ancien mais recyclé, dit dans la même phrase', 'SSIAP 1 à jour (recyclage de moins de 3 ans)', `SSIAP 1 obtenu en mars ${an - 6}, recyclé en février ${an - 1}`, 'presente');
+voir('« vous avez déjà passé trois ans en paie »', 'Vous avez déjà passé au moins trois ans en paie, de préférence en cabinet', `Expérience\nGestionnaire de paie, cabinet Test\n${an - 6} - ${an - 1}`, 'presente');
+lues('« Conditions à remplir : … » sur une ligne', 'Surveillant H/F\nCollège Test\n\nConditions à remplir : être titulaire du baccalauréat, avoir 20 ans au moins et présenter un casier judiciaire vierge.', ['obligatoire être titulaire du baccalauréat', 'obligatoire avoir 20 ans au moins', 'obligatoire présenter un casier judiciaire vierge']);
+
 console.log(`${n} essais, ${ko} en échec`); process.exitCode = ko ? 1 : 0;

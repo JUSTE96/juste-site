@@ -11,11 +11,13 @@ export const RELIRE = {
 };
 const RAPPEL = "Préparez la situation, ce que vous avez fait, le résultat. Un stage, une formation ou un engagement associatif comptent aussi.";
 /** Une demande de l'offre, citée telle quelle, coupée à un mot entier si elle est très longue. */
-const citer = (t) => { const x = String(t).replace(/\.{2,}/g, "…").replace(/[\s.;:,]+$/, ""); return `« ${x.length > 170 ? x.slice(0, 170).replace(/\s+\S*$/, "") + "…" : x} »`; };
+export const citer = (t) => { const x = String(t).replace(/\.{2,}/g, "…").replace(/[\s.;:,]+$/, ""); return `« ${x.length > 170 ? x.slice(0, 170).replace(/\s+\S*$/, "") + "…" : x} »`; };
 const surLaLigne = (c) => (c.preuve ? `Votre CV le dit ici : « ${c.preuve.replace(/^\s*[-–•*]\s*/, "")} ». Dites la situation, ce que vous avez fait, le résultat.` : RAPPEL);
 
+// Une condition physique se confirme : on ne raconte pas « une situation où vous avez montré du port de charges ».
+export const seMontre = (e) => e.categorie === "savoir-etre" && !/condition physique|r[ée]sistance physique|port de charges?|port des? epi|charges lourdes|v[ée]hicul|p[ée]nible|debout/i.test(e.texte);
 // Une condition d'accès (agrément, inscription, âge) se vérifie, elle ne se raconte pas.
-const seRaconte = (e) => ["competence", "outil"].includes(e.categorie) && !/^(vous )?([êe]tre|avoir|[êe]tes|avez) (d[ée]j[àa] )?(agr[ée]|titulaire|asserment|inscrit|majeur|[âa]g[ée]|[ée]ligible|\d+ ans)/i.test(e.texte);
+export const seRaconte = (e) => ["competence", "outil"].includes(e.categorie) && !/^(vous )?([êe]tre|avoir|[êe]tes|avez) (d[ée]j[àa] )?(agr[ée]|titulaire|asserment|inscrit|majeur|[âa]g[ée]|[ée]ligible|\d+ ans)/i.test(e.texte);
 
 /** @param r résultat de ecart(), ou null sans CV. @returns {{type, q, aide, relire}[]} de cinq à neuf questions. */
 export function preparer(profil, r) {
@@ -31,7 +33,7 @@ export function preparer(profil, r) {
     // Sans CV : les demandes principales qui se racontent (un permis ou un diplôme se montre, il ne se raconte pas).
     for (const e of profil.exigences.filter(seRaconte).sort((a, b) => RANG[a.niveau] - RANG[b.niveau]).slice(0, 3)) exemple(e, RAPPEL);
   }
-  const qualite = profil.exigences.find((e) => e.categorie === "savoir-etre");
+  const qualite = profil.exigences.find(seMontre);
   if (qualite) l.push({ type: "exemple", q: `L'offre demande ${citer(qualite.texte)}. Racontez une situation où vous l'avez montré.`, aide: "Un fait daté vaut mieux qu'un adjectif." });
   l.push({ type: "motivation", q: "Pourquoi ce poste, et pourquoi chez nous ?", aide: "Reliez une mission de l'offre à ce que vous avez déjà aimé faire." });
   const c = cs.find((x) => x.horsScore); if (c) l.push({ type: "condition", q: `Le poste demande ${citer(c.texte)}. Est-ce possible pour vous ?`, aide: "Votre CV ne le dit pas, on vous le demandera sûrement. Répondez franchement : un oui forcé se paie dès le premier mois." });

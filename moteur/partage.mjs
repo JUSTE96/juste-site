@@ -2,7 +2,10 @@
 // Tout est placé après le « # » de l'adresse : cette partie n'est jamais envoyée au serveur qui sert la page.
 // Un bilan ne contient ni le CV, ni une ligne du CV : seulement les demandes de l'offre et leur statut.
 import { profilCible } from "./profil-cible.mjs";
+import { lireAdresse } from "./liens-offres.mjs";
 
+/** L'adresse d'un lien à transmettre. Dans l'application mobile, les pages sont à « localhost » : ce lien ne s'ouvrirait chez personne d'autre. */
+export const adresseATransmettre = (page, ici = location) => new URL(page, /^https?:$/.test(ici.protocol) && ici.hostname !== "localhost" ? ici.href : "https://justecv.fr/").href;
 export const MAX_OFFRE = 12000, MAX_NOM = 60, MAX_LIGNES = 40;
 const MAX_OCTETS = 60000;
 const STATUTS = { presente: "p", partielle: "m", absente: "a", confirmer: "c" }, DE_STATUT = Object.fromEntries(Object.entries(STATUTS).map(([k, v]) => [v, k]));
@@ -48,6 +51,16 @@ export const seance = (nom, offre) => emballer({ v: 1, t: "s", n: nomPropre(nom)
 export async function lireSeance(code) {
   const o = await deballer(code); if (o.t !== "s" || typeof o.o !== "string" || o.o.trim().length < 40) throw new Error("illisible");
   return { nom: nomPropre(o.n), offre: o.o.slice(0, MAX_OFFRE) };
+}
+
+/* ---------- une offre, partagée par quelqu'un ou envoyée depuis sa page ---------- */
+// Le lien porte l'annonce et l'adresse de la page d'origine, jamais un CV. L'adresse est relue à l'arrivée : https seulement, et le site est nommé
+// d'après son domaine. Un nom écrit dans le lien ne peut donc pas faire passer une page pour une autre.
+const ligne = (s, max) => String(s ?? "").replace(/[\u0000-\u001f\u007f<>\u200b-\u200f\u202a-\u202e]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+export const annonce = ({ texte, lien = "", poste = "", entreprise = "", lieu = "" }) => emballer({ v: 1, t: "o", o: String(texte).trim().slice(0, MAX_OFFRE), l: lireAdresse(lien)?.url || "", i: ligne(poste, 140), e: ligne(entreprise, 120), w: ligne(lieu, 80) });
+export async function lireAnnonce(code) {
+  const o = await deballer(code); if (o.t !== "o" || typeof o.o !== "string" || o.o.trim().length < 40) throw new Error("illisible");
+  return { texte: o.o.slice(0, MAX_OFFRE), lien: lireAdresse(o.l)?.url || "", poste: ligne(o.i, 140), entreprise: ligne(o.e, 120), lieu: ligne(o.w, 80) };
 }
 
 /**

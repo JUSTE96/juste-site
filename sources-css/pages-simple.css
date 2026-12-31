@@ -66,3 +66,7 @@ body :is(.card, .mcard, .stat, .search input), body :is(.card, .mcard):hover { b
 @media (max-width: 640px) { body #export { white-space: nowrap; letter-spacing: .06em; padding-inline: .8rem; } }
 .fiche-raccourcis, .badges { margin-top: 1.4rem; }
 @media (max-width: 640px) { body .search input { width: 100%; } .search { flex-wrap: wrap; } .search .compte { flex-basis: 100%; margin: 0; } }
+/* Recherche : le compteur vide ne prend pas de place, le champ s'aligne sur la liste. */
+.search #qn:empty { position: absolute; }
+/* Appel final sur téléphone : des boutons de même largeur, l'un sous l'autre. */
+@media (max-width: 640px) { body .cta .chips { display: grid; width: min(100%, 20rem); } body .cta .chips .btn { justify-content: center; text-align: center; } }

@@ -5,6 +5,9 @@ import { profilCible, ecart } from "./profil-cible.mjs";
 import { sansFormule } from "./bases.mjs";
 import { SECTIONS, BLANC } from "./modeles-cv.mjs";
 import { de } from "./francais.mjs";
+import { estPoste } from "./lire-cv.mjs";
+import { repereMetier } from "./reperes.mjs";
+import { METIERS } from "./metiers.mjs";
 export { de };   // une page gardée en mémoire par le navigateur peut encore le demander ici
 
 const maj = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -43,17 +46,52 @@ const duree = (p) => (!p ? "" : p.encours ? `depuis ${p.debut}` : !p.fin || p.fi
 // Un stage, une alternance : on les a faits. Tout autre intitulé est un métier qu'on exerce.
 const FAITS = [[/^stage\b/i, "un"], [/^alternance\b/i, "une"], [/^apprentissage\b/i, "un"], [/^missions? d/i, "une"], [/^(service civique|job|contrat|bénévolat|remplacement)\b/i, "un"], [/^intérim\b/i, "de l'"]];
 const role = (poste, encours) => { const p = min(net(poste)), f = FAITS.find(([re]) => re.test(p)); return f ? `${encours ? "je fais" : "j'ai fait"} ${f[1]}${f[1].endsWith("'") ? "" : " "}${p}` : encours ? `je travaille comme ${p}` : `j'étais ${p}`; };
+/** « OUVRIER PAYSAGISTE » se lit « ouvrier paysagiste » dans une phrase ; « SSIAP », « BTP », « CACES » restent en capitales. */
+const calme = (s) => (/\p{Ll}/u.test(s) || s.length < 8 ? s : s.split(" ").map((w, i) => (/^(SSIAP|CACES|HACCP|AFGSU|CNAPS|PHP|\p{Lu}{1,3}\d*|\p{Lu}*\d\S*)$/u.test(w) && !/^(DE|DU|DES|LA|LE|LES|ET|EN|A|À|AU|AUX|SUR|UN|UNE|OU|BUS|CAR|BAR|SPA|VIN|VIE|PUB)$/.test(w) ? w : i && w === "DE" && i === s.split(" ").length - 1 ? w : i ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(" "));
+/* Le métier et l'employeur ne sont pas toujours écrits dans le même ordre : « SARL Martin, Lille », puis « Ouvrier plaquiste » en dessous.
+   La lettre dit « j'étais ouvrier plaquiste (SARL Martin, Lille) », jamais « j'étais SARL Martin ». Quand le métier n'est pas écrit, elle dit seulement où. */
+const A_LA = /^(clinique|mairie|commune|communaut[ée]|brasserie|pizzeria|pharmacie|boulangerie|p[âa]tisserie|r[ée]sidence|laiterie|verrerie|menuiserie|cr[èe]che|ferme|soci[ée]t[ée]|filature|fromagerie|maison|librairie|coop[ée]rative|sucrerie|fonderie|imprimerie|jardinerie|blanchisserie|polyclinique|scierie)\b/i;
+const AU = /^(restaurant|magasin|supermarch[ée]|cabinet|garage|coll[èe]ge|lyc[ée]e|centre|groupe|salon|camping|domaine|caf[ée]|bar|cin[ée]ma|mus[ée]e|ch[âa]teau|foyer|bureau|laboratoire|minist[èe]re|d[ée]p[ôo]t|studio)\b/i;
+const A_L = /^(h[ôo]pital|h[ôo]tel|[ée]cole|ehpad|auto[- ][ée]cole|association|agence|entreprise|auberge|usine|atelier|universit[ée]|office)\b/i, AUX = /^(transports|p[ée]pini[èe]res|paysages|[ée]tablissements|ateliers|jardins|menuiseries|carrelages|cars|galeries|fromageries|laiteries)\b/i;
+const CHEZ = /^(sarl|sas|sasu|eurl|earl|gaec|scea|scop|ets|sa)\b/i, employeur = (t) => [A_LA, AU, A_L, AUX, CHEZ].some((re) => re.test(t)) || /^(?:la |le |les |l['’]|au |aux |chez )\p{Lu}/iu.test(t) && /\s\p{Lu}|['’]\p{Lu}/u.test(t) || (t.match(/(?:^|[\s'’-])\p{Lu}[\p{L}]{2,}/gu) || []).length > 1;
+const ou = (t) => (A_LA.test(t) ? `à la ${t}` : AU.test(t) ? `au ${t}` : A_L.test(t) ? `à l'${t}` : AUX.test(t) ? `aux ${t}` : `chez ${t}`);
+const sansPuce = (d) => String(d).replace(/^[\s>\-–•*·→.,;:]+(?=\S)/, ""), INTERTITRE = /^[^\p{Ll}\d]{4,40}$/u;
+let NOMS; const nomDeMetier = (p) => (NOMS ||= new Set(METIERS.flatMap((m) => [m.nom, ...m.alias]).map(pli))).has(pli(p));   // « Office manager » est un métier, « Office de tourisme » un employeur
+function situation(e) {
+  const p = calme(net(e.poste).replace(/^[\s.,;:–-]+/, "").replace(/ (?=[.,])/g, "").replace(/\s*·\s*$/, "").replace(/^(?:avant|auparavant|ensuite|puis|d['’]abord),?\s+(?=j['’]|je )/i, "")), l = net(net(e.lieu).replace(/(^|,)\s*·\s*/g, "$1 ")), coupe = e.details.findIndex((d) => INTERTITRE.test(String(d).trim())), details = (coupe > 0 ? e.details.slice(0, coupe) : e.details.filter((_, i) => i !== coupe)).map(sansPuce).filter((d) => !/^employeur\b/i.test(d)), t = (x) => ({ poste: "", lieu: "", details, sur: true, ...x });   // sous un intertitre (« SPORTS »), ce n'est plus le poste
+  if (/^(je |j['’])/i.test(p)) return t({ dit: min(p), sur: p.split(" ").length > 3 });
+  // « à Bron, comme éducatrice de jeunes enfants », « Valmeyran, barbier » : la ville d'abord, le métier ensuite.
+  const v = /^(?:à )?(\p{Lu}[\p{L}'’-]+), (?:comme )?([^.]+)/u.exec(p); if (v && estPoste(v[2]) && !estPoste(v[1]) && !nomDeMetier(v[1])) return t({ poste: v[2], lieu: [l, v[1]].filter((x) => bon(x) && !/^(je |j['’])/i.test(x)).join(", ") });
+  if (nomDeMetier(p)) return t({ poste: p, lieu: l });
+  if (/^(plusieurs|divers|différent)/i.test(p)) return t({ chez: `pour ${min(p)}`, lieu: l });
+  if (/^(tondeuse|débroussailleuse|perceuse|visseuse|ponceuse|meuleuse|nacelle|chariot|logiciels?|outils?|machines?)\b/i.test(p)) return t({ poste: p, lieu: l, sur: false });
+  // Le métier est au début de la première ligne : « Pizzaiolo. Four à bois… », sous « La Tavola, Montpellier ».
+  const m = /^([^.,;:(]{4,60})(?:[.,;:]\s+|$)/.exec(details[0] || ""), dedans = m && bon(l) && estPoste(m[1]) && !/^(je |j['’]|aide (à|a|au|aux)\b|accompagn|\p{L}+(age|tion|ment)\b)/iu.test(m[1]);
+  const maison = [A_LA, AU, A_L, AUX, CHEZ].some((re) => re.test(p)), tache = /^(?!motion\b)\p{L}+(age|tion|ment)\b/iu.test(p) && !FAITS.some(([re]) => re.test(p));
+  if (bon(l) && /^(?:\p{Lu}\p{Ll}*iers|Montpellier)$/u.test(p) && !dedans) return t({ chez: ou(l), lieu: p });   // Béziers, Poitiers : une ville, pas un métier au pluriel
+  // « Livreur installateur », puis « Sud Confort Services, Marignane » en dessous : la première ligne dit où.
+  if (!bon(l) && estPoste(p) && !maison && !tache && details[0]?.length < 60 && !/ (et|pour|avec|sur|dans) /.test(details[0]) && (/^(?:\p{Lu}[\p{L}'’-]*\s?){2,}, \p{Lu}/u.test(details[0]) || ([A_LA, AU, A_L, AUX, CHEZ].some((re) => re.test(details[0])) && /\s\p{Lu}/u.test(details[0])))) return t({ poste: p, lieu: net(details[0]), details: details.slice(1) });
+  if ((estPoste(p) && !maison && !tache && !(dedans && /^\p{Lu}\p{Ll}+$/u.test(p) && !repereMetier(p))) || FAITS.some(([re]) => re.test(p)) || !bon(p)) return t({ poste: p, lieu: l });
+  if (/^(en|chez|au|aux|à) /i.test(p)) return t({ dit: null, chez: min(p), lieu: l });
+  if (bon(l) && l.length < 50 && estPoste(l)) return t({ poste: l, lieu: p });
+  if (dedans) return t({ poste: m[1], lieu: [l, p].filter(bon).sort((a, b) => employeur(b) - employeur(a)).join(", "), details: [details[0].slice(m[0].length), ...details.slice(1)].filter((x) => x.trim()) });
+  if (tache && bon(l)) { const [ici, ...suite] = l.split(", "); return t({ chez: ou(ici), lieu: suite.join(", "), details: [p, ...details] }); }
+  if (tache) return t({ fait: min(p), lieu: "" });
+  if (employeur(p)) return t({ chez: ou(p), lieu: l });
+  if (bon(l) && employeur(l) && /^\p{Lu}\p{Ll}+$/u.test(p)) return t({ chez: ou(l), lieu: p });
+  return t({ poste: p, lieu: l, sur: !!repereMetier(p) });
+}
+/** « je travaille comme caissier (Marché Test, Lille) », « j'ai travaillé à la Clinique Test (Lille) ». */
+const occupation = (x, encours) => { const l = !bon(x.lieu) ? "" : /\)$/.test(x.poste || x.chez || "") ? `, ${x.lieu}` : ` (${x.lieu})`; return x.dit ? x.dit : x.chez ? `${encours ? "je travaille" : "j'ai travaillé"} ${x.chez}${l}` : x.fait ? `${encours ? "je fais ce travail" : "j'ai fait ce travail"} : ${x.fait}` : `${role(x.poste, encours)}${l}`; };
 /** Une ligne de CV dans une phrase : « Encaissement : 120 clients par jour » devient « encaissement (120 clients par jour) ». */
 const dansPhrase = (d) => min(net(d).replace(/^([^:()]+)\s:\s([^()]+)$/, "$1 ($2)").split(/\s:\s/)[0]);
 const choisir = (details, max = 3, place = 230) => { const l = []; let n = 0; for (const d of details.filter(bon).map(dansPhrase)) { if (l.length >= max || (l.length && n + d.length > place)) break; l.push(d); n += d.length; } return l; };
-const chez = (e) => (!bon(e.lieu) ? "" : /\)$/.test(net(e.poste)) ? `, ${net(e.lieu)}` : ` (${net(e.lieu)})`);
-
 function parExperience(e, rang, avant) {
-  const p = periode(e.dates), d = choisir(e.details, rang ? 2 : 3, rang ? 150 : 230), t = duree(p);
-  if (p?.encours) return `${maj(t)}, ${role(e.poste, true)}${chez(e)}.${d.length ? ` Mon quotidien : ${enumerer(d)}.` : ""}`;
+  const p = periode(e.dates), s = situation(e), d = s.fait || s.dit ? [] : choisir(s.details, rang ? 2 : 3, rang ? 150 : 230), t = duree(p);
+  if (p?.encours) return `${maj(t)}, ${occupation(s, true)}.${d.length ? ` Mon quotidien : ${enumerer(d)}.` : ""}`;
   const an = (x) => Number(/\d{4}/.exec(x?.dates)?.[0]), plusTot = rang && !(an(e) > an(avant));   // un CV n'est pas toujours rangé du plus récent au plus ancien
   const debut = plusTot && t ? `Avant cela, ${t}, ` : plusTot ? "Avant cela, " : t ? `${maj(t)}, ` : "";
-  return maj(`${debut}${role(e.poste, false).replace(/^j'étais/, avant && pli(net(avant.poste)) === pli(net(e.poste)) ? "j'étais déjà" : "j'étais")}${chez(e)}${d.length ? ` : ${enumerer(d)}` : ""}.`);
+  return maj(`${debut}${occupation(s, false).replace(/^j'étais/, avant && s.poste && pli(situation(avant).poste) === pli(s.poste) ? "j'étais déjà" : "j'étais")}${d.length ? ` : ${enumerer(d)}` : ""}.`);
 }
 
 /* ---------- les exigences de l'annonce, face au CV ---------- */
@@ -62,6 +100,8 @@ const POIDS = { obligatoire: 0, souhaitee: 1, atout: 2 };
 export const court = (t) => maj(net(sansFormule(net(t)).replace(/^vous (?:êtes|avez|savez|maîtrisez|disposez d['’e]|justifiez d['’e]|possédez)\s*/i, "")));
 const CLAIR = /^(?!vous|nous|être|avoir|idéalement|si\b|une?\b|le\b|la\b|les\b|l['’]|titulaire|de\b|d['’]|à\b)/i;   // commence comme une ligne de CV : se glisse dans une phrase
 
+// Ce qu'on peut citer dans une lettre : un savoir-faire, dit en peu de mots. Ni « tu encaisses », ni « vous apprenez vite », ni un horaire.
+const CITABLE = (t) => t.length < 110 && t.split("(").length === t.split(")").length && !/^(connaissances?|ma[îi]trise|notions|capacit[ée]|sens|go[ûu]t|aisance|à l['’]aise|parfaitement|des bases|moyen de transport|permis)(?=[^\p{L}]|$)|indispensable|obligatoire|exigée?s?\b|gros plus|=|au quotidien/iu.test(t) && !/(^|[^\p{L}])(tu|t['’]|te|ton|ta|tes|toi|vous|votre|vos|on|nous|notre|nos|je|j['’]|me|ma|faut|il|elle|ça|c['’]est|sinon|si|peine|serait|est|sont|mini|exp)(?=[^\p{L}]|$)/iu.test(t) && !/\p{L}{3,}ez\b/u.test(t) && !/^(dont|à défaut|avec|et|ou|mais|pour|en|selon|sans|même|vacations?|horaires?|poste|port de)\b/i.test(t) && !/planning|négociable|horaires|week-?end|\d ?h\b/i.test(t);
 const enTexte = (y) => [[y.dates.replace(/Aujourd/, "aujourd"), [y.poste, y.lieu].filter(bon).join(", ")].filter(bon).join(" : "), ...y.details.filter(bon)].join("\n");
 /** Où le CV prouve une exigence : { type, ligne, exp }, ou rien. */
 function preuveDans(cv, x) {
@@ -84,7 +124,7 @@ function preuveDans(cv, x) {
 export function preuves(cv, offre) {
   const profil = profilCible(offre), prouvees = [], floues = [], absentes = [];
   for (const x of ecart(profil, texteDuCv(cv)).correspondances.sort((a, b) => POIDS[a.niveau] - POIDS[b.niveau])) {
-    const p = x.statut === "presente" && preuveDans(cv, x), y = { exigence: court(x.texte), niveau: x.niveau };
+    const p = x.statut === "presente" && preuveDans(cv, x), y = { exigence: court(x.texte).replace(/[\s:–-]+$/, ""), niveau: x.niveau };
     if (p) prouvees.push({ ...y, ...p }); else (x.statut === "absente" ? absentes : floues).push(y);
   }
   return { intitule: profil.intitule, prouvees, floues, absentes };
@@ -98,13 +138,14 @@ const enFace = (p, i, l) => { if (!p.exp) return p.ligne; const ou = situer(p.ex
 /** Les phrases qui répondent à l'annonce, groupées par expérience, puis les titres demandés. */
 function repondre(prouvees) {
   const phrases = [], titres = [], groupes = new Map();
-  for (const p of prouvees) if (p.type === "experience" && CLAIR.test(p.exigence)) groupes.set(p.exp, [...(groupes.get(p.exp) || []), min(p.exigence)]);
+  for (const p of prouvees) if (p.type === "experience" && CLAIR.test(p.exigence) && CITABLE(p.exigence)) groupes.set(p.exp, [...(groupes.get(p.exp) || []), min(calme(p.exigence))]);
   for (const [exp, l] of [...groupes].slice(0, 2)) {
-    const p = periode(exp.dates), poste = min(net(exp.poste)), fait = FAITS.find(([re]) => re.test(poste)), t = duree(p);
+    const p = periode(exp.dates), x = situation(exp), poste = min(x.poste), fait = FAITS.find(([re]) => re.test(poste)), t = duree(p), lieu = !bon(x.lieu) ? "" : /\)$/.test(x.poste || x.chez || "") ? `, ${x.lieu}` : ` (${x.lieu})`;
     const verbe = p?.encours ? "ce que vous demandez, je le fais" : phrases.length ? "je l'ai aussi fait" : "ce que vous demandez, je l'ai déjà fait";
-    phrases.push(`${maj(enumerer(l.slice(0, 3)))} : ${verbe}${t ? " " + t : ""}${!bon(poste) ? "" : fait ? `, pendant ${fait[1]}${fait[1].endsWith("'") ? "" : " "}${poste}` : ` comme ${poste}`}${chez(exp)}.`);
+    phrases.push(`${maj(enumerer(l.slice(0, 3)))} : ${verbe}${t ? " " + t : ""}${x.chez ? ` ${x.chez}` : !bon(poste) ? "" : fait ? `, pendant ${fait[1]}${fait[1].endsWith("'") ? "" : " "}${poste}` : ` comme ${poste}`}${lieu}.`);
   }
-  const un = (type) => [...new Set(prouvees.filter((x) => x.type === type).map((x) => x.ligne))], dip = un("diplome"), hab = un("habilitation").filter((t) => !dip.includes(t)), permis = un("permis"), langues = un("langue");
+  // « 2020 Brevet professionnel… » : l'année passe à la fin.
+  const un = (type) => [...new Set(prouvees.filter((x) => x.type === type).map((x) => sansPuce(x.ligne).replace(/^((?:19|20)\d\d)\s*[:–-]?\s+(\p{L}.+)$/u, "$2, $1")))], dip = un("diplome"), hab = un("habilitation").filter((t) => !dip.includes(t)), permis = un("permis"), langues = un("langue");
   if (dip.length) titres.push(`${dip.length > 1 ? "Les diplômes demandés, je les ai" : "Le diplôme demandé, je l'ai"} : ${dip.join(" ; ")}.`);
   if (hab.length) titres.push(`${hab.length > 1 ? "Les habilitations demandées aussi" : "L'habilitation demandée aussi"} : ${hab.join(" ; ")}.`.replace(/^(.*?) aussi/, dip.length ? "$1 aussi" : `$1, je ${hab.length > 1 ? "les ai" : "l'ai"}`));
   if (permis.length) titres.push(`Pour les déplacements : ${min(permis[0])}.`);
@@ -126,11 +167,16 @@ const jour = (d) => `${d.getDate() === 1 ? "1er" : d.getDate()}\u00a0${MOIS[d.ge
  * @returns {{ lettre: object, bilan: object|null }} lettre : a, date, objet, salut, debut, preuves, pairs, suite, fin
  */
 export function ecrireLettre(cv, { offre = "", famille = "", remplie = false, date = new Date() } = {}) {
-  const b = offre && offre.trim().split(/\s+/).length > 12 ? preuves(cv, offre) : null, exps = cv.experiences.filter((x) => bon(x.poste));
+  const b = offre && offre.trim().split(/\s+/).length > 12 ? preuves(cv, offre) : null, connues = cv.experiences.filter((x) => bon(x.poste) && situation(x).sur), exps = (connues.length ? [...connues] : cv.experiences.filter((x) => bon(x.poste))).sort((x, y) => !periode(x.dates) - !periode(y.dates));   // une ligne sans dates ne passe pas devant
   // Le poste, écrit comme dans l'annonce ; l'accord de la personne passe devant quand c'est le même métier.
-  const meme = b?.intitule && cv.titre && pli(cv.titre).split(" ")[0].slice(0, 5) === pli(b.intitule).split(" ")[0].slice(0, 5) && Math.abs(cv.titre.length - b.intitule.length) < 6;
+  // Un titre d'annonce qui n'est pas un métier (« Boutique de fleurs ») ne se reprend pas : la lettre répond à l'annonce, sans nommer le poste.
+  if (b) { b.intitule = calme(String(b.intitule || "").replace(/^(?:offre|annonce|r[ée]f(?:[ée]rence)?)\.?\s*(?:n[°o]|num[ée]ro)?\s*[\w\/-]*\d[\w\/-]*\s*[:–-]\s*/i, "").replace(/^(?:d['’]une?|une?|le|la) /i, "")); if (/^poste sans intitul/i.test(b.intitule) || (!estPoste(b.intitule) && !repereMetier(b.intitule))) b.sansPoste = true; }
+  // « Conducteur de bus » et « conductrice de bus » : le même métier, mot à mot. « Conductrice receveuse » en est un autre.
+  const mots = (x) => pli(x).split(/[^a-z0-9]+/).filter((w) => w.length > 2), aa = mots(cv.titre), bb = mots(b?.intitule || ""), pareils = (x, y) => { const k = Math.max(4, Math.min(x.length, y.length) - 3); return x.slice(0, k) === y.slice(0, k); };
+  const meme = b?.intitule && aa.length === bb.length && aa.every((w, i) => pareils(w, bb[i]));
   // « Étudiante, recherche d'alternance » dit une situation, pas un poste.
-  const brut = net(meme ? cv.titre : b?.intitule || cv.titre), situation = !b?.intitule && /étudiant|recherche|alternan|reconversion/i.test(brut), poste = bon(brut) ? min(brut) : "[métier visé]", auPoste = situation ? "" : ` au poste ${bon(brut) ? de(poste) : "de " + poste}`;
+  const brut = calme(net(meme ? cv.titre : b?.intitule || cv.titre)).replace(/^\p{Lu}{5,}(?=\s|$)/u, (w) => (/^(SSIAP|CACES)$/.test(w) ? w : min(w.charAt(0) + w.slice(1).toLowerCase())))
+    .replace(/^(\p{L}+(?:eur|euse|ier|ière|icien|icienne|iste|ant|ent|ante|ente))s(?=\s|$)/u, "$1"), sansPoste = b?.sansPoste || !b?.intitule && /étudiant|recherche|alternan|reconversion/i.test(brut), poste = bon(brut) ? min(brut) : "[métier visé]", auPoste = sansPoste ? "" : ` au poste ${bon(brut) ? de(poste) : "de " + poste}`;
   const rep = b ? repondre(b.prouvees) : { phrases: [], titres: [], exps: [], formation: [] };
   const corps = rep.phrases.length ? rep.phrases : exps.slice(0, 2).map((x, i, l) => parExperience(x, i, l[i - 1]));
   const avant = rep.exps.length === 1 && exps.find((x) => x !== rep.exps[0]); if (avant && exps.indexOf(avant) > exps.indexOf(rep.exps[0])) corps.push(parExperience(avant, 1, rep.exps[0]));

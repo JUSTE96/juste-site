@@ -29,7 +29,7 @@ html[data-nuit] .base-lignes input { color-scheme: dark; }
 details.famille { margin: 0; border-bottom: 1px solid var(--line); }
 .famille > summary { display: flex; align-items: center; gap: 1rem; min-height: 76px; padding: .6rem 0; cursor: pointer; list-style: none; }
 .famille > summary::-webkit-details-marker { display: none; }
-.famille > summary h2 { display: flex; align-items: center; gap: .9rem; margin: 0 auto 0 0; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.25; }
+.famille > summary h2 { display: flex; flex-wrap: nowrap; align-items: center; gap: .9rem; margin: 0 auto 0 0; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.25; }
 .famille > summary h2 .ico { flex: none; width: 1.3em; height: 1.3em; color: var(--muted); }
 .famille > summary .muted { flex: none; font-variant-numeric: tabular-nums; }
 .famille > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 .3rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); transition: transform .3s var(--elan, ease); }
