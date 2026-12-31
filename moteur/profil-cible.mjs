@@ -703,7 +703,7 @@ export function profilCible(texte) {
 /* ---------- lecture du CV ---------- */
 
 // Un diplôme ou un permis « en cours » n'est pas encore obtenu (« carte valide » n'est pas concernée).
-const EN_COURS = /^objectif(?!s? .{0,20}\b(atteint|depasse|realise))|\bmon projet\b|\bm inscrirai\b|\balternance (en|de) (bts|but|licence|master|bac|cap)\b|\ben cours\b(?! (de validite|du soir|particuliers|collectifs))|\ben preparation\b|\bprevue?s?\b|\ba venir\b|\bexamen\b|\bnon (termine|valide|obtenu|acheve|poursuivi)\w*|\bpas (termine|valide|obtenu|fini)\w*|\babandon|\b(arrete|interrompu)e?s?\b|\b(premiere|deuxieme|seconde|1 ?re|2 ?e|2 ?eme) annee (suivie|seulement|uniquement)\b|\bsans (le |avoir le )?diplome\b|\bniveau (bac|bts|cap|bep|bp|brevet pro\w*|licence|dut|master)\b|\bannee ifsi\b/;
+const EN_COURS = /^objectif(?!s? .{0,20}\b(atteint|depasse|realise))|\bmon projet\b|\bm inscrirai\b|\balternance (en|de) (bts|but|licence|master|bac|cap)\b|\ben cours\b(?! (de validite|du soir|particuliers|collectifs))|\ben preparation\b|\bprevue?s?\b|\benvisage\w*|\ba venir\b|\bexamen\b|\bnon (termine|valide|obtenu|acheve|poursuivi)\w*|\bpas (termine|valide|obtenu|fini)\w*|\babandon|\b(arrete|interrompu)e?s?\b|\b(premiere|deuxieme|seconde|1 ?re|2 ?e|2 ?eme) annee (suivie|seulement|uniquement)\b|\bsans (le |avoir le )?diplome\b|\bniveau (bac|bts|cap|bep|bp|brevet pro\w*|licence|dut|master)\b|\bannee ifsi\b/;
 const niveauDe_ = (t) => DIPLOMES.filter((d) => d.re.test(t)).reduce((m, d) => Math.max(m, d.niveau), 0);
 
 // Ce que le CV dit ne pas avoir, ou ne faire que souhaiter : « pas de CACES », « permis suspendu », « je souhaite devenir… ». Jamais une preuve.
@@ -768,6 +768,12 @@ let dernierLu = ["", null];
 function lireLeCv(cv) { if (dernierLu[0] !== cv || !dernierLu[1]) dernierLu = [cv, decouperCv(cv)]; return dernierLu[1]; }
 // « FORMATION », « Mon parcours » : un titre de rubrique ne prouve rien, même s'il ressemble à « formateur ».
 const sansNie = (l) => { const x = l.split(/(\s*[.,;(|]\s*|\s+mais\s+)/); let s = ""; for (let i = 0; i < x.length; i += 2) if (x[i].trim() && !NIE.test(fold(x[i]))) s += (s ? (/mais|\(/.test(x[i - 1]) ? ", " : x[i - 1]) : "") + x[i]; return s; };
+// « Formation SSIAP 1 envisagée en 2027 », « CACES 3 prévu en mars » : un projet, pas un titre. « Recyclage prévu » parle d'un titre qu'on a déjà.
+const TITRE_VISE = "(?:ssiap|caces|sst|pse ?[12]?|psc ?1|afgsu|fimo|fco|haccp|habilitations?|certiphyto|cqp|permis|bafa|bafd|certificat\\w*|certifications?|carte pro\\w*|formations?|titre)\\b";
+const PROJETE = /\b(?:envisage\w*|en projet|prevue?s?|programmee?s? (?:en|pour|le|au)|souhaitee?s?|a venir|prochainement|bientot)\b/, DEJA = /\b(?:renouvel\w*|recycl\w*|mac|visite|a jour|valable|valide|obtenue?s?|validee?s?|passee?s?|suivie?s?)\b/;
+const VISE = new RegExp(`^\\W*(?:(?:formation|passage|inscription|preparation|projet)\\W+(?:(?:du|de|de la|des|au|a la|d une?|le|la)\\W+)?)?${TITRE_VISE}`), CITE = new RegExp(`\\b${TITRE_VISE}`);
+const vise = (l) => { const p = fold(l).trim(); return p.length < 90 && PROJETE.test(p) && VISE.test(p) && !DEJA.test(p) && !niveauDe_(p); };
+const sansVise = (l) => (vise(l) ? "" : !PROJETE.test(fold(l)) ? l : l.split(/(\s*[.;|]\s+)/).filter((x, i, a) => i % 2 || !(PROJETE.test(fold(x)) && CITE.test(fold(x)) && vise(x))).join(""));
 const seulTitre = (l) => { const r = l.length < 46 && rubriqueCv(l); return !!r && !r.reste && !r.enLigne; };
 function decouperCv(cv) {
   cv = depuisEuropass(cv).split("\n").map((l) => { if (!AUTRUI.test(fold(l))) return l; const r = l.replace(/\([^)]*\)/g, (x) => (AUTRUI.test(fold(x)) ? "" : x)); return AUTRUI.test(fold(r)) ? "" : r; }).join("\n");
@@ -776,7 +782,7 @@ function decouperCv(cv) {
     const p = fold(l), nie = NIE.test(p);
     // Dans une ligne qui nie quelque chose, on garde les autres morceaux ; un permis suspendu ou un projet emporte toute la ligne.
     if (seulTitre(l)) titres.add(l);
-    const garde = !nie ? l : /\b(suspen|annul|invalid|a passer|a repasser|repassage (de|du) (permis|code|caces|examen)|je compte|souhait|recherche)/.test(p) ? l.split(/\.\s+/).filter((x) => !NIE.test(fold(x))).join(". ") : sansNie(l);
+    const garde = !nie ? sansVise(l) : /\b(suspen|annul|invalid|a passer|a repasser|repassage (de|du) (permis|code|caces|examen)|je compte|souhait|recherche)/.test(p) ? l.split(/\.\s+/).filter((x) => !NIE.test(fold(x))).join(". ") : sansNie(l);
     if (!garde.trim()) continue;
     dits.push(garde); if (loisirs.has(l)) { jeux.add(garde); continue; }
     const sur = FAIBLE.test(fold(garde)) ? garde.split(/\s*[,;|•·]\s*|\s{2,}|\)\s*/).filter((x) => !FAIBLE.test(fold(x))).join(", ") : garde;
@@ -1407,7 +1413,7 @@ export function ecart(profil, cvTexte) {
     // « SSIAP 2 » demandé, « SSIAP 1 » dans le CV : le niveau en dessous n'est pas le titre.
     for (const [s, nom] of [["ssiap", "SSIAP"], ["pse", "PSE"]]) { const n = Number(new RegExp(`\\b${s} ?(\\d)\\b`).exec(f)?.[1] || 0), a = n && r.niv ? C.lignes.map(fold).filter((l) => !enCours(l)).flatMap((l) => [...l.matchAll(new RegExp(`\\b${s} ?(\\d)\\b`, "g"))].map((m) => Number(m[1]))) : []; if (a.length && Math.max(...a) < n) r = { ...r, niv: 0, faible: false, note: `Votre CV montre le ${nom} ${Math.max(...a)}, l'offre demande le ${nom} ${n}.` }; }
     // Un titre que le CV dit expiré : il ne vaut plus, mais la personne l'a eu.
-    if (!r.niv && !r.note && ["habilitation", "competence"].includes(e.categorie)) { const t = ideesDe(e.texte).filter(([w]) => !GENERIQUE_TITRE.has(w)), x = t.length && t.length < 4 && C.cv.split("\n").find((l) => PERIME.test(fold(l)) && vues(t, enrichir(l)) === t.length); if (x) r = { ...r, niv: 1, ligne: x.trim(), note: "Votre CV dit que ce titre n'est plus à jour." }; }
+    if (!r.niv && !r.note && ["habilitation", "competence"].includes(e.categorie)) { const t = ideesDe(e.texte).filter(([w]) => !GENERIQUE_TITRE.has(w)), x = t.length && t.length < 4 && C.cv.split("\n").find((l) => PERIME.test(fold(l)) && vues(t, enrichir(l)) === t.length); if (x) r = { ...r, niv: 1, ligne: x.trim(), note: "Votre CV dit que ce titre n'est plus à jour." }; else if (t.length && t.length < 4) { const y = C.cv.split("\n").find((l) => vise(l) && vues(t, enrichir(l)) === t.length); if (y) r = { ...r, ligne: y.trim(), note: "Votre CV dit que ce titre est prévu : il n'est pas encore obtenu." }; } }
     // « Le permis D et la FIMO voyageurs » : sans le permis cité, la demande n'est pas remplie, même si le reste y est.
     if (r.niv === 2 && e.categorie !== "permis" && permisCites(f).cats.length && !/\sou\s.{0,20}\bpermis\b|\bpermis\b.{0,12}\sou\s/.test(f) && parPermis(f, C)?.niv === 0) r = { ...r, niv: 1, note: "Votre CV ne cite pas le permis demandé." };
     const sorte = /\b(fimo|fco)\b/.test(f) && /\b(voyageurs|marchandises)\b/.exec(f)?.[1]; if (r.niv && sorte) { const autre = sorte === "voyageurs" ? "marchandises" : "voyageurs", l = C.lignes.map(fold).filter((x) => /\b(fimo|fco)\b/.test(x)); if (l.length && l.every((x) => x.includes(autre) && !x.includes(sorte))) r = { ...r, niv: r.niv - 1, note: `Votre CV cite la FIMO ou la FCO ${autre} : l'offre demande celle des ${sorte}.` }; }
@@ -1449,7 +1455,7 @@ export function ecart(profil, cvTexte) {
 const NUANCE = /^(?:electron|inform|numeriq|mensue|hebdom|annuel|trimest|evenem|quotid|reguli|automat|manuel|mecaniq|dispos|courant|periodi|ponctue|divers|ensembl|collegu|general|neces|princip|simple|petit|grand|nouve|existan|interne|externe|eventu)/;
 /** Les missions de l'offre, une par une, avec la ligne du CV qui montre que c'est déjà fait. Hors score : l'offre les décrit, elle ne les exige pas. */
 // « Le réglage étant fait par le technicien », « des bouquets à la maison », « la vidange de ma voiture » : pas un travail que la personne a fait.
-const PAR_AUTRUI = /[^,;.(]*\p{L}{3}(?:é|ée|és|ées|it|its|ite|ites)\s+par\s+(?:le|la|les|l['’]|un|une|notre|des)\s?(?:technicien|chauffagiste|électricien|plombier|comptable|cabinet|médecin|infirmi|titulaire|prestataire|sous-traitant|fournisseur|autre)[^,;.)]*/giu, CHEZ_SOI = /\b(?:a la maison|chez moi|mon jardin|ma (?:propre )?(?:voiture|moto)|mes (?:amis|proches|enfants|voisins)|en famille|pour (?:le |mon )?plaisir)\b/;
+const PAR_AUTRUI = /[^,;.(]{0,140}\p{L}{3}(?:é|ée|és|ées|it|its|ite|ites)\s+par\s+(?:le|la|les|l['’]|un|une|notre|des)\s?(?:technicien|chauffagiste|électricien|plombier|comptable|cabinet|médecin|infirmi|titulaire|prestataire|sous-traitant|fournisseur|autre)[^,;.)]*/giu, CHEZ_SOI = /\b(?:a la maison|chez moi|mon jardin|ma (?:propre )?(?:voiture|moto)|mes (?:amis|proches|enfants|voisins)|en famille|pour (?:le |mon )?plaisir)\b/;
 export function missionsVues(profil, cvTexte) {
   if (!profil.missions?.length) return [];
   const C = lireLeCv(String(cvTexte || "").replace(/\u00a0/g, " ")), vide = (g) => g.every((w) => estVide(w) || (w.length < 3 && !/\d/.test(w)));

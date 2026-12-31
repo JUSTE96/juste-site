@@ -137,4 +137,10 @@ titre('Faire preuve de rigueur et de ponctualité' + SUITE, 'Poste sans intitul�
 // Les années : le lieu où s'exerce le métier, et une phrase d'accroche datée.
 essai('« deux ans de boutique » pour une fleuriste, « Fleuriste depuis … »', () => assert.equal(ecart(profilCible('Fleuriste H/F\n\nVotre profil\n- Deux ans de boutique\n- Autonomie'), `Lou Martin\nFleuriste depuis ${an - 5}, j'aime le contact.\n\nCe que j'ai fait\nAu Pré Test, Niort\ndepuis septembre ${an - 3}\nJe compose les bouquets.\n\nAtelier Test, Niort\nsept. ${an - 5} à août ${an - 3} - apprentie\nPréparation des feuillages.\n\nFormation\nCAP Fleuriste, ${an - 3}`).correspondances[0].statut, 'presente'));
 
+// Un titre qu'on prévoit de passer n'est pas un titre qu'on a. « Recyclage prévu » parle d'un titre déjà obtenu.
+const titreVu = (demande, ligne) => ecart(profilCible(`Agent H/F\n\nVotre profil\n- ${demande} exigé\n- Autonomie`), `Lou Martin\n\nEXPÉRIENCES\n${an - 3} - ${an} : Agent, Site Test\n- Rondes\n\nFORMATION\n${ligne}`).correspondances[0];
+for (const [d, l] of [['SSIAP 1', `Formation SSIAP 1 envisagée en ${an + 1}`], ['SSIAP 1', `SSIAP 1 prévu en mars ${an + 1}`], ['CACES R489 catégorie 3', 'CACES R489 cat. 3 souhaité'], ['Permis B', 'Permis B envisagé'], ['CAP cuisine', 'CAP cuisine envisagé en candidat libre']]) essai(`prévu, pas obtenu : ${l}`, () => { const c = titreVu(d, l); assert.equal(c.statut, 'absente'); assert.ok(!c.preuve); });
+essai('le titre prévu est expliqué', () => assert.match(titreVu('SSIAP 1', `Formation SSIAP 1 envisagée en ${an + 1}`).note, /prévu/));
+essai('un titre valable dont le renouvellement est prévu reste compté', () => assert.equal(titreVu('CACES R489 catégorie 3', `CACES R489 cat. 3, renouvellement prévu en ${an + 1}`).statut, 'presente'));
+
 console.log(`${n} essais, ${ko} en échec`); process.exitCode = ko ? 1 : 0;
