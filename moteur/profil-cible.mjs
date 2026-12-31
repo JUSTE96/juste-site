@@ -769,6 +769,7 @@ function lireLeCv(cv) { if (dernierLu[0] !== cv || !dernierLu[1]) dernierLu = [c
 // « FORMATION », « Mon parcours » : un titre de rubrique ne prouve rien, même s'il ressemble à « formateur ».
 const sansNie = (l) => { const x = l.split(/(\s*[.,;(|]\s*|\s+mais\s+)/); let s = ""; for (let i = 0; i < x.length; i += 2) if (x[i].trim() && !NIE.test(fold(x[i]))) s += (s ? (/mais|\(/.test(x[i - 1]) ? ", " : x[i - 1]) : "") + x[i]; return s; };
 // « Formation SSIAP 1 envisagée en 2027 », « CACES 3 prévu en mars » : un projet, pas un titre. « Recyclage prévu » parle d'un titre qu'on a déjà.
+const PREVU = "Votre CV dit que ce titre est en projet : il n'est pas encore obtenu.";
 const TITRE_VISE = "(?:ssiap|caces|sst|pse ?[12]?|psc ?1|afgsu|fimo|fco|haccp|habilitations?|certiphyto|cqp|permis|bafa|bafd|certificat\\w*|certifications?|carte pro\\w*|formations?|titre)\\b";
 const PROJETE = /\b(?:envisage\w*|en projet|prevue?s?|programmee?s? (?:en|pour|le|au)|souhaitee?s?|a venir|prochainement|bientot)\b/, DEJA = /\b(?:renouvel\w*|recycl\w*|mac|visite|a jour|valable|valide|obtenue?s?|validee?s?|passee?s?|suivie?s?)\b/;
 const VISE = new RegExp(`^\\W*(?:(?:formation|passage|inscription|preparation|projet)\\W+(?:(?:du|de|de la|des|au|a la|d une?|le|la)\\W+)?)?${TITRE_VISE}`), CITE = new RegExp(`\\b${TITRE_VISE}`);
@@ -918,6 +919,8 @@ function cacesCites(t) {
   }
   return { vu, cats: [...cats], normes, ou: /\bcat\w* [a-g\d]\w? ou [a-g\d]/.test(t) };
 }
+/** Le CACES cité dans `b` répond-il à celui de `a` ? Même norme quand les deux la donnent, et une catégorie commune quand les deux en donnent. */
+const memeCaces = (a, b) => a.vu && b.vu && (!a.normes.size || !b.normes.size || [...a.normes].some((x) => b.normes.has(x))) && (!a.cats.length || !b.cats.length || a.cats.some((x) => b.cats.includes(x)));
 function parCaces(f, C) {
   const req = cacesCites(/^cat(egories?)? ([a-g]\d?|\d[ab]?)\b/.test(f) ? "caces " + f : f); if (!req.vu) return null;
   const cv = cacesCites(C.lignes.map(fold).filter((l) => !PERIME.test(l)).join("\n"));
@@ -1413,7 +1416,9 @@ export function ecart(profil, cvTexte) {
     // « SSIAP 2 » demandé, « SSIAP 1 » dans le CV : le niveau en dessous n'est pas le titre.
     for (const [s, nom] of [["ssiap", "SSIAP"], ["pse", "PSE"]]) { const n = Number(new RegExp(`\\b${s} ?(\\d)\\b`).exec(f)?.[1] || 0), a = n && r.niv ? C.lignes.map(fold).filter((l) => !enCours(l)).flatMap((l) => [...l.matchAll(new RegExp(`\\b${s} ?(\\d)\\b`, "g"))].map((m) => Number(m[1]))) : []; if (a.length && Math.max(...a) < n) r = { ...r, niv: 0, faible: false, note: `Votre CV montre le ${nom} ${Math.max(...a)}, l'offre demande le ${nom} ${n}.` }; }
     // Un titre que le CV dit expiré : il ne vaut plus, mais la personne l'a eu.
-    if (!r.niv && !r.note && ["habilitation", "competence"].includes(e.categorie)) { const t = ideesDe(e.texte).filter(([w]) => !GENERIQUE_TITRE.has(w)), x = t.length && t.length < 4 && C.cv.split("\n").find((l) => PERIME.test(fold(l)) && vues(t, enrichir(l)) === t.length); if (x) r = { ...r, niv: 1, ligne: x.trim(), note: "Votre CV dit que ce titre n'est plus à jour." }; else if (t.length && t.length < 4) { const y = C.cv.split("\n").find((l) => vise(l) && vues(t, enrichir(l)) === t.length); if (y) r = { ...r, ligne: y.trim(), note: "Votre CV dit que ce titre est prévu : il n'est pas encore obtenu." }; } }
+    if (!r.niv && !r.note && ["habilitation", "competence"].includes(e.categorie)) { const t = ideesDe(e.texte).filter(([w]) => !GENERIQUE_TITRE.has(w)), x = t.length && t.length < 4 && C.cv.split("\n").find((l) => PERIME.test(fold(l)) && vues(t, enrichir(l)) === t.length); if (x) r = { ...r, niv: 1, ligne: x.trim(), note: "Votre CV dit que ce titre n'est plus à jour." }; else if (t.length && t.length < 4) { const y = C.cv.split("\n").find((l) => vise(l) && vues(t, enrichir(l)) === t.length); if (y) r = { ...r, ligne: y.trim(), note: PREVU }; } }
+    // « Permis B envisagé », « CACES 3 souhaité » : le CV en parle, comme d'un projet. Ce n'est pas un silence.
+    if (!r.niv && !r.note && !r.enCours && ["permis", "habilitation", "competence"].includes(e.categorie)) { const p = permisCites(f).cats, k = cacesCites(f), y = C.cv.split("\n").find((l) => vise(l) && ((p.length && permisCites(fold(l)).cats.some((x) => p.includes(x))) || (/\bcaces\b/.test(f) && memeCaces(k, cacesCites(fold(l)))))); if (y) r = { ...r, ligne: y.trim(), note: PREVU }; }
     // « Le permis D et la FIMO voyageurs » : sans le permis cité, la demande n'est pas remplie, même si le reste y est.
     if (r.niv === 2 && e.categorie !== "permis" && permisCites(f).cats.length && !/\sou\s.{0,20}\bpermis\b|\bpermis\b.{0,12}\sou\s/.test(f) && parPermis(f, C)?.niv === 0) r = { ...r, niv: 1, note: "Votre CV ne cite pas le permis demandé." };
     const sorte = /\b(fimo|fco)\b/.test(f) && /\b(voyageurs|marchandises)\b/.exec(f)?.[1]; if (r.niv && sorte) { const autre = sorte === "voyageurs" ? "marchandises" : "voyageurs", l = C.lignes.map(fold).filter((x) => /\b(fimo|fco)\b/.test(x)); if (l.length && l.every((x) => x.includes(autre) && !x.includes(sorte))) r = { ...r, niv: r.niv - 1, note: `Votre CV cite la FIMO ou la FCO ${autre} : l'offre demande celle des ${sorte}.` }; }
@@ -1427,7 +1432,7 @@ export function ecart(profil, cvTexte) {
     if (r.enCours && e.eliminatoire && !profil.pourEtudiant) r.niv = 0;
     const statut = ["absente", "partielle", "presente"][r.niv];
     // Un critère exigé absent n'est pas forcément un critère que la personne n'a pas : le CV peut n'en rien dire.
-    const absence = !e.eliminatoire || r.niv ? undefined : r.note === NON_OBTENU ? "note" : r.enCours ? "encours" : /^Permis obtenu|suspendu/.test(r.note || "") ? "note" : dementi(e, cv) ? "nie" : "muet";
+    const absence = !e.eliminatoire || r.niv ? undefined : r.note === NON_OBTENU || r.note === PREVU ? "note" : r.enCours ? "encours" : /^Permis obtenu|suspendu/.test(r.note || "") ? "note" : dementi(e, cv) ? "nie" : "muet";
     const vecue = (l) => C.vecus.has(fold(l).trim()) || [...C.vecus].some((v) => v.length > 12 && fold(l).includes(v)), dit = (l) => r.re.some((re) => re.test(fold(l)));
     // Un indice tiré du parcours se montre dans le parcours : le métier visé en titre n'est pas une preuve.
     const ligne = sansDate(statut === "absente" ? null : r.ligne ? extrait(sansDate(r.ligne), combien(ideesDe(e.texte).flat())) : r.re ? extrait(sansDate((r.vecu && C.lignes.find((l) => vecue(l) && dit(l))) || C.lignes.find((l) => dit(l) && !C.titres.has(l)) || C.lignes.find(dit) || null), (x) => r.re.filter((re) => re.test(fold(x))).length) : (e.categorie === "experience" && preuve(C, r.termes || [], vecue)) || preuve(C, r.termes?.length ? r.termes : ideesDe(e.texte).flat()));

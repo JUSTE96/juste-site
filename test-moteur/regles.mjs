@@ -139,8 +139,10 @@ essai('« deux ans de boutique » pour une fleuriste, « Fleuriste depuis … »
 
 // Un titre qu'on prévoit de passer n'est pas un titre qu'on a. « Recyclage prévu » parle d'un titre déjà obtenu.
 const titreVu = (demande, ligne) => ecart(profilCible(`Agent H/F\n\nVotre profil\n- ${demande} exigé\n- Autonomie`), `Lou Martin\n\nEXPÉRIENCES\n${an - 3} - ${an} : Agent, Site Test\n- Rondes\n\nFORMATION\n${ligne}`).correspondances[0];
-for (const [d, l] of [['SSIAP 1', `Formation SSIAP 1 envisagée en ${an + 1}`], ['SSIAP 1', `SSIAP 1 prévu en mars ${an + 1}`], ['CACES R489 catégorie 3', 'CACES R489 cat. 3 souhaité'], ['Permis B', 'Permis B envisagé'], ['CAP cuisine', 'CAP cuisine envisagé en candidat libre']]) essai(`prévu, pas obtenu : ${l}`, () => { const c = titreVu(d, l); assert.equal(c.statut, 'absente'); assert.ok(!c.preuve); });
-essai('le titre prévu est expliqué', () => assert.match(titreVu('SSIAP 1', `Formation SSIAP 1 envisagée en ${an + 1}`).note, /prévu/));
+for (const [d, l] of [['SSIAP 1', `Formation SSIAP 1 envisagée en ${an + 1}`], ['SSIAP 1', `SSIAP 1 prévu en mars ${an + 1}`], ['CACES R489 catégorie 3', 'CACES R489 cat. 3 souhaité'], ['Permis B', 'Permis B envisagé'], ['CAP cuisine', 'CAP cuisine envisagé en candidat libre']]) essai(`prévu, pas obtenu : ${l}`, () => { const c = titreVu(d, l); assert.equal(c.statut, 'absente'); assert.ok(!c.preuve); assert.notEqual(c.absence, 'muet', 'le CV en parle : ce n’est pas un silence'); assert.ok(c.note); });
+essai('le titre prévu est expliqué', () => assert.match(titreVu('SSIAP 1', `Formation SSIAP 1 envisagée en ${an + 1}`).note, /en projet/));
+for (const [d, l] of [['SSIAP 1', 'Bac pro, 2018'], ['CACES R489 catégorie 3', 'CACES R489 cat. 5 souhaité'], ['Permis C', 'Permis B prévu en juin']]) essai(`un autre titre prévu ne répond pas à la place : ${d}`, () => { const c = titreVu(d, l); assert.deepEqual([c.statut, c.absence, c.note], ['absente', 'muet', '']); });
+essai('un permis en projet ne retire pas celui que la personne a', () => assert.equal(titreVu('Permis B', 'Permis B\nPermis C envisagé').statut, 'presente'));
 essai('un titre valable dont le renouvellement est prévu reste compté', () => assert.equal(titreVu('CACES R489 catégorie 3', `CACES R489 cat. 3, renouvellement prévu en ${an + 1}`).statut, 'presente'));
 
 console.log(`${n} essais, ${ko} en échec`); process.exitCode = ko ? 1 : 0;

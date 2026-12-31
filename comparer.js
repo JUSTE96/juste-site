@@ -38,7 +38,7 @@ const POURQUOI = {
   reponse: (v) => `Vous avez répondu non à ce critère exigé : « ${esc(v.texte)} ».`,
   nie: (v) => `Votre CV dit non sur ce critère exigé : « ${esc(v.texte)} ».`,
   encours: (v) => `Votre CV dit que ce critère exigé est en cours, pas encore obtenu : « ${esc(v.texte)} ».`,
-  note: (v) => esc(v.note),
+  note: (v) => `${esc(v.note).replace(/\.$/, "")} (critère exigé : « ${esc(v.texte)} »).`,
 };
 function raison(m) {
   if (m.verdict === "illisible") return "L'annonce contient moins de trois demandes claires : le pourcentage ne serait pas fiable. Vérifiez que la rubrique « Profil » a été copiée.";
