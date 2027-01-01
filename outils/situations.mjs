@@ -58,7 +58,7 @@ function metiers(t) {
 const regles = (t) => {
   const vues = [...new Set(t.regles.map((r) => r[1]))];
   return `<ul class="plain regles">${t.regles.map(([x]) => `<li>${e(x)}</li>`).join("")}</ul>
-        <p class="src">Sources : ${vues.map((k) => { const [nom, url, date] = SOURCES[k]; return `<a href="${url}" target="_blank" rel="noopener">${e(nom)}</a> (${e(date)})`; }).join(", ")}. Lues le 25 décembre 2026. Les règles changent : vérifiez avant de signer.</p>`;
+        <p class="src">Sources : ${vues.map((k) => { const [nom, url, date] = SOURCES[k]; return `<a href="${url}" target="_blank" rel="noopener">${e(nom)}</a> (${e(date)})`; }).join(", ")}. Lues le 1er janvier 2027. Les règles changent : vérifiez avant de signer.</p>`;
 };
 
 // ---------- l'en-tête et le pied, repris d'une fiche métier ----------
