@@ -6,6 +6,8 @@
 // gratification : corriger ces trois valeurs, puis relancer node outils/situations.mjs.
 const MONTANTS = { lu: "1er janvier 2027", smic: 1897.35, gratification: 4.5 };
 const euros = (n) => `${n.toFixed(Number.isInteger(n) ? 0 : 2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0€`, duSmic = (taux) => euros(Math.round(MONTANTS.smic * taux) / 100);
+// La fiche « contrat de professionnalisation » arrondit au centime du dessus, celle de l'apprentissage au plus proche : chaque tableau suit la sienne.
+const apprenti = (taux) => [duSmic(taux), `${taux} %`], pro = (taux) => [euros(Math.ceil(MONTANTS.smic * taux - 1e-6) / 100), `${taux} %`];
 
 export const SOURCES = {
   recrutement: ["Méthodes de recrutement autorisées", "https://www.service-public.gouv.fr/particuliers/vosdroits/F1684", "service-public.gouv.fr, 20 février 2026"],
@@ -40,8 +42,8 @@ export const TEXTES = {
     modele: "employe-de-rayon-libre-service",
   },
   alternance: {
-    fichier: "cv-alternance", h1: ["CV pour une alternance :", "le métier, le rythme, la preuve"], titre: "CV alternance : exemple avant et après, règles et âge limite",
-    desc: "Ce qu'une entreprise cherche dans un CV d'alternant : métier, diplôme, rythme et dates. Un exemple réécrit et mesuré, les règles d'âge et de contrat vérifiées.",
+    fichier: "cv-alternance", h1: ["CV pour une alternance :", "le métier, le rythme, la preuve"], titre: "CV alternance : exemple avant et après, règles, âge limite et paie",
+    desc: "Ce qu'une entreprise cherche dans un CV d'alternant : métier, diplôme, rythme et dates. Un exemple réécrit et mesuré, les règles d'âge et la paie minimale en 2027, vérifiées.",
     resume: "Métier visé, diplôme, rythme et dates : les quatre informations que l'entreprise cherche d'abord.",
     lede: "Une entreprise qui prend un alternant s'engage pour un an ou plus. Elle veut savoir tout de suite quel métier, quel diplôme, quel rythme et à partir de quand.",
     cherche: ["Le métier visé, pas « recherche une alternance ». Le recruteur trie par poste.", "Le diplôme préparé, l'établissement, le rythme et la date de début. Sans ces quatre informations, il doit vous rappeler, ou passer au CV suivant.", "Un signe que vous tiendrez deux ans : un engagement mené au bout, des horaires respectés, une première expérience même courte."],
@@ -49,7 +51,17 @@ export const TEXTES = {
     notes: [["dit", "« Informatique » et « réseaux sociaux » disent enfin ce que Yanis sait faire, et où il l'a fait."], ["oubli", "Deux étés sur un stand de marché : c'est du conseil client. Yanis n'en parlait pas parce que ce n'était pas un « vrai » emploi."], ["absent", "L'organisation, que le CV ne nomme pas, et le permis B, que Yanis n'a pas. Les horaires tenus pendant deux ans se racontent très bien à l'entretien."]],
     ordre: [["Métier visé, diplôme, rythme, dates", "sous votre nom. C'est l'en-tête d'un alternant."], ["Formation", "le diplôme préparé en premier, avec l'établissement. S'il n'est pas confirmé, dites-le."], ["Expériences et projets", "ce qui ressemble au métier d'abord."], ["Compétences", "chaque outil avec ce que vous en faites."]],
     eviter: ["« Recherche une alternance » en titre, sans métier.", "Annoncer une inscription qui n'est pas acquise. « Dossier déposé » est honnête et suffit.", "Une lettre identique pour toutes les entreprises : le nom de l'enseigne ne trompe personne."],
-    regles: [["L'apprentissage est ouvert de 16 à 29 ans révolus, et dès 15 ans si la classe de 3e est terminée. La limite monte à 35 ans révolus dans certains cas, par exemple un nouveau contrat pour un diplôme supérieur. Il n'y a pas de limite pour les personnes reconnues travailleurs handicapés.", "apprentissage"], ["Le contrat dure de 6 mois à 3 ans, ou il est à durée indéterminée. La formation doit commencer dans les 3 mois qui suivent le début du contrat.", "apprentissage"], ["La paie est un pourcentage du Smic, qui augmente avec l'âge et l'année de formation.", "apprentissage"], [`Au ${MONTANTS.lu}, le Smic est de ${euros(MONTANTS.smic)} brut par mois. En première année d'apprentissage, le minimum est donc de ${duSmic(27)} à 16 ou 17 ans, ${duSmic(43)} de 18 à 20 ans et ${duSmic(53)} de 21 à 25 ans. À partir de 26 ans, c'est le Smic. Dès 21 ans, la convention collective peut donner plus.`, "apprentissage"], ["Le contrat de professionnalisation est une autre voie : de 16 à 25 ans révolus, ou à partir de 26 ans, notamment pour les demandeurs d'emploi et les personnes qui touchent le RSA, l'ASS ou l'AAH.", "pro"]],
+    regles: [["L'apprentissage est ouvert de 16 à 29 ans révolus, et dès 15 ans si la classe de 3e est terminée. La limite monte à 35 ans révolus dans certains cas, par exemple un nouveau contrat pour un diplôme supérieur. Il n'y a pas de limite pour les personnes reconnues travailleurs handicapés.", "apprentissage"], ["Le contrat dure de 6 mois à 3 ans, ou il est à durée indéterminée. La formation doit commencer dans les 3 mois qui suivent le début du contrat.", "apprentissage"], ["La paie est un pourcentage du Smic, qui augmente avec l'âge et l'année de formation.", "apprentissage"], [`Au ${MONTANTS.lu}, le Smic est de ${euros(MONTANTS.smic)} brut par mois. Les minimums par âge sont dans les tableaux, plus bas.`, "apprentissage"], ["Le contrat de professionnalisation est une autre voie : de 16 à 25 ans révolus, ou à partir de 26 ans, notamment pour les demandeurs d'emploi et les personnes qui touchent le RSA, l'ASS ou l'AAH.", "pro"]],
+    paie: {
+      titre: "Combien gagne un alternant, au minimum ?",
+      chapeau: `Minimums légaux, bruts et par mois, calculés sur le Smic au ${MONTANTS.lu} (${euros(MONTANTS.smic)}). Une entreprise peut payer plus. En apprentissage, dès 21 ans, le même pourcentage s'applique au salaire minimum de la convention collective s'il dépasse le Smic.`,
+      tableaux: [
+        { legende: "Contrat d'apprentissage", tetes: ["Âge", "1re année", "2e année", "3e année"], lignes: [["16 ou 17 ans", ...[27, 39, 55].map(apprenti)], ["18 à 20 ans", ...[43, 51, 67].map(apprenti)], ["21 à 25 ans", ...[53, 61, 78].map(apprenti)], ["26 ans et plus", ...[100, 100, 100].map(apprenti)]] },
+        { legende: "Contrat de professionnalisation", tetes: ["Âge", "Minimum", "Avec un bac pro ou un titre de même niveau"], lignes: [["Moins de 21 ans", pro(55), pro(65)], ["21 à 25 ans", pro(70), pro(80)], ["26 ans et plus", pro(100), pro(100)]] },
+      ],
+      notes: ["En apprentissage, si votre anniversaire vous fait changer de ligne, la paie minimale augmente le 1er jour du mois suivant.", "Une licence professionnelle préparée en 1 an est payée comme une 2e année d'apprentissage.", "Un nouveau contrat d'apprentissage après un diplôme obtenu : au moins ce que vous deviez toucher la dernière année du contrat précédent.", `Pour un contrat d'apprentissage commencé depuis le 1er mars 2025, pas de cotisations salariales, ni CSG, ni CRDS, sur la part du salaire sous la moitié du Smic (${duSmic(50)}).`],
+      sources: ["apprentissage", "pro"],
+    },
     metiersTitre: "Des repères pour des métiers souvent préparés en alternance", metiers: ["vendeur-en-pret-a-porter", "assistant-comptable", "commis-de-cuisine", "electricien-de-maintenance", "coiffeur", "plombier-sanitaire"],
     faq: [["Je n'ai pas encore d'école, puis-je postuler ?", "Oui, beaucoup de CFA inscrivent quand l'entreprise est trouvée. Écrivez le diplôme visé et l'état réel de votre dossier : « candidature en cours », « admis sous réserve d'un contrat »."], ["L'offre ne parle pas du rythme, que faire ?", "Donnez le vôtre dans l'en-tête. C'est souvent ce qui décide une petite entreprise, qui doit organiser ses plannings."]],
     modele: "vendeur-en-pret-a-porter",

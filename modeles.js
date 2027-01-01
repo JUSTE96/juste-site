@@ -232,7 +232,7 @@ $("modele-exemple").addEventListener("click", () => {
 $("modele-remplir").addEventListener("click", () => {
   const t = $("modele-cv").value.trim(), aide = $("modele-aide");
   if (t.split(/\s+/).length < 15) { aide.textContent = "Collez au moins quelques lignes de votre CV : nom, expériences, formation."; aide.classList.add("erreur"); $("modele-cv").focus(); return; }
-  aide.classList.remove("erreur"); aide.textContent = "Une rubrique par titre (Expériences, Formation, Compétences…), une expérience par ligne qui commence par ses dates.";
+  aide.classList.remove("erreur"); aide.textContent = "Collez-le tel quel : texte d'un PDF, page LinkedIn, formulaire. Relisez ensuite les employeurs et les dates sur la feuille.";
   if (etat.source === "vous" && !confirm(`Remplacer le CV de la feuille par ce texte ? Vos corrections sur la feuille${etat.lettre ? " et sur la lettre" : ""} seront perdues.`)) return;
   etat.cv = lireCv(t); etat.lettre = null; etat.source = "vous"; etat.ref = null; etat.dessin = null; etat.titres = {}; if (etat.base) etat.base.coches = {}; marquerExemple(); rendre(); garder(); direEtat(); rendreBase();
   document.querySelector(".modele-barre").scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });

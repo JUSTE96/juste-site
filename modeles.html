@@ -35,7 +35,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JusteCV">
 <script src="appli.js?v=1" defer></script>
-<link rel="modulepreload" href="modeles.js?v=9" fetchpriority="low">
+<link rel="modulepreload" href="modeles.js?v=10" fetchpriority="low">
 <link rel="modulepreload" href="moteur/lire-cv.mjs" fetchpriority="low">
 <link rel="modulepreload" href="moteur/exemples-cv.mjs" fetchpriority="low">
 <link rel="modulepreload" href="moteur/exemples.mjs" fetchpriority="low">
@@ -103,7 +103,7 @@
         <h2 class="panneau-titre">Ou ranger votre CV</h2>
         <label class="sr-only" for="modele-cv">Texte de votre CV</label>
         <textarea id="modele-cv" rows="6" aria-describedby="modele-aide" placeholder="Collez ici le texte de votre CV : nom, puis Expériences, Formation, Compétences…"></textarea>
-        <p class="m-note" id="modele-aide">Une rubrique par titre (Expériences, Formation, Compétences…), une expérience par ligne qui commence par ses dates.</p>
+        <p class="m-note" id="modele-aide">Collez-le tel quel : texte d'un PDF, page LinkedIn, formulaire. Relisez ensuite les employeurs et les dates sur la feuille.</p>
         <div class="rangee"><button class="btn btn-primary" type="button" id="modele-remplir">Ranger mon CV</button></div>
         <h2 class="panneau-titre">Ou repartir de zéro</h2>
         <div class="rangee"><button class="btn btn-ghost" type="button" id="modele-exemple">Remettre l'exemple</button><button class="btn btn-ghost" type="button" id="modele-vider">Feuille vide</button></div>
@@ -218,7 +218,7 @@
   <div class="restes-choix"><button class="btn btn-primary" type="button" id="restes-voir">Voir ces textes</button><button class="btn btn-ghost" type="button" id="restes-retirer">Les retirer</button><button class="btn btn-ghost" type="button" id="restes-vrai">Tout est vrai, enregistrer</button></div>
   <button class="lien" type="button" id="restes-non">Annuler</button>
 </dialog>
-<script type="module" src="modeles.js?v=9"></script>
+<script type="module" src="modeles.js?v=10"></script>
 <script src="passage.js?v=5" defer></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ const e = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;
 const ROME = JSON.parse(lire("donnees/rome-metiers.json")).metiers, BMO = JSON.parse(lire("outils/bmo-2026.json"));
 const STATUT = { presente: "Présent", partielle: "En partie", absente: "Absent" }, NIVEAU = { obligatoire: "Obligatoire", souhaitee: "Souhaitée", atout: "Atout" };
 const NOTE = { dit: ["Mieux dit", "present"], oubli: ["Vrai, mais oublié", "oubli"], absent: ["Toujours pas prouvé", "absent"] };
-const V_STYLE = 1;
+const V_STYLE = 2;
 
 // ---------- les mesures ----------
 const statut = (c) => (c.horsScore ? "À confirmer" : STATUT[c.statut]);
@@ -55,11 +55,23 @@ function metiers(t) {
   const li = L.map(({ slug, nom, f }) => `<li><a href="../metiers/${slug}.html">${e(nom)}</a>${f ? `<span>${dit(f)}</span><small>Famille : ${e(f.nom)}</small>` : ""}</li>`).join("");
   return `<ul class="metiers-situation${t.bmo ? " chiffres" : ""}">${li}</ul>` + (t.bmo ? `\n      <p class="src">Source : <a href="https://statistiques.francetravail.org/bmo" target="_blank" rel="noopener">enquête Besoins en main-d'œuvre 2026</a> (France Travail, Licence Ouverte). Ce sont des intentions déclarées par les employeurs pour toute une famille de métiers, pas des annonces ouvertes.${t.bmo === "projets" ? " Accès sans diplôme : fiches ROME 4.0." : ""}</p>` : "");
 }
+const source = (cles) => `<p class="src">Sources : ${cles.map((k) => { const [nom, url, date] = SOURCES[k]; return `<a href="${url}" target="_blank" rel="noopener">${e(nom)}</a> (${e(date)})`; }).join(", ")}. Lues le 1er janvier 2027. Les règles changent : vérifiez avant de signer.</p>`;
 const regles = (t) => {
-  const vues = [...new Set(t.regles.map((r) => r[1]))];
   return `<ul class="plain regles">${t.regles.map(([x]) => `<li>${e(x)}</li>`).join("")}</ul>
-        <p class="src">Sources : ${vues.map((k) => { const [nom, url, date] = SOURCES[k]; return `<a href="${url}" target="_blank" rel="noopener">${e(nom)}</a> (${e(date)})`; }).join(", ")}. Lues le 1er janvier 2027. Les règles changent : vérifiez avant de signer.</p>`;
+        ${source([...new Set(t.regles.map((r) => r[1]))])}`;
 };
+
+// La paie minimale : un tableau par contrat, une ligne par tranche d'âge. Chaque case : [montant, part du Smic].
+const paie = (p) => !p ? "" : `
+  <section class="bloc-situation" id="paie"><h2>${e(p.titre)}</h2>
+    <p class="chapeau">${e(p.chapeau)}</p>
+    <div class="paies">${p.tableaux.map((t) => `
+      <div class="table-defile" role="region" aria-label="${e(t.legende)}" tabindex="0"><table class="mesure paie"><caption>${e(t.legende)}</caption><thead><tr>${t.tetes.map((x) => `<th scope="col">${e(x)}</th>`).join("")}</tr></thead><tbody>${t.lignes.map(([age, ...c]) => `<tr><th scope="row">${e(age)}</th>${c.map(([m, part]) => `<td>${e(m)}<small>${e(part)}</small></td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
+    </div>
+    <ul class="conseils notes-paie">${p.notes.map((x) => `<li>${e(x)}</li>`).join("")}</ul>
+    ${source(p.sources)}
+  </section>
+`;
 
 // ---------- l'en-tête et le pied, repris d'une fiche métier ----------
 const modele = lire("metiers/secretaire-medical.html").replace(/\u00a0/g, " ").replace(/\n<meta http-equiv="Content-Security-Policy"[^>]*>/, "");
@@ -91,7 +103,7 @@ function page(s) {
   <h1>${e(t.h1[0])} <span class="hl">${e(t.h1[1])}</span>.</h1>
   <p class="lede">${e(t.lede)}</p>
   <p class="fiche-actions"><a class="btn btn-primary" href="../atelier.html">Mesurer mon CV</a><a class="btn btn-ghost" href="../modeles.html?metier=${t.modele}">Partir d'un modèle rempli</a></p>
-  <p class="saut small"><a href="#exemple">L'exemple</a><a href="#ordre">L'ordre des rubriques</a><a href="#eviter">À laisser de côté</a><a href="#regles">La règle</a><a href="#metiers">Les métiers</a></p>
+  <p class="saut small"><a href="#exemple">L'exemple</a><a href="#ordre">L'ordre des rubriques</a><a href="#eviter">À laisser de côté</a><a href="#regles">La règle</a>${t.paie ? `<a href="#paie">La paie</a>` : ""}<a href="#metiers">Les métiers</a></p>
 
   <section class="bloc-situation" id="cherche"><h2>Ce que le recruteur cherche</h2>
     <ol class="cherche">${t.cherche.map((x) => `<li>${e(x)}</li>`).join("")}</ol>
@@ -121,7 +133,7 @@ function page(s) {
       </section>
     </aside>
   </div>
-
+${paie(t.paie)}
   <section class="bloc-situation" id="metiers"><h2>${e(t.metiersTitre)}</h2>
       ${metiers(t)}
       <p class="small"><a href="../metiers.html">Voir les ${ROME.length} métiers</a></p>

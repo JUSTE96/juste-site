@@ -61,5 +61,8 @@ html[data-nuit] { --s-absent: #cf3f55; --s-partie: #bf9010; --s-present: #35a274
   .cherche, .bilan-situation, .metiers-situation, .cartes-situation { grid-template-columns: 1fr; } .cherche { gap: 1.4rem; }
   .feuilles { grid-template-columns: 1fr; gap: 2rem; } .cartes-situation a { height: auto; }
 }
+.paies { display: grid; gap: 2rem 3.5rem; } .mesure.paie td { white-space: nowrap; } .mesure.paie tbody th { font-weight: 600; } .mesure.paie thead th { vertical-align: bottom; } .mesure.paie tbody th { white-space: nowrap; } .notes-paie { margin-top: 1.6rem; max-width: 46rem; }
+@media (min-width: 1000px) { .paies { grid-template-columns: 1.1fr 1fr; align-items: start; } .mesure.paie { table-layout: fixed; } }
+@media (max-width: 400px) { .mesure.paie th, .mesure.paie td { font-size: .9rem; padding-right: .4rem; } .mesure.paie tbody th { white-space: normal; } }
 @media (max-width: 560px) { .mesure .st { width: auto; } .mesure th, .mesure td { padding-right: .6rem; } }
 @media print { .legende i, .bilan-situation strong::before, .mesure .st span::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; } main details::details-content { content-visibility: visible; block-size: auto; } .fiche-actions, .saut, .autres-situations { display: none; } .feuilles { grid-template-columns: 1fr 1fr; } .feuille-cv, .card, .mesure tr { break-inside: avoid; } }
